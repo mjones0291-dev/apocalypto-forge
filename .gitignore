@@ -1,4 +1,4 @@
-node_modules/
+﻿node_modules/
 .svelte-kit/
 build/
 dist/
@@ -9,7 +9,7 @@ dist/
 *.db-journal
 *.db-wal
 *.db-shm
-data/
+/apps/web/data/
 # Book text and PDFs never enter the repo
 *.pdf
 tools/extract/_src/
