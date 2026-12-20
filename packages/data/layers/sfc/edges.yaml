@@ -1,0 +1,38 @@
+layer: sfc
+items:
+  - id: cyborg
+    name: Cyborg
+    kind: edge
+    category: cyber
+    source: { book: SFC, page: 113 }
+    provenance: SFC
+    access: gm
+    requirements:
+      - rank>=novice
+    effects:
+      - strainlimit +4
+    summary: Strain Limit and maximum +4 (stacks with Cyber Tolerant/Samurai); $20K of implants; no natural healing; extra Major Hindrance or side effect.
+  - id: cyber-tolerant
+    name: Cyber Tolerant
+    kind: edge
+    category: cyber
+    source: { book: SFC, page: 113 }
+    provenance: SFC
+    requirements:
+      - rank>=novice
+    effects:
+      - strainlimit +2
+    summary: Strain Limit and maximum +2.
+  - id: cyber-samurai
+    name: Cyber Samurai
+    kind: edge
+    category: cyber
+    improves: cyber-tolerant
+    source: { book: SFC, page: 113 }
+    provenance: SFC
+    requirements:
+      - rank>=novice
+      - edge:cyber-tolerant
+    effects:
+      - strainlimit +2
+    summary: Strain Limit and maximum another +2 (+4 in all with Cyber Tolerant).

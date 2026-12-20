@@ -1,10 +1,11 @@
 import { z } from 'zod';
 
 /**
- * Rules-data schemas. Milestone 2 fills these in; milestone 1 fixes the shape every
- * record shares so the engine and the web app can be written against it.
+ * Rules-data schemas.
  *
- * No book prose is stored: a record holds mechanics, a one-line paraphrase and a citation.
+ * No book prose is stored: a record holds mechanics, a one-line paraphrase in our own words
+ * and a citation. Requirements and effects are strings in the small DSL of dsl.ts, so the
+ * data stays readable in YAML and the engine can still evaluate it.
  */
 
 /** Books and documents a rule can come from. Keys match the v2.0 reference's abbreviations. */
@@ -19,6 +20,7 @@ export const BookId = z.enum([
 	'HoE',
 	'HoEC',
 	'BE',
+	'TA',
 	'APOC',
 	'RH',
 	'R20'
@@ -26,11 +28,11 @@ export const BookId = z.enum([
 export type BookId = z.infer<typeof BookId>;
 
 /** Where a rule is printed: a book page, or a section of the Apocalypto reference. */
-export const Citation = z.object({
+export const Citation = z.strictObject({
 	book: BookId,
 	/** Printed page number, as the reference cites it (SWADE p. 43). */
 	page: z.number().int().positive().optional(),
-	/** Section of the Apocalypto reference (§5), for house rules. */
+	/** Section of the Apocalypto reference ("5"), for house rules. */
 	section: z.string().optional()
 });
 export type Citation = z.infer<typeof Citation>;
@@ -55,55 +57,307 @@ export type Provenance = z.infer<typeof Provenance>;
 export const Visibility = z.enum(['player', 'gm']);
 export type Visibility = z.infer<typeof Visibility>;
 
-export const ItemKind = z.enum([
-	'attribute',
-	'skill',
-	'edge',
-	'hindrance',
-	'power',
-	'arcane-background',
-	'weapon',
-	'armor',
-	'gear',
-	'vehicle',
-	'augmentation',
-	'ability',
-	'background'
-]);
-export type ItemKind = z.infer<typeof ItemKind>;
+/**
+ * Whether a character may take an item freely. `gm` items need the GM's agreement
+ * (Cyborg, Horror Companion Hindrances): the builder allows them with a warning.
+ */
+export const Access = z.enum(['open', 'gm']);
+export type Access = z.infer<typeof Access>;
 
-/** Fields every rules record has. Kind-specific schemas extend this in milestone 2. */
-export const BaseItem = z.object({
-	id: z.string().regex(/^[a-z0-9][a-z0-9-]*$/, 'ids are kebab-case'),
+export const RankId = z.enum(['novice', 'seasoned', 'veteran', 'heroic', 'legendary']);
+export type RankId = z.infer<typeof RankId>;
+
+export const AttributeId = z.enum(['agility', 'smarts', 'spirit', 'strength', 'vigor']);
+export type AttributeId = z.infer<typeof AttributeId>;
+
+export const Availability = z.enum(['C', 'U', 'S', 'R', 'VR']);
+
+const Id = z.string().regex(/^[a-z0-9][a-z0-9-]*$/, 'ids are kebab-case');
+
+/**
+ * Fields every record has, without defaults. Patches are checked against the partial of
+ * this shape, so a patch that sets one field can never reset another to its default.
+ */
+const coreShape = {
+	id: Id,
 	name: z.string().min(1),
-	kind: ItemKind,
 	source: Citation,
 	provenance: Provenance,
-	visibility: Visibility.default('player'),
-	/** Requirement expressions in the requirements DSL (milestone 2), e.g. "rank>=Veteran". */
-	requirements: z.array(z.string()).default([]),
-	/** Effect expressions in the effects DSL (milestone 2), e.g. "notice +2". */
-	effects: z.array(z.string()).default([]),
-	/** One-line summary in our own words, never book text. */
-	summary: z.string().max(240)
-});
-export type BaseItem = z.infer<typeof BaseItem>;
+	visibility: Visibility,
+	access: Access,
+	/** Creation only (Harrowed, a Knack): not available as an Advance. */
+	creationOnly: z.boolean(),
+	/** Requirement expressions (dsl.ts), all of which must hold. */
+	requirements: z.array(z.string()),
+	/** Effect expressions (dsl.ts) that change the sheet: Parry, Toughness, Pace, PP… */
+	effects: z.array(z.string()),
+	/** One line in our own words, never book text. */
+	summary: z.string().min(1).max(240),
+	/** Set by the extraction pass; a reviewer clears it after checking the mechanics. */
+	needsReview: z.boolean()
+} as const;
 
-/** A house layer changes the layers beneath it with these operations. */
+const core = {
+	...coreShape,
+	visibility: coreShape.visibility.default('player'),
+	access: coreShape.access.default('open'),
+	creationOnly: coreShape.creationOnly.default(false),
+	requirements: coreShape.requirements.default([]),
+	effects: coreShape.effects.default([]),
+	needsReview: coreShape.needsReview.default(false)
+};
+
+export const EdgeCategory = z.enum([
+	'background',
+	'combat',
+	'leadership',
+	'power',
+	'professional',
+	'social',
+	'weird',
+	'legendary',
+	'harrowed',
+	'cyber'
+]);
+
+export const Attribute = z.strictObject({ ...core, kind: z.literal('attribute') });
+
+export const Skill = z.strictObject({
+	...core,
+	kind: z.literal('skill'),
+	attribute: AttributeId,
+	/** Every character has it at d4 (SWADE p. 14), subject to the ruleset's core list. */
+	core: z.boolean().default(false),
+	/** Rolled by an Arcane Background. */
+	arcane: z.boolean().default(false),
+	/** Uses Skill Specialization (SWADE p. 141). */
+	specialized: z.boolean().default(false),
+	/** Named specializations, when the ruleset lists them; open-ended otherwise. */
+	specializations: z.array(z.string()).optional()
+});
+
+export const Edge = z.strictObject({
+	...core,
+	kind: z.literal('edge'),
+	category: EdgeCategory,
+	/** The Edge this one improves (Improved Dodge improves dodge). */
+	improves: Id.optional(),
+	/** May be taken more than once (New Powers, Power Points). */
+	repeatable: z.boolean().default(false),
+	/** The Edge names a choice: Arcane Background (which), Professional (which skill). */
+	takes: z.enum(['arcane-background', 'skill', 'trait', 'power', 'text']).optional(),
+	/** For an Arcane Background Edge, the background it grants. */
+	grants: Id.optional()
+});
+
+export const Hindrance = z.strictObject({
+	...core,
+	kind: z.literal('hindrance'),
+	severity: z.enum(['minor', 'major', 'minor-or-major']),
+	/** Effects when taken as Major, for a minor-or-major Hindrance; `effects` are the Minor's. */
+	effectsMajor: z.array(z.string()).optional(),
+	takes: z.literal('text').optional()
+});
+
+export const PowerModifier = z.strictObject({
+	id: Id,
+	name: z.string(),
+	/** Power Points: a number, or text such as "+1/target". */
+	cost: z.union([z.number(), z.string()]),
+	requirements: z.array(z.string()).default([])
+});
+
+export const Power = z.strictObject({
+	...core,
+	kind: z.literal('power'),
+	rank: RankId,
+	/** Power Points: a number, or text such as "special" or "1–3". */
+	pp: z.union([z.number(), z.string()]),
+	range: z.string(),
+	duration: z.string(),
+	/** Only the modifiers a ruleset restricts or the engine prices. */
+	modifiers: z.array(PowerModifier).default([])
+});
+
+export const ArcaneBackground = z.strictObject({
+	...core,
+	kind: z.literal('arcane-background'),
+	skill: Id,
+	startingPowers: z.number().int().nonnegative(),
+	startingPp: z.number().int().nonnegative(),
+	/** Power ids the background may learn, or "any" (SWADE's generic backgrounds). */
+	powerList: z.union([z.literal('any'), z.array(Id)]),
+	/** Powers every member starts with, counted in startingPowers (holy symbol). */
+	requiredPowers: z.array(Id).default([])
+});
+
+/**
+ * A weapon's specialization: shooting/<pistol|long-gun>/<muzzle-loading|manual|self-loading>,
+ * shooting/support, shooting/bow, fighting/<unarmed|short-blade|long-blade|axe-club|pole-arm>,
+ * athletics (thrown), or none.
+ */
+export const WeaponSpec = z
+	.string()
+	.regex(
+		/^(shooting\/(pistol|long-gun)\/(muzzle-loading|manual|self-loading)|shooting\/(support|bow)|fighting\/(unarmed|short-blade|long-blade|axe-club|pole-arm)|athletics|none)$/
+	);
+
+export const Weapon = z.strictObject({
+	...core,
+	kind: z.literal('weapon'),
+	weaponType: z.enum(['melee', 'ranged', 'thrown', 'explosive']),
+	spec: WeaponSpec,
+	range: z.string().optional(),
+	damage: z.string(),
+	ap: z.union([z.number(), z.string()]).optional(),
+	rof: z.string().optional(),
+	shots: z.string().optional(),
+	minStr: z.string().optional(),
+	weight: z.union([z.number(), z.string()]).optional(),
+	/** Silver dollars; null when the item is never sold. */
+	cost: z.number().nullable().optional(),
+	/** What it is worth in a deal, when it is not sold. */
+	dealValue: z.number().optional(),
+	mv: z.number().optional(),
+	availability: Availability.optional(),
+	velocity: z.enum(['HV', 'LV']).optional(),
+	heavyWeapon: z.boolean().default(false),
+	caliber: z.string().optional(),
+	/** Profiles of loads or modes (grenade-launcher rounds, shotgun ammunition). */
+	modes: z
+		.array(
+			z.strictObject({
+				name: z.string(),
+				range: z.string().optional(),
+				damage: z.string(),
+				ap: z.union([z.number(), z.string()]).optional(),
+				heavyWeapon: z.boolean().optional(),
+				velocity: z.enum(['HV', 'LV']).optional()
+			})
+		)
+		.optional(),
+	notes: z.string().optional()
+});
+
+export const Armor = z.strictObject({
+	...core,
+	kind: z.literal('armor'),
+	armor: z.number().int().nonnegative(),
+	covers: z.array(z.enum(['head', 'torso', 'arms', 'legs'])),
+	/** soft: −4 against low-velocity hits only; plate: flat Armor (Section 7). */
+	ballistic: z.enum(['none', 'soft', 'plate']).default('none'),
+	minStr: z.string().optional(),
+	weight: z.number().optional(),
+	cost: z.number().nullable().optional(),
+	availability: Availability.optional(),
+	/** Shields. */
+	parry: z.number().int().optional(),
+	cover: z.number().int().optional(),
+	notes: z.string().optional()
+});
+
+export const Augmentation = z.strictObject({
+	...core,
+	kind: z.literal('augmentation'),
+	strain: z.number().int().nonnegative(),
+	/** Times it may be installed (Toughness ×2). */
+	maxRanks: z.number().int().positive().default(1),
+	/** The implant names a choice: Attribute Increase (which attribute), Skill Bonus (which skill). */
+	takes: z.enum(['attribute', 'skill', 'text']).optional()
+});
+
+export const Gear = z.strictObject({
+	...core,
+	kind: z.literal('gear'),
+	cost: z.number().nullable().optional(),
+	weight: z.number().optional(),
+	availability: Availability.optional()
+});
+
+export const Background = z.strictObject({
+	...core,
+	kind: z.literal('background'),
+	/** Skill and Hindrance ids the background suggests; it grants nothing. */
+	suggestedSkills: z.array(z.string()).default([]),
+	suggestedHindrances: z.array(Id).default([]),
+	kit: z.string().optional()
+});
+
+export const Item = z.discriminatedUnion('kind', [
+	Attribute,
+	Skill,
+	Edge,
+	Hindrance,
+	Power,
+	ArcaneBackground,
+	Weapon,
+	Armor,
+	Augmentation,
+	Gear,
+	Background
+]);
+export type Item = z.infer<typeof Item>;
+export type ItemInput = z.input<typeof Item>;
+export type ItemKind = Item['kind'];
+export const ITEM_KINDS = Item.options.map((o) => o.shape.kind.value) as ItemKind[];
+
+/** Fields a patch may set: any field of any kind, with no defaults. Re-validated after merge. */
+export const PatchSet = z
+	.record(z.string(), z.unknown())
+	.refine((s) => !('id' in s || 'kind' in s), {
+		message: 'a patch cannot change id or kind'
+	});
+
+const OpKind = z.enum(ITEM_KINDS as [ItemKind, ...ItemKind[]]);
+
+/** A layer changes the layers beneath it with these operations. Ids are unique per kind. */
 export const LayerOp = z.discriminatedUnion('op', [
-	z.object({ op: z.literal('add'), item: BaseItem }),
-	z.object({ op: z.literal('replace'), id: z.string(), item: BaseItem }),
-	z.object({
-		op: z.literal('patch'),
-		id: z.string(),
-		set: BaseItem.partial().omit({ id: true })
+	z.strictObject({ op: z.literal('add'), item: z.unknown() }),
+	z.strictObject({
+		op: z.literal('replace'),
+		id: Id,
+		kind: OpKind.optional(),
+		item: z.unknown(),
+		reason: z.string()
 	}),
-	z.object({ op: z.literal('ban'), id: z.string(), reason: z.string() })
+	z.strictObject({
+		op: z.literal('patch'),
+		id: Id,
+		/** Needed only when the id names items of two kinds. */
+		kind: OpKind.optional(),
+		/** Fields to overwrite. */
+		set: PatchSet.optional(),
+		/** Array fields to extend (an Arcane Background's powerList, a skill's specializations). */
+		append: z.record(z.string(), z.array(z.unknown())).optional(),
+		/** Values to take out of array fields; each must be present. */
+		remove: z.record(z.string(), z.array(z.unknown())).optional(),
+		reason: z.string()
+	}),
+	z.strictObject({ op: z.literal('ban'), id: Id, kind: OpKind.optional(), reason: z.string() }),
+	/**
+	 * Ban every item of a kind that came from a layer, except those listed: "from DLWW,
+	 * these Edges". Items added by later layers are unaffected.
+	 */
+	z.strictObject({
+		op: z.literal('restrict'),
+		kind: OpKind,
+		layer: z.string(),
+		allow: z.array(Id),
+		reason: z.string()
+	})
 ]);
 export type LayerOp = z.infer<typeof LayerOp>;
 
+/** One YAML file of a layer. Items are implicit adds; ops follow them. */
+export const LayerFile = z.strictObject({
+	layer: z.string(),
+	items: z.array(z.unknown()).default([]),
+	ops: z.array(LayerOp).default([])
+});
+export type LayerFile = z.infer<typeof LayerFile>;
+
 /** A ruleset is an ordered list of layers plus the setting switches it turns on. */
-export const Ruleset = z.object({
+export const Ruleset = z.strictObject({
 	id: z.string(),
 	name: z.string(),
 	version: z.string(),
@@ -111,3 +365,7 @@ export const Ruleset = z.object({
 	settings: z.record(z.string(), z.union([z.boolean(), z.number(), z.string()])).default({})
 });
 export type Ruleset = z.infer<typeof Ruleset>;
+
+/** Every field name any item kind has, for checking patch keys. */
+export const ITEM_FIELDS = new Set(Item.options.flatMap((o) => Object.keys(o.shape)));
+export { coreShape };

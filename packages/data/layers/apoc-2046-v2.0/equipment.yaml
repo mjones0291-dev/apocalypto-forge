@@ -1,0 +1,96 @@
+# Apocalypto 2026 v2.0, Section 8: equipment the generated tables do not cover.
+# The weapon and armor tables are in *.generated.yaml (tools/extract/apoc_import.py).
+layer: apoc-2046-v2.0
+
+items:
+  - id: asr-2022
+    name: ASR 2022
+    kind: weapon
+    weaponType: ranged
+    spec: shooting/long-gun/self-loading
+    range: 30/60/120
+    damage: 2d10+1
+    ap: 3
+    rof: '1'
+    shots: '10'
+    weight: 8
+    cost: null
+    mv: 0.5
+    velocity: HV
+    notes: Coral Phoenix sniper rifle from Lars's 2022 sheet; suppressed; Snapfire; integral optic
+    source: { book: APOC, section: '8' }
+    provenance: APOC
+    summary: 'ASR 2022: suppressed Coral Phoenix sniper rifle, Long Gun (Self-loading).'
+  - id: dynamite
+    name: Dynamite
+    kind: weapon
+    weaponType: thrown
+    spec: athletics
+    range: 4/8/16
+    damage: 3d6 SBT
+    cost: 2
+    availability: U
+    notes: Lighting the fuse is an action; thrown on the next. Old dynamite detonates on a Critical Failure.
+    source: { book: APOC, section: '8' }
+    provenance: NEW
+    summary: 'One stick: 3d6 in a Small Blast Template, not a Heavy Weapon.'
+  - id: dynamite-bundle
+    name: Dynamite, bundle of three
+    kind: weapon
+    weaponType: thrown
+    spec: athletics
+    range: 4/8/16
+    damage: 4d6 MBT
+    heavyWeapon: true
+    cost: 6
+    availability: U
+    source: { book: APOC, section: '8' }
+    provenance: NEW
+    summary: 'Three sticks: 4d6 in a Medium Blast Template, Heavy Weapon.'
+
+  - id: small-shield
+    name: Small shield
+    kind: armor
+    armor: 0
+    covers: []
+    parry: 1
+    minStr: d4
+    weight: 4
+    source: { book: APOC, section: '8' }
+    provenance: SWADE
+    summary: +1 Parry.
+  - id: medium-shield
+    name: Medium shield
+    kind: armor
+    armor: 0
+    covers: []
+    parry: 2
+    cover: -2
+    minStr: d6
+    weight: 8
+    source: { book: APOC, section: '8' }
+    provenance: SWADE
+    summary: +2 Parry; −2 Cover against ranged attacks.
+  - id: large-shield
+    name: Large or riot shield
+    kind: armor
+    armor: 0
+    covers: []
+    parry: 3
+    cover: -4
+    minStr: d8
+    weight: 12
+    source: { book: APOC, section: '8' }
+    provenance: SWADE
+    summary: +3 Parry; −4 Cover against ranged attacks. A police riot shield is one.
+  - id: talos
+    name: TALOS powered assault armor
+    kind: armor
+    armor: 10
+    covers: [head, torso, arms, legs]
+    weight: 100
+    cost: null
+    notes: SFC Size 1 frame with Light Duty. Toughness +1, Pace 10, Strength d12; one experimental cell (Section 8).
+    source: { book: APOC, section: '8' }
+    provenance: NEW
+    summary: Experimental SOCOM powered armor; +10 Armor, +1 Toughness, Pace 10, Strength d12.

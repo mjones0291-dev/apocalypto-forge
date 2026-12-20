@@ -1,0 +1,427 @@
+layer: swade
+items:
+  - id: all-thumbs
+    name: All Thumbs
+    kind: hindrance
+    severity: minor
+    source: { book: SWADE, page: 22 }
+    provenance: SWADE
+    summary: −2 when using mechanical or electrical devices; a Critical Failure breaks the device.
+  - id: anemic
+    name: Anemic
+    kind: hindrance
+    severity: minor
+    source: { book: SWADE, page: 22 }
+    provenance: SWADE
+    summary: −2 on Vigor rolls to resist Fatigue.
+  - id: arrogant
+    name: Arrogant
+    kind: hindrance
+    severity: major
+    source: { book: SWADE, page: 22 }
+    provenance: SWADE
+    summary: Must prove superiority; seeks out the toughest foe and humiliates beaten rivals.
+  - id: bad-eyes
+    name: Bad Eyes
+    kind: hindrance
+    severity: minor-or-major
+    source: { book: SWADE, page: 22 }
+    provenance: SWADE
+    summary: −1 (Minor) or −2 (Major) on vision-based Trait rolls; glasses cancel it but may be lost in trauma.
+  - id: bad-luck
+    name: Bad Luck
+    kind: hindrance
+    severity: major
+    source: { book: SWADE, page: 22 }
+    provenance: SWADE
+    requirements: ['!edge:luck']
+    effects: [bennies -1]
+    summary: One fewer Benny each session; cannot be combined with Luck.
+  - id: big-mouth
+    name: Big Mouth
+    kind: hindrance
+    severity: minor
+    source: { book: SWADE, page: 23 }
+    provenance: SWADE
+    summary: Cannot keep secrets and lets slip plans at bad moments.
+  - id: blind
+    name: Blind
+    kind: hindrance
+    severity: major
+    source: { book: SWADE, page: 23 }
+    provenance: SWADE
+    summary: −6 on physical tasks that need sight; gains one free Edge of the player's choice.
+  - id: bloodthirsty
+    name: Bloodthirsty
+    kind: hindrance
+    severity: major
+    source: { book: SWADE, page: 23 }
+    provenance: SWADE
+    summary: Takes no prisoners unless a superior is watching, with the consequences that brings.
+  - id: cant-swim
+    name: Can't Swim
+    kind: hindrance
+    severity: minor
+    source: { book: SWADE, page: 23 }
+    provenance: SWADE
+    summary: −2 on Athletics to swim; each inch of movement in water costs 3″ of Pace.
+  - id: cautious
+    name: Cautious
+    kind: hindrance
+    severity: minor
+    source: { book: SWADE, page: 23 }
+    provenance: SWADE
+    summary: Over-plans and avoids rash action.
+  - id: clueless
+    name: Clueless
+    kind: hindrance
+    severity: major
+    source: { book: SWADE, page: 23 }
+    provenance: SWADE
+    summary: −1 on Common Knowledge and Notice rolls.
+  - id: clumsy
+    name: Clumsy
+    kind: hindrance
+    severity: major
+    source: { book: SWADE, page: 23 }
+    provenance: SWADE
+    summary: −2 on Athletics and Stealth rolls.
+  - id: code-of-honor
+    name: Code of Honor
+    kind: hindrance
+    severity: major
+    source: { book: SWADE, page: 23 }
+    provenance: SWADE
+    summary: Keeps their word, spares prisoners and follows the setting's idea of honorable conduct.
+  - id: curious
+    name: Curious
+    kind: hindrance
+    severity: major
+    source: { book: SWADE, page: 23 }
+    provenance: SWADE
+    summary: Compelled to investigate every mystery and secret.
+  - id: death-wish
+    name: Death Wish
+    kind: hindrance
+    severity: minor
+    source: { book: SWADE, page: 23 }
+    provenance: SWADE
+    summary: Will take any risk to achieve a chosen deadly goal.
+  - id: delusional
+    name: Delusional
+    kind: hindrance
+    severity: minor-or-major
+    takes: text
+    source: { book: SWADE, page: 23 }
+    provenance: SWADE
+    summary: Holds a strange false belief; harmless or kept quiet (Minor), voiced often and risky (Major).
+  - id: doubting-thomas
+    name: Doubting Thomas
+    kind: hindrance
+    severity: minor
+    source: { book: SWADE, page: 24 }
+    provenance: SWADE
+    summary: Denies the supernatural and explains it away, even after seeing it.
+  - id: driven
+    name: Driven
+    kind: hindrance
+    severity: minor-or-major
+    takes: text
+    source: { book: SWADE, page: 24 }
+    provenance: SWADE
+    summary: Pursues a personal goal; occasional and mild (Minor) or constant and dangerous (Major).
+  - id: elderly
+    name: Elderly
+    kind: hindrance
+    severity: major
+    source: { book: SWADE, page: 24 }
+    provenance: SWADE
+    effects: [pace -1]
+    summary: Pace −1, −1 on running rolls (minimum 1), −1 on Agility, Strength and Vigor rolls; +5 skill points for Smarts skills.
+    needsReview: true
+  - id: enemy
+    name: Enemy
+    kind: hindrance
+    severity: minor-or-major
+    takes: text
+    source: { book: SWADE, page: 24 }
+    provenance: SWADE
+    summary: A recurring foe wants the hero ruined; severity depends on its power and frequency.
+  - id: greedy
+    name: Greedy
+    kind: hindrance
+    severity: minor-or-major
+    source: { book: SWADE, page: 24 }
+    provenance: SWADE
+    summary: Fixated on wealth; haggles over shares (Minor) or will fight or kill over them (Major).
+  - id: habit
+    name: Habit
+    kind: hindrance
+    severity: minor-or-major
+    takes: text
+    source: { book: SWADE, page: 24 }
+    provenance: SWADE
+    summary: Irritating habit (Minor) or addiction (Major); a deprived addict rolls Vigor daily or takes Fatigue.
+  - id: hard-of-hearing
+    name: Hard of Hearing
+    kind: hindrance
+    severity: minor-or-major
+    source: { book: SWADE, page: 24 }
+    provenance: SWADE
+    summary: −4 on Notice to hear (Minor); deaf, auto-failing hearing Notice rolls (Major).
+  - id: heroic
+    name: Heroic
+    kind: hindrance
+    severity: major
+    source: { book: SWADE, page: 24 }
+    provenance: SWADE
+    summary: Always helps those in need, whatever the cost.
+  - id: hesitant
+    name: Hesitant
+    kind: hindrance
+    severity: minor
+    source: { book: SWADE, page: 25 }
+    provenance: SWADE
+    requirements: ['!edge:quick', '!edge:level-headed']
+    summary: Draws two Action Cards and acts on the lower, unless one is a Joker; no Quick or Level Headed.
+  - id: illiterate
+    name: Illiterate
+    kind: hindrance
+    severity: minor
+    source: { book: SWADE, page: 25 }
+    provenance: SWADE
+    summary: Cannot read or write in any language and knows only basic arithmetic.
+  - id: impulsive
+    name: Impulsive
+    kind: hindrance
+    severity: major
+    source: { book: SWADE, page: 25 }
+    provenance: SWADE
+    summary: Acts first and thinks later.
+  - id: jealous
+    name: Jealous
+    kind: hindrance
+    severity: minor-or-major
+    source: { book: SWADE, page: 25 }
+    provenance: SWADE
+    summary: Envious and possessive; about one subject (Minor) or of anyone who outshines them (Major).
+  - id: loyal
+    name: Loyal
+    kind: hindrance
+    severity: minor
+    source: { book: SWADE, page: 25 }
+    provenance: SWADE
+    summary: Risks anything to protect friends and allies.
+  - id: mean
+    name: Mean
+    kind: hindrance
+    severity: minor
+    source: { book: SWADE, page: 25 }
+    provenance: SWADE
+    summary: Ill-tempered and ungracious; −1 on Persuasion rolls.
+  - id: mild-mannered
+    name: Mild Mannered
+    kind: hindrance
+    severity: minor
+    source: { book: SWADE, page: 25 }
+    provenance: SWADE
+    summary: −2 on Intimidation rolls.
+  - id: mute
+    name: Mute
+    kind: hindrance
+    severity: major
+    source: { book: SWADE, page: 25 }
+    provenance: SWADE
+    summary: Cannot speak; communicates by writing or signs.
+  - id: obese
+    name: Obese
+    kind: hindrance
+    severity: minor
+    source: { book: SWADE, page: 25 }
+    provenance: SWADE
+    requirements: ['!edge:brawny']
+    effects: [size +1, pace -1]
+    summary: Size +1 (max +3), Pace −1, running die d4; Strength one die lower for armor and worn gear; not with Brawny.
+    needsReview: true
+  - id: obligation
+    name: Obligation
+    kind: hindrance
+    severity: minor-or-major
+    takes: text
+    source: { book: SWADE, page: 25 }
+    provenance: SWADE
+    summary: A standing duty takes about 20 hours a week (Minor) or 40 or more (Major).
+  - id: one-arm
+    name: One Arm
+    kind: hindrance
+    severity: major
+    source: { book: SWADE, page: 26 }
+    provenance: SWADE
+    summary: −4 on tasks that need two hands.
+  - id: one-eye
+    name: One Eye
+    kind: hindrance
+    severity: major
+    source: { book: SWADE, page: 26 }
+    provenance: SWADE
+    summary: −2 on vision-based Trait rolls against anything more than 5″ away.
+  - id: outsider
+    name: Outsider
+    kind: hindrance
+    severity: minor-or-major
+    source: { book: SWADE, page: 26 }
+    provenance: SWADE
+    summary: −2 on Persuasion with locals not of their kind; as Major, also few or no legal rights.
+  - id: overconfident
+    name: Overconfident
+    kind: hindrance
+    severity: major
+    source: { book: SWADE, page: 26 }
+    provenance: SWADE
+    summary: Believes nothing can beat them and refuses to back down.
+  - id: pacifist
+    name: Pacifist
+    kind: hindrance
+    severity: minor-or-major
+    source: { book: SWADE, page: 26 }
+    provenance: SWADE
+    summary: Fights only when forced (Minor) or never harms living beings, nonlethal self-defense only (Major).
+  - id: phobia
+    name: Phobia
+    kind: hindrance
+    severity: minor-or-major
+    takes: text
+    source: { book: SWADE, page: 26 }
+    provenance: SWADE
+    summary: −1 (Minor) or −2 (Major) on all Trait rolls when the feared thing is present.
+  - id: poverty
+    name: Poverty
+    kind: hindrance
+    severity: minor
+    source: { book: SWADE, page: 26 }
+    provenance: SWADE
+    summary: Starts with half the usual funds and loses half of their money each game week.
+  - id: quirk
+    name: Quirk
+    kind: hindrance
+    severity: minor
+    takes: text
+    source: { book: SWADE, page: 26 }
+    provenance: SWADE
+    summary: A persistent odd habit that is mostly comic but sometimes causes trouble.
+  - id: ruthless
+    name: Ruthless
+    kind: hindrance
+    severity: minor-or-major
+    source: { book: SWADE, page: 26 }
+    provenance: SWADE
+    summary: Will do whatever it takes; harms only opponents (Minor) or anyone in the way (Major).
+  - id: secret
+    name: Secret
+    kind: hindrance
+    severity: minor-or-major
+    takes: text
+    source: { book: SWADE, page: 26 }
+    provenance: SWADE
+    summary: Hides a troublesome (Minor) or ruinous (Major) secret; if exposed, swap for a fitting Hindrance.
+  - id: shamed
+    name: Shamed
+    kind: hindrance
+    severity: minor-or-major
+    takes: text
+    source: { book: SWADE, page: 27 }
+    provenance: SWADE
+    summary: Haunted by a past disgrace, private (Minor) or widely known (Major).
+  - id: slow
+    name: Slow
+    kind: hindrance
+    severity: minor-or-major
+    source: { book: SWADE, page: 27 }
+    provenance: SWADE
+    requirements: ['!edge:fleet-footed']
+    effects: [pace -1, runningdie -1]
+    effectsMajor: [pace -2, runningdie -1]
+    summary: Pace −1 and running die one step lower; as Major, Pace −2 and −2 on Athletics and to resist it. No Fleet-Footed.
+  - id: small
+    name: Small
+    kind: hindrance
+    severity: minor
+    source: { book: SWADE, page: 27 }
+    provenance: SWADE
+    effects: [size -1]
+    summary: Size −1, lowering Toughness; Size can't drop below −1 but the Toughness loss still applies.
+  - id: stubborn
+    name: Stubborn
+    kind: hindrance
+    severity: minor
+    source: { book: SWADE, page: 27 }
+    provenance: SWADE
+    summary: Insists on their own way and never admits a mistake.
+  - id: suspicious
+    name: Suspicious
+    kind: hindrance
+    severity: minor-or-major
+    source: { book: SWADE, page: 28 }
+    provenance: SWADE
+    summary: Distrusts everyone; as Major, allies take −2 on Support rolls to help them.
+  - id: thin-skinned
+    name: Thin Skinned
+    kind: hindrance
+    severity: minor-or-major
+    source: { book: SWADE, page: 28 }
+    provenance: SWADE
+    summary: −2 (Minor) or −4 (Major) when resisting Taunt.
+  - id: tongue-tied
+    name: Tongue-Tied
+    kind: hindrance
+    severity: major
+    source: { book: SWADE, page: 28 }
+    provenance: SWADE
+    summary: −1 on spoken Intimidation, Performance, Persuasion and Taunt rolls.
+  - id: ugly
+    name: Ugly
+    kind: hindrance
+    severity: minor-or-major
+    source: { book: SWADE, page: 28 }
+    provenance: SWADE
+    summary: −1 (Minor) or −2 (Major) on Persuasion rolls.
+  - id: vengeful
+    name: Vengeful
+    kind: hindrance
+    severity: minor-or-major
+    source: { book: SWADE, page: 28 }
+    provenance: SWADE
+    summary: Seeks payback for slights, by lawful means (Minor) or escalating until satisfied (Major).
+  - id: vow
+    name: Vow
+    kind: hindrance
+    severity: minor-or-major
+    takes: text
+    source: { book: SWADE, page: 28 }
+    provenance: SWADE
+    summary: Bound by an oath; severity depends on how often and how dangerously it demands action.
+  - id: wanted
+    name: Wanted
+    kind: hindrance
+    severity: minor-or-major
+    takes: text
+    source: { book: SWADE, page: 28 }
+    provenance: SWADE
+    summary: Sought by the law for a crime; severity depends on the crime and how hard they are hunted.
+  - id: yellow
+    name: Yellow
+    kind: hindrance
+    severity: major
+    source: { book: SWADE, page: 28 }
+    provenance: SWADE
+    summary: −2 on Fear checks and when resisting Intimidation.
+  - id: young
+    name: Young
+    kind: hindrance
+    severity: minor-or-major
+    source: { book: SWADE, page: 28 }
+    provenance: SWADE
+    effects: [bennies +1]
+    effectsMajor: [bennies +2]
+    summary: Minor, 4 attribute and 10 skill points, +1 Benny. Major (Very Young), 3 and 10, +2 Bennies, and has Small.
+    needsReview: true

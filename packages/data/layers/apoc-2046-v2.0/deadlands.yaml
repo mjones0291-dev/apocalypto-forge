@@ -1,0 +1,107 @@
+# Apocalypto 2026 v2.0, Sections 4–6: which Deadlands material is in force.
+layer: apoc-2046-v2.0
+
+ops:
+  # Section 5: from DLWW, these Edges as printed, plus the Blessed's and the Shaman's own Edges
+  # (Section 6) and the Harrowed's (Section 6: the Harrowed work as printed).
+  - op: restrict
+    kind: edge
+    layer: dlww
+    reason: Section 5. Only the listed DLWW Edges are used; not Agent, Duelist, Territorial Ranger, Veteran o' the Weird West, DLWW's Soldier or Quick Draw, or the huckster, mad-scientist and chi-master Edges.
+    allow:
+      - gallows-humor
+      - dont-get-im-riled
+      - fan-the-hammer
+      - improved-fan-the-hammer
+      - born-in-the-saddle
+      - card-sharp
+      - guts
+      - scout
+      - tale-teller
+      - reputation
+      - grit
+      - knack
+      - harrowed
+      - behold-a-pale-horse
+      - damned
+      - fast-as-lightning
+      - right-hand-of-the-devil
+      - true-grit
+      - true-believer
+      - flock
+      - fetish
+      - spirits-favor
+      - cat-eyes
+      - improved-cat-eyes
+      - chill-o-the-grave
+      - claws
+      - improved-claws
+      - ghost
+      - hellfire
+      - implacable
+      - infest
+      - soul-eater
+      - spook
+      - stitchin
+      - improved-stitchin
+      - supernatural-attribute
+      - wither
+  - op: restrict
+    kind: power
+    layer: dlww
+    reason: Section 6. The huckster powers are not used.
+    allow: [curse, holy-symbol, numb, sanctify, wilderness-walk]
+  - op: restrict
+    kind: skill
+    layer: dlww
+    reason: Section 4. The SWADE skill list applies.
+    allow: []
+  - op: replace
+    id: old-ways-oath
+    reason: Section 5. The DLWW Hindrance with fossil fuel in place of ghost rock.
+    item:
+      id: old-ways-oath
+      name: Old Ways Oath
+      kind: hindrance
+      severity: minor
+      source: { book: APOC, section: '5' }
+      provenance: APOC
+      summary: Free reroll on Spirit rolls while true to the oath; breaking it loses that for a day, using a fossil-fuel machine for a week.
+
+  # Section 6: from DLWC, the Harrowed Edges and the voodooist's and witch's Edges, but a witch
+  # takes Blood Magic and Devil's Touch in place of Whateley Blood and Wichita Witch.
+  - op: restrict
+    kind: edge
+    layer: dlwc
+    reason: Section 6. No mad science, marshals, Whateleys or Wichita Witches in 2046.
+    allow:
+      - burrow-dlwc
+      - charnel-breath
+      - contortion
+      - dead-mans-hand
+      - dead-reckoning
+      - death-mask
+      - devils-touch
+      - fast-as-death
+      - hell-steed
+      - mimic
+      - nightmares
+      - possession
+      - rigor-mortis
+      - silent-as-a-corpse
+      - sleep-o-the-dead
+      - speak-with-the-dead
+      - spider
+      - spirit-sight
+      - spiritual-barbwire
+      - trackin-teeth
+      - improved-trackin-teeth
+      - unholy-host
+      - been-to-the-crossroads
+      - favored
+      - familiar
+  - op: restrict
+    kind: power
+    layer: dlwc
+    reason: Section 4. No mad science; breakdown and mend need Metal Mage.
+    allow: [aspect-of-the-rada-loa, fury-of-the-petro-loa, beguile, dread, transform, open-portal] # open-portal is banned in magic.yaml

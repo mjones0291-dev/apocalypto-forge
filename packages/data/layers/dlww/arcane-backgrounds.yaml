@@ -1,0 +1,96 @@
+layer: dlww
+items:
+  - id: blessed
+    name: Blessed
+    kind: arcane-background
+    skill: faith
+    startingPowers: 3
+    startingPp: 15
+    requiredPowers: [holy-symbol]
+    source: { book: DLWW, page: 55 }
+    provenance: DL
+    requirements: [rank>=novice, spirit>=d6, skill:faith>=d4]
+    summary: Faith casters; may take Miracles Edges. Critical Failure costs Fatigue and ends powers; sins cost bonuses or powers. No conceal arcana or darkness.
+    powerList:
+      - arcane-protection
+      - banish
+      - barrier
+      - beast-friend
+      - blind
+      - boost-lower-trait
+      - confusion
+      - deflection
+      - detect-conceal-arcana
+      - dispel
+      - divination
+      - elemental-manipulation
+      - empathy
+      - environmental-protection
+      - havoc
+      - healing
+      - holy-symbol
+      - light-darkness
+      - numb
+      - protection
+      - relief
+      - resurrection
+      - sanctify
+      - sloth-speed
+      - smite
+      - speak-language
+      - stun
+      - warriors-gift
+
+  - id: shaman
+    name: Shaman
+    kind: arcane-background
+    skill: faith
+    startingPowers: 2
+    startingPp: 15
+    requiredPowers: []
+    source: { book: DLWW, page: 71 }
+    provenance: DL
+    requirements: [rank>=novice, spirit>=d8, skill:faith>=d4]
+    summary: Faith casters bargaining with nature spirits; may take Miracles Edges. Critical Failure costs Fatigue and ends active powers. Growth only, no shrink.
+    powerList:
+      - arcane-protection
+      - banish
+      - beast-friend
+      - blind
+      - boost-lower-trait
+      - burrow
+      - confusion
+      - curse
+      - darksight
+      - deflection
+      - detect-conceal-arcana
+      - disguise
+      - dispel
+      - divination
+      - drain-power-points
+      - elemental-manipulation
+      - empathy
+      - entangle
+      - environmental-protection
+      - farsight
+      - fear
+      - growth-shrink
+      - havoc
+      - healing
+      - holy-symbol
+      - intangibility
+      - numb
+      - protection
+      - relief
+      - resurrection
+      - sanctify
+      - shape-change
+      - sloth-speed
+      - slumber
+      - smite
+      - speak-language
+      - summon-ally
+      - teleport
+      - wall-walker
+      - warriors-gift
+      - wilderness-walk

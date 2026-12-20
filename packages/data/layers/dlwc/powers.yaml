@@ -1,0 +1,92 @@
+layer: dlwc
+items:
+  # Metal mage powers (p. 15)
+  - id: breakdown
+    name: Breakdown
+    kind: power
+    rank: novice
+    pp: 2
+    range: Sm
+    duration: I
+    source: { book: DLWC, page: 15 }
+    provenance: DL
+    requirements: [edge:metal-mage]
+    summary: A device in range gives its users −2 and breaks on a Critical Failure, as All Thumbs; a raise breaks it at once (gizmos also roll for malfunction).
+  - id: mend
+    name: Mend
+    kind: power
+    rank: novice
+    pp: 3
+    range: Sm
+    duration: I
+    source: { book: DLWC, page: 15 }
+    provenance: DL
+    requirements: [edge:metal-mage]
+    summary: Repairs one Wound on a machine or construct (two on a raise).
+
+  # Voodooist powers (pp. 18-20)
+  - id: aspect-of-the-rada-loa
+    name: Aspect of the Rada Loa
+    kind: power
+    rank: novice
+    pp: 5
+    range: Self
+    duration: 1 hour
+    source: { book: DLWC, page: 18 }
+    provenance: DL
+    summary: A gentle loa (Agwé, Baron Samedi, Damballa, Erzulie Fréda or Papa Legba) rides the caster, granting its boon and temperament; one loa at a time.
+  - id: fury-of-the-petro-loa
+    name: Fury of the Petro Loa
+    kind: power
+    rank: novice
+    pp: 5
+    range: Self
+    duration: '5'
+    source: { book: DLWC, page: 20 }
+    provenance: DL
+    summary: A fierce loa (Erzulie Dantor, Marinette or Met Kalfu) rides the caster, granting a combat boon and a Hindrance; one loa at a time.
+
+  # Witch powers (pp. 23-24)
+  - id: beguile
+    name: Beguile
+    kind: power
+    rank: novice
+    pp: 3
+    range: Spirit
+    duration: next sunrise or sunset
+    source: { book: DLWC, page: 23 }
+    provenance: DL
+    summary: Spellcasting vs. Spirit on an attracted, Neutral-or-better target improves their attitude one step (two on a raise); not mind control; not maintained.
+  - id: dread
+    name: Dread
+    kind: power
+    rank: seasoned
+    pp: 5
+    range: Spirit
+    duration: 1 day
+    source: { book: DLWC, page: 24 }
+    provenance: DL
+    summary: Raises the Fear Level by 1 (2 on a raise) across an area 25" across.
+  - id: transform
+    name: Transform
+    kind: power
+    rank: seasoned
+    pp: 5
+    range: Touch
+    duration: 1 hour
+    source: { book: DLWC, page: 24 }
+    provenance: DL
+    summary: Touched target who fails a Spirit roll (−2 on a raise) becomes a Size −2 or −3 animal; ended by dispel. True Curse makes it permanent over 13 hours.
+
+  # Hunting Grounds (p. 61)
+  - id: open-portal
+    name: Open Portal
+    kind: power
+    rank: heroic
+    pp: 20
+    range: Spirit
+    duration: 1 min
+    source: { book: DLWC, page: 61 }
+    provenance: DL
+    requirements: ['gm:not available to chi masters']
+    summary: Opens a rift between the physical world and the Hunting Grounds, or between places within the Hunting Grounds (not Heaven or Hell).

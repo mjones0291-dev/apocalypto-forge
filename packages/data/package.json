@@ -4,14 +4,23 @@
 	"version": "0.1.0",
 	"type": "module",
 	"exports": {
-		".": "./src/index.ts"
+		".": "./src/index.ts",
+		"./node": "./src/load.ts",
+		"./compiled/*": "./compiled/*"
 	},
 	"scripts": {
+		"build": "tsx scripts/build.ts",
+		"check-layer": "tsx scripts/check.ts",
 		"test": "vitest run",
 		"typecheck": "tsc --noEmit",
 		"lint": "prettier --check ."
 	},
 	"dependencies": {
+		"yaml": "^2.9.1",
 		"zod": "^4.6.7"
+	},
+	"devDependencies": {
+		"@types/node": "^26.6.12",
+		"tsx": "^4.23.16"
 	}
 }

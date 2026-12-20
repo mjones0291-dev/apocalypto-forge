@@ -1,0 +1,9 @@
+layer: dlww
+items:
+  - id: trade
+    name: Trade
+    kind: skill
+    attribute: smarts
+    source: { book: DLWW, page: 14 }
+    provenance: DL
+    summary: Knowledge and practice of a named profession or craft (Trade (Law), Trade (Blacksmith)…).

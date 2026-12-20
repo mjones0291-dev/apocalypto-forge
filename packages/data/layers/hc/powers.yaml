@@ -1,0 +1,182 @@
+layer: hc
+items:
+  - id: aspect-of-the-rada-loa-hc
+    name: Aspect of the Rada Loa
+    kind: power
+    rank: novice
+    pp: 5
+    range: Self
+    duration: 1 hour
+    source: { book: HC, page: 73 }
+    provenance: HC
+    summary: A gentle loa (Agwé, Baron Samedi, Damballa, Erzulie Fréda, or Papa Legba) rides the caster, granting its particular boon.
+  - id: consecrate-ground
+    name: Consecrate Ground
+    kind: power
+    rank: seasoned
+    pp: 5
+    range: Touch
+    duration: 1 hour
+    source: { book: HC, page: 75 }
+    provenance: HC
+    summary: After a minute's preparation, a Large Blast becomes holy ground; good beings +2 Toughness, evil ones Distracted and Vulnerable.
+  - id: corpse-sense
+    name: Corpse Sense
+    kind: power
+    rank: novice
+    pp: 2
+    range: Self
+    duration: 30 min
+    source: { book: HC, page: 75 }
+    provenance: HC
+    summary: Detects corpses and undead within a mile (five with a raise) and can see and hear through their skulls.
+  - id: curse-hc
+    name: Curse
+    kind: power
+    rank: seasoned
+    pp: 5
+    range: Touch
+    duration: I
+    source: { book: HC, page: 75 }
+    provenance: HC
+    summary: Opposed by Spirit; the victim takes Fatigue now and at each sunset until lifted, then rolls Vigor daily to avoid death.
+  - id: exorcism
+    name: Exorcism
+    kind: power
+    rank: veteran
+    pp: special
+    range: Sm
+    duration: Permanent
+    source: { book: HC, page: 76 }
+    provenance: HC
+    summary: Ritual only; opposed rounds against a spirit's Spirit to cast it out for good. Costs 3 + its Spirit die (half for Extras).
+  - id: fury-of-the-petro-loa-hc
+    name: Fury of the Petro Loa
+    kind: power
+    rank: novice
+    pp: 5
+    range: Self
+    duration: '5'
+    source: { book: HC, page: 76 }
+    provenance: HC
+    summary: A fierce loa (Erzulie Dantor, Marinette, or Met Kalfu) rides the caster, granting a combat boon and a temporary Hindrance.
+  - id: grave-shroud
+    name: Grave Shroud
+    kind: power
+    rank: seasoned
+    pp: 2
+    range: Sm
+    duration: 10 min
+    source: { book: HC, page: 77 }
+    provenance: HC
+    summary: The target looks, smells, and feels like a zombie to undead; unwilling targets resist with Spirit.
+  - id: illusionary-horrors
+    name: Illusionary Horrors
+    kind: power
+    rank: seasoned
+    pp: 5
+    range: Sm
+    duration: 1 day
+    source: { book: HC, page: 77 }
+    provenance: HC
+    summary: The victim sees horrors at the GM's whim, Distracted on rounds her card is not a face card.
+  - id: locate
+    name: Locate
+    kind: power
+    rank: novice
+    pp: 3
+    range: Self
+    duration: 10 min
+    source: { book: HC, page: 78 }
+    provenance: HC
+    summary: Senses the direction and distance of a chosen object, creature, or place (−2 if never seen); a raise adds a clue to its state.
+  - id: lock-unlock
+    name: Lock/Unlock
+    kind: power
+    rank: novice
+    pp: 1
+    range: Sm
+    duration: Permanent (lock); I (unlock)
+    source: { book: HC, page: 78 }
+    provenance: HC
+    summary: Lock imposes −4 to open a closure; unlock replaces Repair or Thievery to open one, ignoring 4 points of penalties.
+  - id: nightmares-hc
+    name: Nightmares
+    kind: power
+    rank: novice
+    pp: 2
+    range: Unlimited
+    duration: 1 week
+    source: { book: HC, page: 78 }
+    provenance: HC
+    summary: Knowing the victim's name and holding something of his, gives him the Night Terrors Hindrance.
+  - id: sanctuary
+    name: Sanctuary
+    kind: power
+    rank: novice
+    pp: 2
+    range: Touch
+    duration: '5'
+    source: { book: HC, page: 78 }
+    provenance: HC
+    summary: Evil supernatural beings must make a Spirit roll to attack the recipient or lose the action; ends if the recipient attacks.
+  - id: scrying
+    name: Scrying
+    kind: power
+    rank: seasoned
+    pp: 3
+    range: Self
+    duration: '5'
+    source: { book: HC, page: 79 }
+    provenance: HC
+    summary: After a minute's focus, opposed by Spirit, sees and hears a distant target; a raise lets the view move and follow.
+  - id: seance
+    name: Seance
+    kind: power
+    rank: seasoned
+    pp: 5
+    range: Self
+    duration: S
+    source: { book: HC, page: 79 }
+    provenance: HC
+    summary: Calls a named dead soul to answer three questions; a Critical Failure brings it, or an impostor, loose nearby.
+  - id: spite
+    name: Spite
+    kind: power
+    rank: seasoned
+    pp: 3
+    range: Self
+    duration: '5'
+    source: { book: HC, page: 80 }
+    provenance: HC
+    summary: Whoever Wounds the caster takes 1d6 damage per Wound caused.
+  - id: summon-ally-hc
+    name: Summon Ally
+    kind: power
+    rank: novice
+    pp: special
+    range: Sm
+    duration: '5'
+    source: { book: HC, page: 81 }
+    provenance: HC
+    summary: Updated summon ally; conjures an attendant, bodyguard, sentinel, or mirror self depending on Rank (1/3/5/7 PP).
+  - id: summon-demon
+    name: Summon Demon
+    kind: power
+    rank: veteran
+    pp: special
+    range: Sm
+    duration: up to 1 week
+    source: { book: HC, page: 82 }
+    provenance: HC
+    summary: Ritual in a binding circle, opposed by the demon's Spirit; it may be bound to a task. Costs 3 + its Spirit die (half for Extras).
+  - id: suppress-transformation
+    name: Suppress Transformation
+    kind: power
+    rank: veteran
+    pp: 3
+    range: Touch
+    duration: 1 night
+    source: { book: HC, page: 83 }
+    provenance: HC
+    summary: Halts lycanthropy or a similar transforming curse for 24 hours; as a ritual with a rare organ, cures it permanently.

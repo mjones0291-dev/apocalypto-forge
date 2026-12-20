@@ -1,0 +1,131 @@
+# Apocalypto 2026 v2.0, Section 6: the five Arcane Backgrounds, house Edges, powers and rulings.
+layer: apoc-2046-v2.0
+
+items:
+  - id: blood-magic
+    name: Blood Magic
+    kind: edge
+    category: power
+    requirements: [rank>=novice, ab:witch]
+    source: { book: APOC, section: '6' }
+    provenance: APOC
+    summary: As a free action, take Fatigue for 5 Power Points or a Wound for 10; −1 to Persuasion.
+  # Suffixed: DLWC's Harrowed Edge of the same name keeps devils-touch.
+  - id: devils-touch-apoc
+    name: Devil's Touch
+    kind: edge
+    category: power
+    requirements: [rank>=novice, ab:witch, skill:spellcasting>=d8]
+    source: { book: APOC, section: '6' }
+    provenance: APOC
+    summary: Dressed to allure, +1 Intimidation and ±1 Persuasion; 1 PP after a hit adds bonus damage, a die higher on a raise.
+  - id: shadow-roads
+    name: Shadow Roads
+    kind: edge
+    category: power
+    requirements:
+      - rank>=veteran
+      - ab:shaman | ab:witch
+      - arcane>=d8
+      - skill:occult>=d8
+      - power:teleport
+    source: { book: APOC, section: '6' }
+    provenance: APOC, adapted
+    summary: Adds Open Door (+5) to teleport, and only that, to open an existing door into the Ways.
+  - id: bind-entity
+    name: Bind Entity
+    kind: power
+    rank: veteran
+    pp: special
+    range: Sm
+    duration: 24 hours
+    source: { book: APOC, section: '6' }
+    provenance: APOC
+    summary: Arcane roll against the entity's Spirit binds it to obey for 24 hours; costs twice its Spirit die.
+
+ops:
+  # A character may take only one of five Arcane Backgrounds: Gifted, Blessed, Shaman, Voodooist, Witch.
+  - op: ban
+    id: magic
+    kind: arcane-background
+    reason: Section 6. Only the five Arcane Backgrounds of Section 6 are used.
+  - op: ban
+    id: miracles
+    kind: arcane-background
+    reason: Section 6. Only the five Arcane Backgrounds of Section 6 are used.
+  - op: ban
+    id: psionics
+    kind: arcane-background
+    reason: Section 6. Only the five Arcane Backgrounds of Section 6 are used.
+  - op: ban
+    id: weird-science
+    kind: arcane-background
+    reason: Section 6. Only the five Arcane Backgrounds of Section 6 are used.
+
+  - op: patch
+    id: witch
+    reason: Section 6. Teleport is on the Witch's list in Apocalypto (GM ruling, December 2026).
+    append: { powerList: [teleport] }
+  # Section 6: divination is the blessed's and the voodooist's way, whatever the other lists say.
+  - op: patch
+    id: witch
+    reason: Section 6. Divination only for the blessed and voodooists.
+    remove: { powerList: [divination] }
+  - op: patch
+    id: shaman
+    reason: Section 6. Divination only for the blessed and voodooists.
+    remove: { powerList: [divination] }
+  # DLWC p. 61 opens Open Portal to every background but chi masters; not in this campaign.
+  - op: ban
+    id: open-portal
+    reason: GM ruling (December 2026). Open Portal is not used; Shadow Roads is the way through the spirit world.
+  - op: patch
+    id: divination
+    reason: Section 6. Divination is the blessed's and the voodooist's way, whatever the other lists say.
+    set: { requirements: ['ab:blessed | ab:voodooist'] }
+  - op: patch
+    id: teleport
+    reason: Section 6. Shadow Roads adds Open Door, and no other modifier.
+    append:
+      modifiers:
+        - id: open-door
+          name: Open Door
+          cost: 5
+          requirements: [edge:shadow-roads]
+
+  # Blessed, shamans and voodooists may take Edges that require Arcane Background (Miracles)
+  # (DLWW pp. 55, 71; DLWC p. 17); Miracles itself is not used, so the Edge names them instead.
+  - op: patch
+    id: holy-unholy-warrior
+    reason: Section 6. The Deadlands Faith backgrounds stand in for Miracles.
+    set:
+      requirements: [rank>=seasoned, 'ab:blessed | ab:shaman | ab:voodooist', skill:faith>=d6]
+  - op: ban
+    id: soul-drain
+    reason: Section 5. Every SWADE Edge except Soul Drain.
+  - op: ban
+    id: gadgeteer
+    reason: Section 6. Needs Arcane Background (Weird Science), which is not used.
+  - op: ban
+    id: mentalist
+    reason: Section 6. Needs Arcane Background (Psionics), which is not used.
+  - op: ban
+    id: wizard
+    reason: Section 6. Needs Arcane Background (Magic), which is not used; Section 16 drops it.
+  - op: patch
+    id: healing
+    kind: power
+    reason: Section 6. Greater Healing and Crippling Injuries only for the blessed, and only from Veteran.
+    set:
+      modifiers:
+        - id: greater-healing
+          name: Greater Healing
+          cost: 10
+          requirements: [ab:blessed, rank>=veteran]
+        - id: crippling-injuries
+          name: Crippling Injuries
+          cost: 20
+          requirements: [ab:blessed, rank>=veteran]
+        - id: neutralize-poison-or-disease
+          name: Neutralize Poison or Disease
+          cost: 1

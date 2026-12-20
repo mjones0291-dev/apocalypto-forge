@@ -1,0 +1,549 @@
+layer: swade
+items:
+  - id: arcane-protection
+    name: Arcane Protection
+    kind: power
+    source: { book: SWADE, page: 154 }
+    provenance: SWADE
+    rank: novice
+    pp: 1
+    range: Sm
+    duration: '5'
+    summary: Hostile powers aimed at the recipient roll at −2 (−4 on a raise), and any damage they deal drops by the same amount.
+  - id: banish
+    name: Banish
+    kind: power
+    source: { book: SWADE, page: 154 }
+    provenance: SWADE
+    rank: veteran
+    pp: 3
+    range: Sm
+    duration: I
+    summary: Arcane skill vs the entity's Spirit; success Shakes it, each raise Wounds it, and Incapacitation sends it back to its own plane.
+  - id: barrier
+    name: Barrier
+    kind: power
+    source: { book: SWADE, page: 155 }
+    provenance: SWADE
+    rank: seasoned
+    pp: 2
+    range: Sm
+    duration: '5'
+    summary: Raises a straight wall 5″ long and 1″ high with Hardness 10 that vanishes when the power ends or the wall breaks.
+  - id: beast-friend
+    name: Beast Friend
+    kind: power
+    source: { book: SWADE, page: 155 }
+    provenance: SWADE
+    rank: novice
+    pp: special
+    range: Sm
+    duration: 10 min
+    summary: Natural animals follow simple orders; costs their total Size (1 minimum each), swarms 1–3. A raise overrides their fears.
+  - id: blast
+    name: Blast
+    kind: power
+    source: { book: SWADE, page: 156 }
+    provenance: SWADE
+    rank: seasoned
+    pp: 3
+    range: Sm x2
+    duration: I
+    summary: Everyone under a Medium Blast Template takes 2d6 damage, or 3d6 on a raise.
+  - id: blind
+    name: Blind
+    kind: power
+    source: { book: SWADE, page: 156 }
+    provenance: SWADE
+    rank: novice
+    pp: 2
+    range: Sm
+    duration: I
+    summary: Victim is at −2 (−4 on a raise) on sight-based actions; a Vigor roll each turn end removes 2 points, or all on a raise.
+  - id: bolt
+    name: Bolt
+    kind: power
+    source: { book: SWADE, page: 156 }
+    provenance: SWADE
+    rank: novice
+    pp: 1
+    range: Sm x2
+    duration: I
+    summary: Ranged arcane attack dealing 2d6 damage, 3d6 on a raise; ignores Range penalties but not cover or lighting.
+  - id: boost-lower-trait
+    name: Boost/Lower Trait
+    kind: power
+    source: { book: SWADE, page: 156 }
+    provenance: SWADE
+    rank: novice
+    pp: 2
+    range: Sm
+    duration: 5/I
+    summary: Raises an ally's Trait one die type (two on a raise) for 5 rounds, or lowers a foe's until shaken off with Spirit rolls.
+  - id: burrow
+    name: Burrow
+    kind: power
+    source: { book: SWADE, page: 157 }
+    provenance: SWADE
+    rank: novice
+    pp: 2
+    range: Sm
+    duration: '5'
+    summary: Recipient moves through earth at half Pace (full on a raise) and may emerge to surprise a foe with Stealth vs Notice.
+  - id: burst
+    name: Burst
+    kind: power
+    source: { book: SWADE, page: 157 }
+    provenance: SWADE
+    rank: novice
+    pp: 2
+    range: Cone
+    duration: I
+    summary: A Cone Template from the caster deals 2d6 damage to all inside, or 3d6 on a raise.
+  - id: confusion
+    name: Confusion
+    kind: power
+    source: { book: SWADE, page: 157 }
+    provenance: SWADE
+    rank: novice
+    pp: 1
+    range: Sm
+    duration: end of next turn
+    summary: Target failing a Smarts roll (−2 if caster raised) is Distracted and Vulnerable until the end of its next turn.
+  - id: damage-field
+    name: Damage Field
+    kind: power
+    source: { book: SWADE, page: 157 }
+    provenance: SWADE
+    rank: seasoned
+    pp: 4
+    range: Sm
+    duration: '5'
+    summary: At the end of the recipient's turn, everyone adjacent to it, allies included, takes 2d4 damage.
+  - id: darksight
+    name: Darksight
+    kind: power
+    source: { book: SWADE, page: 157 }
+    provenance: SWADE
+    rank: novice
+    pp: 1
+    range: Sm
+    duration: 1 hour
+    summary: Recipient ignores 4 points of Illumination penalties; with a raise, 6 points and can see in pitch darkness.
+  - id: deflection
+    name: Deflection
+    kind: power
+    source: { book: SWADE, page: 158 }
+    provenance: SWADE
+    rank: novice
+    pp: 3
+    range: Sm
+    duration: '5'
+    summary: Melee and ranged attacks against the recipient suffer −2, or −4 if the caster got a raise.
+  - id: detect-conceal-arcana
+    name: Detect/Conceal Arcana
+    kind: power
+    source: { book: SWADE, page: 158 }
+    provenance: SWADE
+    rank: novice
+    pp: 2
+    range: Sm
+    duration: 5/1 hour
+    summary: Detect reveals supernatural beings, items and effects in sight and offsets penalties vs magically hidden foes; conceal masks one target.
+  - id: disguise
+    name: Disguise
+    kind: power
+    source: { book: SWADE, page: 158 }
+    provenance: SWADE
+    rank: seasoned
+    pp: 2
+    range: Sm
+    duration: 10 min
+    summary: Recipient appears as another person of the same Size; doubters need Notice at −2 (−4 on a raise) to see through it.
+  - id: dispel
+    name: Dispel
+    kind: power
+    source: { book: SWADE, page: 158 }
+    provenance: SWADE
+    rank: seasoned
+    pp: 1
+    range: Sm
+    duration: I
+    summary: Opposed arcane skill rolls end an active power or counter one as it is cast (−2 vs another power type); a raise also Distracts.
+  - id: divination
+    name: Divination
+    kind: power
+    source: { book: SWADE, page: 159 }
+    provenance: SWADE
+    rank: heroic
+    pp: 5
+    range: Self
+    duration: 5 min
+    summary: After a minute's preparation at a fitting site, the caster questions a spirit or other entity; once per entity per 24 hours.
+  - id: drain-power-points
+    name: Drain Power Points
+    kind: power
+    source: { book: SWADE, page: 160 }
+    provenance: SWADE
+    rank: veteran
+    pp: 2
+    range: Sm
+    duration: I
+    summary: Arcane skill vs Spirit strips 1d6 Power Points from a foe or device; on a raise the caster gains them, even past her maximum.
+  - id: elemental-manipulation
+    name: Elemental Manipulation
+    kind: power
+    source: { book: SWADE, page: 160 }
+    provenance: SWADE
+    rank: novice
+    pp: 1
+    range: Sm
+    duration: '5'
+    summary: Small-scale control of air, earth, fire and water as actions, acting with Strength d6 (d8 on a raise).
+  - id: empathy
+    name: Empathy
+    kind: power
+    source: { book: SWADE, page: 160 }
+    provenance: SWADE
+    rank: novice
+    pp: 1
+    range: Sm
+    duration: '5'
+    summary: Arcane skill vs Spirit reads the target's mood and gives +1 (+2 on a raise) to Intimidation, Persuasion, Performance and Taunt on it.
+  - id: entangle
+    name: Entangle
+    kind: power
+    source: { book: SWADE, page: 161 }
+    provenance: SWADE
+    rank: novice
+    pp: 2
+    range: Sm
+    duration: I
+    summary: Target is Entangled, or Bound on a raise, by material of Hardness 5 that it must break free from.
+  - id: environmental-protection
+    name: Environmental Protection
+    kind: power
+    source: { book: SWADE, page: 161 }
+    provenance: SWADE
+    rank: novice
+    pp: 2
+    range: Sm
+    duration: 1 hour
+    summary: Recipient breathes and acts normally in a hostile environment, and damage from that kind of source drops by 4 (6 on a raise).
+  - id: farsight
+    name: Farsight
+    kind: power
+    source: { book: SWADE, page: 161 }
+    provenance: SWADE
+    rank: seasoned
+    pp: 2
+    range: Sm
+    duration: '5'
+    summary: Recipient sees fine detail up to a mile away; a raise also halves Range penalties on her attacks.
+  - id: fear
+    name: Fear
+    kind: power
+    source: { book: SWADE, page: 161 }
+    provenance: SWADE
+    rank: novice
+    pp: 2
+    range: Sm
+    duration: I
+    summary: Target makes a Fear check; Extras who fail Panic. A raise applies −2 to the roll and +2 to Wild Cards' Fear Table results.
+  - id: fly
+    name: Fly
+    kind: power
+    source: { book: SWADE, page: 162 }
+    provenance: SWADE
+    rank: veteran
+    pp: 3
+    range: Sm
+    duration: '5'
+    summary: Recipient flies at Pace 12, doubled on a raise, and cannot run.
+  - id: growth-shrink
+    name: Growth/Shrink
+    kind: power
+    source: { book: SWADE, page: 162 }
+    provenance: SWADE
+    rank: seasoned
+    pp: 2 per Size
+    range: Sm
+    duration: '5'
+    summary: Each 2 PP shifts Size by 1, moving Strength a die type and Toughness 1 the same way; shrink stops at Size −2.
+  - id: havoc
+    name: Havoc
+    kind: power
+    source: { book: SWADE, page: 162 }
+    provenance: SWADE
+    rank: novice
+    pp: 2
+    range: Sm
+    duration: I
+    summary: Everyone in a Medium Blast or Cone Template is Distracted and, failing Strength, flung 2d6″, taking 2d4 if they hit something hard.
+  - id: healing
+    name: Healing
+    kind: power
+    source: { book: SWADE, page: 162 }
+    provenance: SWADE
+    rank: novice
+    pp: 3
+    range: Touch
+    duration: I
+    summary: Removes a Wound taken within the past hour, or two on a raise; may be repeated. Brings a living downed Extra back into action.
+    modifiers:
+      - { id: greater-healing, name: Greater Healing, cost: 10 }
+      - { id: crippling-injuries, name: Crippling Injuries, cost: 20 }
+      - { id: neutralize-poison-or-disease, name: Neutralize Poison or Disease, cost: 1 }
+  - id: illusion
+    name: Illusion
+    kind: power
+    source: { book: SWADE, page: 163 }
+    provenance: SWADE
+    rank: novice
+    pp: 3
+    range: Sm
+    duration: '5'
+    summary: A silent, intangible image fitting a Medium Blast Template; anyone who doubts or touches it may disbelieve with Smarts (−2 on a raise).
+  - id: intangibility
+    name: Intangibility
+    kind: power
+    source: { book: SWADE, page: 163 }
+    provenance: SWADE
+    rank: heroic
+    pp: 5
+    range: Sm
+    duration: '5'
+    summary: Recipient turns incorporeal, passing through walls and mundane attacks but still hit by magic; unwilling targets resist with Spirit.
+  - id: invisibility
+    name: Invisibility
+    kind: power
+    source: { book: SWADE, page: 164 }
+    provenance: SWADE
+    rank: seasoned
+    pp: 5
+    range: Sm
+    duration: '5'
+    summary: Sight-based actions and Notice rolls against the recipient are at −4, or −6 if the caster got a raise.
+  - id: light-darkness
+    name: Light/Darkness
+    kind: power
+    source: { book: SWADE, page: 164 }
+    provenance: SWADE
+    rank: novice
+    pp: 2
+    range: Sm
+    duration: 10 min
+    summary: Brightly lights a Large Blast Template, or makes it Dark (Pitch Darkness on a raise); overlapping areas are Dim.
+  - id: mind-link
+    name: Mind Link
+    kind: power
+    source: { book: SWADE, page: 164 }
+    provenance: SWADE
+    rank: novice
+    pp: 1
+    range: Sm
+    duration: 30 min
+    summary: Two willing minds share telepathic speech out to a mile (5 on a raise); a Wound to one forces Smarts rolls vs Shaken on the rest.
+  - id: mind-reading
+    name: Mind Reading
+    kind: power
+    source: { book: SWADE, page: 164 }
+    provenance: SWADE
+    rank: novice
+    pp: 2
+    range: Sm
+    duration: I
+    summary: Arcane skill vs Smarts pulls one true answer from the target, who notices the intrusion unless the caster raised.
+  - id: mind-wipe
+    name: Mind Wipe
+    kind: power
+    source: { book: SWADE, page: 165 }
+    provenance: SWADE
+    rank: veteran
+    pp: 3
+    range: Sm
+    duration: I
+    summary: A minute-long contest vs Smarts erases about 30 minutes of memory, or several hours on a raise; a winning victim is immune 24 hours.
+  - id: object-reading
+    name: Object Reading
+    kind: power
+    source: { book: SWADE, page: 165 }
+    provenance: SWADE
+    rank: seasoned
+    pp: 2
+    range: Touch
+    duration: S
+    summary: Caster views events around an object over the last 5 years within 10 yards; a raise reaches 100 years and 20 yards.
+  - id: protection
+    name: Protection
+    kind: power
+    source: { book: SWADE, page: 165 }
+    provenance: SWADE
+    rank: novice
+    pp: 1
+    range: Sm
+    duration: '5'
+    summary: Recipient gains 2 Armor, 4 on a raise, stacking with worn armor and negated by AP.
+  - id: puppet
+    name: Puppet
+    kind: power
+    source: { book: SWADE, page: 165 }
+    provenance: SWADE
+    rank: veteran
+    pp: 3
+    range: Sm
+    duration: '5'
+    summary: Arcane skill vs Spirit makes the target follow orders that don't harm it or its own; a raise means full control, with Spirit to resist self-harm.
+  - id: relief
+    name: Relief
+    kind: power
+    source: { book: SWADE, page: 166 }
+    provenance: SWADE
+    rank: novice
+    pp: 1
+    range: Sm
+    duration: I
+    summary: Clears one level of Fatigue (two on a raise) and can also clear Shaken; a raise also clears Stunned.
+  - id: resurrection
+    name: Resurrection
+    kind: power
+    source: { book: SWADE, page: 166 }
+    provenance: SWADE
+    rank: heroic
+    pp: 30
+    range: Touch
+    duration: I
+    summary: Four hours of work, then a roll at −8, revives a corpse up to a year dead with three Wounds and Exhausted (only Exhausted on a raise).
+  - id: shape-change
+    name: Shape Change
+    kind: power
+    source: { book: SWADE, page: 166 }
+    provenance: SWADE
+    rank: novice
+    pp: special
+    range: Self
+    duration: '5'
+    summary: Caster becomes an animal whose Size limit and cost (3–15 PP) rise with Rank, taking its physical Traits; no speech or casting.
+  - id: sloth-speed
+    name: Sloth/Speed
+    kind: power
+    source: { book: SWADE, page: 167 }
+    provenance: SWADE
+    rank: seasoned
+    pp: 2
+    range: Sm
+    duration: I/5
+    summary: Sloth halves a target's movement until it shakes it off with Spirit; speed doubles an ally's Pace and running die.
+  - id: slumber
+    name: Slumber
+    kind: power
+    source: { book: SWADE, page: 167 }
+    provenance: SWADE
+    rank: seasoned
+    pp: 2
+    range: Sm
+    duration: 1 hour
+    summary: Target failing Spirit (−2 on a raise) sleeps for the Duration; loud noise or shaking allows another Spirit roll.
+  - id: smite
+    name: Smite
+    kind: power
+    source: { book: SWADE, page: 168 }
+    provenance: SWADE
+    rank: novice
+    pp: 2
+    range: Sm
+    duration: '5'
+    summary: One weapon, or one load of its ammunition, deals +2 damage, or +4 on a raise.
+  - id: sound-silence
+    name: Sound/Silence
+    kind: power
+    source: { book: SWADE, page: 168 }
+    provenance: SWADE
+    rank: novice
+    pp: 1
+    range: Sm x5/Sm
+    duration: I/5
+    summary: Sound projects any known noise or voice up to a shout; silence imposes −4 on hearing in a Large Blast Template, total on a raise.
+  - id: speak-language
+    name: Speak Language
+    kind: power
+    source: { book: SWADE, page: 168 }
+    provenance: SWADE
+    rank: novice
+    pp: 1
+    range: Sm
+    duration: 10 min
+    summary: Recipient speaks, reads and writes one other sapient language; a raise adds slang and dialect.
+  - id: stun
+    name: Stun
+    kind: power
+    source: { book: SWADE, page: 168 }
+    provenance: SWADE
+    rank: novice
+    pp: 2
+    range: Sm
+    duration: I
+    summary: Victim must pass Vigor, at −2 if the caster raised, or become Stunned.
+  - id: summon-ally
+    name: Summon Ally
+    kind: power
+    source: { book: SWADE, page: 169 }
+    provenance: SWADE
+    rank: novice
+    pp: 2+
+    range: Sm
+    duration: '5'
+    summary: Conjures an obedient construct servant whose type and cost depend on the caster's Rank (2 PP up to 8+); Resilient on a raise.
+  - id: telekinesis
+    name: Telekinesis
+    kind: power
+    source: { book: SWADE, page: 170 }
+    provenance: SWADE
+    rank: seasoned
+    pp: 5
+    range: Sm x2
+    duration: '5'
+    summary: Moves objects or beings with Strength d10 (d12 on a raise); unwilling targets resist with Spirit each turn and can be slammed for Str+d6.
+  - id: teleport
+    name: Teleport
+    kind: power
+    source: { book: SWADE, page: 170 }
+    provenance: SWADE
+    rank: seasoned
+    pp: 2
+    range: Sm
+    duration: I
+    summary: Recipient vanishes and reappears up to 12″ away, 24″ on a raise, without a free attack from adjacent foes; −2 to reach an unseen spot.
+    modifiers:
+      - { id: additional-recipients, name: Additional Recipients, cost: +1/target }
+      - { id: teleport-foe, name: Teleport Foe, cost: 2 }
+  - id: wall-walker
+    name: Wall Walker
+    kind: power
+    source: { book: SWADE, page: 170 }
+    provenance: SWADE
+    rank: novice
+    pp: 2
+    range: Sm
+    duration: '5'
+    summary: Recipient walks on walls and ceilings at half Pace, or full Pace and may run on a raise; +4 to climbing Athletics.
+  - id: warriors-gift
+    name: Warrior's Gift
+    kind: power
+    source: { book: SWADE, page: 170 }
+    provenance: SWADE
+    rank: seasoned
+    pp: 4
+    range: Sm
+    duration: '5'
+    summary: Recipient gains one Combat Edge the caster's Rank qualifies for; on a raise, its Improved version too.
+  - id: zombie
+    name: Zombie
+    kind: power
+    source: { book: SWADE, page: 170 }
+    provenance: SWADE
+    rank: veteran
+    pp: 3
+    range: Sm
+    duration: 1 hour
+    summary: Animates a corpse in Range as an obedient, voice-controlled undead with Smarts and Spirit d4; a raise improves one Trait a die type.

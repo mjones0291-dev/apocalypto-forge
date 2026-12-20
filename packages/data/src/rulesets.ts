@@ -3,7 +3,6 @@ import { Ruleset } from './schema.ts';
 /**
  * The default ruleset: Apocalypto 2026 Rules Reference v2.0 (draft, December 2026).
  * Settings are those of §4 "Setting rules in force" and §5 "Creation sequence".
- * The layers themselves are populated in milestone 2.
  */
 export const apocalypto2046v2 = Ruleset.parse({
 	id: 'apocalypto-2046-v2',
@@ -25,6 +24,11 @@ export const apocalypto2046v2 = Ruleset.parse({
 		startingWear: 2,
 		humanFreeEdge: true,
 		maxArcaneBackgrounds: 1,
-		commonKnowledgeIsSmarts: true
+		commonKnowledgeIsSmarts: true,
+		/** Section 4: core skills are SWADE's, with one of these in place of Common Knowledge. */
+		coreSkillChoice: 'craft|driving|riding'
 	}
 });
+
+/** Every ruleset the build compiles. */
+export const RULESETS: Ruleset[] = [apocalypto2046v2];

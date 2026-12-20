@@ -1,0 +1,12 @@
+layer: fc
+items:
+  - id: mystic-intervention
+    name: Mystic Intervention
+    kind: power
+    rank: legendary
+    pp: 20
+    range: Special
+    duration: S
+    source: { book: FC, page: 131 }
+    provenance: FC
+    summary: Ritual only, at a place of power; a patron causes one epic event the GM narrates. Caster is Exhausted for five days.

@@ -1,0 +1,87 @@
+# Apocalypto 2026 v2.0, Sections 5 and 6: the Horror, Fantasy and Science Fiction Companions.
+layer: apoc-2046-v2.0
+
+ops:
+  - op: restrict
+    kind: edge
+    layer: hc
+    reason: Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed.
+    allow: []
+  # Reprints of Deadlands material already in force.
+  - op: ban
+    id: aspect-of-the-rada-loa-hc
+    reason: Section 6. The voodooist uses the DLWC version.
+  - op: ban
+    id: fury-of-the-petro-loa-hc
+    reason: Section 6. The voodooist uses the DLWC version.
+  - op: ban
+    id: curse-hc
+    reason: Section 6. Curse is the Deadlands power.
+  - op: ban
+    id: heavy-sleeper-hc
+    reason: Section 5. Heavy Sleeper is the DLWW Hindrance.
+  # Horror Companion powers: by ritual to anyone, or by New Powers when the GM agrees it fits.
+  - op: patch
+    id: mystic-intervention
+    reason: Section 6. Cast only by ritual.
+    set: { access: gm }
+  - op: patch
+    id: consecrate-ground
+    reason: Section 6. By ritual, or with New Powers when the GM agrees it fits the tradition.
+    set: { access: gm }
+  - op: patch
+    id: corpse-sense
+    reason: Section 6. By ritual, or with New Powers when the GM agrees it fits the tradition.
+    set: { access: gm }
+  - op: patch
+    id: exorcism
+    reason: Section 6. By ritual, or with New Powers when the GM agrees it fits the tradition.
+    set: { access: gm }
+  - op: patch
+    id: grave-shroud
+    reason: Section 6. By ritual, or with New Powers when the GM agrees it fits the tradition.
+    set: { access: gm }
+  - op: patch
+    id: illusionary-horrors
+    reason: Section 6. By ritual, or with New Powers when the GM agrees it fits the tradition.
+    set: { access: gm }
+  - op: patch
+    id: locate
+    reason: Section 6. By ritual, or with New Powers when the GM agrees it fits the tradition.
+    set: { access: gm }
+  - op: patch
+    id: lock-unlock
+    reason: Section 6. By ritual, or with New Powers when the GM agrees it fits the tradition.
+    set: { access: gm }
+  - op: patch
+    id: nightmares-hc
+    reason: Section 6. By ritual, or with New Powers when the GM agrees it fits the tradition.
+    set: { access: gm }
+  - op: patch
+    id: sanctuary
+    reason: Section 6. By ritual, or with New Powers when the GM agrees it fits the tradition.
+    set: { access: gm }
+  - op: patch
+    id: scrying
+    reason: Section 6. By ritual, or with New Powers when the GM agrees it fits the tradition.
+    set: { access: gm }
+  - op: patch
+    id: seance
+    reason: Section 6. By ritual, or with New Powers when the GM agrees it fits the tradition.
+    set: { access: gm }
+  - op: patch
+    id: spite
+    reason: Section 6. By ritual, or with New Powers when the GM agrees it fits the tradition.
+    set: { access: gm }
+  - op: patch
+    id: summon-ally-hc
+    reason: Section 6. By ritual, or with New Powers when the GM agrees it fits the tradition.
+    set: { access: gm }
+  - op: patch
+    id: summon-demon
+    reason: Section 6. By ritual, or with New Powers when the GM agrees it fits the tradition.
+    set: { access: gm }
+  - op: patch
+    id: suppress-transformation
+    reason: Section 6. By ritual, or with New Powers when the GM agrees it fits the tradition.
+    set: { access: gm }

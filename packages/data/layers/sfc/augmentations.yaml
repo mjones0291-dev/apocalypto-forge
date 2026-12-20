@@ -1,0 +1,368 @@
+layer: sfc
+items:
+  # Body (pp. 114–115)
+  - id: amphibious
+    name: Amphibious
+    kind: augmentation
+    strain: 2
+    maxRanks: 1
+    source: { book: SFC, page: 114 }
+    provenance: SFC
+    summary: Gills and webbing; cannot drown in oxygenated water and swims at full Pace.
+  - id: attractive-sfc
+    name: Attractive
+    kind: augmentation
+    strain: 2
+    maxRanks: 2
+    source: { book: SFC, page: 114 }
+    provenance: SFC
+    summary: +1 Performance and Persuasion per installation; combined with Attractive Edges or Skill Bonus, never above +2.
+  - id: attribute-increase
+    name: Attribute Increase
+    kind: augmentation
+    strain: 2
+    maxRanks: 99
+    takes: attribute
+    source: { book: SFC, page: 114 }
+    provenance: SFC
+    summary: Raises the chosen attribute one die type; each step past the normal maximum costs 2 extra Strain.
+  - id: comms
+    name: Comms
+    kind: augmentation
+    strain: 0
+    maxRanks: 1
+    source: { book: SFC, page: 114 }
+    provenance: SFC
+    summary: Built-in communicator linking to other devices within 20 miles.
+  - id: cosmetic-upgrades
+    name: Cosmetic Upgrades
+    kind: augmentation
+    strain: 1
+    maxRanks: 99
+    source: { book: SFC, page: 114 }
+    provenance: SFC
+    summary: Purely decorative body mods with no game effect.
+  - id: data-jack
+    name: Data Jack
+    kind: augmentation
+    strain: 1
+    maxRanks: 1
+    source: { book: SFC, page: 114 }
+    provenance: SFC
+    summary: Plugs into most electronics as a limited free action; reroll failed Electronics or Hacking rolls.
+  - id: detachable-eye
+    name: Detachable Eye
+    kind: augmentation
+    strain: 1
+    maxRanks: 1
+    source: { book: SFC, page: 114 }
+    provenance: SFC
+    summary: Removable eye that sees, hears, and records up to 10 hours of footage up to a mile away.
+  - id: enhanced-hearing
+    name: Enhanced Hearing
+    kind: augmentation
+    strain: 1
+    maxRanks: 1
+    source: { book: SFC, page: 114 }
+    provenance: SFC
+    summary: Hears whispers at 200 yards; +2 to hearing Notice rolls made as an action.
+  - id: enhanced-vision
+    name: Enhanced Vision
+    kind: augmentation
+    strain: 1
+    maxRanks: 1
+    source: { book: SFC, page: 114 }
+    provenance: SFC
+    summary: Ignores up to 4 points of Illumination penalties; 50× zoom; +2 to sight Notice rolled as an action.
+  - id: extra-limbs
+    name: Extra Limbs
+    kind: augmentation
+    strain: 2
+    maxRanks: 2
+    source: { book: SFC, page: 114 }
+    provenance: SFC
+    summary: Another pair of arms for sustained tasks or extra two-handed weapons; +1 Gang Up in melee and +1 Athletics.
+  - id: face-changer
+    name: Face Changer
+    kind: augmentation
+    strain: 3
+    maxRanks: 1
+    source: { book: SFC, page: 114 }
+    provenance: SFC
+    summary: Reshapes face and voice in a minute; copying a specific person needs a picture or recording and a Smarts roll.
+  - id: hidden-compartment
+    name: Hidden Compartment
+    kind: augmentation
+    strain: 1
+    maxRanks: 99
+    source: { book: SFC, page: 114 }
+    provenance: SFC
+    summary: Concealed body cavity holding two pounds; finding it takes a close search and Notice at −4.
+  - id: mule
+    name: Mule
+    kind: augmentation
+    strain: 1
+    maxRanks: 1
+    source: { book: SFC, page: 115 }
+    provenance: SFC
+    effects:
+      - minstrstep +1
+    summary: Strength counts one die higher for Encumbrance and Minimum Strength; stacks with Brawny and Soldier.
+  - id: replacement-limb
+    name: Replacement Limb
+    kind: augmentation
+    strain: 1
+    maxRanks: 99
+    source: { book: SFC, page: 115 }
+    provenance: SFC
+    summary: Prosthetic arm or leg that offsets a lost-limb injury; may host one 1-Strain implant at no extra Strain.
+  - id: replacement-limb-cloned
+    name: Replacement Limb, Cloned
+    kind: augmentation
+    strain: 0
+    maxRanks: 99
+    source: { book: SFC, page: 115 }
+    provenance: SFC
+    summary: Vat-grown replacement for a lost limb, with no Strain.
+  - id: replacement-organs
+    name: Replacement Organs
+    kind: augmentation
+    strain: 1
+    maxRanks: 99
+    source: { book: SFC, page: 115 }
+    provenance: SFC
+    summary: Artificial organs that fix a Permanent Injury or a Hindrance such as One Eye or One Arm.
+  - id: scanner
+    name: Scanner
+    kind: augmentation
+    strain: 1
+    maxRanks: 1
+    source: { book: SFC, page: 115 }
+    provenance: SFC
+    summary: Identifies the makeup of matter or energy within 50 yards, unseen if need be.
+  - id: size
+    name: Size
+    kind: augmentation
+    strain: 1
+    maxRanks: 3
+    source: { book: SFC, page: 115 }
+    provenance: SFC
+    effects:
+      - size +1
+    summary: Full-body conversion; +1 Size (and so Toughness) per installation, to no more than Size +3.
+  - id: skill-bonus
+    name: Skill Bonus
+    kind: augmentation
+    strain: 1
+    maxRanks: 99
+    takes: skill
+    source: { book: SFC, page: 115 }
+    provenance: SFC
+    summary: +1 to the chosen skill; a second for the same skill makes it +2, the most any skill can get.
+  - id: skill-chip
+    name: Skill Chip
+    kind: augmentation
+    strain: 2
+    maxRanks: 1
+    takes: skill
+    source: { book: SFC, page: 115 }
+    provenance: SFC
+    summary: Gives d6 in the chip's skill; other chips can be bought and swapped in as an action.
+
+  # Defensive (pp. 115–116)
+  - id: adrenal-surge
+    name: Adrenal Surge
+    kind: augmentation
+    strain: 2
+    maxRanks: 1
+    source: { book: SFC, page: 115 }
+    provenance: SFC
+    summary: Recovery rolls from Shaken and Stunned at +2 (stacks with Combat Reflexes).
+  - id: armor
+    name: Armor
+    kind: augmentation
+    strain: 1
+    maxRanks: 3
+    source: { book: SFC, page: 115 }
+    provenance: SFC
+    effects:
+      - armor +2
+    summary: Subdermal plating, +2 natural Armor all over per installation; stacks with worn armor to at most +10.
+  - id: autodoc
+    name: Autodoc
+    kind: augmentation
+    strain: 2
+    maxRanks: 1
+    source: { book: SFC, page: 115 }
+    provenance: SFC
+    summary: A natural healing roll every day, and no penalties to resist Bleeding Out.
+  - id: combat-vision
+    name: Combat Vision
+    kind: augmentation
+    strain: 1
+    maxRanks: 2
+    source: { book: SFC, page: 115 }
+    provenance: SFC
+    summary: Each installation negates 1 point of enemies' Gang Up bonus.
+  - id: emp-shielding
+    name: EMP Shielding
+    kind: augmentation
+    strain: 0
+    maxRanks: 1
+    source: { book: SFC, page: 115 }
+    provenance: SFC
+    summary: Ignores 2 points of the −4 penalty when cyberware resets after an EMP.
+  - id: hardened-senses
+    name: Hardened Senses
+    kind: augmentation
+    strain: 1
+    maxRanks: 1
+    source: { book: SFC, page: 116 }
+    provenance: SFC
+    summary: Vigor rolls to shake off Stunned are at +4.
+  - id: hardy
+    name: Hardy
+    kind: augmentation
+    strain: 2
+    maxRanks: 1
+    source: { book: SFC, page: 116 }
+    provenance: SFC
+    summary: Being Shaken again while already Shaken in combat no longer inflicts a Wound.
+  - id: pain-editor
+    name: Pain Editor
+    kind: augmentation
+    strain: 2
+    maxRanks: 3
+    source: { book: SFC, page: 116 }
+    provenance: SFC
+    summary: Each installation offsets 1 point of Fatigue or Wound penalties.
+  - id: redundant-organs
+    name: Redundant Organs
+    kind: augmentation
+    strain: 1
+    maxRanks: 1
+    source: { book: SFC, page: 116 }
+    provenance: SFC
+    summary: Immune to the extra damage of head and vitals Called Shots.
+  - id: threat-analyzer
+    name: Threat Analyzer
+    kind: augmentation
+    strain: 2
+    maxRanks: 1
+    source: { book: SFC, page: 116 }
+    provenance: SFC
+    summary: Works as the Danger Sense Edge.
+  - id: toughness
+    name: Toughness
+    kind: augmentation
+    strain: 1
+    maxRanks: 3
+    source: { book: SFC, page: 116 }
+    provenance: SFC
+    effects:
+      - toughness +1
+    summary: Denser muscle and bone; +1 Toughness per installation.
+  - id: toxin-filters
+    name: Toxin Filters
+    kind: augmentation
+    strain: 1
+    maxRanks: 1
+    source: { book: SFC, page: 116 }
+    provenance: SFC
+    summary: +4 to resist airborne disease and poison, gases, and thin or hazardous air.
+
+  # Offensive (p. 116)
+  - id: additional-action
+    name: Additional Action
+    kind: augmentation
+    strain: 5
+    maxRanks: 1
+    source: { book: SFC, page: 116 }
+    provenance: SFC
+    summary: Multi-Action penalties are reduced by 2 each turn.
+  - id: claws-sfc
+    name: Claws
+    kind: augmentation
+    strain: 2
+    maxRanks: 2
+    source: { book: SFC, page: 116 }
+    provenance: SFC
+    summary: Retractable blades for Str+d4; a second installation makes them Str+d6, AP 2.
+  - id: combat-edge
+    name: Combat Edge
+    kind: augmentation
+    strain: 2
+    maxRanks: 99
+    takes: text
+    source: { book: SFC, page: 116 }
+    provenance: SFC
+    summary: An installed Combat Edge, at or below the hero's Rank; only its Edge prerequisites still apply, and it cannot double an Edge she has.
+  - id: hardpoint
+    name: Hardpoint
+    kind: augmentation
+    strain: 2
+    maxRanks: 1
+    source: { book: SFC, page: 116 }
+    provenance: SFC
+    summary: Body mount for a vehicle weapon of Mod 1 or less (Minimum Size applies); swapped with an hour and a Repair roll.
+  - id: integrated-gear
+    name: Integrated Gear
+    kind: augmentation
+    strain: 1
+    maxRanks: 99
+    source: { book: SFC, page: 116 }
+    provenance: SFC
+    summary: Up to 10 lb of gear built in; cannot be dropped or disarmed, useless while Bound.
+  - id: power-punch
+    name: Power Punch
+    kind: augmentation
+    strain: 2
+    maxRanks: 1
+    source: { book: SFC, page: 116 }
+    provenance: SFC
+    summary: +4 damage to unarmed, melee, or natural attacks; a Wounded foe of equal or smaller Size is knocked back 1d6" and prone.
+  - id: reach
+    name: Reach
+    kind: augmentation
+    strain: 1
+    maxRanks: 3
+    source: { book: SFC, page: 116 }
+    provenance: SFC
+    summary: Extending limbs; +1 Reach per installation.
+  - id: targeting-system
+    name: Targeting System
+    kind: augmentation
+    strain: 1
+    maxRanks: 1
+    source: { book: SFC, page: 116 }
+    provenance: SFC
+    summary: Cancels 2 points of Called Shot, Cover, Range, Scale or Speed penalties when shooting directly; guided weapons gain nothing.
+
+  # Locomotion (p. 117)
+  - id: leaper
+    name: Leaper
+    kind: augmentation
+    strain: 2
+    maxRanks: 1
+    source: { book: SFC, page: 117 }
+    provenance: SFC
+    summary: Jumps 8" across or 4" up; +2 damage on a Wild Attack made with a leap.
+  - id: leg-enhancement
+    name: Leg Enhancement
+    kind: augmentation
+    strain: 2
+    maxRanks: 99
+    source: { book: SFC, page: 117 }
+    provenance: SFC
+    effects:
+      - pace +2
+      - runningdie +1
+    summary: +2 Pace and running die one type higher per installation.
+  - id: wall-walker-sfc
+    name: Wall Walker
+    kind: augmentation
+    strain: 2
+    maxRanks: 1
+    source: { book: SFC, page: 117 }
+    provenance: SFC
+    summary: Clings to surfaces, moving at full Pace on horizontal ones and half Pace on vertical ones.

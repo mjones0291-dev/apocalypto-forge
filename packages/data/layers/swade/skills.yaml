@@ -1,0 +1,236 @@
+layer: swade
+items:
+  - id: academics
+    name: Academics
+    kind: skill
+    attribute: smarts
+    source: { book: SWADE, page: 29 }
+    provenance: SWADE
+    summary: Humanities and social-science learning such as history and literature.
+  - id: athletics
+    name: Athletics
+    kind: skill
+    attribute: agility
+    core: true
+    source: { book: SWADE, page: 29 }
+    provenance: SWADE
+    summary: Climbing, jumping, swimming, throwing and other physical feats; Brute links it to Strength.
+  - id: battle
+    name: Battle
+    kind: skill
+    attribute: smarts
+    source: { book: SWADE, page: 29 }
+    provenance: SWADE
+    summary: Military strategy and tactics; the commander's roll in Mass Battles.
+  - id: boating
+    name: Boating
+    kind: skill
+    attribute: agility
+    source: { book: SWADE, page: 29 }
+    provenance: SWADE
+    summary: Handling boats and ships and the seamanship that goes with them.
+  - id: common-knowledge
+    name: Common Knowledge
+    kind: skill
+    attribute: smarts
+    core: true
+    source: { book: SWADE, page: 30 }
+    provenance: SWADE
+    summary: Everyday knowledge of one's own world, its customs, places and people.
+  - id: driving
+    name: Driving
+    kind: skill
+    attribute: agility
+    source: { book: SWADE, page: 30 }
+    provenance: SWADE
+    summary: Controlling powered ground vehicles under stress.
+  - id: electronics
+    name: Electronics
+    kind: skill
+    attribute: smarts
+    source: { book: SWADE, page: 30 }
+    provenance: SWADE
+    summary: Operating complex or specialized electronic systems.
+  - id: faith
+    name: Faith
+    kind: skill
+    attribute: spirit
+    arcane: true
+    source: { book: SWADE, page: 30 }
+    provenance: SWADE
+    summary: Arcane skill of Arcane Background (Miracles).
+  - id: fighting
+    name: Fighting
+    kind: skill
+    attribute: agility
+    source: { book: SWADE, page: 30 }
+    provenance: SWADE
+    summary: All melee attacks, armed or unarmed; sets Parry.
+  - id: focus
+    name: Focus
+    kind: skill
+    attribute: spirit
+    arcane: true
+    source: { book: SWADE, page: 30 }
+    provenance: SWADE
+    summary: Arcane skill of Arcane Background (Gifted).
+  - id: gambling
+    name: Gambling
+    kind: skill
+    attribute: smarts
+    source: { book: SWADE, page: 30 }
+    provenance: SWADE
+    summary: Games of chance; opposed rolls settle a session's winnings.
+  - id: hacking
+    name: Hacking
+    kind: skill
+    attribute: smarts
+    source: { book: SWADE, page: 31 }
+    provenance: SWADE
+    summary: Writing code and breaking into computer systems.
+  - id: healing
+    name: Healing
+    kind: skill
+    attribute: smarts
+    source: { book: SWADE, page: 31 }
+    provenance: SWADE
+    summary: Treating Wounds and illness, and reading forensic evidence.
+  - id: intimidation
+    name: Intimidation
+    kind: skill
+    attribute: spirit
+    source: { book: SWADE, page: 31 }
+    provenance: SWADE
+    summary: Threats and menace, used as a Test or to bully cooperation.
+  - id: language
+    name: Language
+    kind: skill
+    attribute: smarts
+    source: { book: SWADE, page: 31 }
+    provenance: SWADE
+    summary: Fluency in one language; taken separately for each language.
+  - id: notice
+    name: Notice
+    kind: skill
+    attribute: smarts
+    core: true
+    source: { book: SWADE, page: 32 }
+    provenance: SWADE
+    summary: General alertness; spotting, hearing and sensing things.
+  - id: occult
+    name: Occult
+    kind: skill
+    attribute: smarts
+    source: { book: SWADE, page: 32 }
+    provenance: SWADE
+    summary: Lore of the supernatural, its creatures and practices.
+  - id: performance
+    name: Performance
+    kind: skill
+    attribute: spirit
+    source: { book: SWADE, page: 32 }
+    provenance: SWADE
+    summary: Acting, music, dance and other public performance.
+  - id: persuasion
+    name: Persuasion
+    kind: skill
+    attribute: spirit
+    core: true
+    source: { book: SWADE, page: 33 }
+    provenance: SWADE
+    summary: Convincing others and shifting their attitude.
+  - id: piloting
+    name: Piloting
+    kind: skill
+    attribute: agility
+    source: { book: SWADE, page: 33 }
+    provenance: SWADE
+    summary: Flying aircraft, spacecraft and other craft that move in three dimensions.
+  - id: psionics
+    name: Psionics
+    kind: skill
+    attribute: smarts
+    arcane: true
+    source: { book: SWADE, page: 33 }
+    provenance: SWADE
+    summary: Arcane skill of Arcane Background (Psionics).
+  - id: repair
+    name: Repair
+    kind: skill
+    attribute: smarts
+    source: { book: SWADE, page: 34 }
+    provenance: SWADE
+    summary: Fixing mechanical and electronic devices.
+  - id: research
+    name: Research
+    kind: skill
+    attribute: smarts
+    source: { book: SWADE, page: 34 }
+    provenance: SWADE
+    summary: Finding information in books, archives and records.
+  - id: riding
+    name: Riding
+    kind: skill
+    attribute: agility
+    source: { book: SWADE, page: 34 }
+    provenance: SWADE
+    summary: Mounting, controlling and fighting from a riding beast.
+  - id: science
+    name: Science
+    kind: skill
+    attribute: smarts
+    source: { book: SWADE, page: 34 }
+    provenance: SWADE
+    summary: Natural sciences and engineering knowledge.
+  - id: shooting
+    name: Shooting
+    kind: skill
+    attribute: agility
+    source: { book: SWADE, page: 35 }
+    provenance: SWADE
+    summary: Attacks with any ranged weapon, from bows to rocket launchers.
+  - id: spellcasting
+    name: Spellcasting
+    kind: skill
+    attribute: smarts
+    arcane: true
+    source: { book: SWADE, page: 35 }
+    provenance: SWADE
+    summary: Arcane skill of Arcane Background (Magic).
+  - id: stealth
+    name: Stealth
+    kind: skill
+    attribute: agility
+    core: true
+    source: { book: SWADE, page: 35 }
+    provenance: SWADE
+    summary: Moving unseen and unheard, and hiding.
+  - id: survival
+    name: Survival
+    kind: skill
+    attribute: smarts
+    source: { book: SWADE, page: 35 }
+    provenance: SWADE
+    summary: Finding food, water and shelter in the wild, and tracking.
+  - id: taunt
+    name: Taunt
+    kind: skill
+    attribute: smarts
+    source: { book: SWADE, page: 35 }
+    provenance: SWADE
+    summary: Insults and mockery, usually rolled as a Test.
+  - id: thievery
+    name: Thievery
+    kind: skill
+    attribute: agility
+    source: { book: SWADE, page: 35 }
+    provenance: SWADE
+    summary: Picking locks and pockets, sleight of hand and similar criminal knacks.
+  - id: weird-science
+    name: Weird Science
+    kind: skill
+    attribute: smarts
+    arcane: true
+    source: { book: SWADE, page: 36 }
+    provenance: SWADE
+    summary: Arcane skill of Arcane Background (Weird Science).

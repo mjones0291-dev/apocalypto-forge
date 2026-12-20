@@ -1,0 +1,204 @@
+# Apocalypto 2026 v2.0, Sections 4 and 5: skills, backgrounds, Edges and Hindrances.
+layer: apoc-2046-v2.0
+
+items:
+  # Section 4: Craft replaces Common Knowledge among the core-skill choices.
+  - id: craft
+    name: Craft
+    kind: skill
+    attribute: smarts
+    specialized: true
+    source: { book: APOC, section: '4' }
+    provenance: APOC
+    summary: Making ordinary goods, one trade per specialization (farming, smithing, distilling, gunsmith…); open-ended list.
+
+  # Section 5: house Edges and Hindrances.
+  - id: crack-shot
+    name: Crack Shot
+    kind: edge
+    category: combat
+    requirements: [rank>=veteran, edge:marksman]
+    source: { book: APOC, section: '5' }
+    provenance: APOC, adapted
+    summary: With Marksman, take the full Aim benefit (+2, or ignore up to 4 points of penalties); Marksman's limits still apply.
+  - id: dark-secret
+    name: Dark Secret
+    kind: hindrance
+    severity: major
+    source: { book: APOC, section: '5' }
+    provenance: APOC
+    summary: −4 Persuasion with anyone who knows the secret; if it gets out, it becomes Wanted or Enemy (Major).
+
+  # Section 5: backgrounds grant nothing on the sheet; they suggest skills, gear and Hindrances.
+  - id: radio-hill-rancher
+    name: Radio Hill rancher
+    kind: background
+    suggestedSkills: [riding, craft (ranching), survival, shooting (long gun, manual)]
+    kit: A horse.
+    source: { book: APOC, section: '5' }
+    provenance: APOC
+    summary: Cattle, horses, weather and every family on the Hill; seen as solid and local.
+  - id: born-after-the-fall
+    name: Born after the Fall
+    kind: background
+    suggestedSkills:
+      [survival, notice, stealth, riding, shooting (long gun, muzzle-loading or manual)]
+    kit: A black-powder or lever-action rifle.
+    source: { book: APOC, section: '5' }
+    provenance: APOC
+    summary: Under twenty-three; knows the land and the work and little of the old world.
+  - id: pre-fall-survivor
+    name: Pre-Fall survivor
+    kind: background
+    suggestedSkills: [repair, electronics, healing, science, driving, research]
+    kit: A pistol and the tools of a pre-Fall trade.
+    source: { book: APOC, section: '5' }
+    provenance: APOC
+    summary: Over forty and remembers a trade, a city and a career; treated as a repository.
+  - id: commonwealth-militia
+    name: Missouri Commonwealth militia or official
+    kind: background
+    suggestedSkills: [shooting (long gun, manual), persuasion, battle]
+    suggestedHindrances: [obligation]
+    kit: An issued rifle.
+    source: { book: APOC, section: '5' }
+    provenance: APOC
+    summary: Springfield's people, radio nets and procedures; others wonder what you report.
+  - id: fort-leonard-wood
+    name: Fort Leonard Wood soldier or deserter
+    kind: background
+    suggestedSkills:
+      [shooting (long gun, self-loading), fighting (pole arm), driving, repair (engines)]
+    suggestedHindrances: [vow, wanted]
+    kit: An M4 or M16A2.
+    source: { book: APOC, section: '5' }
+    provenance: APOC
+    summary: Drill, weapons, vehicles and the Fort's sect; soldiers respected, deserters watched.
+  - id: river-trader
+    name: River trader
+    kind: background
+    suggestedSkills: [boating, persuasion, gambling, shooting]
+    kit: A share in a boat.
+    source: { book: APOC, section: '5' }
+    provenance: APOC
+    summary: The Mississippi's towns, prices and gossip; seen as slick and worldly.
+  - id: plain-folk
+    name: Plain-folk
+    kind: background
+    suggestedSkills: [craft, riding, repair]
+    suggestedHindrances: [pacifist, vow]
+    kit: A horse and a share in a buggy.
+    source: { book: APOC, section: '5' }
+    provenance: APOC
+    summary: Amish or Mennonite; horse, plow, carpentry and faith; trusted, and wondered about.
+  - id: ozark-hill-family
+    name: Ozark hill family
+    kind: background
+    suggestedSkills: [survival, shooting (long gun, manual), stealth, craft (distilling)]
+    kit: A hunting rifle.
+    source: { book: APOC, section: '5' }
+    provenance: APOC
+    summary: Hunting, trapping, distilling and kin across the hills; clannish but reliable.
+  - id: springfield-townie
+    name: Springfield townie
+    kind: background
+    suggestedSkills: [persuasion, research, craft]
+    kit: A pistol.
+    source: { book: APOC, section: '5' }
+    provenance: APOC
+    summary: The Commonwealth's market, workshops, schools and politics; ranchers think you soft.
+  - id: nation-defector
+    name: Nation defector or Chicago Confederation
+    kind: background
+    suggestedSkills: [shooting (long gun, self-loading or manual), riding, intimidation, battle]
+    suggestedHindrances: [enemy, dark-secret, wanted]
+    kit: A carbine.
+    source: { book: APOC, section: '5' }
+    provenance: APOC
+    summary: The old Nation's ranks and drill; everyone suspicious, and the Iron Covenant wants you back.
+  - id: drifter
+    name: Drifter from the West or the dead cities
+    kind: background
+    suggestedSkills: [survival, notice, thievery, stealth]
+    suggestedHindrances: [outsider]
+    kit: Whatever you carried in.
+    source: { book: APOC, section: '5' }
+    provenance: APOC
+    summary: The ash country and the ruins, and how to scavenge them; a stranger at every gate.
+  - id: sixth-republic
+    name: Sixth Republic soldier or technician
+    kind: background
+    suggestedSkills: [shooting (long gun, self-loading), electronics, healing, repair, battle]
+    suggestedHindrances: [obligation]
+    kit: Republic gear on issue (Section 8).
+    source: { book: APOC, section: '5' }
+    provenance: APOC
+    summary: French, seconded to the Commonwealth; modern drill and medicine, envied gear.
+  - id: galveston-militia
+    name: Galveston militia
+    kind: background
+    suggestedSkills: [boating, shooting (long gun, self-loading), survival]
+    suggestedHindrances: [obligation]
+    kit: A Republic battle rifle on issue.
+    source: { book: APOC, section: '5' }
+    provenance: APOC
+    summary: The Gulf coast, its port and storms; a well-armed stranger, perhaps augmented.
+
+ops:
+  - op: ban
+    id: common-knowledge
+    reason: Section 4. Common Knowledge is not a skill; its rolls are Smarts rolls.
+  # Section 5: the Imperial Grand house Quick Draw, used in place of DLWW's (SWADE has none);
+  # DLWW's is excluded in deadlands.yaml.
+  - op: add
+    item:
+      id: quick-draw
+      name: Quick Draw
+      kind: edge
+      category: combat
+      requirements: [rank>=novice, agility>=d8]
+      source: { book: APOC, section: '5' }
+      provenance: APOC
+      summary: Draw a weapon as a free action; +2 to Agility rolls to ready one.
+
+  # Section 4: specialized skills and their lists.
+  - op: patch
+    id: craft
+    reason: Section 4.
+    set: { specialized: true }
+  - op: patch
+    id: electronics
+    reason: Section 4.
+    set: { specialized: true, specializations: [Radio, Computers and Sensors] }
+  - op: patch
+    id: fighting
+    reason: Section 4.
+    set:
+      specialized: true
+      specializations: [Unarmed, Short Blade, Long Blade, Axe and Club, Pole Arm]
+  - op: patch
+    id: piloting
+    reason: Section 4.
+    set: { specialized: true, specializations: [Rotary, Drones] }
+  - op: patch
+    id: repair
+    reason: Section 4.
+    set: { specialized: true, specializations: [Weapons, Engines, Electrical] }
+  - op: patch
+    id: science
+    reason: Section 4.
+    set: { specialized: true, specializations: [Biology, Chemistry, Engineering] }
+  - op: patch
+    id: shooting
+    reason: Section 4. The Shooting grid of form and loading system, plus two off-grid specializations.
+    set:
+      specialized: true
+      specializations:
+        - Pistol, Muzzle-loading
+        - Pistol, Manual
+        - Pistol, Self-loading
+        - Long Gun, Muzzle-loading
+        - Long Gun, Manual
+        - Long Gun, Self-loading
+        - Support Weapons
+        - Bow

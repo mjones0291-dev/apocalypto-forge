@@ -1,0 +1,52 @@
+layer: swade
+items:
+  - id: gifted
+    name: Gifted
+    kind: arcane-background
+    source: { book: SWADE, page: 148 }
+    provenance: SWADE
+    skill: focus
+    startingPowers: 1
+    startingPp: 15
+    powerList: any
+    summary: Innate, unusual abilities rolled with Focus (Spirit). Standard Backlash on a Critical Failure (Fatigue, all active powers end).
+  - id: magic
+    name: Magic
+    kind: arcane-background
+    source: { book: SWADE, page: 148 }
+    provenance: SWADE
+    skill: spellcasting
+    startingPowers: 3
+    startingPp: 10
+    powerList: any
+    summary: Spells rolled with Spellcasting (Smarts). Standard Backlash on a Critical Failure (Fatigue, all active powers end).
+  - id: miracles
+    name: Miracles
+    kind: arcane-background
+    source: { book: SWADE, page: 148 }
+    provenance: SWADE
+    skill: faith
+    startingPowers: 3
+    startingPp: 10
+    powerList: any
+    summary: Divine or spiritual powers rolled with Faith (Spirit). Standard Backlash on a Critical Failure (Fatigue, all active powers end).
+  - id: psionics
+    name: Psionics
+    kind: arcane-background
+    source: { book: SWADE, page: 148 }
+    provenance: SWADE
+    skill: psionics
+    startingPowers: 3
+    startingPp: 10
+    powerList: any
+    summary: Mental powers rolled with Psionics (Smarts). Standard Backlash on a Critical Failure (Fatigue, all active powers end).
+  - id: weird-science
+    name: Weird Science
+    kind: arcane-background
+    source: { book: SWADE, page: 148 }
+    provenance: SWADE
+    skill: weird-science
+    startingPowers: 2
+    startingPp: 15
+    powerList: any
+    summary: Powers work through the inventor's devices, which only he can use; improvising without them is −2 with GM approval. Standard Backlash.

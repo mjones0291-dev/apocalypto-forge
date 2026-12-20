@@ -1,0 +1,251 @@
+layer: dlwc
+items:
+  # Harrowed Edges (pp. 6-12)
+  - id: burrow-dlwc
+    name: Burrow
+    kind: edge
+    category: harrowed
+    source: { book: DLWC, page: 6 }
+    provenance: DL
+    requirements: [rank>=novice, edge:harrowed]
+    summary: Tunnels through loose earth at half Pace as the burrow power; a won Stealth vs. Notice on emerging gives The Drop (+2 attack and damage, +4 on a raise).
+  - id: charnel-breath
+    name: Charnel Breath
+    kind: edge
+    category: harrowed
+    source: { book: DLWC, page: 6 }
+    provenance: DL
+    requirements: [rank>=seasoned, edge:harrowed]
+    summary: Breathes a Medium Blast of rot beside himself; breathing targets roll Vigor −2 or take Fatigue (no death). Needs a meal an hour earlier.
+  - id: contortion
+    name: Contortion
+    kind: edge
+    category: harrowed
+    source: { book: DLWC, page: 6 }
+    provenance: DL
+    requirements: [rank>=heroic, edge:harrowed]
+    summary: Vigor roll as an action to ease Bound/Entangled a step or squeeze through a skull-wide gap; raise frees fully. Failure is Fatigue; onlookers check Fear.
+  - id: dead-mans-hand
+    name: Dead Man's Hand
+    kind: edge
+    category: harrowed
+    source: { book: DLWC, page: 7 }
+    provenance: DL
+    requirements: [rank>=veteran, edge:harrowed]
+    summary: Removes his own hand, eye or ear and keeps controlling or sensing through it up to a mile; costs a Wound and the matching Hindrance until reattached.
+  - id: dead-reckoning
+    name: Dead Reckoning
+    kind: edge
+    category: harrowed
+    source: { book: DLWC, page: 7 }
+    provenance: DL
+    requirements: [rank>=novice, edge:harrowed]
+    summary: As an action with no roll, senses the direction of every corpse within a mile, walking undead included.
+  - id: death-mask
+    name: Death Mask
+    kind: edge
+    category: harrowed
+    source: { book: DLWC, page: 7 }
+    provenance: DL
+    requirements: [rank>=novice, edge:harrowed, skill:persuasion>=d6]
+    summary: Action to look alive, ignoring the Harrowed −2 Persuasion and Unfriendly reactions; Spirit −2 to keep it when Shaken, Stunned or Wounded.
+  - id: devils-touch
+    name: Devil's Touch
+    kind: edge
+    category: harrowed
+    source: { book: DLWC, page: 7 }
+    provenance: DL
+    requirements: [rank>=seasoned, edge:harrowed]
+    summary: Touch and a Spirit roll make any failure with a gizmo or infernal device a Critical Failure for 3 rounds (5 on a raise).
+  - id: fast-as-death
+    name: Fast as Death
+    kind: edge
+    category: harrowed
+    source: { book: DLWC, page: 7 }
+    provenance: DL
+    requirements: [rank>=novice, edge:harrowed]
+    effects: [pace +3, runningdie +1]
+    summary: +3 Pace and running die one step higher; stacks with Fleet-Footed.
+  - id: hell-steed
+    name: Hell Steed
+    kind: edge
+    category: harrowed
+    source: { book: DLWC, page: 8 }
+    provenance: DL
+    repeatable: true
+    requirements: [rank>=veteran, edge:harrowed]
+    summary: Gains a loyal, Fearless Wild Card war horse with human-level Smarts. Only one at a time; retake the Edge to replace a slain steed.
+  - id: mimic
+    name: Mimic
+    kind: edge
+    category: harrowed
+    source: { book: DLWC, page: 9 }
+    provenance: DL
+    requirements: [rank>=legendary, edge:harrowed]
+    summary: Once, in the same encounter, casts a Spellcasting power he saw used, with the same PP and modifiers, rolling Spellcasting or Smarts.
+  - id: nightmares
+    name: Nightmares
+    kind: edge
+    category: harrowed
+    source: { book: DLWC, page: 9 }
+    provenance: DL
+    requirements: [rank>=veteran, edge:harrowed]
+    summary: With a piece or keepsake of the target, gives her the Night Terrors Hindrance for as long as he likes.
+  - id: possession
+    name: Possession
+    kind: edge
+    category: harrowed
+    source: { book: DLWC, page: 9 }
+    provenance: DL
+    requirements: [rank>=veteran, edge:harrowed]
+    summary: Controls a target as the puppet power using Spirit −2; Distracted while maintained; a Smarts roll when Shaken, Stunned or Wounded or it ends.
+  - id: rigor-mortis
+    name: Rigor Mortis
+    kind: edge
+    category: harrowed
+    source: { book: DLWC, page: 9 }
+    provenance: DL
+    requirements: [rank>=heroic, edge:harrowed]
+    summary: Free action; anyone entering a Medium Blast centered on him is Distracted. Maintained at will; a Smarts roll when Shaken, Stunned or Wounded or it ends.
+  - id: silent-as-a-corpse
+    name: Silent as a Corpse
+    kind: edge
+    category: harrowed
+    source: { book: DLWC, page: 10 }
+    provenance: DL
+    requirements: [rank>=seasoned, edge:harrowed, skill:stealth>=d8]
+    summary: +4 Stealth against hearing while his feet touch dirt.
+  - id: sleep-o-the-dead
+    name: Sleep o' the Dead
+    kind: edge
+    category: harrowed
+    source: { book: DLWC, page: 10 }
+    provenance: DL
+    requirements: [rank>=seasoned, edge:harrowed]
+    summary: Touch and an opposed Spirit roll put the target to sleep for a minute (1d6 hours on a raise), as slumber with no PP; not maintained.
+  - id: speak-with-the-dead
+    name: Speak with the Dead
+    kind: edge
+    category: harrowed
+    source: { book: DLWC, page: 10 }
+    provenance: DL
+    requirements: [rank>=seasoned, edge:harrowed]
+    summary: Touching a corpse dead no more months than his Smarts die lets him question its spirit; on a d6 roll of 1 a lying manitou answers.
+  - id: spider
+    name: Spider
+    kind: edge
+    category: harrowed
+    source: { book: DLWC, page: 11 }
+    provenance: DL
+    requirements: [rank>=seasoned, edge:harrowed]
+    summary: Walks on walls at full Pace and on ceilings at half Pace (no running there).
+  - id: spirit-sight
+    name: Spirit Sight
+    kind: edge
+    category: harrowed
+    source: { book: DLWC, page: 11 }
+    provenance: DL
+    requirements: [rank>=seasoned, edge:harrowed]
+    summary: Free action to view the spirit world (manitous, Fear Level, magic, possession) and follow abomination trails by Notice; Distracted afterward.
+  - id: spiritual-barbwire
+    name: Spiritual Barbwire
+    kind: edge
+    category: harrowed
+    source: { book: DLWC, page: 11 }
+    provenance: DL
+    requirements: [rank>=veteran, edge:harrowed]
+    summary: Spirit roll sets a Medium Blast on himself that ethereal beings can't cross without beating it with Spirit; −2 to other Trait rolls while held.
+  - id: trackin-teeth
+    name: Trackin' Teeth
+    kind: edge
+    category: harrowed
+    source: { book: DLWC, page: 11 }
+    provenance: DL
+    requirements: [rank>=seasoned, edge:harrowed]
+    summary: Senses the direction and rough distance of a durable piece of his body (a tooth, bone) planted on a thing or person within 10 miles.
+  - id: improved-trackin-teeth
+    name: Improved Trackin' Teeth
+    kind: edge
+    category: harrowed
+    source: { book: DLWC, page: 12 }
+    provenance: DL
+    improves: trackin-teeth
+    requirements: [rank>=heroic, edge:harrowed, edge:trackin-teeth]
+    summary: Trackin' Teeth reaches 100 miles.
+  - id: unholy-host
+    name: Unholy Host
+    kind: edge
+    category: harrowed
+    source: { book: DLWC, page: 12 }
+    provenance: DL
+    requirements: [rank>=legendary, edge:harrowed]
+    summary: Five walkin' dead allied Extras obey his orders, twisting them where they can; lost ones are replaced with fresh corpses.
+
+  # Mad Scientist Edge (p. 13)
+  - id: metal-mage
+    name: Metal Mage
+    kind: edge
+    category: power
+    source: { book: DLWC, page: 13 }
+    provenance: DL
+    needsReview: true
+    requirements: [rank>=novice, ab:weird-science, skill:occult>=d6, skill:weird-science>=d8]
+    summary: Deals with the Devil like a huckster to cast any mad scientist power (Occult for extra cards, Weird Science to activate); may learn breakdown, mend and trinkets.
+
+  # US Marshals (p. 16)
+  - id: us-marshal
+    name: US Marshal
+    kind: edge
+    category: professional
+    source: { book: DLWC, page: 16 }
+    provenance: DL
+    requirements:
+      - rank>=novice
+      - skill:fighting>=d4
+      - skill:riding>=d4
+      - skill:shooting>=d4
+      - skill:trade>=d4
+      - 'gm:the Trade skill must be Trade (Law)'
+    summary: +1 Persuasion and Intimidation in jurisdiction. Deputies take Obligation (Minor); full Marshals take Obligation (Major) and earn Favors.
+
+  # Voodooist Edges (p. 18)
+  - id: been-to-the-crossroads
+    name: Been to the Crossroads
+    kind: edge
+    category: power
+    source: { book: DLWC, page: 18 }
+    provenance: DL
+    requirements:
+      - rank>=novice
+      - spirit>=d8
+      - ab:voodooist
+      - skill:faith>=d8
+      - 'gm:only after creation, once the voodooist has been Incapacitated by something that could have killed him'
+    summary: Free reroll on Faith rolls.
+  - id: favored
+    name: Favored
+    kind: edge
+    category: power
+    source: { book: DLWC, page: 18 }
+    provenance: DL
+    takes: text
+    requirements: [rank>=seasoned, spirit>=d8, ab:voodooist, skill:faith>=d8]
+    summary: Bonded to one loa; while openly showing homage, aspect of the rada loa and fury of the petro loa cost 3 PP instead of 5.
+
+  # Witch Edges (p. 23)
+  - id: familiar
+    name: Familiar
+    kind: edge
+    category: power
+    source: { book: DLWC, page: 23 }
+    provenance: DL
+    requirements: [rank>=novice, ab:witch, skill:spellcasting>=d8]
+    summary: A loyal Size −3 Wild Card animal with 5 PP the witch can draw on; gains one advantage per witch Rank. Its death Stuns her.
+  - id: wichita-witch
+    name: Wichita Witch
+    kind: edge
+    category: power
+    source: { book: DLWC, page: 23 }
+    provenance: DL
+    requirements: [rank>=novice, ab:witch, skill:spellcasting>=d8]
+    summary: In full regalia +1 Intimidation, +1 Persuasion with admirers, −1 with lawmen; 1 PP free action adds a bonus damage die on a whip raise.

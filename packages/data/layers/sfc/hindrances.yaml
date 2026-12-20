@@ -1,0 +1,26 @@
+layer: sfc
+items:
+  - id: cyber-resistant
+    name: Cyber Resistant
+    kind: hindrance
+    severity: minor
+    source: { book: SFC, page: 113 }
+    provenance: SFC
+    needsReview: true
+    effects:
+      - strainlimit -2
+    summary: Strain Limit for cyberware drops by 2 (the book names only the limit, not the hard maximum).
+  - id: cyber-sensitive
+    name: Cyber Sensitive
+    kind: hindrance
+    severity: minor
+    source: { book: SFC, page: 113 }
+    provenance: SFC
+    summary: Surgeons installing cyberware in this character roll at −2.
+  - id: cyber-side-effect
+    name: Cyber Side Effect
+    kind: hindrance
+    severity: major
+    source: { book: SFC, page: 113 }
+    provenance: SFC
+    summary: Up to $10K of implants at the start, at the price of one permanent cyberware side effect (Internal Bleeding is rerolled).

@@ -1,0 +1,137 @@
+layer: hc
+items:
+  - id: amorous
+    name: Amorous
+    kind: hindrance
+    severity: minor
+    source: { book: HC, page: 6 }
+    provenance: HC
+    access: gm
+    summary: −2 to resist Tests made by anyone with Attractive or Very Attractive.
+  - id: bleeder
+    name: Bleeder
+    kind: hindrance
+    severity: major
+    source: { book: HC, page: 6 }
+    provenance: HC
+    access: gm
+    summary: Any non-Incapacitating Wound starts bleeding; Vigor each round or take Fatigue (can kill). Stopped by a raise or a Healing roll.
+  - id: bullet-magnet
+    name: Bullet Magnet
+    kind: hindrance
+    severity: minor
+    source: { book: HC, page: 6 }
+    provenance: HC
+    access: gm
+    summary: Struck by Innocent Bystander fire on 1–2 (1–3 for shotguns or full auto).
+  - id: bully
+    name: Bully
+    kind: hindrance
+    severity: minor-or-major
+    source: { book: HC, page: 6 }
+    provenance: HC
+    access: gm
+    summary: Minor belittles and threatens those she dislikes; Major readily turns those confrontations into fights.
+  - id: corruption
+    name: Corruption
+    kind: hindrance
+    severity: major
+    source: { book: HC, page: 6 }
+    provenance: HC
+    access: gm
+    requirements:
+      - ab:any
+    summary: Each arcane Critical Failure adds a Minor Hindrance or upgrades one to Major; each Advance may shed or downgrade one as a bonus.
+  - id: cursed-hc
+    name: Cursed
+    kind: hindrance
+    severity: major
+    source: { book: HC, page: 6 }
+    provenance: HC
+    access: gm
+    requirements:
+      - 'gm:only in a setting that allows Arcane Background (Miracles)'
+    summary: Helpful powers on her are at −2 to cast, and a Critical Failure Stuns the caster; hostile powers are unaffected.
+  - id: doomed
+    name: Doomed
+    kind: hindrance
+    severity: major
+    source: { book: HC, page: 6 }
+    provenance: HC
+    access: gm
+    summary: −2 to Soak rolls.
+  - id: dread-hc
+    name: Dread
+    kind: hindrance
+    severity: minor
+    source: { book: HC, page: 6 }
+    provenance: HC
+    access: gm
+    summary: Adds +2 to the Fear Table result when a Fear check fails.
+  - id: heavy-sleeper-hc
+    name: Heavy Sleeper
+    kind: hindrance
+    severity: minor
+    source: { book: HC, page: 7 }
+    provenance: HC
+    access: gm
+    summary: Notice at −4 to wake once asleep; −4 to Vigor rolls to stay awake.
+  - id: jumpy
+    name: Jumpy
+    kind: hindrance
+    severity: minor
+    source: { book: HC, page: 7 }
+    provenance: HC
+    access: gm
+    summary: Makes a Fear check whenever a sudden shock or surprise occurs (GM's call).
+  - id: material-components
+    name: Material Components
+    kind: hindrance
+    severity: major
+    source: { book: HC, page: 7 }
+    provenance: HC
+    access: gm
+    requirements:
+      - ab:any
+    summary: Powers need components; without them arcane rolls are at −4. A Critical Failure also uses them up until restocked.
+  - id: night-terrors-hc
+    name: Night Terrors
+    kind: hindrance
+    severity: major
+    source: { book: HC, page: 7 }
+    provenance: HC
+    access: gm
+    summary: −1 to all Spirit rolls; disturbs the sleep of anyone nearby.
+  - id: screamer
+    name: Screamer
+    kind: hindrance
+    severity: minor-or-major
+    source: { book: HC, page: 7 }
+    provenance: HC
+    access: gm
+    summary: Screams on any failed Fear check. Major also Distracts her and hearing allies in a Large Blast until she makes a Smarts roll.
+  - id: superstitious
+    name: Superstitious
+    kind: hindrance
+    severity: minor
+    source: { book: HC, page: 7 }
+    provenance: HC
+    access: gm
+    takes: text
+    summary: Relies on a chosen routine or object; while it is lost or disturbed, all Trait rolls are at −1.
+  - id: unnatural-appetite
+    name: Unnatural Appetite
+    kind: hindrance
+    severity: minor
+    source: { book: HC, page: 7 }
+    provenance: HC
+    access: gm
+    summary: Eats something revolting; −2 Persuasion with anyone who knows of the habit.
+  - id: victim
+    name: Victim
+    kind: hindrance
+    severity: major
+    source: { book: HC, page: 7 }
+    provenance: HC
+    access: gm
+    summary: The GM's usual pick for random targets and for surplus foes ganging up on the party.

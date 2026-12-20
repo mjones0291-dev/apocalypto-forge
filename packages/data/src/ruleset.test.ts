@@ -1,0 +1,257 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { compileRuleset, forAudience, type CompiledItem } from './compile.ts';
+import { COMPILED_DIR, loadLayers, serialize } from './load.ts';
+import { apocalypto2046v2, RULESETS } from './rulesets.ts';
+
+const layers = loadLayers();
+const { ruleset, errors, warnings } = compileRuleset(apocalypto2046v2, layers);
+const byKey = new Map(ruleset.items.map((i) => [`${i.kind}:${i.id}`, i]));
+const get = (kind: string, id: string) => byKey.get(`${kind}:${id}`) as CompiledItem | undefined;
+const isBanned = (id: string) => ruleset.banned.some((b) => b.id === id);
+
+describe('the Apocalypto 2026 v2.0 ruleset', () => {
+	it('compiles with no errors or warnings', () => {
+		expect(errors).toEqual([]);
+		expect(warnings).toEqual([]);
+	});
+
+	it('matches the committed compiled files (run `pnpm --filter @sw-char/data build`)', () => {
+		for (const rs of RULESETS) {
+			const fresh = compileRuleset(rs, layers).ruleset;
+			for (const audience of ['gm', 'player'] as const) {
+				const file = path.join(COMPILED_DIR, `${rs.id}.${audience}.json`);
+				expect(readFileSync(file, 'utf8'), file).toBe(serialize(forAudience(fresh, audience)));
+			}
+		}
+	});
+
+	it('gives players nothing GM-only', () => {
+		const player = forAudience(ruleset, 'player');
+		expect(player.items.every((i) => i.visibility === 'player')).toBe(true);
+		expect(player.banned.every((b) => b.visibility === 'player')).toBe(true);
+	});
+
+	// Everything Section 16's veterans and drafts are built from, and their natural open picks.
+	const VETERANS: Record<string, string[]> = {
+		skill: [
+			'athletics',
+			'battle',
+			'driving',
+			'faith',
+			'fighting',
+			'hacking',
+			'healing',
+			'intimidation',
+			'language',
+			'notice',
+			'occult',
+			'performance',
+			'persuasion',
+			'piloting',
+			'repair',
+			'riding',
+			'science',
+			'shooting',
+			'spellcasting',
+			'stealth',
+			'survival',
+			'thievery'
+		],
+		edge: [
+			'ace',
+			'alertness',
+			'ambidextrous',
+			'arcane-background',
+			'artificer',
+			'attractive',
+			'been-to-the-crossroads',
+			'brave',
+			'brawler',
+			'brawny',
+			'bruiser',
+			'champion',
+			'combat-reflexes',
+			'command',
+			'command-presence',
+			'crack-shot',
+			'dodge',
+			'double-tap',
+			'familiar',
+			'fleet-footed',
+			'hard-to-kill',
+			'healer',
+			'hold-the-line',
+			'holy-unholy-warrior',
+			'inspire',
+			'jack-of-all-trades',
+			'level-headed',
+			'luck',
+			'marksman',
+			'natural-leader',
+			'new-powers',
+			'power-points',
+			'professional',
+			'quick',
+			'rapid-recharge',
+			'rock-and-roll',
+			'shadow-roads',
+			'sidekick',
+			'soldier',
+			'thief'
+		],
+		hindrance: [
+			'bad-eyes',
+			'cant-swim',
+			'clueless',
+			'code-of-honor',
+			'driven',
+			'elderly',
+			'heroic',
+			'impulsive',
+			'loyal',
+			'mean',
+			'mild-mannered',
+			'obligation',
+			'secret',
+			'talisman',
+			'vengeful',
+			'vow',
+			'wanted'
+		],
+		'arcane-background': ['blessed', 'shaman', 'voodooist', 'witch', 'gifted'],
+		power: [
+			'boost-lower-trait',
+			'deflection',
+			'detect-conceal-arcana',
+			'empathy',
+			'fury-of-the-petro-loa',
+			'havoc',
+			'healing',
+			'holy-symbol',
+			'protection',
+			'puppet',
+			'relief',
+			'scrying',
+			'seance',
+			'shape-change',
+			'sloth-speed',
+			'smite',
+			'speak-language',
+			'teleport',
+			'warriors-gift',
+			'wilderness-walk',
+			'zombie'
+		],
+		augmentation: [
+			'adrenal-surge',
+			'attribute-increase',
+			'data-jack',
+			'enhanced-hearing',
+			'enhanced-vision',
+			'skill-bonus',
+			'targeting-system',
+			'toughness'
+		],
+		weapon: [
+			'aa-12-auto-shotgun',
+			'asr-2022',
+			'fn-fal',
+			'fn-five-seven',
+			'fn-p90',
+			'hk-mp5a5',
+			'm2022-battle-rifle',
+			'm2022-handgun',
+			'republic-aa-12',
+			'republic-auto-shotgun',
+			'republic-battle-rifle',
+			'republic-handgun',
+			'republic-subcompact'
+		],
+		armor: [
+			'ceramic-inserts',
+			'cloth-jacket',
+			'kevlar-helmet',
+			'kevlar-riding-jacket',
+			'kevlar-vest',
+			'large-shield',
+			'republic-concealable-armor',
+			'talos'
+		]
+	};
+
+	for (const [kind, ids] of Object.entries(VETERANS)) {
+		it(`has every ${kind} Section 16 uses`, () => {
+			expect(ids.filter((id) => !get(kind, id))).toEqual([]);
+		});
+	}
+
+	it('carries the Section 6 magic rulings', () => {
+		const witch = get('arcane-background', 'witch')!;
+		expect(witch.kind === 'arcane-background' && witch.powerList).toContain('teleport');
+		const healing = get('power', 'healing')!;
+		expect(
+			healing.kind === 'power' && healing.modifiers.find((m) => m.id === 'greater-healing')
+		).toMatchObject({ requirements: ['ab:blessed', 'rank>=veteran'] });
+		expect(get('edge', 'holy-unholy-warrior')!.requirements).toContain(
+			'ab:blessed | ab:shaman | ab:voodooist'
+		);
+		for (const ab of ['magic', 'miracles', 'psionics', 'weird-science'])
+			expect(isBanned(ab)).toBe(true);
+	});
+
+	it('carries the Section 4 and 5 rulings', () => {
+		expect(get('skill', 'common-knowledge')).toBeUndefined();
+		expect(get('skill', 'shooting')).toMatchObject({ specialized: true });
+		expect(get('edge', 'quick-draw')).toMatchObject({ layer: 'apoc-2046-v2.0' });
+		for (const id of [
+			'soul-drain',
+			'agent',
+			'duelist',
+			'quick-draw-dlww',
+			'whateley-blood',
+			'wichita-witch'
+		])
+			expect(isBanned(id), id).toBe(true);
+		expect(get('edge', 'cyborg')).toMatchObject({ access: 'gm' });
+	});
+
+	it('limits divination to the blessed and voodooists, and lists no Open Portal (Section 6)', () => {
+		const list = (id: string) => {
+			const ab = get('arcane-background', id)!;
+			return ab.kind === 'arcane-background' && Array.isArray(ab.powerList) ? ab.powerList : [];
+		};
+		expect(list('blessed')).toContain('divination');
+		expect(list('voodooist')).toContain('divination');
+		expect(list('shaman')).not.toContain('divination');
+		expect(list('witch')).not.toContain('divination');
+		for (const ab of ['blessed', 'shaman', 'voodooist', 'witch'])
+			expect(list(ab), ab).not.toContain('open-portal');
+		expect(isBanned('open-portal')).toBe(true);
+	});
+
+	// Section 6's Arcane Background table: skill, starting powers, starting Power Points.
+	it.each([
+		['gifted', 'focus', 1, 15],
+		['blessed', 'faith', 3, 15],
+		['shaman', 'faith', 2, 15],
+		['voodooist', 'faith', 2, 15],
+		['witch', 'spellcasting', 3, 10]
+	])('gives %s the Section 6 numbers', (id, skill, startingPowers, startingPp) => {
+		expect(get('arcane-background', id)).toMatchObject({ skill, startingPowers, startingPp });
+	});
+
+	// Strain values Section 16's veterans add up.
+	it.each([
+		['toughness', 1],
+		['adrenal-surge', 2],
+		['enhanced-vision', 1],
+		['enhanced-hearing', 1],
+		['attribute-increase', 2],
+		['skill-bonus', 1],
+		['data-jack', 1]
+	])('costs %s %i Strain', (id, strain) => {
+		expect(get('augmentation', id)).toMatchObject({ strain });
+	});
+});

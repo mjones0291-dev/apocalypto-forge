@@ -1,0 +1,575 @@
+layer: swade
+items:
+  # Leadership Edges
+  - id: command
+    name: Command
+    kind: edge
+    category: leadership
+    source: { book: SWADE, page: 45 }
+    provenance: SWADE
+    requirements: [rank>=novice, smarts>=d6]
+    summary: Allied Extras in Command Range get +1 on Spirit rolls to recover from Shaken.
+  - id: command-presence
+    name: Command Presence
+    kind: edge
+    category: leadership
+    improves: command
+    source: { book: SWADE, page: 45 }
+    provenance: SWADE
+    requirements: [rank>=seasoned, edge:command]
+    summary: Command Range grows from 5" to 10" (20 yards).
+  - id: fervor
+    name: Fervor
+    kind: edge
+    category: leadership
+    source: { book: SWADE, page: 45 }
+    provenance: SWADE
+    requirements: [rank>=veteran, spirit>=d8, edge:command]
+    summary: Allied Extras in Command Range get +1 on Fighting damage.
+  - id: hold-the-line
+    name: Hold the Line!
+    kind: edge
+    category: leadership
+    source: { book: SWADE, page: 45 }
+    provenance: SWADE
+    requirements: [rank>=seasoned, smarts>=d8, edge:command]
+    summary: Allied Extras in Command Range get +1 Toughness.
+  - id: inspire
+    name: Inspire
+    kind: edge
+    category: leadership
+    source: { book: SWADE, page: 45 }
+    provenance: SWADE
+    requirements: [rank>=seasoned, edge:command]
+    summary: Once per turn, as an action, a Battle roll Supports one kind of Trait roll for every allied Extra in Command Range.
+  - id: natural-leader
+    name: Natural Leader
+    kind: edge
+    category: leadership
+    source: { book: SWADE, page: 45 }
+    provenance: SWADE
+    requirements: [rank>=seasoned, spirit>=d8, edge:command]
+    summary: The leader's Edges that normally help only Extras also help allied Wild Cards.
+  - id: tactician
+    name: Tactician
+    kind: edge
+    category: leadership
+    source: { book: SWADE, page: 45 }
+    provenance: SWADE
+    requirements: [rank>=seasoned, smarts>=d8, edge:command, skill:battle>=d6]
+    summary: Gets one extra Action Card each round to hand to an allied Extra in Command Range or discard.
+  - id: master-tactician
+    name: Master Tactician
+    kind: edge
+    category: leadership
+    improves: tactician
+    source: { book: SWADE, page: 45 }
+    provenance: SWADE
+    requirements: [rank>=veteran, edge:tactician]
+    summary: Tactician now yields two extra Action Cards per round to give out.
+
+  # Power Edges
+  - id: artificer
+    name: Artificer
+    kind: edge
+    category: power
+    source: { book: SWADE, page: 45 }
+    provenance: SWADE
+    requirements: [rank>=seasoned, ab:any]
+    summary: Can build Arcane Devices that hold powers and hand them to allies.
+  - id: channeling
+    name: Channeling
+    kind: edge
+    category: power
+    source: { book: SWADE, page: 46 }
+    provenance: SWADE
+    requirements: [rank>=seasoned, ab:any]
+    summary: A raise on the arcane roll cuts the power's cost by 1 PP, possibly to 0.
+  - id: concentration
+    name: Concentration
+    kind: edge
+    category: power
+    source: { book: SWADE, page: 46 }
+    provenance: SWADE
+    requirements: [rank>=seasoned, ab:any]
+    summary: Base Duration of non-Instant powers is doubled, including when maintained.
+  - id: extra-effort
+    name: Extra Effort
+    kind: edge
+    category: power
+    source: { book: SWADE, page: 46 }
+    provenance: SWADE
+    requirements: [rank>=seasoned, ab:gifted, skill:focus>=d6]
+    summary: After rolling Focus, pay 1 PP for +1 or 3 PP for +2 to the total; never on a Critical Failure.
+  - id: gadgeteer
+    name: Gadgeteer
+    kind: edge
+    category: power
+    source: { book: SWADE, page: 46 }
+    provenance: SWADE
+    requirements: [rank>=seasoned, ab:weird-science, skill:weird-science>=d6]
+    summary: Spend a turn and up to 3 PP to rig a temporary device with any Weird Science power of her Rank costing 3 or less.
+  - id: holy-unholy-warrior
+    name: Holy/Unholy Warrior
+    kind: edge
+    category: power
+    source: { book: SWADE, page: 46 }
+    provenance: SWADE
+    requirements: [rank>=seasoned, ab:miracles, skill:faith>=d6]
+    summary: Each PP spent adds +1 to a final Soak total, up to +4.
+  - id: mentalist
+    name: Mentalist
+    kind: edge
+    category: power
+    source: { book: SWADE, page: 46 }
+    provenance: SWADE
+    requirements: [rank>=seasoned, ab:psionics, skill:psionics>=d6]
+    summary: +2 on opposed Psionics rolls, attacking or defending.
+  - id: new-powers
+    name: New Powers
+    kind: edge
+    category: power
+    repeatable: true
+    source: { book: SWADE, page: 47 }
+    provenance: SWADE
+    requirements: [rank>=novice, ab:any]
+    effects: [powers +2]
+    summary: Learn two more powers of your Rank or lower from your background's list, or add a Trapping to a known power instead.
+  - id: power-points
+    name: Power Points
+    kind: edge
+    category: power
+    repeatable: true
+    source: { book: SWADE, page: 47 }
+    provenance: SWADE
+    requirements:
+      [
+        rank>=novice,
+        ab:any,
+        'gm:once per Rank; any number of times at Legendary, each then worth only 2 PP'
+      ]
+    effects: [pp +5]
+    needsReview: true
+    summary: +5 Power Points. One pick per Rank; at Legendary it may be taken freely but each gives just +2.
+  - id: power-surge
+    name: Power Surge
+    kind: edge
+    category: power
+    source: { book: SWADE, page: 47 }
+    provenance: SWADE
+    requirements: [wildcard, rank>=novice, ab:any, arcane>=d8]
+    summary: Regain 10 PP (up to the normal maximum) whenever the Action Card is a Joker.
+  - id: rapid-recharge
+    name: Rapid Recharge
+    kind: edge
+    category: power
+    source: { book: SWADE, page: 47 }
+    provenance: SWADE
+    requirements: [rank>=seasoned, spirit>=d6, ab:any]
+    summary: Resting restores 10 PP an hour rather than 5.
+  - id: improved-rapid-recharge
+    name: Improved Rapid Recharge
+    kind: edge
+    category: power
+    improves: rapid-recharge
+    source: { book: SWADE, page: 47 }
+    provenance: SWADE
+    requirements: [rank>=veteran, edge:rapid-recharge]
+    summary: Resting restores 20 PP an hour.
+  - id: soul-drain
+    name: Soul Drain
+    kind: edge
+    category: power
+    source: { book: SWADE, page: 47 }
+    provenance: SWADE
+    requirements: [rank>=seasoned, ab:any, arcane>=d10]
+    summary: Take a Fatigue level to regain up to 5 PP, twice at most; this Fatigue heals only naturally.
+  - id: wizard
+    name: Wizard
+    kind: edge
+    category: power
+    source: { book: SWADE, page: 47 }
+    provenance: SWADE
+    requirements: [rank>=seasoned, ab:magic, skill:spellcasting>=d6]
+    summary: Pay 1 extra PP when casting to swap the power's Trapping.
+
+  # Professional Edges
+  - id: ace
+    name: Ace
+    kind: edge
+    category: professional
+    source: { book: SWADE, page: 47 }
+    provenance: SWADE
+    requirements: [rank>=novice, agility>=d8]
+    summary: Ignores 2 points of penalties on Boating, Driving and Piloting; can spend Bennies to Soak for a vehicle using that skill.
+  - id: acrobat
+    name: Acrobat
+    kind: edge
+    category: professional
+    source: { book: SWADE, page: 48 }
+    provenance: SWADE
+    requirements: [rank>=novice, agility>=d8, skill:athletics>=d8]
+    summary: Free reroll on Athletics for balance, tumbling or grappling (not climbing, swimming, throwing or interrupts).
+  - id: combat-acrobat
+    name: Combat Acrobat
+    kind: edge
+    category: professional
+    improves: acrobat
+    source: { book: SWADE, page: 48 }
+    provenance: SWADE
+    requirements: [rank>=seasoned, edge:acrobat]
+    summary: Attacks she is aware of are at −1 while she can move freely and has no Encumbrance or Min Str penalty.
+  - id: assassin
+    name: Assassin
+    kind: edge
+    category: professional
+    source: { book: SWADE, page: 48 }
+    provenance: SWADE
+    requirements: [rank>=novice, agility>=d8, skill:fighting>=d6, skill:stealth>=d8]
+    summary: +2 damage against a Vulnerable target or one he has The Drop on.
+  - id: investigator
+    name: Investigator
+    kind: edge
+    category: professional
+    source: { book: SWADE, page: 48 }
+    provenance: SWADE
+    requirements: [rank>=novice, smarts>=d8, skill:research>=d8]
+    summary: +2 to Research, and to Notice when searching through papers, clutter or debris.
+  - id: jack-of-all-trades
+    name: Jack-of-All-Trades
+    kind: edge
+    category: professional
+    source: { book: SWADE, page: 48 }
+    provenance: SWADE
+    requirements: [rank>=novice, smarts>=d10]
+    summary: After studying a subject, a Smarts roll grants its skill at d4 (d6 on a raise) until he tries another subject.
+  - id: mcgyver
+    name: McGyver
+    kind: edge
+    category: professional
+    source: { book: SWADE, page: 49 }
+    provenance: SWADE
+    requirements: [rank>=novice, smarts>=d6, skill:notice>=d8, skill:repair>=d6]
+    summary: A full turn and a Repair roll improvise a short-lived weapon, explosive or tool from scraps; a raise makes it better.
+  - id: mr-fix-it
+    name: Mr. Fix It
+    kind: edge
+    category: professional
+    source: { book: SWADE, page: 49 }
+    provenance: SWADE
+    requirements: [rank>=novice, skill:repair>=d8]
+    summary: +2 to Repair; a raise halves the time needed.
+  - id: scholar
+    name: Scholar
+    kind: edge
+    category: professional
+    repeatable: true
+    takes: skill
+    source: { book: SWADE, page: 49 }
+    provenance: SWADE
+    requirements: [rank>=novice, skill:research>=d8]
+    summary: +2 to one chosen knowledge skill (Academics, Battle, Occult, Science or similar); once per skill.
+  - id: soldier
+    name: Soldier
+    kind: edge
+    category: professional
+    source: { book: SWADE, page: 49 }
+    provenance: SWADE
+    requirements: [rank>=novice, strength>=d6, vigor>=d6]
+    effects: [minstrstep +1]
+    summary: Strength counts one die higher for Encumbrance and Min Str (stacks with Brawny); free reroll on Vigor against environmental hazards.
+  - id: thief
+    name: Thief
+    kind: edge
+    category: professional
+    source: { book: SWADE, page: 49 }
+    provenance: SWADE
+    requirements: [rank>=novice, agility>=d8, skill:stealth>=d6, skill:thievery>=d6]
+    summary: +1 to Thievery, plus +1 to climbing Athletics and to Stealth in urban settings.
+  - id: woodsman
+    name: Woodsman
+    kind: edge
+    category: professional
+    source: { book: SWADE, page: 50 }
+    provenance: SWADE
+    requirements: [rank>=novice, spirit>=d6, skill:survival>=d8]
+    summary: +2 to Survival, and to Stealth in the wilderness.
+
+  # Social Edges
+  - id: bolster
+    name: Bolster
+    kind: edge
+    category: social
+    source: { book: SWADE, page: 50 }
+    provenance: SWADE
+    requirements: [rank>=novice, spirit>=d8]
+    summary: A successful Test against a foe also clears Distracted or Vulnerable from one ally.
+  - id: common-bond
+    name: Common Bond
+    kind: edge
+    category: social
+    source: { book: SWADE, page: 50 }
+    provenance: SWADE
+    requirements: [wildcard, rank>=novice, spirit>=d8]
+    summary: Can hand her Bennies to any character she can communicate with.
+  - id: connections
+    name: Connections
+    kind: edge
+    category: social
+    repeatable: true
+    takes: text
+    source: { book: SWADE, page: 50 }
+    provenance: SWADE
+    requirements: [rank>=novice]
+    summary: Once per session, if reachable, a chosen faction or contact grants a favor; take again for another group.
+  - id: humiliate
+    name: Humiliate
+    kind: edge
+    category: social
+    source: { book: SWADE, page: 50 }
+    provenance: SWADE
+    requirements: [rank>=novice, skill:taunt>=d8]
+    summary: Free reroll on Taunt Tests.
+  - id: menacing
+    name: Menacing
+    kind: edge
+    category: social
+    source: { book: SWADE, page: 50 }
+    provenance: SWADE
+    requirements:
+      [
+        rank>=novice,
+        'hindrance:bloodthirsty | hindrance:mean | hindrance:ruthless | hindrance:ugly'
+      ]
+    summary: Adds +2 on Intimidation rolls.
+  - id: provoke
+    name: Provoke
+    kind: edge
+    category: social
+    source: { book: SWADE, page: 50 }
+    provenance: SWADE
+    requirements: [rank>=novice, skill:taunt>=d6]
+    summary: A raise on a Taunt Test, once per turn, gives the foe −2 to affect anyone else until a Joker, a new Provoke or the encounter's end.
+  - id: rabble-rouser
+    name: Rabble-Rouser
+    kind: edge
+    category: social
+    source: { book: SWADE, page: 50 }
+    provenance: SWADE
+    requirements: [rank>=seasoned, spirit>=d8]
+    summary: Once per turn, one Intimidation or Taunt Test targets every foe in a Medium Blast Template who can see and hear him.
+  - id: reliable
+    name: Reliable
+    kind: edge
+    category: social
+    source: { book: SWADE, page: 51 }
+    provenance: SWADE
+    requirements: [rank>=novice, spirit>=d8]
+    summary: Support rolls get a free reroll.
+  - id: retort
+    name: Retort
+    kind: edge
+    category: social
+    source: { book: SWADE, page: 51 }
+    provenance: SWADE
+    requirements: [rank>=novice, skill:taunt>=d6]
+    summary: Resisting an Intimidation or Taunt Test with a raise leaves the attacker Distracted.
+  - id: streetwise
+    name: Streetwise
+    kind: edge
+    category: social
+    source: { book: SWADE, page: 51 }
+    provenance: SWADE
+    requirements: [rank>=novice, smarts>=d6]
+    summary: +2 to Network with criminals via Intimidation or Persuasion, and to Common Knowledge about the underworld.
+  - id: strong-willed
+    name: Strong Willed
+    kind: edge
+    category: social
+    source: { book: SWADE, page: 51 }
+    provenance: SWADE
+    requirements: [rank>=novice, spirit>=d8]
+    summary: +2 when resisting Smarts or Spirit Tests.
+  - id: iron-will
+    name: Iron Will
+    kind: edge
+    category: social
+    improves: strong-willed
+    source: { book: SWADE, page: 51 }
+    provenance: SWADE
+    requirements: [rank>=seasoned, edge:brave, edge:strong-willed]
+    summary: The Strong Willed +2 also applies to resisting and shaking off powers; does not stack with Brave.
+  - id: work-the-room
+    name: Work the Room
+    kind: edge
+    category: social
+    source: { book: SWADE, page: 51 }
+    provenance: SWADE
+    requirements: [rank>=novice, spirit>=d8]
+    summary: Once per turn when Supporting with Persuasion or Performance, roll another die to Support a second ally's next action.
+  - id: work-the-crowd
+    name: Work the Crowd
+    kind: edge
+    category: social
+    improves: work-the-room
+    source: { book: SWADE, page: 51 }
+    provenance: SWADE
+    requirements: [rank>=seasoned, edge:work-the-room]
+    summary: Work the Room's extra Support die may be used on up to two Support actions per turn.
+
+  # Weird Edges
+  - id: beast-bond
+    name: Beast Bond
+    kind: edge
+    category: weird
+    source: { book: SWADE, page: 51 }
+    provenance: SWADE
+    requirements: [rank>=novice]
+    summary: Can spend her own Bennies on animals she controls (mounts, pets, familiars).
+  - id: beast-master
+    name: Beast Master
+    kind: edge
+    category: weird
+    repeatable: true
+    source: { book: SWADE, page: 51 }
+    provenance: SWADE
+    requirements: [rank>=novice, spirit>=d8]
+    summary: Animals won't attack unprovoked and he has a loyal Size 0 or smaller pet; repeats add a pet or improve one.
+  - id: champion
+    name: Champion
+    kind: edge
+    category: weird
+    source: { book: SWADE, page: 52 }
+    provenance: SWADE
+    requirements: [rank>=novice, spirit>=d8, skill:fighting>=d6]
+    summary: +2 damage by any means against supernatural creatures of the opposing moral side, as the GM rules.
+  - id: chi
+    name: Chi
+    kind: edge
+    category: weird
+    source: { book: SWADE, page: 52 }
+    provenance: SWADE
+    requirements: [rank>=veteran, edge:martial-warrior]
+    summary: One Chi Point per fight to reroll her failed attack, force a foe to reroll one at her, or add +d6 to unarmed damage.
+  - id: danger-sense
+    name: Danger Sense
+    kind: edge
+    category: weird
+    source: { book: SWADE, page: 52 }
+    provenance: SWADE
+    requirements: [rank>=novice]
+    summary: +2 Notice against Surprise (a raise starts him on Hold); a Notice roll at −2 for other hidden dangers.
+  - id: healer
+    name: Healer
+    kind: edge
+    category: weird
+    source: { book: SWADE, page: 52 }
+    provenance: SWADE
+    requirements: [rank>=novice, spirit>=d8]
+    summary: Healing rolls of any kind, magical included, get +2.
+  - id: liquid-courage
+    name: Liquid Courage
+    kind: edge
+    category: weird
+    source: { book: SWADE, page: 52 }
+    provenance: SWADE
+    requirements: [rank>=novice, vigor>=d8]
+    summary: A strong drink gives +1 Vigor die and ignores one Wound level for an hour, at −1 to Agility, Smarts and their skills; Fatigue follows.
+  - id: scavenger
+    name: Scavenger
+    kind: edge
+    category: weird
+    source: { book: SWADE, page: 52 }
+    provenance: SWADE
+    requirements: [rank>=novice, edge:luck]
+    summary: Once per encounter, turns up a needed bit of gear or ammunition, subject to the GM.
+
+  # Legendary Edges
+  - id: followers
+    name: Followers
+    kind: edge
+    category: legendary
+    repeatable: true
+    source: { book: SWADE, page: 53 }
+    provenance: SWADE
+    requirements: [wildcard, rank>=legendary]
+    summary: Gains five loyal soldier followers each time it is taken; losses are eventually replaced.
+  - id: professional
+    name: Professional
+    kind: edge
+    category: legendary
+    repeatable: true
+    takes: trait
+    source: { book: SWADE, page: 53 }
+    provenance: SWADE
+    requirements: [rank>=legendary, 'gm:the chosen Trait is at its maximum die type']
+    summary: Raises a chosen Trait and its maximum by one step (d12+1 to d12+2); once per Trait.
+  - id: expert
+    name: Expert
+    kind: edge
+    category: legendary
+    improves: professional
+    repeatable: true
+    takes: trait
+    source: { book: SWADE, page: 53 }
+    provenance: SWADE
+    requirements: [rank>=legendary, edge:professional, 'gm:Professional in the same Trait']
+    summary: Raises a Professional Trait and its maximum one further step.
+  - id: master
+    name: Master
+    kind: edge
+    category: legendary
+    improves: expert
+    repeatable: true
+    takes: trait
+    source: { book: SWADE, page: 53 }
+    provenance: SWADE
+    requirements: [wildcard, rank>=legendary, edge:expert, 'gm:Expert in the same Trait']
+    summary: The Wild Die becomes a d10 for the chosen Expert Trait.
+  - id: sidekick
+    name: Sidekick
+    kind: edge
+    category: legendary
+    source: { book: SWADE, page: 53 }
+    provenance: SWADE
+    requirements: [wildcard, rank>=legendary]
+    summary: Gains a Novice Wild Card sidekick who Advances; may spend Bennies on him; retake the Edge to replace him if he dies.
+  - id: tough-as-nails
+    name: Tough as Nails
+    kind: edge
+    category: legendary
+    source: { book: SWADE, page: 53 }
+    provenance: SWADE
+    requirements: [rank>=legendary, vigor>=d8]
+    summary: Incapacitated only after a fourth Wound; Wound penalties still cap at −3.
+  - id: tougher-than-nails
+    name: Tougher than Nails
+    kind: edge
+    category: legendary
+    improves: tough-as-nails
+    source: { book: SWADE, page: 53 }
+    provenance: SWADE
+    requirements: [rank>=legendary, edge:tough-as-nails, vigor>=d12]
+    summary: Incapacitated only after a fifth Wound; Wound penalties still cap at −3.
+  - id: weapon-master
+    name: Weapon Master
+    kind: edge
+    category: legendary
+    source: { book: SWADE, page: 53 }
+    provenance: SWADE
+    requirements: [rank>=legendary, skill:fighting>=d12]
+    effects: [parry +1]
+    needsReview: true
+    summary: While armed (natural weapons count), +1 Parry and the Fighting bonus damage die becomes a d8.
+  - id: master-of-arms
+    name: Master of Arms
+    kind: edge
+    category: legendary
+    improves: weapon-master
+    source: { book: SWADE, page: 53 }
+    provenance: SWADE
+    requirements: [rank>=legendary, edge:weapon-master]
+    effects: [parry +1]
+    needsReview: true
+    summary: While armed, a further +1 Parry and the Fighting bonus damage die becomes a d10.
+ops: []

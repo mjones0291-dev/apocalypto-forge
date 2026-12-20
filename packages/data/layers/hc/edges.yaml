@@ -1,0 +1,1004 @@
+layer: hc
+items:
+  # Background Edges (p. 8)
+  - id: gallows-humor-hc
+    name: Gallows Humor
+    kind: edge
+    category: background
+    source: { book: HC, page: 8 }
+    provenance: HC
+    requirements:
+      - rank>=novice
+      - skill:taunt>=d6
+    summary: May roll Taunt instead of Spirit for Fear checks; a raise gives allies making the same check +1 Support.
+  - id: relentless
+    name: Relentless
+    kind: edge
+    category: background
+    source: { book: HC, page: 8 }
+    provenance: HC
+    requirements:
+      - rank>=novice
+      - spirit>=d8
+    summary: Can act once at −2 even while Shaken.
+  - id: veteran-of-the-dark-world
+    name: Veteran of the Dark World
+    kind: edge
+    category: background
+    source: { book: HC, page: 8 }
+    provenance: HC
+    creationOnly: true
+    requirements:
+      - rank>=novice
+      - smarts>=d8
+    summary: Starts one Rank higher (four extra Advances) but rolls d20 on the Veteran of the Dark World table for a lasting misfortune.
+
+  # Leadership Edges (p. 9)
+  - id: courage
+    name: Courage
+    kind: edge
+    category: leadership
+    source: { book: HC, page: 9 }
+    provenance: HC
+    requirements:
+      - rank>=seasoned
+      - edge:command
+      - skill:persuasion>=d8
+    summary: Allies within Command Range may reroll a failed Fear check once for free.
+
+  # Power Edges (p. 9)
+  - id: favored-power
+    name: Favored Power
+    kind: edge
+    category: power
+    takes: power
+    source: { book: HC, page: 9 }
+    provenance: HC
+    requirements:
+      - rank>=seasoned
+      - ab:any
+      - 'gm:Arcane Background (Blighted, Occultist, or Warlock/Witch)'
+      - arcane>=d8
+    summary: Pick one power; ignore up to 2 points of penalties (Multi-Action, Wounds, Fatigue…) when activating it.
+  - id: silent-caster
+    name: Silent Caster
+    kind: edge
+    category: power
+    source: { book: HC, page: 9 }
+    provenance: HC
+    requirements:
+      - rank>=novice
+      - ab:any
+      - skill:occult>=d8
+    summary: Casts without speaking, so gags, silence, vacuum, or water do not stop her.
+
+  # Professional Edges (p. 9)
+  - id: monster-hunter
+    name: Monster Hunter
+    kind: edge
+    category: professional
+    repeatable: true
+    takes: text
+    source: { book: HC, page: 9 }
+    provenance: HC
+    requirements:
+      - rank>=seasoned
+      - spirit>=d6
+    summary: Immune to Fear checks caused by one chosen type of creature (not the fear power). Repeatable for other types.
+  - id: scream-queen-king
+    name: Scream Queen/King
+    kind: edge
+    category: professional
+    source: { book: HC, page: 9 }
+    provenance: HC
+    requirements:
+      - rank>=veteran
+    summary: One reroll of a Fear Table result; the new result stands.
+
+  # Social Edges (p. 9)
+  - id: final-girl-guy
+    name: Final Girl/Guy
+    kind: edge
+    category: social
+    source: { book: HC, page: 9 }
+    provenance: HC
+    requirements:
+      - rank>=novice
+      - 'gm:a generally virtuous person for the setting'
+    summary: Once per combat, spend a Benny for five Inspiration Tokens to hand out; each gives an immediate Trait or damage reroll.
+
+  # Weird Edges (p. 9)
+  - id: visions
+    name: Visions
+    kind: edge
+    category: weird
+    source: { book: HC, page: 9 }
+    provenance: HC
+    requirements:
+      - rank>=novice
+    summary: Receives one vision per session, resolved with the Signs and Portents rules.
+
+  # Monstrous Edges (p. 11): any monstrous hero
+  - id: aggravated-damage
+    name: Aggravated Damage
+    kind: edge
+    category: weird
+    source: { book: HC, page: 11 }
+    provenance: HC
+    requirements:
+      - rank>=seasoned
+      - 'gm:monstrous hero'
+    summary: Natural attacks and inherent powers bypass supernatural invulnerabilities; Regeneration heals those Wounds at −4.
+  - id: fear-2
+    name: Fear (−2)
+    kind: edge
+    category: weird
+    source: { book: HC, page: 11 }
+    provenance: HC
+    requirements:
+      - rank>=novice
+      - spirit>=d8
+      - 'gm:monstrous hero'
+    summary: Mortals who see the creature make their Fear checks at −2.
+  - id: old
+    name: Old
+    kind: edge
+    category: weird
+    source: { book: HC, page: 11 }
+    provenance: HC
+    requirements:
+      - rank>=novice
+      - 'gm:monstrous hero'
+    summary: +2 to Smarts and Common Knowledge rolls from centuries of experience.
+  - id: savagery
+    name: Savagery
+    kind: edge
+    category: weird
+    source: { book: HC, page: 11 }
+    provenance: HC
+    requirements:
+      - rank>=seasoned
+      - strength>=d10
+      - 'gm:monstrous hero'
+    summary: Wild Attack damage bonus becomes +4 (from +2).
+
+  # Angel Edges (pp. 12–13)
+  - id: holy-light
+    name: Holy Light
+    kind: edge
+    category: weird
+    source: { book: HC, page: 12 }
+    provenance: HC
+    requirements:
+      - rank>=novice
+      - 'gm:Angel monstrous hero'
+    summary: Movable light in a Large Blast within 12"; as a limited action, a Faith Cone or Stream attack for 2d4 that can be Evaded.
+  - id: searing-blast
+    name: Searing Blast
+    kind: edge
+    category: weird
+    improves: holy-light
+    source: { book: HC, page: 12 }
+    provenance: HC
+    requirements:
+      - rank>=veteran
+      - edge:holy-light
+    summary: Holy Light damage rises to 2d6.
+  - id: immortality
+    name: Immortality
+    kind: edge
+    category: weird
+    source: { book: HC, page: 12 }
+    provenance: HC
+    requirements:
+      - rank>=heroic
+      - 'gm:Angel monstrous hero'
+    summary: If slain, returns in a new body after d4 days; only special means (a Hell-forged weapon) end her for good.
+  - id: divine-blade
+    name: Divine Blade
+    kind: edge
+    category: weird
+    source: { book: HC, page: 12 }
+    provenance: HC
+    requirements:
+      - rank>=veteran
+      - 'gm:Angel monstrous hero'
+    summary: A magic weapon that ignores Immortality and adds +d6 to its damage.
+  - id: mystic-powers-angel
+    name: Mystic Powers (Angel)
+    kind: edge
+    category: weird
+    takes: text
+    source: { book: HC, page: 13 }
+    provenance: HC
+    needsReview: true
+    requirements:
+      - rank>=seasoned
+      - 'gm:Angel monstrous hero'
+    summary: Choose the Death or Herald power package; 10 dedicated PP, powers activate automatically as a limited free action (sidebar p. 11).
+  - id: sense-supernatural
+    name: Sense Supernatural
+    kind: edge
+    category: weird
+    source: { book: HC, page: 13 }
+    provenance: HC
+    requirements:
+      - rank>=novice
+      - 'gm:Angel or Demon monstrous hero'
+    summary: Senses the presence and rough number of supernatural beings and magic within 10", without pinpointing them.
+  - id: speed
+    name: Speed
+    kind: edge
+    category: weird
+    repeatable: true
+    source: { book: HC, page: 13 }
+    provenance: HC
+    requirements:
+      - rank>=seasoned
+      - 'gm:Angel monstrous hero'
+    summary: Flight Pace becomes 24; a second time, 48.
+  - id: tongues
+    name: Tongues
+    kind: edge
+    category: weird
+    source: { book: HC, page: 13 }
+    provenance: HC
+    requirements:
+      - rank>=seasoned
+      - 'gm:Angel monstrous hero'
+    summary: Reads, writes, and speaks every human language (not alien tongues or codes).
+  - id: toughness-hc
+    name: Toughness
+    kind: edge
+    category: weird
+    source: { book: HC, page: 13 }
+    provenance: HC
+    requirements:
+      - rank>=seasoned
+      - 'gm:Angel monstrous hero'
+    effects:
+      - toughness +2
+    summary: +2 Toughness from a divine aura.
+  - id: divine-toughness
+    name: Divine Toughness
+    kind: edge
+    category: weird
+    improves: toughness-hc
+    source: { book: HC, page: 13 }
+    provenance: HC
+    requirements:
+      - rank>=seasoned
+      - edge:toughness-hc
+    effects:
+      - toughness +2
+    summary: Another +2 Toughness (+4 in all with Toughness).
+  - id: wing-strike
+    name: Wing Strike
+    kind: edge
+    category: weird
+    source: { book: HC, page: 13 }
+    provenance: HC
+    requirements:
+      - rank>=seasoned
+      - 'gm:Angel monstrous hero'
+    summary: Wings strike at Str+d8, Reach 2, usable with Sweep; +4 on the first hit after a 5" straight flight; +2 Toughness while wrapped.
+
+  # Demon Edges (pp. 14–15)
+  - id: armored-hide
+    name: Armored Hide
+    kind: edge
+    category: weird
+    source: { book: HC, page: 14 }
+    provenance: HC
+    requirements:
+      - rank>=seasoned
+      - 'gm:Demon monstrous hero'
+    effects:
+      - armor +4
+    summary: Scaly skin gives +4 Armor over the whole body.
+  - id: bite
+    name: Bite
+    kind: edge
+    category: weird
+    repeatable: true
+    source: { book: HC, page: 14 }
+    provenance: HC
+    requirements:
+      - rank>=novice
+      - 'gm:Demon monstrous hero'
+    summary: Fangs for Str+d6, usable on grappled foes; taken again, AP 2 as well.
+  - id: claws-demon
+    name: Claws
+    kind: edge
+    category: weird
+    repeatable: true
+    source: { book: HC, page: 14 }
+    provenance: HC
+    requirements:
+      - rank>=novice
+      - 'gm:Demon monstrous hero'
+    summary: Retractable claws for Str+d4 and +2 to climbing Athletics; taken again, Str+d6 AP 2.
+  - id: demonic-immortality
+    name: Demonic Immortality
+    kind: edge
+    category: weird
+    source: { book: HC, page: 14 }
+    provenance: HC
+    requirements:
+      - rank>=veteran
+      - 'gm:Demon monstrous hero'
+    summary: If slain, returns in a new body after d4 days; only a Heaven- or Hell-forged weapon or GM-set means end her for good.
+  - id: hellfire-hc
+    name: Hellfire
+    kind: edge
+    category: weird
+    source: { book: HC, page: 14 }
+    provenance: HC
+    requirements:
+      - rank>=seasoned
+      - 'gm:Demon monstrous hero'
+    summary: Movable 1d6 fire in a Small Blast within 12"; as a limited action, an Athletics Cone attack for 2d4 that can be Evaded.
+  - id: scorch
+    name: Scorch
+    kind: edge
+    category: weird
+    improves: hellfire-hc
+    source: { book: HC, page: 15 }
+    provenance: HC
+    requirements:
+      - rank>=veteran
+      - edge:hellfire-hc
+    summary: Hellfire damage rises to 2d6 and may use a Cone or Stream.
+  - id: true-demon
+    name: True Demon
+    kind: edge
+    category: weird
+    source: { book: HC, page: 15 }
+    provenance: HC
+    requirements:
+      - rank>=veteran
+      - 'gm:Demon monstrous hero'
+    summary: Nonmagical attacks, cold iron excepted, deal half damage (round up).
+  - id: wings
+    name: Wings
+    kind: edge
+    category: weird
+    repeatable: true
+    source: { book: HC, page: 15 }
+    provenance: HC
+    requirements:
+      - rank>=novice
+      - 'gm:Demon monstrous hero'
+    summary: Retractable wings give Flight Pace 12; taken again 24, a third time 48.
+  - id: incorporeal
+    name: Incorporeal
+    kind: edge
+    category: weird
+    source: { book: HC, page: 15 }
+    provenance: HC
+    requirements:
+      - rank>=novice
+      - 'gm:Demon monstrous hero'
+    summary: No body; passes through barriers and ignores mundane harm; a Spirit roll makes it solid (and vulnerable) for a round.
+  - id: mystic-powers-demon
+    name: Mystic Powers (Demon)
+    kind: edge
+    category: weird
+    takes: text
+    source: { book: HC, page: 15 }
+    provenance: HC
+    needsReview: true
+    requirements:
+      - rank>=seasoned
+      - 'gm:Demon monstrous hero'
+    summary: Choose the Possessor, Summoner, Tempter, or Trickster package; 10 dedicated PP, automatic activation (sidebar p. 11).
+
+  # Mummy Edges (p. 16)
+  - id: mystic-powers-mummy
+    name: Mystic Powers (Mummy)
+    kind: edge
+    category: weird
+    takes: text
+    source: { book: HC, page: 16 }
+    provenance: HC
+    needsReview: true
+    requirements:
+      - rank>=seasoned
+      - 'gm:Mummy monstrous hero'
+    summary: Choose the Architect or Royal package; 10 dedicated PP, automatic activation (sidebar p. 11).
+  - id: regeneration-slow
+    name: Regeneration (Slow)
+    kind: edge
+    category: weird
+    source: { book: HC, page: 16 }
+    provenance: HC
+    requirements:
+      - rank>=seasoned
+      - 'gm:Mummy monstrous hero'
+    summary: A daily Vigor roll to regenerate Wounds not caused by fire.
+  - id: regeneration-fast-mummy
+    name: Regeneration (Fast)
+    kind: edge
+    category: weird
+    improves: regeneration-slow
+    source: { book: HC, page: 16 }
+    provenance: HC
+    requirements:
+      - rank>=legendary
+      - edge:regeneration-slow
+    summary: The regeneration Vigor roll comes every round; fire and holy water Wounds still heal normally.
+  - id: summon-storm
+    name: Summon Storm
+    kind: edge
+    category: weird
+    source: { book: HC, page: 16 }
+    provenance: HC
+    requirements:
+      - rank>=seasoned
+      - 'gm:Mummy monstrous hero'
+    summary: Once a game week, raises a miles-wide sandstorm causing Dark conditions and Vigor rolls each minute unsheltered or take Fatigue.
+  - id: burrow-hc
+    name: Burrow
+    kind: edge
+    category: weird
+    source: { book: HC, page: 16 }
+    provenance: HC
+    requirements:
+      - rank>=seasoned
+      - 'gm:Mummy monstrous hero'
+    summary: Burrows at half Pace through anything but solid rock.
+  - id: mummy-rot
+    name: Mummy Rot
+    kind: edge
+    category: weird
+    source: { book: HC, page: 16 }
+    provenance: HC
+    requirements:
+      - rank>=veteran
+      - 'gm:Mummy monstrous hero'
+    summary: Anyone it touches makes a Vigor roll or takes a Wound; those killed may rise as mummies.
+  - id: summon-swarm
+    name: Summon Swarm
+    kind: edge
+    category: weird
+    source: { book: HC, page: 16 }
+    provenance: HC
+    requirements:
+      - rank>=seasoned
+      - 'gm:Mummy monstrous hero'
+    summary: Once a day, calls a Medium swarm of vermin that does not split and follows simple orders.
+  - id: summon-great-swarm
+    name: Summon Great Swarm
+    kind: edge
+    category: weird
+    improves: summon-swarm
+    source: { book: HC, page: 16 }
+    provenance: HC
+    requirements:
+      - rank>=heroic
+      - edge:summon-swarm
+    summary: The swarm is Large and splits into two Medium swarms when slain.
+
+  # Patchwork Monster Edges (p. 17)
+  - id: detachable-parts
+    name: Detachable Parts
+    kind: edge
+    category: weird
+    source: { book: HC, page: 17 }
+    provenance: HC
+    requirements:
+      - rank>=seasoned
+      - 'gm:Patchwork Monster or Revenant monstrous hero'
+    summary: Detaches an ear, eye, or hand and works it from up to a mile away; regrows lost parts by eating replacements.
+  - id: discharge
+    name: Discharge
+    kind: edge
+    category: weird
+    source: { book: HC, page: 17 }
+    provenance: HC
+    requirements:
+      - rank>=veteran
+      - 'gm:Patchwork Monster monstrous hero'
+    summary: Limited action; takes Fatigue to deal 4d6 electrical damage in a Large Blast centered on itself.
+  - id: flashbacks
+    name: Flashbacks
+    kind: edge
+    category: weird
+    source: { book: HC, page: 17 }
+    provenance: HC
+    requirements:
+      - rank>=novice
+      - 'gm:Patchwork Monster monstrous hero'
+    summary: Once per encounter, raise a skill one die (not past its attribute), or gain an unknown skill at d4 with no −2.
+  - id: hardy-hc
+    name: Hardy
+    kind: edge
+    category: weird
+    source: { book: HC, page: 17 }
+    provenance: HC
+    requirements:
+      - rank>=seasoned
+      - 'gm:Patchwork Monster monstrous hero'
+    summary: Being Shaken while already Shaken no longer inflicts a Wound.
+  - id: roar
+    name: Roar
+    kind: edge
+    category: weird
+    source: { book: HC, page: 17 }
+    provenance: HC
+    requirements:
+      - rank>=seasoned
+      - 'gm:Patchwork Monster, Phantom, or Werewolf monstrous hero'
+    summary: Limited action; an Intimidation Test against everyone in a Cone, each resisting separately.
+
+  # Phantom Edges (p. 18)
+  - id: crossover
+    name: Crossover
+    kind: edge
+    category: weird
+    source: { book: HC, page: 18 }
+    provenance: HC
+    requirements:
+      - rank>=seasoned
+      - 'gm:Phantom monstrous hero'
+    summary: Briefly visits the spirit realm to Network with spirits via Persuasion or Intimidation (no favors unless the setting allows).
+  - id: invisibility-hc
+    name: Invisibility
+    kind: edge
+    category: weird
+    source: { book: HC, page: 18 }
+    provenance: HC
+    requirements:
+      - rank>=seasoned
+      - 'gm:Phantom monstrous hero'
+      - spirit>=d8
+    summary: Invisible while ethereal; attacks against her are at −4 and spells need detect arcana to target her.
+  - id: mystic-powers-phantom
+    name: Mystic Powers (Phantom)
+    kind: edge
+    category: weird
+    takes: text
+    source: { book: HC, page: 18 }
+    provenance: HC
+    needsReview: true
+    requirements:
+      - rank>=seasoned
+      - 'gm:Phantom monstrous hero'
+    summary: Choose the Poltergeist, Shade, or Wraith package; 10 dedicated PP, automatic activation (sidebar p. 11).
+  - id: chilling-touch
+    name: Chilling Touch
+    kind: edge
+    category: weird
+    source: { book: HC, page: 18 }
+    provenance: HC
+    requirements:
+      - rank>=seasoned
+      - 'gm:Phantom monstrous hero'
+      - spirit>=d8
+    summary: A corporeal Touch attack on the living for Str+d4 that ignores all but magical armor.
+
+  # Revenant Edges (p. 19)
+  - id: death-touch
+    name: Death Touch
+    kind: edge
+    category: weird
+    source: { book: HC, page: 19 }
+    provenance: HC
+    requirements:
+      - rank>=heroic
+      - 'gm:Revenant monstrous hero'
+    summary: Touch deals Str+d4 to the living, or Str+2d6 against the target of its Vow.
+  - id: relentless-tracker
+    name: Relentless Tracker
+    kind: edge
+    category: weird
+    source: { book: HC, page: 19 }
+    provenance: HC
+    requirements:
+      - rank>=veteran
+      - 'gm:Revenant monstrous hero'
+    summary: +2 Survival to track one person who wronged it; a lost trail is regained within 2d6 hours.
+  - id: stench
+    name: Stench
+    kind: edge
+    category: weird
+    source: { book: HC, page: 19 }
+    provenance: HC
+    requirements:
+      - rank>=novice
+      - 'gm:Revenant monstrous hero'
+    summary: Adjacent creatures that can smell it are Distracted until they step away.
+  - id: thought-eater
+    name: Thought Eater
+    kind: edge
+    category: weird
+    source: { book: HC, page: 19 }
+    provenance: HC
+    requirements:
+      - rank>=seasoned
+      - 'gm:Revenant monstrous hero'
+    summary: Eating a fresh or preserved sentient brain yields fragments of its memories (GM decides what).
+  - id: zombie-master
+    name: Zombie Master
+    kind: edge
+    category: weird
+    source: { book: HC, page: 19 }
+    provenance: HC
+    requirements:
+      - rank>=novice
+      - 'gm:Revenant monstrous hero'
+    summary: An action and Intimidation opposed by Spirit controls a mindless zombie or skeleton for the encounter.
+
+  # Vampire Edges (pp. 21–22)
+  - id: animal-form
+    name: Animal Form
+    kind: edge
+    category: weird
+    source: { book: HC, page: 21 }
+    provenance: HC
+    requirements:
+      - rank>=novice
+      - 'gm:Vampire monstrous hero'
+    summary: Limited action and Smarts at −2 to become a wolf or bat, or change back; cannot speak in animal form.
+  - id: charm
+    name: Charm
+    kind: edge
+    category: weird
+    source: { book: HC, page: 21 }
+    provenance: HC
+    requirements:
+      - rank>=novice
+      - 'gm:Vampire monstrous hero'
+    summary: Spend a Benny to cast puppet with Persuasion on a non-hostile target; lasts 24 hours, no modifiers.
+  - id: children-of-the-night
+    name: Children of the Night
+    kind: edge
+    category: weird
+    source: { book: HC, page: 21 }
+    provenance: HC
+    requirements:
+      - rank>=novice
+      - 'gm:Vampire monstrous hero'
+    summary: Once a night where such animals live, summons a dire wolf, 1d4+1 wolves, or a Medium swarm of bats or rats.
+  - id: claws-vampire
+    name: Claws
+    kind: edge
+    category: weird
+    source: { book: HC, page: 21 }
+    provenance: HC
+    requirements:
+      - rank>=novice
+      - 'gm:Vampire monstrous hero'
+    summary: Retractable claws for Str+d6 and +2 to climbing Athletics.
+  - id: daywalker
+    name: Daywalker
+    kind: edge
+    category: weird
+    source: { book: HC, page: 21 }
+    provenance: HC
+    requirements:
+      - rank>=novice
+      - 'gm:Vampire monstrous hero'
+    summary: Immune to sunlight damage.
+  - id: gorge
+    name: Gorge
+    kind: edge
+    category: weird
+    source: { book: HC, page: 21 }
+    provenance: HC
+    requirements:
+      - rank>=novice
+      - 'gm:Vampire monstrous hero'
+    summary: Once a day, draining a human to death raises Strength and Vigor a die type for an hour.
+  - id: mist-form
+    name: Mist Form
+    kind: edge
+    category: weird
+    source: { book: HC, page: 21 }
+    provenance: HC
+    requirements:
+      - rank>=novice
+      - 'gm:Vampire monstrous hero'
+    summary: Once a night, an action and Smarts at −2 to become flying mist (Pace 6) that seeps through gaps; failure costs Fatigue.
+  - id: regeneration-fast-vampire
+    name: Regeneration (Fast)
+    kind: edge
+    category: weird
+    source: { book: HC, page: 21 }
+    provenance: HC
+    requirements:
+      - rank>=legendary
+      - 'gm:Vampire monstrous hero'
+    summary: Vigor as a limited free action heals a Wound or Incapacitation (two with a raise); not decapitation, holy, sun, or stake.
+  - id: sire
+    name: Sire
+    kind: edge
+    category: weird
+    source: { book: HC, page: 22 }
+    provenance: HC
+    requirements:
+      - rank>=novice
+      - 'gm:Vampire monstrous hero'
+    summary: A mortal who drinks her blood becomes a free-willed vampire over d4 hours unless cured in time.
+  - id: thrall
+    name: Thrall
+    kind: edge
+    category: weird
+    repeatable: true
+    source: { book: HC, page: 22 }
+    provenance: HC
+    requirements:
+      - rank>=seasoned
+      - 'gm:Vampire monstrous hero'
+    summary: Gains a loyal mortal Extra one Rank lower who Advances with her; up to five times.
+  - id: wall-walker-hc
+    name: Wall Walker
+    kind: edge
+    category: weird
+    source: { book: HC, page: 22 }
+    provenance: HC
+    requirements:
+      - rank>=novice
+      - 'gm:Vampire or Werewolf monstrous hero'
+    summary: Climbs walls and ceilings at half Pace and may run.
+
+  # Werewolf Edges (pp. 22–23): apply only in werewolf form
+  - id: alpha
+    name: Alpha
+    kind: edge
+    category: weird
+    source: { book: HC, page: 22 }
+    provenance: HC
+    requirements:
+      - rank>=novice
+      - 'gm:Werewolf monstrous hero'
+    summary: An action and Intimidation opposed by Spirit commands a natural canine for the encounter; its pack follows a led alpha.
+  - id: bite-claws
+    name: Bite & Claws
+    kind: edge
+    category: weird
+    source: { book: HC, page: 23 }
+    provenance: HC
+    requirements:
+      - rank>=seasoned
+      - 'gm:Werewolf monstrous hero'
+    summary: Werewolf bite and claws rise to Str+d8, AP 4.
+  - id: regeneration-fast-werewolf
+    name: Regeneration (Fast)
+    kind: edge
+    category: weird
+    source: { book: HC, page: 23 }
+    provenance: HC
+    requirements:
+      - rank>=legendary
+      - 'gm:Werewolf monstrous hero'
+    summary: Vigor as a limited free action heals a Wound or Incapacitation (two with a raise); silver Wounds excepted.
+  - id: speech
+    name: Speech
+    kind: edge
+    category: weird
+    source: { book: HC, page: 23 }
+    provenance: HC
+    requirements:
+      - rank>=seasoned
+      - 'gm:Werewolf monstrous hero'
+    summary: Can speak haltingly in werewolf form; −2 to rolls needing clear speech (arcane, most Persuasion and Taunt).
+  - id: tough
+    name: Tough
+    kind: edge
+    category: weird
+    source: { book: HC, page: 23 }
+    provenance: HC
+    requirements:
+      - rank>=seasoned
+      - 'gm:Werewolf monstrous hero'
+    summary: +2 Toughness in werewolf form.
+
+  # Arcane Background Edges (pp. 58–69)
+  - id: chemist
+    name: Chemist
+    kind: edge
+    category: power
+    source: { book: HC, page: 58 }
+    provenance: HC
+    requirements:
+      - rank>=novice
+      - ab:any
+      - 'gm:Arcane Background (Alchemist)'
+      - arcane>=d8
+    summary: Gifted concoctions keep for a week rather than 48 hours.
+  - id: discerning
+    name: Discerning
+    kind: edge
+    category: power
+    source: { book: HC, page: 58 }
+    provenance: HC
+    requirements:
+      - rank>=veteran
+      - ab:any
+      - 'gm:Arcane Background (Alchemist)'
+      - arcane>=d10
+    summary: Concoction powers with Duration 5 last 8 rounds instead.
+  - id: hells-wrath
+    name: Hell's Wrath
+    kind: edge
+    category: power
+    source: { book: HC, page: 60 }
+    provenance: HC
+    requirements:
+      - rank>=seasoned
+      - ab:any
+      - 'gm:Arcane Background (Demonologist)'
+    summary: +2 damage with bolt, blast, and burst.
+  - id: infernal-armor
+    name: Infernal Armor
+    kind: edge
+    category: power
+    source: { book: HC, page: 60 }
+    provenance: HC
+    requirements:
+      - rank>=novice
+      - ab:any
+      - 'gm:Arcane Background (Demonologist)'
+    summary: As an action, a hellish glow gives +2 Armor stacking with worn armor as long as desired; makes Stealth all but impossible.
+  - id: forewarning
+    name: Forewarning
+    kind: edge
+    category: power
+    source: { book: HC, page: 61 }
+    provenance: HC
+    requirements:
+      - rank>=seasoned
+      - ab:any
+      - 'gm:Arcane Background (Fortune Teller)'
+    summary: Spend a Benny to make a foe (or one card's group) discard and redraw its Action Card; never a Joker.
+  - id: sixth-sense
+    name: Sixth Sense
+    kind: edge
+    category: power
+    source: { book: HC, page: 61 }
+    provenance: HC
+    requirements:
+      - rank>=veteran
+      - ab:any
+      - 'gm:Arcane Background (Fortune Teller)'
+    summary: Spend up to 4 PP after rolling to add to an Evasion total or subtract from damage against her.
+  - id: spirit-friend
+    name: Spirit Friend
+    kind: edge
+    category: power
+    source: { book: HC, page: 62 }
+    provenance: HC
+    requirements:
+      - rank>=novice
+      - ab:any
+      - 'gm:Arcane Background (Medium)'
+    summary: Gains a spirit that works as a witch's familiar but has human intelligence and is Ethereal.
+  - id: this-house-is-clean
+    name: This House Is Clean
+    kind: edge
+    category: power
+    source: { book: HC, page: 62 }
+    provenance: HC
+    requirements:
+      - rank>=seasoned
+      - ab:any
+      - 'gm:Arcane Background (Medium)'
+    summary: Banish is cast at +2.
+  - id: eldritch-inspiration
+    name: Eldritch Inspiration
+    kind: edge
+    category: power
+    source: { book: HC, page: 63 }
+    provenance: HC
+    requirements:
+      - rank>=heroic
+      - ab:any
+      - 'gm:Arcane Background (Occultist)'
+    summary: With his spellbooks, spend a Benny to cast any power of his Rank or lower once, then forget it.
+  - id: universal-ward
+    name: Universal Ward
+    kind: edge
+    category: power
+    source: { book: HC, page: 63 }
+    provenance: HC
+    requirements:
+      - rank>=seasoned
+      - ab:any
+      - 'gm:Arcane Background (Occultist)'
+    summary: Has a personal ward symbol that works against all supernatural creatures (Wards, p. 48).
+  - id: aura-of-courage
+    name: Aura of Courage
+    kind: edge
+    category: power
+    source: { book: HC, page: 64 }
+    provenance: HC
+    requirements:
+      - rank>=novice
+      - ab:any
+      - 'gm:Arcane Background (Priest)'
+      - spirit>=d8
+    summary: Allies within 10" get +1 to Fear checks and −1 to Fear Table results.
+  - id: mercy
+    name: Mercy
+    kind: edge
+    category: power
+    source: { book: HC, page: 64 }
+    provenance: HC
+    requirements:
+      - rank>=novice
+      - ab:any
+      - 'gm:Arcane Background (Priest)'
+    summary: As an action, spend 1 PP to remove Distracted, Vulnerable, or Shaken from one character within Spirit range.
+  - id: tower-of-will
+    name: Tower of Will
+    kind: edge
+    category: power
+    source: { book: HC, page: 65 }
+    provenance: HC
+    requirements:
+      - rank>=seasoned
+      - ab:any
+      - 'gm:Arcane Background (Psychic Investigator)'
+      - smarts>=d8
+    summary: +4 to oppose, resist, or recover from mental intrusion such as mind reading, mind wipe, or puppet.
+  - id: scan
+    name: Scan
+    kind: edge
+    category: power
+    source: { book: HC, page: 65 }
+    provenance: HC
+    requirements:
+      - rank>=novice
+      - ab:any
+      - 'gm:Arcane Background (Psychic Investigator)'
+      - skill:psionics>=d8
+    summary: Limited action; senses direction, distance, and strong emotions of every sapient mind within 10" while Distracted.
+  - id: been-to-the-crossroads-hc
+    name: Been to the Crossroads
+    kind: edge
+    category: power
+    source: { book: HC, page: 67 }
+    provenance: HC
+    requirements:
+      - rank>=novice
+      - spirit>=d8
+      - ab:voodooist
+      - skill:faith>=d8
+      - 'gm:taken only after creation, after being Incapacitated in a near-death event'
+    summary: Free reroll on Faith rolls.
+  - id: favored-hc
+    name: Favored
+    kind: edge
+    category: power
+    takes: text
+    source: { book: HC, page: 67 }
+    provenance: HC
+    requirements:
+      - rank>=seasoned
+      - spirit>=d8
+      - ab:voodooist
+      - skill:faith>=d8
+    summary: Bonded to one loa and showing it openly, aspect of the rada loa and fury of the petro loa cost 3 PP instead of 5.
+  - id: consort
+    name: Consort
+    kind: edge
+    category: power
+    source: { book: HC, page: 69 }
+    provenance: HC
+    requirements:
+      - rank>=veteran
+      - ab:any
+      - 'gm:Arcane Background (Warlock/Witch)'
+    summary: Spend a Benny to cast any approved spell as a ritual, ignoring Requirements and Rank; a failed ritual counts as a Critical Failure.
+  - id: the-witching-hour
+    name: The Witching Hour
+    kind: edge
+    category: power
+    source: { book: HC, page: 69 }
+    provenance: HC
+    requirements:
+      - rank>=seasoned
+      - ab:any
+      - 'gm:Arcane Background (Warlock/Witch)'
+    summary: From midnight to 1 am, Critical Failures become plain failures and she gets a free Soak roll on each Wound.

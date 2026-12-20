@@ -1,0 +1,86 @@
+layer: dlww
+items:
+  - id: ailin
+    name: Ailin'
+    kind: hindrance
+    severity: minor-or-major
+    source: { book: DLWW, page: 15 }
+    provenance: DL
+    summary: Chronic illness; -1 (Minor) or -2 (Major) to resist Fatigue. A Critical Failure on that roll worsens it, and a Major case then dies.
+
+  - id: cursed
+    name: Cursed
+    kind: hindrance
+    severity: major
+    source: { book: DLWW, page: 15 }
+    provenance: DL
+    summary: Past misdeeds anger the powers above; the GM gets one extra Benny per session for each hero with this.
+
+  - id: grim-servant-o-death
+    name: Grim Servant o' Death
+    kind: hindrance
+    severity: major
+    source: { book: DLWW, page: 15 }
+    provenance: DL
+    requirements: [wildcard]
+    summary: +1 to every damage roll, but trouble with the law follows, and a Critical Failure on an attack hits the nearest ally with a raise.
+
+  - id: heavy-sleeper
+    name: Heavy Sleeper
+    kind: hindrance
+    severity: minor
+    source: { book: DLWW, page: 16 }
+    provenance: DL
+    summary: Needs a Notice roll at -4 to wake; -4 to Vigor rolls to stay awake.
+
+  - id: lyin-eyes
+    name: Lyin' Eyes
+    kind: hindrance
+    severity: minor
+    source: { book: DLWW, page: 16 }
+    provenance: DL
+    summary: -1 to Intimidation and Persuasion when lying, and to Gambling when bluffing.
+
+  - id: night-terrors
+    name: Night Terrors
+    kind: hindrance
+    severity: major
+    source: { book: DLWW, page: 16 }
+    provenance: DL
+    summary: Constant nightmares; -1 to all Spirit rolls.
+
+  - id: old-ways-oath
+    name: Old Ways Oath
+    kind: hindrance
+    severity: minor
+    source: { book: DLWW, page: 16 }
+    provenance: DL
+    summary: Shuns modern technology; free reroll on Spirit rolls while kept. Lost for a day if broken, for a week if ghost rock items are used.
+
+  - id: talisman
+    name: Talisman
+    kind: hindrance
+    severity: minor-or-major
+    source: { book: DLWW, page: 16 }
+    provenance: DL
+    requirements:
+      - ab:any
+      - 'gm:not available to mad scientists'
+    summary: Relies on a focus item; -1 (Minor) or -2 (Major) to arcane skill rolls without it. A replacement takes two weeks to attune.
+
+  - id: tenderfoot
+    name: Tenderfoot
+    kind: hindrance
+    severity: major
+    source: { book: DLWW, page: 16 }
+    provenance: DL
+    requirements: ['!edge:dont-get-im-riled']
+    summary: While Wounded, suffers an extra -1 to all actions (total Wound penalty still caps at -3). Cannot take Don't Get 'im Riled!.
+
+  - id: trouble-magnet
+    name: Trouble Magnet
+    kind: hindrance
+    severity: minor-or-major
+    source: { book: DLWW, page: 17 }
+    provenance: DL
+    summary: Minor, Critical Failures have worse fallout (GM's call); Major, the hero is always the one picked when the GM chooses a random character.

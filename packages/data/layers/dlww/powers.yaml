@@ -1,0 +1,79 @@
+layer: dlww
+items:
+  - id: ammo-whammy
+    name: Ammo Whammy
+    kind: power
+    rank: seasoned
+    pp: 4
+    range: Self
+    duration: '5'
+    source: { book: DLWW, page: 75 }
+    provenance: DL
+    requirements: [edge:hexslinging]
+    summary: Hex gun bullets gain one special effect per shot (two with a raise), such as +2 to hit, AP 6, Heavy Weapon, a blast or doubled range.
+
+  - id: curse
+    name: Curse
+    kind: power
+    rank: seasoned
+    pp: 5
+    range: Touch
+    duration: I
+    source: { book: DLWW, page: 76 }
+    provenance: DL
+    summary: Opposed by Spirit; the victim takes Fatigue now and at each sunset until the caster lifts it, dies, or it is dispelled.
+
+  - id: holy-symbol
+    name: Holy Symbol
+    kind: power
+    rank: novice
+    pp: 3
+    range: Self
+    duration: '5'
+    source: { book: DLWW, page: 76 }
+    provenance: DL
+    summary: Supernaturally evil creatures must make a Spirit roll (-2 on a raise) to attack the bearer directly; needs a real holy symbol.
+
+  - id: numb
+    name: Numb
+    kind: power
+    rank: novice
+    pp: 2
+    range: Spirit
+    duration: '5'
+    source: { book: DLWW, page: 76 }
+    provenance: DL
+    summary: Caster and allies within Spirit inches ignore 1 point of Wound or Fatigue penalties (2 with a raise) and temporary Injuries.
+
+  - id: sanctify
+    name: Sanctify
+    kind: power
+    rank: veteran
+    pp: 10
+    range: Special
+    duration: until sunset
+    source: { book: DLWW, page: 77 }
+    provenance: DL
+    summary: Four-hour ritual makes ground about 30 yards square holy; evil creatures entering roll Spirit each round or take Fatigue.
+
+  - id: trinkets
+    name: Trinkets
+    kind: power
+    rank: novice
+    pp: 3
+    range: Sm
+    duration: '5'
+    source: { book: DLWW, page: 77 }
+    provenance: DL
+    summary: Conjures a small mundane object under a pound that vanishes when the power ends; a raise counts Duration in minutes.
+
+  - id: wilderness-walk
+    name: Wilderness Walk
+    kind: power
+    rank: novice
+    pp: 2
+    range: Self
+    duration: 1 hour
+    source: { book: DLWW, page: 77 }
+    provenance: DL
+    summary: In the wilds, every 3 miles traveled count as 1 (5 as 1 with a raise) and the caster's trail is nearly untraceable.

@@ -1,0 +1,32 @@
+layer: swade
+items:
+  - id: agility
+    name: Agility
+    kind: attribute
+    source: { book: SWADE, page: 29 }
+    provenance: SWADE
+    summary: Quickness, coordination and manual dexterity.
+  - id: smarts
+    name: Smarts
+    kind: attribute
+    source: { book: SWADE, page: 29 }
+    provenance: SWADE
+    summary: Intelligence and quick thinking; resists some mental and social attacks.
+  - id: spirit
+    name: Spirit
+    kind: attribute
+    source: { book: SWADE, page: 29 }
+    provenance: SWADE
+    summary: Willpower and nerve; resists fear, social attacks and supernatural effects.
+  - id: strength
+    name: Strength
+    kind: attribute
+    source: { book: SWADE, page: 29 }
+    provenance: SWADE
+    summary: Physical power; sets melee damage and how much can be worn or carried.
+  - id: vigor
+    name: Vigor
+    kind: attribute
+    source: { book: SWADE, page: 29 }
+    provenance: SWADE
+    summary: Stamina and health; resists Fatigue, disease and poison and sets Toughness.

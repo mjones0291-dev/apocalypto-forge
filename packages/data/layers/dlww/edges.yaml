@@ -1,0 +1,590 @@
+layer: dlww
+items:
+  # Background Edges (Makin' Heroes)
+  - id: gallows-humor
+    name: Gallows Humor
+    kind: edge
+    category: background
+    source: { book: DLWW, page: 18 }
+    provenance: DL
+    requirements: [rank>=novice, skill:taunt>=d6]
+    summary: May roll Taunt instead of Spirit for Fear checks; a raise gives allies making the same check +1 Support.
+
+  - id: veteran-o-the-weird-west
+    name: Veteran o' the Weird West
+    kind: edge
+    category: background
+    source: { book: DLWW, page: 18 }
+    provenance: DL
+    creationOnly: true
+    needsReview: true
+    requirements: [wildcard, rank>=novice, spirit>=d6, skill:occult>=d6]
+    summary: Starts one Rank higher (four free Advances), but draws a card for a lasting misfortune from the Marshal's table.
+
+  # Combat Edges
+  - id: dont-get-im-riled
+    name: Don't Get 'im Riled!
+    kind: edge
+    category: combat
+    source: { book: DLWW, page: 19 }
+    provenance: DL
+    requirements: [rank>=novice, '!hindrance:tenderfoot']
+    summary: Adds current Wound levels to melee damage rolls.
+
+  - id: duelist
+    name: Duelist
+    kind: edge
+    category: combat
+    source: { book: DLWW, page: 19 }
+    provenance: DL
+    requirements: [rank>=novice, skill:shooting>=d6]
+    summary: Gets two extra Hole Cards at the start of a duel.
+
+  - id: fan-the-hammer
+    name: Fan the Hammer
+    kind: edge
+    category: combat
+    source: { book: DLWW, page: 19 }
+    provenance: DL
+    requirements: [rank>=seasoned, agility>=d8, skill:shooting>=d8]
+    summary: Fires up to six shots from a single-action pistol in one action, each at -4; a 1 or 2 on a Shooting die may hit a bystander.
+
+  - id: improved-fan-the-hammer
+    name: Improved Fan the Hammer
+    kind: edge
+    category: combat
+    improves: fan-the-hammer
+    source: { book: DLWW, page: 19 }
+    provenance: DL
+    requirements: [rank>=heroic, agility>=d10, edge:fan-the-hammer, skill:shooting>=d10]
+    summary: Fanning the hammer costs only -2 per shot.
+
+  - id: quick-draw-dlww
+    name: Quick Draw
+    kind: edge
+    category: combat
+    source: { book: DLWW, page: 19 }
+    provenance: DL
+    requirements: [rank>=novice, agility>=d8]
+    summary: Draws two cards when spending a Benny for a new Action Card and picks among all available; +2 to Athletics to interrupt or resist interruption.
+
+  # Professional Edges
+  - id: agent
+    name: Agent
+    kind: edge
+    category: professional
+    source: { book: DLWW, page: 20 }
+    provenance: DL
+    requirements:
+      [rank>=novice, smarts>=d8, skill:fighting>=d6, skill:occult>=d6, skill:shooting>=d6]
+    summary: Grade 0 operative of the Agency; gets a Gatling pistol, badge, monthly pay and Favors.
+
+  - id: born-in-the-saddle
+    name: Born in the Saddle
+    kind: edge
+    category: professional
+    source: { book: DLWW, page: 20 }
+    provenance: DL
+    requirements: [rank>=novice, agility>=d8, skill:riding>=d6]
+    summary: Free reroll on Riding; the hero's mount gets +2 Pace and a running die one step higher.
+
+  - id: card-sharp
+    name: Card Sharp
+    kind: edge
+    category: professional
+    source: { book: DLWW, page: 20 }
+    provenance: DL
+    requirements: [rank>=novice, skill:gambling>=d6]
+    summary: Free reroll on Gambling rolls, including a huckster's Deal with the Devil.
+
+  - id: guts
+    name: Guts
+    kind: edge
+    category: professional
+    source: { book: DLWW, page: 20 }
+    provenance: DL
+    requirements: [rank>=novice, spirit>=d6]
+    summary: Free reroll on Fear checks.
+
+  - id: scout
+    name: Scout
+    kind: edge
+    category: professional
+    source: { book: DLWW, page: 20 }
+    provenance: DL
+    requirements: [rank>=seasoned, edge:woodsman]
+    summary: Notice at -2 to spot travel encounters first; always alert against Stealth; ignores 2 points of tracking penalties; +2 to recall route details.
+
+  - id: soldier-dlww
+    name: Soldier
+    kind: edge
+    category: professional
+    source: { book: DLWW, page: 20 }
+    provenance: DL
+    requirements: [rank>=novice, strength>=d6, vigor>=d6]
+    effects: [minstrstep +1]
+    summary: As SWADE's Soldier, plus military service; serving soldiers hold US Army rank with pay and an Obligation, and may buy promotions.
+
+  - id: tale-teller
+    name: Tale-Teller
+    kind: edge
+    category: professional
+    source: { book: DLWW, page: 21 }
+    provenance: DL
+    requirements: [rank>=novice, skill:performance>=d8 | skill:persuasion>=d8]
+    summary: +2 to Performance or Persuasion to lower the Fear Level; a raise that lowers it earns Conviction for the teller and helpers.
+
+  - id: territorial-ranger
+    name: Territorial Ranger
+    kind: edge
+    category: professional
+    source: { book: DLWW, page: 21 }
+    provenance: DL
+    requirements:
+      - rank>=novice
+      - vigor>=d6
+      - skill:fighting>=d6
+      - skill:intimidation>=d6
+      - skill:riding>=d6
+      - skill:shooting>=d6
+      - skill:survival>=d4
+    summary: Field Ranger policing the territories; gets an armored duster, shotgun, horse, badge, monthly pay and Favors.
+
+  # Social Edges
+  - id: reputation
+    name: Reputation
+    kind: edge
+    category: social
+    source: { book: DLWW, page: 22 }
+    provenance: DL
+    requirements: [rank>=veteran]
+    summary: Good name gives a free Persuasion reroll with those who know it; bad name gives +2 Intimidation with them.
+
+  # Weird Edges
+  - id: grit
+    name: Grit
+    kind: edge
+    category: weird
+    source: { book: DLWW, page: 22 }
+    provenance: DL
+    requirements: [rank>=veteran, spirit>=d8, edge:guts]
+    summary: Reduces Fear check penalties by 2; stacks with Brave.
+
+  - id: harrowed
+    name: Harrowed
+    kind: edge
+    category: weird
+    source: { book: DLWW, page: 22 }
+    provenance: DL
+    creationOnly: true
+    requirements: [wildcard, rank>=novice, spirit>=d6]
+    effects: [toughness +2]
+    summary: Undead host to a manitou; +2 Toughness and to recover from Shaken, ignores 1 Wound penalty, slain only by destroying the brain; gains Harrowed Edges.
+
+  - id: knack
+    name: Knack
+    kind: edge
+    category: weird
+    takes: text
+    source: { book: DLWW, page: 22 }
+    provenance: DL
+    creationOnly: true
+    requirements: [rank>=novice]
+    summary: A birth omen granting one minor power, usually fueled by a Benny; Born on Christmas is only for the Blessed or Shamans.
+
+  # Legendary Edges
+  - id: behold-a-pale-horse
+    name: Behold a Pale Horse...
+    kind: edge
+    category: legendary
+    source: { book: DLWW, page: 23 }
+    provenance: DL
+    requirements: [rank>=legendary]
+    summary: A Wild Card war horse with Fearless, Danger Sense and two Bennies of its own; a lost one can be replaced with training.
+
+  - id: damned
+    name: Damned
+    kind: edge
+    category: legendary
+    source: { book: DLWW, page: 23 }
+    provenance: DL
+    requirements: [wildcard, rank>=legendary, spirit>=d6, edge:reputation]
+    summary: If killed, the hero comes back as Harrowed; once Harrowed, this Edge can be swapped for a Harrowed Edge.
+
+  - id: fast-as-lightning
+    name: Fast as Lightning
+    kind: edge
+    category: legendary
+    source: { book: DLWW, page: 23 }
+    provenance: DL
+    requirements: [rank>=legendary, agility>=d10, edge:quick]
+    summary: May take a fourth action per turn; maximum Multi-Action penalty becomes -6.
+
+  - id: right-hand-of-the-devil
+    name: Right Hand of the Devil
+    kind: edge
+    category: legendary
+    source: { book: DLWW, page: 23 }
+    provenance: DL
+    requirements:
+      - rank>=legendary
+      - edge:trademark-weapon
+      - skill:shooting>=d10 | skill:fighting>=d10 | skill:athletics>=d10
+    summary: The favored weapon becomes a relic adding one more damage die of its highest type; the benefit stays with the weapon.
+
+  - id: true-grit
+    name: True Grit
+    kind: edge
+    category: legendary
+    source: { book: DLWW, page: 23 }
+    provenance: DL
+    requirements: [rank>=legendary, spirit>=d10, edge:grit]
+    summary: Ignores all Fear check penalties and may reroll once on the Fear Effects Table.
+
+  # Agent Edges
+  - id: agency-promotion
+    name: Agency Promotion
+    kind: edge
+    category: professional
+    repeatable: true
+    source: { book: DLWW, page: 54 }
+    provenance: DL
+    requirements: [rank>=seasoned, edge:agent]
+    summary: Raises Agency Grade by one (more pay, bigger Favors; mnemomizer at Grade 2); up to three times, the third at Heroic.
+
+  - id: man-of-a-thousand-faces
+    name: Man of a Thousand Faces
+    kind: edge
+    category: professional
+    source: { book: DLWW, page: 54 }
+    provenance: DL
+    requirements: [rank>=seasoned, edge:agent, skill:performance>=d8]
+    summary: +2 to Performance to impersonate a general type; -2 to -6 for known people; a disguise kit removes 2 points of penalty.
+
+  # Blessed Edges
+  - id: true-believer
+    name: True Believer
+    kind: edge
+    category: power
+    source: { book: DLWW, page: 56 }
+    provenance: DL
+    requirements: [rank>=novice, spirit>=d10, ab:blessed, skill:faith>=d6]
+    summary: Free reroll on Faith rolls.
+
+  - id: flock
+    name: Flock
+    kind: edge
+    category: power
+    repeatable: true
+    source: { book: DLWW, page: 56 }
+    provenance: DL
+    requirements: [rank>=veteran, ab:blessed, skill:persuasion>=d8]
+    summary: Five Townsfolk followers; the fallen are slowly replaced. Taken only once until Legendary, then any number of times.
+
+  # Chi Master Edges
+  - id: superior-kung-fu
+    name: Superior Kung Fu
+    kind: edge
+    category: power
+    takes: text
+    repeatable: true
+    source: { book: DLWW, page: 58 }
+    provenance: DL
+    requirements:
+      - rank>=novice
+      - spirit>=d6
+      - 'gm:Arcane Background (Chi Master)'
+      - skill:fighting>=d8
+    summary: Learn one kung fu style per taking (Drunken, Eagle Claw, Mantis, Monkey, Shuai Chao, Tan Tui, Wing Chun); assume one as a free action.
+
+  - id: celestial-kung-fu
+    name: Celestial Kung Fu
+    kind: edge
+    category: power
+    source: { book: DLWW, page: 58 }
+    provenance: DL
+    requirements: [rank>=veteran, spirit>=d8, edge:superior-kung-fu, skill:fighting>=d10]
+    summary: Gains one more Superior Kung Fu style and may hold two styles at once.
+
+  # Harrowed Edges
+  - id: cat-eyes
+    name: Cat Eyes
+    kind: edge
+    category: harrowed
+    source: { book: DLWW, page: 62 }
+    provenance: DL
+    requirements: [rank>=novice, edge:harrowed]
+    summary: Ignores Dim and Dark lighting penalties.
+
+  - id: improved-cat-eyes
+    name: Improved Cat Eyes
+    kind: edge
+    category: harrowed
+    improves: cat-eyes
+    source: { book: DLWW, page: 62 }
+    provenance: DL
+    requirements: [rank>=seasoned, edge:cat-eyes, edge:harrowed]
+    summary: Ignores all lighting penalties, even total darkness.
+
+  - id: chill-o-the-grave
+    name: Chill o' the Grave
+    kind: edge
+    category: harrowed
+    source: { book: DLWW, page: 62 }
+    provenance: DL
+    requirements: [rank>=seasoned, edge:harrowed]
+    summary: For an action and a Benny, living beings in a Large Blast Template around the deader without cold gear are Vulnerable.
+
+  - id: claws
+    name: Claws
+    kind: edge
+    category: harrowed
+    source: { book: DLWW, page: 62 }
+    provenance: DL
+    requirements: [rank>=novice, edge:harrowed]
+    summary: Retractable claws dealing Str+d6.
+
+  - id: improved-claws
+    name: Improved Claws
+    kind: edge
+    category: harrowed
+    improves: claws
+    source: { book: DLWW, page: 62 }
+    provenance: DL
+    requirements: [rank>=veteran, edge:claws, edge:harrowed]
+    summary: Claws deal Str+d8 with AP 2.
+
+  - id: ghost
+    name: Ghost
+    kind: edge
+    category: harrowed
+    source: { book: DLWW, page: 62 }
+    provenance: DL
+    requirements: [rank>=heroic, edge:harrowed]
+    summary: May turn visible but incorporeal at the start of a turn; Distracted while ghosted; Spirit roll to stay so if hurt.
+
+  - id: hellfire
+    name: Hellfire
+    kind: edge
+    category: harrowed
+    source: { book: DLWW, page: 62 }
+    provenance: DL
+    requirements: [rank>=heroic, edge:harrowed]
+    summary: Once per turn, an Athletics attack in a Cone Template for 3d6 fire damage; may be Evaded.
+
+  - id: implacable
+    name: Implacable
+    kind: edge
+    category: harrowed
+    source: { book: DLWW, page: 62 }
+    provenance: DL
+    requirements: [rank>=heroic, edge:harrowed]
+    summary: Can take one extra Wound before Incapacitation; stacks with Tough as Nails, penalties still max -3.
+
+  - id: infest
+    name: Infest
+    kind: edge
+    category: harrowed
+    source: { book: DLWW, page: 63 }
+    provenance: DL
+    requirements: [rank>=novice, edge:harrowed]
+    summary: For an action and a Benny, commands a swarm of local insects for about five minutes.
+
+  - id: soul-eater
+    name: Soul Eater
+    kind: edge
+    category: harrowed
+    source: { book: DLWW, page: 63 }
+    provenance: DL
+    requirements: [rank>=veteran, edge:harrowed]
+    summary: After Wounding with a barehanded attack, a Spirit roll at -2 heals one of its own Wounds or a level of Fatigue.
+
+  - id: spook
+    name: Spook
+    kind: edge
+    category: harrowed
+    source: { book: DLWW, page: 63 }
+    provenance: DL
+    requirements: [rank>=novice, edge:harrowed]
+    summary: As an action, one nearby target makes a Fear check at -2; Fatigue to affect everyone within 12 inches.
+
+  - id: stitchin
+    name: Stitchin'
+    kind: edge
+    category: harrowed
+    source: { book: DLWW, page: 63 }
+    provenance: DL
+    requirements: [rank>=novice, edge:harrowed]
+    summary: Natural healing roll every day, each costing a pound of meat.
+
+  - id: improved-stitchin
+    name: Improved Stitchin'
+    kind: edge
+    category: harrowed
+    improves: stitchin
+    source: { book: DLWW, page: 63 }
+    provenance: DL
+    requirements: [rank>=veteran, edge:harrowed, edge:stitchin]
+    summary: Natural healing roll every hour.
+
+  - id: supernatural-attribute
+    name: Supernatural Attribute
+    kind: edge
+    category: harrowed
+    takes: trait
+    repeatable: true
+    source: { book: DLWW, page: 63 }
+    provenance: DL
+    requirements: [rank>=novice, edge:harrowed]
+    summary: One chosen attribute rises two die types, raising its limit (and linked skills' limits) too; once per attribute.
+
+  - id: wither
+    name: Wither
+    kind: edge
+    category: harrowed
+    source: { book: DLWW, page: 63 }
+    provenance: DL
+    requirements: [rank>=novice, edge:harrowed]
+    summary: Touch plus opposed Spirit lowers the victim's Strength a die type for an hour; a raise also lowers Vigor. Does not stack.
+
+  # Huckster Edges
+  - id: hexslinging
+    name: Hexslinging
+    kind: edge
+    category: power
+    source: { book: DLWW, page: 66 }
+    provenance: DL
+    requirements:
+      - rank>=seasoned
+      - 'gm:Arcane Background (Huckster)'
+      - skill:shooting>=d8
+    summary: Gains ammo whammy and can make hex guns, casting certain powers through them without a Multi-Action penalty.
+
+  - id: high-roller
+    name: High Roller
+    kind: edge
+    category: power
+    source: { book: DLWW, page: 67 }
+    provenance: DL
+    requirements:
+      - rank>=seasoned
+      - spirit>=d8
+      - 'gm:Arcane Background (Huckster)'
+      - skill:spellcasting>=d6
+    summary: Draws one extra card when Dealing with the Devil.
+
+  - id: improved-high-roller
+    name: Improved High Roller
+    kind: edge
+    category: power
+    improves: high-roller
+    source: { book: DLWW, page: 67 }
+    provenance: DL
+    requirements: [rank>=veteran, edge:high-roller]
+    summary: Draws two extra cards in total when Dealing with the Devil.
+
+  - id: old-hand
+    name: Old Hand
+    kind: edge
+    category: power
+    source: { book: DLWW, page: 67 }
+    provenance: DL
+    requirements:
+      - rank>=heroic
+      - 'gm:Arcane Background (Huckster)'
+      - skill:spellcasting>=d10
+    summary: When Dealing with the Devil, may discard and redraw up to three cards of the final hand.
+
+  - id: whateley-blood
+    name: Whateley Blood
+    kind: edge
+    category: power
+    source: { book: DLWW, page: 67 }
+    provenance: DL
+    requirements: [rank>=novice, 'gm:Arcane Background (Huckster)']
+    summary: -1 to Persuasion; may self-inflict a Fatigue level for 5 Power Points or a Wound for 10 as a free action.
+
+  # Mad Scientist Edges
+  - id: alchemy
+    name: Alchemy
+    kind: edge
+    category: power
+    source: { book: DLWW, page: 69 }
+    provenance: DL
+    requirements:
+      - rank>=seasoned
+      - 'gm:Arcane Background (Mad Scientist)'
+      - skill:weird-science>=d8
+    summary: Brews up to three 1-PP potions (healing, +1 to a Trait, or Fatigue removal) that anyone may use within 24 hours.
+
+  - id: iron-bound
+    name: Iron Bound
+    kind: edge
+    category: power
+    source: { book: DLWW, page: 69 }
+    provenance: DL
+    requirements: [rank>=novice, 'gm:Arcane Background (Mad Scientist)']
+    summary: Starts with up to $2,000 of infernal devices or vehicles and buys more from that source at 25% off.
+
+  - id: ore-eater
+    name: Ore Eater
+    kind: edge
+    category: power
+    source: { book: DLWW, page: 70 }
+    provenance: DL
+    requirements:
+      - rank>=novice
+      - 'gm:Arcane Background (Mad Scientist)'
+      - skill:weird-science>=d6
+    effects: [pp +5]
+    summary: Eats ghost rock for +5 Power Points; a 13 on the Malfunction Table gives ghost rock fever instead.
+
+  - id: true-genius
+    name: True Genius
+    kind: edge
+    category: power
+    source: { book: DLWW, page: 70 }
+    provenance: DL
+    requirements: [rank>=novice, smarts>=d8, 'gm:Arcane Background (Mad Scientist)']
+    summary: Spend Bennies to have the Marshal reroll Madness or Malfunction Table results and keep the preferred one.
+
+  # Shaman Edges
+  - id: fetish
+    name: Fetish
+    kind: edge
+    category: power
+    source: { book: DLWW, page: 72 }
+    provenance: DL
+    requirements: [rank>=novice, ab:shaman, skill:faith>=d8]
+    summary: Free reroll on Faith rolls while holding the fetish; a lost one is remade in an hour.
+
+  - id: spirits-favor
+    name: Spirit's Favor
+    kind: edge
+    category: power
+    takes: power
+    repeatable: true
+    source: { book: DLWW, page: 72 }
+    provenance: DL
+    requirements: [rank>=seasoned, ab:shaman, skill:faith>=d8]
+    summary: The chosen power can be cast once per turn without a Multi-Action penalty.
+
+  # Ranger Edges
+  - id: ranger-promotion
+    name: Ranger Promotion
+    kind: edge
+    category: professional
+    repeatable: true
+    source: { book: DLWW, page: 74 }
+    provenance: DL
+    requirements: [rank>=seasoned, edge:territorial-ranger]
+    summary: Promotion to Sergeant, then Lieutenant, then Captain at Heroic; more pay and larger Favors each time.
+
+  - id: like-an-oak
+    name: Like an Oak
+    kind: edge
+    category: professional
+    source: { book: DLWW, page: 74 }
+    provenance: DL
+    requirements: [rank>=veteran, edge:grit, edge:territorial-ranger]
+    summary: Allies within 12 inches ignore 2 points of Fear penalties unless the Ranger fails his own check or is Shaken or Stunned.

@@ -1,0 +1,592 @@
+layer: swade
+items:
+  # Background Edges
+  - id: alertness
+    name: Alertness
+    kind: edge
+    category: background
+    source: { book: SWADE, page: 37 }
+    provenance: SWADE
+    requirements: [rank>=novice]
+    summary: Notice rolls get +2.
+  - id: ambidextrous
+    name: Ambidextrous
+    kind: edge
+    category: background
+    source: { book: SWADE, page: 37 }
+    provenance: SWADE
+    requirements: [rank>=novice, agility>=d8]
+    summary: No Off-Hand penalty; Parry bonuses from a weapon in each hand stack.
+  - id: arcane-background
+    name: Arcane Background
+    kind: edge
+    category: background
+    source: { book: SWADE, page: 37 }
+    provenance: SWADE
+    requirements: [rank>=novice]
+    takes: arcane-background
+    summary: Grants one Arcane Background of the player's choice, with its powers and Power Points.
+  - id: arcane-resistance
+    name: Arcane Resistance
+    kind: edge
+    category: background
+    source: { book: SWADE, page: 37 }
+    provenance: SWADE
+    requirements: [rank>=novice, spirit>=d8]
+    summary: Any arcane skill roll aimed at the hero, friendly or not, is at −2; magical damage to the hero drops by 2.
+  - id: improved-arcane-resistance
+    name: Improved Arcane Resistance
+    kind: edge
+    category: background
+    source: { book: SWADE, page: 37 }
+    provenance: SWADE
+    requirements: [rank>=novice, edge:arcane-resistance]
+    improves: arcane-resistance
+    summary: The arcane roll penalty and the magical damage reduction both become 4.
+  - id: aristocrat
+    name: Aristocrat
+    kind: edge
+    category: background
+    source: { book: SWADE, page: 37 }
+    provenance: SWADE
+    requirements: [rank>=novice]
+    summary: +2 Persuasion when Networking among the elite; +2 Common Knowledge on high-society etiquette, lineage and gossip.
+  - id: attractive
+    name: Attractive
+    kind: edge
+    category: background
+    source: { book: SWADE, page: 38 }
+    provenance: SWADE
+    requirements: [rank>=novice, vigor>=d6]
+    summary: +1 Performance and Persuasion with anyone drawn to the hero's type.
+  - id: very-attractive
+    name: Very Attractive
+    kind: edge
+    category: background
+    source: { book: SWADE, page: 38 }
+    provenance: SWADE
+    requirements: [rank>=novice, edge:attractive]
+    improves: attractive
+    summary: The Attractive bonus to Performance and Persuasion rises to +2.
+  - id: berserk
+    name: Berserk
+    kind: edge
+    category: background
+    source: { book: SWADE, page: 38 }
+    provenance: SWADE
+    requirements: [rank>=novice]
+    summary: 'Smarts roll or rage when Shaken or Wounded: Strength up a die, Toughness +2, ignore 1 Wound level, Wild Attacks only; Fatigue over time.'
+  - id: brave
+    name: Brave
+    kind: edge
+    category: background
+    source: { book: SWADE, page: 38 }
+    provenance: SWADE
+    requirements: [rank>=novice, spirit>=d6]
+    summary: Fear checks get +2 and Fear Table results are reduced by 2.
+  - id: brawny
+    name: Brawny
+    kind: edge
+    category: background
+    source: { book: SWADE, page: 38 }
+    provenance: SWADE
+    requirements: [rank>=novice, strength>=d6, vigor>=d6]
+    effects: [size +1, minstrstep +1]
+    summary: Size +1 (max +3); Strength counts one die higher for Encumbrance and Minimum Strength.
+  - id: brute
+    name: Brute
+    kind: edge
+    category: background
+    source: { book: SWADE, page: 38 }
+    provenance: SWADE
+    requirements: [rank>=novice, strength>=d6, vigor>=d6]
+    summary: Athletics advances off Strength and Athletics Tests may be resisted with Strength; thrown Short Range +1 (scaled up for Medium and Long).
+  - id: charismatic
+    name: Charismatic
+    kind: edge
+    category: background
+    source: { book: SWADE, page: 38 }
+    provenance: SWADE
+    requirements: [rank>=novice, spirit>=d8]
+    summary: One free reroll on each Persuasion roll.
+  - id: elan
+    name: Elan
+    kind: edge
+    category: background
+    source: { book: SWADE, page: 39 }
+    provenance: SWADE
+    requirements: [rank>=novice, spirit>=d8]
+    summary: Trait rerolls bought with a Benny get +2 to the total.
+  - id: fame
+    name: Fame
+    kind: edge
+    category: background
+    source: { book: SWADE, page: 39 }
+    provenance: SWADE
+    requirements: [rank>=novice]
+    summary: Paid performances earn double; +1 Persuasion with friendly people who recognize the hero.
+  - id: famous
+    name: Famous
+    kind: edge
+    category: background
+    source: { book: SWADE, page: 39 }
+    provenance: SWADE
+    requirements: [rank>=seasoned, edge:fame]
+    improves: fame
+    summary: Performance fees rise to five times normal; the Persuasion bonus with friendly fans becomes +2.
+  - id: fast-healer
+    name: Fast Healer
+    kind: edge
+    category: background
+    source: { book: SWADE, page: 39 }
+    provenance: SWADE
+    requirements: [rank>=novice, vigor>=d8]
+    summary: +2 to natural healing Vigor rolls, which come every 3 days rather than 5.
+  - id: fleet-footed
+    name: Fleet-Footed
+    kind: edge
+    category: background
+    source: { book: SWADE, page: 39 }
+    provenance: SWADE
+    requirements: [rank>=novice, agility>=d6]
+    effects: [pace +2, runningdie +1]
+    summary: Pace +2 and the running die goes up one type.
+  - id: linguist
+    name: Linguist
+    kind: edge
+    category: background
+    source: { book: SWADE, page: 40 }
+    provenance: SWADE
+    requirements: [rank>=novice, smarts>=d6]
+    summary: Starts with a number of extra Language skills at d6 equal to half the Smarts die type.
+  - id: luck
+    name: Luck
+    kind: edge
+    category: background
+    source: { book: SWADE, page: 40 }
+    provenance: SWADE
+    requirements: [rank>=novice]
+    effects: [bennies +1]
+    summary: One more Benny at the start of every session.
+  - id: great-luck
+    name: Great Luck
+    kind: edge
+    category: background
+    source: { book: SWADE, page: 40 }
+    provenance: SWADE
+    requirements: [rank>=novice, edge:luck]
+    improves: luck
+    effects: [bennies +1]
+    summary: Two extra Bennies per session in place of Luck's one.
+  - id: quick
+    name: Quick
+    kind: edge
+    category: background
+    source: { book: SWADE, page: 40 }
+    provenance: SWADE
+    requirements: [rank>=novice, agility>=d8]
+    summary: An Action Card of Five or less may be redrawn until it is higher than Five.
+  - id: rich
+    name: Rich
+    kind: edge
+    category: background
+    source: { book: SWADE, page: 40 }
+    provenance: SWADE
+    requirements: [rank>=novice]
+    summary: Triple starting funds; where income matters, about $150,000 a year in modern terms.
+  - id: filthy-rich
+    name: Filthy Rich
+    kind: edge
+    category: background
+    source: { book: SWADE, page: 40 }
+    provenance: SWADE
+    requirements: [rank>=novice, edge:rich]
+    improves: rich
+    summary: Starting funds become five times normal; yearly income around $500,000 where relevant.
+
+  # Combat Edges
+  - id: block
+    name: Block
+    kind: edge
+    category: combat
+    source: { book: SWADE, page: 40 }
+    provenance: SWADE
+    requirements: [rank>=seasoned, skill:fighting>=d8]
+    effects: [parry +1]
+    summary: Parry +1, and foes ganging up on the hero get 1 less bonus.
+  - id: improved-block
+    name: Improved Block
+    kind: edge
+    category: combat
+    source: { book: SWADE, page: 40 }
+    provenance: SWADE
+    requirements: [rank>=veteran, edge:block]
+    improves: block
+    effects: [parry +1]
+    summary: Block's Parry bonus becomes +2 and the Gang Up reduction becomes 2.
+  - id: brawler
+    name: Brawler
+    kind: edge
+    category: combat
+    source: { book: SWADE, page: 41 }
+    provenance: SWADE
+    requirements: [rank>=novice, strength>=d8, vigor>=d8]
+    effects: [toughness +1]
+    summary: Toughness +1; unarmed hits deal Str+d4, or raise an existing unarmed damage die one type. Not Natural Weapons.
+  - id: bruiser
+    name: Bruiser
+    kind: edge
+    category: combat
+    source: { book: SWADE, page: 41 }
+    provenance: SWADE
+    requirements: [rank>=seasoned, edge:brawler]
+    improves: brawler
+    effects: [toughness +1]
+    summary: A further Toughness +1 and unarmed damage die one more type up.
+  - id: calculating
+    name: Calculating
+    kind: edge
+    category: combat
+    source: { book: SWADE, page: 41 }
+    provenance: SWADE
+    requirements: [rank>=novice, smarts>=d8]
+    summary: When dealt a Five or lower, one action that round ignores as much as 2 points of penalties.
+  - id: combat-reflexes
+    name: Combat Reflexes
+    kind: edge
+    category: combat
+    source: { book: SWADE, page: 41 }
+    provenance: SWADE
+    requirements: [rank>=seasoned]
+    summary: +2 on rolls to recover from Shaken or Stunned.
+  - id: counterattack
+    name: Counterattack
+    kind: edge
+    category: combat
+    source: { book: SWADE, page: 41 }
+    provenance: SWADE
+    requirements: [rank>=seasoned, skill:fighting>=d8]
+    summary: Once per turn, a Free Attack on a foe whose Fighting attack on the hero fails (not while Shaken or Stunned).
+  - id: improved-counterattack
+    name: Improved Counterattack
+    kind: edge
+    category: combat
+    source: { book: SWADE, page: 41 }
+    provenance: SWADE
+    requirements: [rank>=veteran, edge:counterattack]
+    improves: counterattack
+    summary: Counterattack works against as many as three missed attacks per turn.
+  - id: dead-shot
+    name: Dead Shot
+    kind: edge
+    category: combat
+    source: { book: SWADE, page: 41 }
+    provenance: SWADE
+    requirements: [wildcard, rank>=novice, skill:athletics>=d8 | skill:shooting>=d8]
+    summary: With a Joker for initiative, the round's first successful Shooting or thrown attack does double damage.
+  - id: dodge
+    name: Dodge
+    kind: edge
+    category: combat
+    source: { book: SWADE, page: 41 }
+    provenance: SWADE
+    requirements: [rank>=seasoned, agility>=d8]
+    summary: Ranged attacks on the hero are at −2 unless he is caught totally unaware; does not stack with cover.
+  - id: improved-dodge
+    name: Improved Dodge
+    kind: edge
+    category: combat
+    source: { book: SWADE, page: 41 }
+    provenance: SWADE
+    requirements: [rank>=seasoned, edge:dodge]
+    improves: dodge
+    summary: +2 on Evasion rolls against area effect attacks.
+  - id: double-tap
+    name: Double Tap
+    kind: edge
+    category: combat
+    source: { book: SWADE, page: 41 }
+    provenance: SWADE
+    requirements: [rank>=seasoned, skill:shooting>=d6]
+    summary: With an RoF 1 firearm, spend an extra round for +1 to hit and damage (+2 and six rounds with a Three-Round Burst). Not with Rapid Fire.
+  - id: extraction
+    name: Extraction
+    kind: edge
+    category: combat
+    source: { book: SWADE, page: 41 }
+    provenance: SWADE
+    requirements: [rank>=novice, agility>=d8]
+    summary: When the hero withdraws from melee, one adjacent foe of the player's choice loses its free attack.
+  - id: improved-extraction
+    name: Improved Extraction
+    kind: edge
+    category: combat
+    source: { book: SWADE, page: 42 }
+    provenance: SWADE
+    requirements: [rank>=seasoned, edge:extraction]
+    improves: extraction
+    summary: Up to three adjacent foes lose their free attacks when the hero withdraws.
+  - id: feint
+    name: Feint
+    kind: edge
+    category: combat
+    source: { book: SWADE, page: 42 }
+    provenance: SWADE
+    requirements: [rank>=novice, skill:fighting>=d8]
+    summary: A Fighting Test can be resisted with Smarts rather than Agility, at the hero's option.
+  - id: first-strike
+    name: First Strike
+    kind: edge
+    category: combat
+    source: { book: SWADE, page: 42 }
+    provenance: SWADE
+    requirements: [rank>=novice, agility>=d8]
+    summary: Once a round, a free Fighting attack on a foe as it moves into the hero's Reach (not while Shaken or Stunned).
+  - id: improved-first-strike
+    name: Improved First Strike
+    kind: edge
+    category: combat
+    source: { book: SWADE, page: 42 }
+    provenance: SWADE
+    requirements: [rank>=heroic, edge:first-strike]
+    improves: first-strike
+    summary: First Strike applies to as many as three foes each turn.
+  - id: free-runner
+    name: Free Runner
+    kind: edge
+    category: combat
+    source: { book: SWADE, page: 42 }
+    provenance: SWADE
+    requirements: [rank>=novice, agility>=d8, skill:athletics>=d6]
+    summary: Full Pace on foot through Difficult Ground with things to vault or swing on; +2 Athletics to climb and in foot Chases.
+  - id: frenzy
+    name: Frenzy
+    kind: edge
+    category: combat
+    source: { book: SWADE, page: 42 }
+    provenance: SWADE
+    requirements: [rank>=seasoned, skill:fighting>=d8]
+    summary: One Fighting attack per turn rolls an extra Fighting die, aimed at the same or another target.
+  - id: improved-frenzy
+    name: Improved Frenzy
+    kind: edge
+    category: combat
+    source: { book: SWADE, page: 42 }
+    provenance: SWADE
+    requirements: [rank>=veteran, edge:frenzy]
+    improves: frenzy
+    summary: The extra Fighting die applies to two attacks per turn.
+  - id: giant-killer
+    name: Giant Killer
+    kind: edge
+    category: combat
+    source: { book: SWADE, page: 42 }
+    provenance: SWADE
+    requirements: [rank>=veteran]
+    summary: +1d6 damage against creatures at least three Sizes bigger than the hero.
+  - id: hard-to-kill
+    name: Hard to Kill
+    kind: edge
+    category: combat
+    source: { book: SWADE, page: 42 }
+    provenance: SWADE
+    requirements: [rank>=novice, spirit>=d8]
+    summary: Wound penalties don't apply to Vigor rolls against Bleeding Out.
+  - id: harder-to-kill
+    name: Harder to Kill
+    kind: edge
+    category: combat
+    source: { book: SWADE, page: 42 }
+    provenance: SWADE
+    requirements: [rank>=veteran, edge:hard-to-kill]
+    improves: hard-to-kill
+    summary: When killed, roll any die; on an even number the hero is Incapacitated instead and survives somehow.
+  - id: improvisational-fighter
+    name: Improvisational Fighter
+    kind: edge
+    category: combat
+    source: { book: SWADE, page: 42 }
+    provenance: SWADE
+    requirements: [rank>=seasoned, smarts>=d6]
+    summary: No −2 penalty for fighting with improvised weapons.
+  - id: iron-jaw
+    name: Iron Jaw
+    kind: edge
+    category: combat
+    source: { book: SWADE, page: 42 }
+    provenance: SWADE
+    requirements: [rank>=novice, vigor>=d8]
+    summary: +2 to Soak rolls and to Vigor rolls against Knockout Blows.
+  - id: killer-instinct
+    name: Killer Instinct
+    kind: edge
+    category: combat
+    source: { book: SWADE, page: 43 }
+    provenance: SWADE
+    requirements: [rank>=seasoned]
+    summary: A free reroll on any opposed Test the hero starts.
+  - id: level-headed
+    name: Level Headed
+    kind: edge
+    category: combat
+    source: { book: SWADE, page: 43 }
+    provenance: SWADE
+    requirements: [rank>=seasoned, smarts>=d8]
+    summary: In combat, draw one extra Action Card and keep the better.
+  - id: improved-level-headed
+    name: Improved Level Headed
+    kind: edge
+    category: combat
+    source: { book: SWADE, page: 43 }
+    provenance: SWADE
+    requirements: [rank>=seasoned, edge:level-headed]
+    improves: level-headed
+    summary: Draw two extra Action Cards in combat rather than one, and keep the one wanted.
+  - id: marksman
+    name: Marksman
+    kind: edge
+    category: combat
+    source: { book: SWADE, page: 43 }
+    provenance: SWADE
+    requirements: [rank>=seasoned, skill:athletics>=d8 | skill:shooting>=d8]
+    summary: If stationary and firing RoF 1 as the first action, +1 to that shot or throw, or ignore 2 points of range, cover, called shot, Scale or Speed penalties.
+  - id: martial-artist
+    name: Martial Artist
+    kind: edge
+    category: combat
+    source: { book: SWADE, page: 43 }
+    provenance: SWADE
+    requirements: [rank>=novice, skill:fighting>=d6]
+    summary: Fists and feet are Natural Weapons with +1 to hit and Str+d4 damage, or the existing unarmed die one type higher.
+  - id: martial-warrior
+    name: Martial Warrior
+    kind: edge
+    category: combat
+    source: { book: SWADE, page: 43 }
+    provenance: SWADE
+    requirements: [rank>=seasoned, edge:martial-artist]
+    improves: martial-artist
+    summary: The unarmed Fighting bonus becomes +2 and the unarmed damage die goes up one more type.
+  - id: mighty-blow
+    name: Mighty Blow
+    kind: edge
+    category: combat
+    source: { book: SWADE, page: 43 }
+    provenance: SWADE
+    requirements: [wildcard, rank>=novice, skill:fighting>=d8]
+    summary: With a Joker for initiative, the round's first successful Fighting attack does double damage.
+  - id: nerves-of-steel
+    name: Nerves of Steel
+    kind: edge
+    category: combat
+    source: { book: SWADE, page: 43 }
+    provenance: SWADE
+    requirements: [rank>=novice, vigor>=d8]
+    summary: Wound penalties are reduced by 1.
+  - id: improved-nerves-of-steel
+    name: Improved Nerves of Steel
+    kind: edge
+    category: combat
+    source: { book: SWADE, page: 43 }
+    provenance: SWADE
+    requirements: [rank>=novice, edge:nerves-of-steel]
+    improves: nerves-of-steel
+    summary: Wound penalties are reduced by 2 rather than 1.
+  - id: no-mercy
+    name: No Mercy
+    kind: edge
+    category: combat
+    source: { book: SWADE, page: 43 }
+    provenance: SWADE
+    requirements: [rank>=seasoned]
+    summary: A damage reroll paid for with a Benny gets +2.
+  - id: rapid-fire
+    name: Rapid Fire
+    kind: edge
+    category: combat
+    source: { book: SWADE, page: 43 }
+    provenance: SWADE
+    requirements: [rank>=seasoned, skill:shooting>=d6]
+    summary: With a fast-firing weapon and the ammunition, one Shooting attack per turn gets RoF +1.
+  - id: improved-rapid-fire
+    name: Improved Rapid Fire
+    kind: edge
+    category: combat
+    source: { book: SWADE, page: 43 }
+    provenance: SWADE
+    requirements: [rank>=veteran, edge:rapid-fire]
+    improves: rapid-fire
+    summary: The RoF +1 applies to two Shooting attacks in a turn.
+  - id: rock-and-roll
+    name: Rock and Roll!
+    kind: edge
+    category: combat
+    source: { book: SWADE, page: 44 }
+    provenance: SWADE
+    requirements: [rank>=seasoned, skill:shooting>=d8]
+    summary: No Recoil penalty at RoF 2 or more on any turn the hero does not move.
+  - id: steady-hands
+    name: Steady Hands
+    kind: edge
+    category: combat
+    source: { book: SWADE, page: 44 }
+    provenance: SWADE
+    requirements: [rank>=novice, agility>=d8]
+    summary: No Unstable Platform penalty; the penalty for acting while running is −1 instead of −2.
+  - id: sweep
+    name: Sweep
+    kind: edge
+    category: combat
+    source: { book: SWADE, page: 44 }
+    provenance: SWADE
+    requirements: [rank>=novice, strength>=d8, skill:fighting>=d8]
+    summary: Once per turn, one Fighting roll at −2 attacks everyone in Reach, ally or enemy. Not with Frenzy.
+  - id: improved-sweep
+    name: Improved Sweep
+    kind: edge
+    category: combat
+    source: { book: SWADE, page: 44 }
+    provenance: SWADE
+    requirements: [rank>=veteran, edge:sweep]
+    improves: sweep
+    summary: Sweep no longer takes the −2 penalty.
+  - id: trademark-weapon
+    name: Trademark Weapon
+    kind: edge
+    category: combat
+    source: { book: SWADE, page: 44 }
+    provenance: SWADE
+    requirements:
+      - rank>=novice
+      - skill:athletics>=d8 | skill:fighting>=d8 | skill:shooting>=d8
+      - 'gm:d8+ in the skill used with the chosen weapon'
+    repeatable: true
+    takes: text
+    summary: With one named weapon, +1 to attack rolls and +1 Parry while it is readied. One weapon per pick.
+  - id: improved-trademark-weapon
+    name: Improved Trademark Weapon
+    kind: edge
+    category: combat
+    source: { book: SWADE, page: 44 }
+    provenance: SWADE
+    requirements: [rank>=seasoned, edge:trademark-weapon]
+    improves: trademark-weapon
+    takes: text
+    summary: The Trademark Weapon's attack and Parry bonuses become +2.
+  - id: two-fisted
+    name: Two-Fisted
+    kind: edge
+    category: combat
+    source: { book: SWADE, page: 44 }
+    provenance: SWADE
+    requirements: [rank>=novice, agility>=d8]
+    summary: A later Fighting attack with the other hand takes no Multi-Action penalty (Off-Hand still applies).
+  - id: two-gun-kid
+    name: Two-Gun Kid
+    kind: edge
+    category: combat
+    source: { book: SWADE, page: 44 }
+    provenance: SWADE
+    requirements: [rank>=novice, agility>=d8]
+    summary: A later shot or throw with the weapon in the other hand takes no Multi-Action penalty.
+ops: []

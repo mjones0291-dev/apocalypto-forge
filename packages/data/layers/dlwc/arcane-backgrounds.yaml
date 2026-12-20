@@ -1,0 +1,100 @@
+layer: dlwc
+items:
+  - id: voodooist
+    name: Voodooist
+    kind: arcane-background
+    skill: faith
+    startingPowers: 2
+    startingPp: 15
+    source: { book: DLWC, page: 17 }
+    provenance: DL
+    requirements: [rank>=novice, spirit>=d8, skill:faith>=d4]
+    summary: Loa magic rolled with Faith; casting needs a gris-gris bag. Critical Failure brings Fatigue and ends active powers. May take Miracles-only Edges.
+    powerList:
+      - arcane-protection
+      - aspect-of-the-rada-loa
+      - banish
+      - barrier
+      - beast-friend
+      - blind
+      - boost-lower-trait
+      - confusion
+      - curse
+      - darksight
+      - deflection
+      - detect-conceal-arcana
+      - dispel
+      - divination
+      - empathy
+      - fear
+      - fury-of-the-petro-loa
+      - havoc
+      - healing
+      - holy-symbol
+      - object-reading
+      - protection
+      - puppet
+      - relief
+      - sanctify
+      - smite
+      - speak-language
+      - sloth-speed
+      - stun
+      - warriors-gift
+      - zombie
+  - id: witch
+    name: Witch
+    kind: arcane-background
+    skill: spellcasting
+    startingPowers: 3
+    startingPp: 10
+    source: { book: DLWC, page: 21 }
+    provenance: DL
+    requirements: [rank>=novice, spirit>=d8, skill:spellcasting>=d4]
+    summary: Black magic rolled with Spellcasting; free rerolls at Fear Level 4+. Critical Failure brings Fatigue, ends powers and adds Corruption. May take Whateley Blood.
+    powerList:
+      - arcane-protection
+      - banish
+      - barrier
+      - beast-friend
+      - beguile
+      - blast
+      - blind
+      - bolt
+      - boost-lower-trait
+      - confusion
+      - curse
+      - darksight
+      - deflection
+      - detect-conceal-arcana
+      - disguise
+      - dispel
+      - divination
+      - drain-power-points
+      - dread
+      - elemental-manipulation
+      - empathy
+      - entangle
+      - environmental-protection
+      - farsight
+      - fear
+      - fly
+      - growth-shrink
+      - havoc
+      - illusion
+      - invisibility
+      - light-darkness
+      - mind-wipe
+      - object-reading
+      - protection
+      - puppet
+      - shape-change
+      - sloth-speed
+      - slumber
+      - sound-silence
+      - stun
+      - summon-ally
+      - transform
+      - wall-walker
+      - warriors-gift
+      - zombie
