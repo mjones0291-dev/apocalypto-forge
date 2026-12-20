@@ -1,0 +1,22 @@
+{
+  "name": "sw-char",
+  "private": true,
+  "description": "Apocalypto Character Forge: SWADE PC, NPC and monster generator for the Apocalypto 2026 campaign",
+  "packageManager": "pnpm@10.33.2",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm --filter web dev",
+    "build": "pnpm -r build",
+    "test": "pnpm -r test",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "pnpm -r lint",
+    "check": "pnpm lint && pnpm typecheck && pnpm test"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

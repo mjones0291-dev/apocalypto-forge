@@ -1,0 +1,66 @@
+<script lang="ts">
+	import '../app.css';
+	import { resolve } from '$app/paths';
+	import type { LayoutProps } from './$types';
+
+	let { children, data }: LayoutProps = $props();
+</script>
+
+<svelte:head>
+	<title>Apocalypto Character Forge</title>
+</svelte:head>
+
+{#if data.user}
+	<header>
+		<nav>
+			<a class="brand" href={resolve('/')}>Character Forge</a>
+			<a href={resolve('/')}>Roster</a>
+			{#if data.user.role === 'gm'}
+				<a href={resolve('/gm/players')}>Players</a>
+			{/if}
+			<span class="spacer"></span>
+			<span class="who">{data.user.displayName}{data.user.role === 'gm' ? ' (GM)' : ''}</span>
+			<form method="POST" action="/logout">
+				<button class="link" type="submit">Sign out</button>
+			</form>
+		</nav>
+	</header>
+{/if}
+
+<main>
+	{@render children()}
+</main>
+
+<style>
+	header {
+		background: var(--ink);
+		color: var(--paper);
+	}
+	nav {
+		max-width: 960px;
+		margin: 0 auto;
+		padding: 0.6rem 1rem;
+		display: flex;
+		gap: 1.25rem;
+		align-items: center;
+	}
+	nav a {
+		color: var(--paper);
+		text-decoration: none;
+	}
+	.brand {
+		font-family: Georgia, serif;
+		font-weight: 700;
+		color: #c9a24a;
+	}
+	.spacer {
+		flex: 1;
+	}
+	.who {
+		font-size: 0.9rem;
+		opacity: 0.8;
+	}
+	nav :global(button.link) {
+		color: var(--paper);
+	}
+</style>

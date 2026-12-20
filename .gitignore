@@ -1,0 +1,20 @@
+node_modules/
+.svelte-kit/
+build/
+dist/
+.env
+.env.*
+!.env.example
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+data/
+# Book text and PDFs never enter the repo
+*.pdf
+tools/extract/_src/
+tools/extract/out/
+.DS_Store
+
+# Local note of the fly.io GM password (move it to a password manager, then delete)
+fly-gm-credentials.txt

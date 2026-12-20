@@ -1,0 +1,11 @@
+**/node_modules
+**/.svelte-kit
+**/build
+apps/web/data
+**/.env
+.git
+*.pdf
+tools/extract/_src
+tools/extract/out
+fly-gm-credentials.txt
+.claude

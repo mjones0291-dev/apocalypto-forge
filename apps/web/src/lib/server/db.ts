@@ -1,0 +1,84 @@
+import { mkdirSync } from 'node:fs';
+import path from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+
+/**
+ * SQLite through Node's built-in node:sqlite (no native build step, which matters on
+ * Windows). Schema changes are append-only migrations, applied in order at startup.
+ */
+const migrations: string[] = [
+	// 1: users, sessions, invites
+	`CREATE TABLE users (
+		id TEXT PRIMARY KEY,
+		username TEXT NOT NULL UNIQUE COLLATE NOCASE,
+		display_name TEXT NOT NULL,
+		password_hash TEXT NOT NULL,
+		role TEXT NOT NULL CHECK (role IN ('gm', 'player')),
+		created_at INTEGER NOT NULL
+	);
+	CREATE TABLE sessions (
+		id TEXT PRIMARY KEY,
+		user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+		expires_at INTEGER NOT NULL
+	);
+	CREATE INDEX sessions_user ON sessions(user_id);
+	CREATE TABLE invites (
+		id TEXT PRIMARY KEY,
+		role TEXT NOT NULL CHECK (role IN ('gm', 'player')),
+		note TEXT NOT NULL DEFAULT '',
+		created_by TEXT NOT NULL REFERENCES users(id),
+		created_at INTEGER NOT NULL,
+		expires_at INTEGER NOT NULL,
+		used_by TEXT REFERENCES users(id),
+		used_at INTEGER
+	);`,
+	// 2: characters, stored as versioned JSON documents
+	`CREATE TABLE characters (
+		id TEXT PRIMARY KEY,
+		owner_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+		kind TEXT NOT NULL CHECK (kind IN ('pc', 'npc', 'monster')),
+		name TEXT NOT NULL,
+		ruleset_id TEXT NOT NULL,
+		visibility TEXT NOT NULL DEFAULT 'owner' CHECK (visibility IN ('owner', 'party', 'gm')),
+		created_at INTEGER NOT NULL,
+		updated_at INTEGER NOT NULL
+	);
+	CREATE INDEX characters_owner ON characters(owner_id);
+	CREATE TABLE character_versions (
+		character_id TEXT NOT NULL REFERENCES characters(id) ON DELETE CASCADE,
+		version INTEGER NOT NULL,
+		document TEXT NOT NULL,
+		created_by TEXT NOT NULL REFERENCES users(id),
+		created_at INTEGER NOT NULL,
+		PRIMARY KEY (character_id, version)
+	);`
+];
+
+export type Db = DatabaseSync;
+
+export function openDb(file: string): Db {
+	if (file !== ':memory:') mkdirSync(path.dirname(file), { recursive: true });
+	const db = new DatabaseSync(file);
+	db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;');
+	migrate(db);
+	return db;
+}
+
+export function migrate(db: Db): void {
+	const current = Number(
+		(db.prepare('PRAGMA user_version').get() as { user_version: number }).user_version
+	);
+	for (let i = current; i < migrations.length; i++) {
+		db.exec('BEGIN');
+		try {
+			db.exec(migrations[i]!);
+			db.exec(`PRAGMA user_version = ${i + 1}`);
+			db.exec('COMMIT');
+		} catch (err) {
+			db.exec('ROLLBACK');
+			throw err;
+		}
+	}
+}
+
+export const schemaVersion = migrations.length;
