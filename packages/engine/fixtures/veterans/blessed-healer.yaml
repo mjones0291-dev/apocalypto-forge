@@ -7,6 +7,7 @@ character:
   kind: pc
   wildCard: true
   targetAdvances: 18
+  setAdvances: 4
   options: { veteranSpecializations: true }
   build:
     mode: ledger
@@ -36,6 +37,11 @@ character:
   worn: { armor: [] }
   powerNotes:
     healing: 'with Greater Healing from Veteran Rank; Section 6'
+  gear:
+    - medic kit
+    - surgical kit
+    - a holy symbol
+    - a light pistol
 
 expect:
   rank: seasoned
@@ -76,4 +82,5 @@ statblock:
   edges: '**Edges:** Arcane Background (Blessed), Brave, Healer, New Powers.'
   # Wording: the power is detect/conceal arcana; Section 16 writes "*detect arcana*".
   powers: "**Powers:** Arcane Background (Blessed), Faith, **15 Power Points**. *Boost/lower Trait*, *detect/conceal arcana*, *healing* (with Greater Healing from Veteran Rank; Section 6), *holy symbol*, and one power of the player's choice from the Blessed list."
+  gear: '**Gear:** medic kit; surgical kit; a holy symbol; a light pistol.'
   build: '**Build:** Hindrance points 4 (2 attribute steps); Advances: 0 attribute, 3 Edge, 1 skill; 17 skill points in all, at 15 from creation.'

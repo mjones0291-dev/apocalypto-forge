@@ -4,8 +4,26 @@
 		{
 			"name": "forge-dev",
 			"runtimeExecutable": "pnpm",
-			"runtimeArgs": ["--filter", "web", "dev", "--port", "5173", "--strictPort"],
+			"runtimeArgs": [
+				"--filter",
+				"web",
+				"dev",
+				"--port",
+				"5173",
+				"--strictPort"
+			],
 			"port": 5173
+		},
+		{
+			"name": "forge-test",
+			"runtimeExecutable": "node",
+			"runtimeArgs": [
+				"--experimental-transform-types",
+				"--no-warnings",
+				"apps/web/scripts/test-server.ts",
+				"5187"
+			],
+			"port": 5187
 		}
 	]
 }

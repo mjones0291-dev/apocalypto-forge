@@ -51,7 +51,14 @@ const migrations: string[] = [
 		created_by TEXT NOT NULL REFERENCES users(id),
 		created_at INTEGER NOT NULL,
 		PRIMARY KEY (character_id, version)
-	);`
+	);`,
+	// 3: where a character stands with the GM, the veteran it began as, the version whose settled
+	// part a player may not change, and soft deletion
+	`ALTER TABLE characters ADD COLUMN status TEXT NOT NULL DEFAULT 'draft'
+		CHECK (status IN ('draft', 'submitted', 'approved'));
+	ALTER TABLE characters ADD COLUMN veteran TEXT;
+	ALTER TABLE characters ADD COLUMN settled_version INTEGER NOT NULL DEFAULT 1;
+	ALTER TABLE characters ADD COLUMN deleted_at INTEGER;`
 ];
 
 export type Db = DatabaseSync;

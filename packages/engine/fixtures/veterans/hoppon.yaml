@@ -40,6 +40,8 @@ character:
     - { id: enhanced-vision, type: biotech }
     - { id: enhanced-hearing, type: biotech }
   worn: { armor: [republic-concealable-armor] }
+  approvals:
+    - { ref: armor:republic-concealable-armor, reason: Section 16 issues it to her. }
   overrides:
     - { stat: pp, value: 25, reason: her Roll20 sheet }
 

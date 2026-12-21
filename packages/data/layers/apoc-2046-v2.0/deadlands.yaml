@@ -105,3 +105,8 @@ ops:
     layer: dlwc
     reason: Section 4. No mad science; breakdown and mend need Metal Mage.
     allow: [aspect-of-the-rada-loa, fury-of-the-petro-loa, beguile, dread, transform, open-portal] # open-portal is banned in magic.yaml
+  - op: patch
+    id: talisman
+    kind: hindrance
+    reason: Section 6. There are no mad scientists to exclude.
+    set: { requirements: ['ab:any'] }

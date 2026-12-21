@@ -3,7 +3,7 @@
  * sheet, and report every rule it breaks. Citations are to SWADE and the Apocalypto reference.
  */
 import { ATTRIBUTE_IDS, type ItemKind, type RankId } from '@sw-char/data';
-import type { CharacterDoc, EdgeEntry, HindranceEntry, SkillEntry } from './character.ts';
+import type { Advance, CharacterDoc, EdgeEntry, HindranceEntry, SkillEntry } from './character.ts';
 import {
 	formatTrait,
 	rankForAdvances,
@@ -18,6 +18,8 @@ import type { Rules } from './rules.ts';
 import {
 	arcaneBackground,
 	checkRequirement,
+	cloneState,
+	describeRequirement,
 	collectMods,
 	type EdgeState,
 	type State
@@ -58,7 +60,7 @@ export interface Evaluation {
 	ok: boolean;
 }
 
-class Report {
+export class Report {
 	readonly issues: Issue[] = [];
 	add(severity: Severity, code: string, message: string, extra: Partial<Issue> = {}) {
 		this.issues.push({ severity, code, message, ...extra });
@@ -92,7 +94,17 @@ function addSkills(state: State, skills: SkillEntry[]) {
 	}
 }
 
-class Checker {
+/** "needs Seasoned Rank", or "cannot go with Fleet-Footed" for a condition that rules one out. */
+function needs(src: string, rules: Rules): string {
+	const text = describeRequirement(src, rules);
+	return text.startsWith('not having ')
+		? `cannot go with ${text.slice('not having '.length)}`
+		: `needs ${text}`;
+}
+
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+export class Checker {
 	constructor(
 		readonly rules: Rules,
 		readonly report: Report,
@@ -139,7 +151,7 @@ class Checker {
 		for (const src of list) {
 			const r = checkRequirement(src, state, this.rules, mods, rank);
 			if (r === 'unmet')
-				this.report.add('error', 'requirement', `${name} needs ${src}.`, {
+				this.report.add('error', 'requirement', `${name} ${needs(src, this.rules)}.`, {
 					ref: `${kind}:${id}`,
 					at
 				});
@@ -222,6 +234,15 @@ class Checker {
 		)
 			report.add('error', 'once-per-rank', `Power Points can be taken once per Rank.`, { ref, at });
 		this.requirements('edge', entry.id, item.requirements, state, rank, at);
+		// Hindrances that rule this Edge out (Slow with Fleet-Footed), judged when it is taken.
+		for (const h of state.hindrances)
+			if (rules.get('hindrance', h.id)?.requirements.includes(`!edge:${entry.id}`))
+				report.add(
+					'error',
+					'requirement',
+					`${rules.name('hindrance', h.id)} cannot go with ${item.name}.`,
+					{ ref, at }
+				);
 
 		let abId: string | undefined;
 		if (item.takes === 'arcane-background' || item.grants) {
@@ -304,7 +325,7 @@ class Checker {
 	}
 }
 
-function edgeState(e: EdgeEntry, at: string, rank: RankId): EdgeState {
+export function edgeState(e: EdgeEntry, at: string, rank: RankId): EdgeState {
 	return {
 		id: e.id,
 		...(e.choice ? { choice: e.choice } : {}),
@@ -322,12 +343,100 @@ function hindranceStates(list: HindranceEntry[], rules: Rules) {
 	}));
 }
 
-/** Rebuild a ledger character: creation, then each Advance at the Rank it is taken. */
-function replay(
-	doc: CharacterDoc,
-	build: Extract<CharacterDoc['build'], { mode: 'ledger' }>,
-	rules: Rules,
+/** What the attribute rule needs to remember between Advances. */
+export interface Tracker {
+	attributeRanks: Set<RankId>;
+	lastAttribute: number;
+}
+
+/** The character as it stands when a step is taken: 0 is creation's Edges, n is Advance n. */
+export interface StepState {
+	n: number;
+	rank: RankId;
+	state: State;
+	tracker: Tracker;
+}
+
+export type Ledger = Extract<CharacterDoc['build'], { mode: 'ledger' }>;
+
+const installedBefore = (doc: CharacterDoc, n: number) =>
+	doc.augmentations.filter((a) => a.installed !== undefined && a.installed < n);
+
+/**
+ * Take one Advance: check it at its Rank and apply it to the state. The builder's options run
+ * this same step, so what it offers and what `evaluate` accepts cannot differ.
+ * Returns the skill points used, for a skill Advance.
+ */
+export function takeAdvance(
+	adv: Advance,
+	n: number,
+	state: State,
+	tracker: Tracker,
 	check: Checker
+): number {
+	const { report, rules } = check;
+	const rank = rankForAdvances(n);
+	const at = `Advance ${n}`;
+	if ('edge' in adv) {
+		const { edge, ...rest } = adv;
+		const entry = { id: edge, ...rest };
+		check.edge(entry, state, rank, at, false);
+		state.edges.push(edgeState(entry, at, rank));
+	} else if ('attribute' in adv) {
+		const a = adv.attribute;
+		// SWADE p. 55: once per Rank; at Legendary, every other Advance.
+		if (rank !== 'legendary') {
+			if (tracker.attributeRanks.has(rank))
+				report.add('error', 'attribute-once-per-rank', `An attribute rises once per Rank.`, { at });
+			tracker.attributeRanks.add(rank);
+		} else if (tracker.lastAttribute === n - 1 && rankForAdvances(n - 1) === 'legendary')
+			report.add(
+				'error',
+				'attribute-every-other',
+				`At Legendary, attributes rise every other Advance.`,
+				{ at }
+			);
+		tracker.lastAttribute = n;
+		if (state.attributes[a] === 12)
+			report.add('error', 'above-d12', `${cap(a)} is already d12.`, { at });
+		else state.attributes[a] = (state.attributes[a] + 2) as Die;
+	} else if ('skills' in adv) {
+		return skillAdvance(adv.skills, state, rules, check, at);
+	} else {
+		const h = state.hindrances.find((x) => x.id === adv.hindrance);
+		if (!h)
+			report.add('error', 'no-hindrance', `No ${adv.hindrance} to buy off.`, {
+				ref: `hindrance:${adv.hindrance}`,
+				at
+			});
+		else if (adv.to === 'minor') {
+			if (!h.major)
+				report.add('error', 'severity', `${rules.name('hindrance', h.id)} is already Minor.`, {
+					at
+				});
+			h.major = false;
+		} else {
+			if (h.major)
+				report.add('approval', 'buy-off-major', `Removing a Major Hindrance takes two Advances.`, {
+					ref: `hindrance:${h.id}`,
+					at
+				});
+			state.hindrances = state.hindrances.filter((x) => x !== h);
+		}
+	}
+	return 0;
+}
+
+/**
+ * Rebuild a ledger character: creation, then each Advance at the Rank it is taken. `onStep`
+ * receives a copy of the state each step starts from, the next open Advance included.
+ */
+export function replay(
+	doc: CharacterDoc,
+	build: Ledger,
+	rules: Rules,
+	check: Checker,
+	onStep?: (step: StepState) => void
 ): { state: State; summary: BuildSummary } {
 	const { report } = check;
 	const c = build.creation;
@@ -354,6 +463,11 @@ function replay(
 	for (const s of state.skills.values()) {
 		if (!check.known('skill', s.id, at)) continue;
 		const item = rules.get('skill', s.id)!;
+		if (new Set(s.specializations).size !== s.specializations.length)
+			report.add('error', 'same-specialization', `${item.name} names a specialization twice.`, {
+				ref: `skill:${s.id}`,
+				at
+			});
 		if (item.specialized && s.specializations.length === 0)
 			report.add('warning', 'specialization', `${item.name} names no specialization (Section 4).`, {
 				ref: `skill:${s.id}`,
@@ -403,8 +517,6 @@ function replay(
 			{ at }
 		);
 	// Implants count toward requirements only from when they went in.
-	const installedBefore = (n: number) =>
-		doc.augmentations.filter((a) => a.installed !== undefined && a.installed < n);
 	for (const a of doc.augmentations)
 		if (a.installed !== undefined && a.installed > build.advances.length)
 			report.add(
@@ -413,7 +525,7 @@ function replay(
 				`${rules.name('augmentation', a.id)} is installed after Advance ${a.installed}, past the last.`,
 				{ ref: `augmentation:${a.id}` }
 			);
-	state.augmentations = installedBefore(1);
+	state.augmentations = installedBefore(doc, 1);
 	for (const e of c.edges) {
 		check.edge(e, state, 'novice', at, true);
 		state.edges.push(edgeState(e, at, 'novice'));
@@ -426,77 +538,37 @@ function replay(
 		skillPointsSpent: allowedPoints
 	};
 
-	const attributeRanks = new Set<RankId>();
-	let lastAttribute = -1;
+	const tracker: Tracker = { attributeRanks: new Set(), lastAttribute: -1 };
+	const step = (n: number, rank: RankId) =>
+		onStep?.({
+			n,
+			rank,
+			state: cloneState(state),
+			tracker: { ...tracker, attributeRanks: new Set(tracker.attributeRanks) }
+		});
+	step(0, 'novice');
+	const enter = (n: number) => {
+		state.rank = rankForAdvances(n);
+		state.augmentations = installedBefore(doc, n);
+		step(n, state.rank);
+	};
 	build.advances.forEach((adv, i) => {
 		const n = i + 1;
-		const rank = rankForAdvances(n);
-		const at = `Advance ${n}`;
 		state.advances = n;
-		state.rank = rank;
-		state.augmentations = installedBefore(n);
-		if ('edge' in adv) {
-			summary.advances.edge++;
-			const { edge, ...rest } = adv;
-			const entry = { id: edge, ...rest };
-			check.edge(entry, state, rank, at, false);
-			state.edges.push(edgeState(entry, at, rank));
-		} else if ('attribute' in adv) {
-			summary.advances.attribute++;
-			const a = adv.attribute;
-			// SWADE p. 55: once per Rank; at Legendary, every other Advance.
-			if (rank !== 'legendary') {
-				if (attributeRanks.has(rank))
-					report.add('error', 'attribute-once-per-rank', `An attribute rises once per Rank.`, {
-						at
-					});
-				attributeRanks.add(rank);
-			} else if (lastAttribute === n - 1 && rankForAdvances(n - 1) === 'legendary')
-				report.add(
-					'error',
-					'attribute-every-other',
-					`At Legendary, attributes rise every other Advance.`,
-					{
-						at
-					}
-				);
-			lastAttribute = n;
-			if (state.attributes[a] === 12)
-				report.add('error', 'above-d12', `${cap(a)} is already d12.`, { at });
-			else state.attributes[a] = (state.attributes[a] + 2) as Die;
-		} else if ('skills' in adv) {
+		enter(n);
+		if ('edge' in adv) summary.advances.edge++;
+		else if ('attribute' in adv) summary.advances.attribute++;
+		else if ('skills' in adv) {
 			summary.advances.skill++;
 			summary.skillPointsSpent += 2;
-			skillAdvance(adv.skills, state, rules, check, at);
-		} else {
-			summary.advances.hindrance++;
-			const h = state.hindrances.find((x) => x.id === adv.hindrance);
-			if (!h)
-				report.add('error', 'no-hindrance', `No ${adv.hindrance} to buy off.`, {
-					ref: `hindrance:${adv.hindrance}`,
-					at
-				});
-			else if (adv.to === 'minor') {
-				if (!h.major)
-					report.add('error', 'severity', `${rules.name('hindrance', h.id)} is already Minor.`, {
-						at
-					});
-				h.major = false;
-			} else {
-				if (h.major)
-					report.add(
-						'approval',
-						'buy-off-major',
-						`Removing a Major Hindrance takes two Advances.`,
-						{
-							ref: `hindrance:${h.id}`,
-							at
-						}
-					);
-				state.hindrances = state.hindrances.filter((x) => x !== h);
-			}
-		}
+		} else summary.advances.hindrance++;
+		takeAdvance(adv, n, state, tracker, check);
 	});
+	if (onStep) {
+		const reached = state.rank;
+		enter(build.advances.length + 1);
+		state.rank = reached;
+	}
 
 	state.augmentations = doc.augmentations;
 	return { state, summary };
@@ -509,7 +581,7 @@ function skillAdvance(
 	rules: Rules,
 	check: Checker,
 	at: string
-) {
+): number {
 	const { report } = check;
 	const ids = raises.map((r) => (typeof r === 'string' ? r : r.id));
 	if (new Set(ids).size !== ids.length)
@@ -522,7 +594,22 @@ function skillAdvance(
 		const s = state.skills.get(id);
 		const attribute = state.attributes[item.attribute];
 		const spec = typeof r === 'string' ? undefined : r.specialization;
+		if (spec !== undefined && !spec.trim())
+			report.add('error', 'specialization', `Name the ${item.name} specialization.`, {
+				ref: `skill:${id}`,
+				at
+			});
+		else if (spec === undefined && !s && item.specialized)
+			report.add('warning', 'specialization', `${item.name} names no specialization (Section 4).`, {
+				ref: `skill:${id}`,
+				at
+			});
 		if (spec !== undefined && s) {
+			if (s.specializations.includes(spec))
+				report.add('error', 'same-specialization', `${item.name} already has ${spec}.`, {
+					ref: `skill:${id}`,
+					at
+				});
 			// A further specialization: a point, or free for a veteran within the allowance.
 			const before = paidSpecializations(id, s.specializations.length, check.veteran);
 			s.specializations.push(spec);
@@ -557,6 +644,7 @@ function skillAdvance(
 		report.add('warning', 'skill-advance', `This skill Advance uses ${points} of its 2 points.`, {
 			at
 		});
+	return points;
 }
 
 function sheetState(
@@ -617,6 +705,21 @@ function finalChecks(
 		for (const s of state.skills.values()) check.known('skill', s.id, 'sheet');
 	}
 
+	// What a Hindrance needs (an Arcane Background), judged on the finished character. The Edges it
+	// rules out are checked where they are taken.
+	for (const h of state.hindrances) {
+		const item = rules.get('hindrance', h.id);
+		if (item)
+			check.requirements(
+				'hindrance',
+				h.id,
+				item.requirements.filter((r) => !r.startsWith('!edge:')),
+				state,
+				state.rank,
+				sheet ? 'sheet' : 'creation'
+			);
+	}
+
 	// Nothing above d12 but by Professional, Expert or an implant (Section 16). Those apply their
 	// own step, so a stated +N on a sheet is never backed: enter d12 and the Edge instead.
 	for (const s of state.skills.values()) {
@@ -652,7 +755,7 @@ function finalChecks(
 			report.add(
 				'info',
 				'open-powers',
-				`${ab.powersAllowed - ab.powers.length} power choices open.`
+				`${plural(ab.powersAllowed - ab.powers.length, 'power choice')} open.`
 			);
 	}
 
@@ -685,7 +788,18 @@ function finalChecks(
 			`Strain ${st.total} is past the Strain Limit of ${st.limit}: each implant past it brings a Cyberware Side Effect (SFC p. 111).`
 		);
 
-	for (const r of doc.worn.armor) if (typeof r === 'string') check.known('armor', r);
+	for (const r of doc.worn.armor) {
+		if (typeof r === 'string') check.known('armor', r);
+		// A piece no book lists has only the player's word for its value. The reference names the
+		// value too, so an approval covers the piece as the GM saw it.
+		else if (doc.kind === 'pc')
+			report.add(
+				'approval',
+				'custom-armor',
+				`${r.name} (+${r.armor} ${r.covers.join(', ')}) is not on the armor lists; the GM must agree to it.`,
+				{ ref: `armor:${r.name}+${r.armor}:${[...r.covers].sort().join(',')}` }
+			);
+	}
 	if (doc.worn.shield) check.known('armor', doc.worn.shield);
 
 	const value: Record<CharacterDoc['overrides'][number]['stat'], number | undefined> = {
@@ -709,7 +823,18 @@ function finalChecks(
 	}
 
 	if (doc.targetAdvances !== undefined && state.advances < doc.targetAdvances)
-		report.add('info', 'open-advances', `${doc.targetAdvances - state.advances} Advances open.`);
+		report.add(
+			'info',
+			'open-advances',
+			`${plural(doc.targetAdvances - state.advances, 'Advance')} open.`
+		);
+	if (doc.targetAdvances !== undefined && state.advances > doc.targetAdvances)
+		report.add(
+			'error',
+			'too-many-advances',
+			`${state.advances} Advances taken; this character has ${doc.targetAdvances}.`
+		);
+	if (doc.background) check.known('background', doc.background);
 }
 
 export function evaluate(doc: CharacterDoc, rules: Rules): Evaluation {

@@ -708,7 +708,7 @@
 			},
 			"provenance": "NEW",
 			"visibility": "player",
-			"access": "open",
+			"access": "gm",
 			"creationOnly": false,
 			"requirements": [],
 			"effects": [],
@@ -734,7 +734,7 @@
 			},
 			"provenance": "NEW",
 			"visibility": "player",
-			"access": "open",
+			"access": "gm",
 			"creationOnly": false,
 			"requirements": [],
 			"effects": [],
@@ -888,7 +888,7 @@
 			},
 			"provenance": "NEW",
 			"visibility": "player",
-			"access": "open",
+			"access": "gm",
 			"creationOnly": false,
 			"requirements": [],
 			"effects": [],
@@ -2002,8 +2002,7 @@
 				"notice",
 				"stealth",
 				"riding",
-				"shooting (long gun",
-				"muzzle-loading or manual)"
+				"shooting (long gun, muzzle-loading or manual)"
 			],
 			"suggestedHindrances": [],
 			"kit": "A black-powder or lever-action rifle.",
@@ -2054,8 +2053,7 @@
 			"needsReview": false,
 			"kind": "background",
 			"suggestedSkills": [
-				"shooting (long gun",
-				"self-loading)",
+				"shooting (long gun, self-loading)",
 				"fighting (pole arm)",
 				"driving",
 				"repair (engines)"
@@ -2085,8 +2083,7 @@
 			"kind": "background",
 			"suggestedSkills": [
 				"boating",
-				"shooting (long gun",
-				"self-loading)",
+				"shooting (long gun, self-loading)",
 				"survival"
 			],
 			"suggestedHindrances": [
@@ -2112,8 +2109,7 @@
 			"needsReview": false,
 			"kind": "background",
 			"suggestedSkills": [
-				"shooting (long gun",
-				"manual)",
+				"shooting (long gun, manual)",
 				"persuasion",
 				"battle"
 			],
@@ -2140,8 +2136,7 @@
 			"needsReview": false,
 			"kind": "background",
 			"suggestedSkills": [
-				"shooting (long gun",
-				"self-loading or manual)",
+				"shooting (long gun, self-loading or manual)",
 				"riding",
 				"intimidation",
 				"battle"
@@ -2172,8 +2167,7 @@
 			"kind": "background",
 			"suggestedSkills": [
 				"survival",
-				"shooting (long gun",
-				"manual)",
+				"shooting (long gun, manual)",
 				"stealth",
 				"craft (distilling)"
 			],
@@ -2257,8 +2251,7 @@
 				"riding",
 				"craft (ranching)",
 				"survival",
-				"shooting (long gun",
-				"manual)"
+				"shooting (long gun, manual)"
 			],
 			"suggestedHindrances": [],
 			"kit": "A horse.",
@@ -2307,8 +2300,7 @@
 			"needsReview": false,
 			"kind": "background",
 			"suggestedSkills": [
-				"shooting (long gun",
-				"self-loading)",
+				"shooting (long gun, self-loading)",
 				"electronics",
 				"healing",
 				"repair",
@@ -8524,8 +8516,7 @@
 			"access": "open",
 			"creationOnly": false,
 			"requirements": [
-				"ab:any",
-				"gm:not available to mad scientists"
+				"ab:any"
 			],
 			"effects": [],
 			"summary": "Relies on a focus item; -1 (Minor) or -2 (Major) to arcane skill rolls without it. A replacement takes two weeks to attune.",

@@ -33,7 +33,7 @@ items:
   - id: radio-hill-rancher
     name: Radio Hill rancher
     kind: background
-    suggestedSkills: [riding, craft (ranching), survival, shooting (long gun, manual)]
+    suggestedSkills: [riding, 'craft (ranching)', survival, 'shooting (long gun, manual)']
     kit: A horse.
     source: { book: APOC, section: '5' }
     provenance: APOC
@@ -42,7 +42,7 @@ items:
     name: Born after the Fall
     kind: background
     suggestedSkills:
-      [survival, notice, stealth, riding, shooting (long gun, muzzle-loading or manual)]
+      [survival, notice, stealth, riding, 'shooting (long gun, muzzle-loading or manual)']
     kit: A black-powder or lever-action rifle.
     source: { book: APOC, section: '5' }
     provenance: APOC
@@ -58,7 +58,7 @@ items:
   - id: commonwealth-militia
     name: Missouri Commonwealth militia or official
     kind: background
-    suggestedSkills: [shooting (long gun, manual), persuasion, battle]
+    suggestedSkills: ['shooting (long gun, manual)', persuasion, battle]
     suggestedHindrances: [obligation]
     kit: An issued rifle.
     source: { book: APOC, section: '5' }
@@ -68,7 +68,7 @@ items:
     name: Fort Leonard Wood soldier or deserter
     kind: background
     suggestedSkills:
-      [shooting (long gun, self-loading), fighting (pole arm), driving, repair (engines)]
+      ['shooting (long gun, self-loading)', 'fighting (pole arm)', driving, 'repair (engines)']
     suggestedHindrances: [vow, wanted]
     kit: An M4 or M16A2.
     source: { book: APOC, section: '5' }
@@ -94,7 +94,7 @@ items:
   - id: ozark-hill-family
     name: Ozark hill family
     kind: background
-    suggestedSkills: [survival, shooting (long gun, manual), stealth, craft (distilling)]
+    suggestedSkills: [survival, 'shooting (long gun, manual)', stealth, 'craft (distilling)']
     kit: A hunting rifle.
     source: { book: APOC, section: '5' }
     provenance: APOC
@@ -110,7 +110,7 @@ items:
   - id: nation-defector
     name: Nation defector or Chicago Confederation
     kind: background
-    suggestedSkills: [shooting (long gun, self-loading or manual), riding, intimidation, battle]
+    suggestedSkills: ['shooting (long gun, self-loading or manual)', riding, intimidation, battle]
     suggestedHindrances: [enemy, dark-secret, wanted]
     kit: A carbine.
     source: { book: APOC, section: '5' }
@@ -128,7 +128,7 @@ items:
   - id: sixth-republic
     name: Sixth Republic soldier or technician
     kind: background
-    suggestedSkills: [shooting (long gun, self-loading), electronics, healing, repair, battle]
+    suggestedSkills: ['shooting (long gun, self-loading)', electronics, healing, repair, battle]
     suggestedHindrances: [obligation]
     kit: Republic gear on issue (Section 8).
     source: { book: APOC, section: '5' }
@@ -137,7 +137,7 @@ items:
   - id: galveston-militia
     name: Galveston militia
     kind: background
-    suggestedSkills: [boating, shooting (long gun, self-loading), survival]
+    suggestedSkills: [boating, 'shooting (long gun, self-loading)', survival]
     suggestedHindrances: [obligation]
     kit: A Republic battle rifle on issue.
     source: { book: APOC, section: '5' }

@@ -6,6 +6,7 @@ character:
   kind: pc
   wildCard: true
   targetAdvances: 18
+  setAdvances: 16
   options: { veteranSpecializations: true }
   build:
     mode: ledger
@@ -48,6 +49,23 @@ character:
       - { skills: [stealth, shooting] }
       - { skills: [repair] } # 16, Legendary
   worn: { armor: [kevlar-riding-jacket] }
+  gear:
+    - M2022 battle rifle with GL (Wear 1)
+    - M2022 handgun
+    - compact concealable handgun
+    - silver bayonet
+    - grenades
+    - lockpicks
+    - winter gear
+    - rifle and pistol magazines loaded with silver
+
+# Section 16's "what the quiet years took": natural picks for the open Advances.
+suggested:
+  - { attribute: vigor }
+  - { attribute: smarts }
+  - { skills: [repair] }
+  - { skills: [piloting, survival] }
+  - { edge: professional, choice: shooting }
 
 expect:
   rank: legendary
@@ -86,4 +104,5 @@ statblock:
   combat: '**Pace** 8 (running die d8); **Parry** 6; **Toughness** 8 (2) in a Kevlar riding jacket.'
   hindrances: '**Hindrances:** Impulsive (Major), Mean (Minor), Loyal (Minor).'
   edges: '**Edges:** Ace, Combat Reflexes, Dodge, Fleet-Footed.'
+  gear: '**Gear:** M2022 battle rifle with GL (Wear 1); M2022 handgun; compact concealable handgun; silver bayonet; grenades; lockpicks; winter gear; rifle and pistol magazines loaded with silver.'
   build: '**Build:** Hindrance points 4 (1 attribute step, 2 skill points); Advances: 4 attribute, 3 Edge, 9 skill; 35 skill points in all, at 15 from creation.'

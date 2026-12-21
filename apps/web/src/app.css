@@ -112,3 +112,54 @@ code.token {
 	border-radius: var(--radius);
 	word-break: break-all;
 }
+textarea {
+	width: 100%;
+	padding: 0.5rem 0.6rem;
+	border: 1px solid var(--rule);
+	border-radius: var(--radius);
+	font: inherit;
+	background: #fff;
+	resize: vertical;
+}
+input[type='checkbox'],
+input[type='radio'] {
+	width: auto;
+}
+button:disabled {
+	opacity: 0.45;
+	cursor: not-allowed;
+}
+:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
+}
+form.inline {
+	display: inline;
+	margin-left: 0.5rem;
+}
+/* Short labels beside a value: "2 open", "Ask the GM". */
+.tag {
+	display: inline-block;
+	padding: 0 0.45rem;
+	border: 1px solid var(--rule);
+	border-radius: 999px;
+	font-size: 0.8rem;
+	white-space: nowrap;
+	color: var(--muted);
+}
+.tag.open {
+	color: var(--ok);
+	border-color: var(--ok);
+}
+.tag.gm {
+	color: var(--warn);
+	border-color: var(--warn);
+}
+.tag.bad {
+	color: var(--accent);
+	border-color: var(--accent);
+}
+/* The builder needs room for its sidebar. */
+main:has(.wide) {
+	max-width: 1240px;
+}

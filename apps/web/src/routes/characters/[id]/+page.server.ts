@@ -1,0 +1,91 @@
+import { compactStatBlock, evaluate, statBlock, toMarkdown, toText } from '@sw-char/engine';
+import { resolve } from '$app/paths';
+import { getDb, requireUser } from '#lib/server/app.ts';
+import { listUsers, type SessionUser } from '#lib/server/auth.ts';
+import {
+	approveCharacter,
+	approveItem,
+	assignOwner,
+	canEdit,
+	cloneCharacter,
+	getCharacter,
+	grantAdvance,
+	listVersions,
+	removeCharacter,
+	reopenCharacter,
+	restoreVersion,
+	setVisibility,
+	submitCharacter,
+	summarize,
+	withdrawCharacter
+} from '#lib/server/characters.ts';
+import type { Db } from '#lib/server/db.ts';
+import { act, orError } from '#lib/server/respond.ts';
+import { rules } from '#lib/server/ruleset.ts';
+import type { Actions, PageServerLoad, RequestEvent } from './$types';
+
+export const load: PageServerLoad = ({ locals, params }) => {
+	const user = requireUser(locals.user);
+	const db = getDb();
+	const c = orError(() => getCharacter(db, user, params.id));
+	const ev = evaluate(c.doc, rules);
+	const block = statBlock(c.doc, ev, rules);
+	const edit = canEdit(user, c);
+	return {
+		character: summarize(c),
+		block,
+		markdown: toMarkdown(block),
+		text: toText(toMarkdown(block)),
+		compact: toText(compactStatBlock(c.doc, ev, rules)),
+		background: c.doc.background ? rules.name('background', c.doc.background) : undefined,
+		concept: c.doc.concept,
+		canEdit: edit,
+		buildable: c.doc.build.mode === 'ledger',
+		// The rest is between the player and the GM; the party sees the sheet.
+		...(edit
+			? {
+					ties: c.doc.ties,
+					notes: c.doc.notes,
+					issues: ev.issues,
+					versions: listVersions(db, user, c.id)
+				}
+			: {}),
+		players: user.role === 'gm' ? listUsers(db).map((u) => ({ id: u.id, name: u.displayName })) : []
+	};
+};
+
+type Work = (db: Db, user: SessionUser, id: string, form: FormData) => string | void;
+
+/** An action on this character: do it, then show the character again (or the page it names). */
+const action = (work: Work) => async (event: RequestEvent) => {
+	const user = requireUser(event.locals.user);
+	const { id } = event.params;
+	const form = await event.request.formData();
+	return act(() => work(getDb(), user, id, form) ?? resolve('/characters/[id]', { id }));
+};
+const field = (form: FormData, name: string) => String(form.get(name) ?? '');
+
+export const actions: Actions = {
+	submit: action(submitCharacter),
+	withdraw: action(withdrawCharacter),
+	approve: action(approveCharacter),
+	reopen: action(reopenCharacter),
+	grant: action(grantAdvance),
+	allow: action((db, user, id, f) =>
+		approveItem(db, user, id, field(f, 'ref'), field(f, 'reason'))
+	),
+	share: action((db, user, id, f) =>
+		setVisibility(db, user, id, field(f, 'visibility') === 'party' ? 'party' : 'owner')
+	),
+	assign: action((db, user, id, f) => assignOwner(db, user, id, field(f, 'owner'))),
+	restore: action((db, user, id, f) => {
+		restoreVersion(db, user, id, Number(field(f, 'version')));
+	}),
+	clone: action((db, user, id) =>
+		resolve('/characters/[id]', { id: cloneCharacter(db, user, id) })
+	),
+	remove: action((db, user, id) => {
+		removeCharacter(db, user, id);
+		return resolve('/');
+	})
+};

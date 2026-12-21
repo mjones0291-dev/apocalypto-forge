@@ -1,0 +1,286 @@
+import { evaluate, type CharacterDoc } from '@sw-char/engine';
+import { beforeEach, describe, expect, it } from 'vitest';
+import type { SessionUser } from './auth.ts';
+import {
+	approveCharacter,
+	approveItem,
+	assignOwner,
+	blankCharacter,
+	CharacterError,
+	cloneCharacter,
+	createCharacter,
+	getCharacter,
+	grantAdvance,
+	listCharacters,
+	listRemoved,
+	listVersions,
+	removeCharacter,
+	reopenCharacter,
+	restoreVersion,
+	saveCharacter,
+	setVisibility,
+	submitCharacter,
+	summarize,
+	unremoveCharacter
+} from './characters.ts';
+import { openDb, type Db } from './db.ts';
+import { rules } from './ruleset.ts';
+import { veteran, veterans } from './veterans.ts';
+
+let db: Db;
+const user = (id: string, role: 'gm' | 'player'): SessionUser => ({
+	id,
+	username: id,
+	displayName: id,
+	role
+});
+const gm = user('gm', 'gm');
+const will = user('will', 'player');
+const mike = user('mike', 'player');
+
+beforeEach(() => {
+	db = openDb(':memory:');
+	const add = db.prepare(
+		"INSERT INTO users (id, username, display_name, password_hash, role, created_at) VALUES (?, ?, ?, 'x', ?, 0)"
+	);
+	for (const u of [gm, will, mike]) add.run(u.id, u.username, u.displayName, u.role);
+});
+
+type Ledger = Extract<CharacterDoc['build'], { mode: 'ledger' }>;
+const ledger = (d: CharacterDoc) => d.build as Ledger;
+const status = (work: () => unknown): number | undefined => {
+	try {
+		work();
+	} catch (err) {
+		if (err instanceof CharacterError) return err.status;
+		throw err;
+	}
+	return undefined;
+};
+const add = (id: string, owner = will) =>
+	createCharacter(db, owner, veteran(id)!.doc, { veteran: id });
+/** The stored character with a change made to a deep copy. */
+const changed = (id: string, change: (d: CharacterDoc) => void) => {
+	const c = getCharacter(db, gm, id);
+	const doc = structuredClone(c.doc);
+	change(doc);
+	return { base: c.version, doc };
+};
+const save = (u: SessionUser, id: string, change: (d: CharacterDoc) => void) => {
+	const { base, doc } = changed(id, change);
+	return saveCharacter(db, u, id, base, doc);
+};
+
+describe('veterans', () => {
+	it('are bundled, and each player character is legal', () => {
+		expect(veterans).toHaveLength(7);
+		for (const v of veterans.filter((v) => v.doc.kind === 'pc'))
+			expect([v.id, evaluate(v.doc, rules).ok]).toEqual([v.id, true]);
+	});
+});
+
+describe('who sees what', () => {
+	it('shows a player only their own and what the party shares', () => {
+		const id = add('waylon-hamrick');
+		expect(listCharacters(db, mike)).toHaveLength(0);
+		expect(status(() => getCharacter(db, mike, id))).toBe(404);
+		expect(listCharacters(db, gm)).toHaveLength(1);
+		setVisibility(db, will, id, 'party');
+		expect(listCharacters(db, mike)).toHaveLength(1);
+		expect(status(() => save(mike, id, (d) => (d.name = 'Mine')))).toBe(403);
+		expect(status(() => setVisibility(db, mike, id, 'owner'))).toBe(403);
+		expect(status(() => listVersions(db, mike, id))).toBe(403);
+	});
+
+	it('never shares an NPC with players', () => {
+		const id = createCharacter(db, gm, veteran('hoppon')!.doc);
+		setVisibility(db, gm, id, 'party');
+		expect(listCharacters(db, will)).toHaveLength(0);
+		expect(status(() => getCharacter(db, will, id))).toBe(404);
+	});
+});
+
+describe('saving', () => {
+	it('keeps every version and refuses a stale one', () => {
+		const id = add('waylon-hamrick');
+		const { base, doc } = changed(id, (d) => (d.concept = 'one'));
+		expect(saveCharacter(db, will, id, base, doc).version).toBe(2);
+		expect(status(() => saveCharacter(db, will, id, base, doc))).toBe(409);
+		expect(listVersions(db, will, id).map((v) => v.version)).toEqual([2, 1]);
+		expect(restoreVersion(db, will, id, 1).doc.concept).toBeUndefined();
+		expect(getCharacter(db, will, id).version).toBe(3);
+	});
+
+	it('refuses what is not a character', () => {
+		const id = add('waylon-hamrick');
+		expect(status(() => saveCharacter(db, will, id, 1, { name: 'x' }))).toBe(400);
+		expect(status(() => save(will, id, (d) => (d.ruleset = 'other')))).toBe(400);
+	});
+
+	it('saves work in progress that breaks rules, but does not submit it', () => {
+		const id = createCharacter(db, will, blankCharacter('New'));
+		save(will, id, (d) => ledger(d).advances.push({ edge: 'marksman' }));
+		expect(status(() => submitCharacter(db, will, id))).toBe(400);
+	});
+});
+
+describe('what a player may not change', () => {
+	it("keeps the GM's fields as stored", () => {
+		const id = add('anathema-vice', mike);
+		const before = getCharacter(db, gm, id).doc;
+		const after = save(mike, id, (d) => {
+			d.kind = 'npc';
+			d.wildCard = false;
+			d.approvals = [{ ref: 'power:locate', reason: 'I say so' }];
+			d.overrides = [{ stat: 'pp', value: 99, reason: 'mine' }] as never;
+			d.options.veteranSpecializations = false;
+			d.targetAdvances = 40;
+			d.setAdvances = 0;
+			d.augmentations = [];
+			d.concept = 'Mambo';
+		}).doc;
+		expect(after).toEqual({ ...before, concept: 'Mambo' });
+	});
+
+	it('refuses to change creation or a set Advance', () => {
+		const id = add('don-wulf');
+		const refuse = (change: (d: CharacterDoc) => void) =>
+			expect(status(() => save(will, id, change))).toBe(403);
+		refuse((d) => (ledger(d).creation.attributes.vigor = 12));
+		refuse((d) => ledger(d).creation.edges.push({ id: 'luck' }));
+		refuse((d) => (ledger(d).advances[4] = { edge: 'luck' }));
+		refuse((d) => ledger(d).advances.shift());
+		refuse((d) => (ledger(d).advances.length = 3));
+		expect(getCharacter(db, gm, id).version).toBe(1);
+	});
+
+	it('lets the player take open Advances and fill what the set ones leave open', () => {
+		const don = add('don-wulf');
+		const c = save(will, don, (d) => ledger(d).advances.push({ edge: 'soldier' }));
+		expect(ledger(c.doc).advances).toHaveLength(17);
+
+		const anathema = add('anathema-vice');
+		const language = (d: CharacterDoc) =>
+			ledger(d).creation.skills.find((s) => s.id === 'language')!;
+		const named = save(will, anathema, (d) => (language(d).text = 'Haitian Creole'));
+		expect(language(named.doc).text).toBe('Haitian Creole');
+
+		// Lars's v2.1 sheet leaves one power of New Powers open, but none of his Advances are set.
+		const lars = createCharacter(db, will, { ...veteran('lars-jorgenson')!.doc, setAdvances: 18 });
+		const powers = (d: CharacterDoc) => {
+			const a = ledger(d).advances.findLast((x) => 'edge' in x && x.edge === 'new-powers')!;
+			if (!('edge' in a)) throw new Error('not an Edge');
+			return a.powers!;
+		};
+		save(will, lars, (d) => powers(d).push('deflection'));
+		// The player's own pick can still change; the power already set may not.
+		save(will, lars, (d) => (powers(d)[1] = 'relief'));
+		expect(status(() => save(will, lars, (d) => (powers(d)[0] = 'deflection')))).toBe(403);
+	});
+
+	it("settles what the GM changes, and leaves the player's own pick open otherwise", () => {
+		const id = add('don-wulf');
+		save(will, id, (d) => ledger(d).advances.push({ edge: 'soldier' }));
+		save(gm, id, (d) => (d.notes = 'checked'));
+		save(will, id, (d) => (ledger(d).advances[16] = { edge: 'luck' }));
+		save(gm, id, (d) => (d.setAdvances = 17));
+		expect(status(() => save(will, id, (d) => ledger(d).advances.pop()))).toBe(403);
+	});
+
+	it('leaves everything open to the GM', () => {
+		const id = add('don-wulf');
+		save(gm, id, (d) => (ledger(d).creation.attributes.vigor = 6));
+		expect(ledger(getCharacter(db, will, id).doc).creation.attributes.vigor).toBe(6);
+	});
+});
+
+describe('the GM and the status', () => {
+	it('submits, approves, locks and grants an Advance', () => {
+		const id = add('don-wulf');
+		save(will, id, (d) =>
+			ledger(d).advances.push({ edge: 'soldier' }, { edge: 'professional', choice: 'shooting' })
+		);
+		submitCharacter(db, will, id);
+		expect(status(() => approveCharacter(db, will, id))).toBe(403);
+		approveCharacter(db, gm, id);
+		expect(getCharacter(db, will, id).status).toBe('approved');
+
+		// Settled, but gear and notes still change in play.
+		expect(status(() => save(will, id, (d) => ledger(d).advances.pop()))).toBe(403);
+		expect(status(() => save(will, id, (d) => (d.worn = { armor: ['talos'] })))).toBe(403);
+		expect(save(will, id, (d) => d.gear.push('a tin cup')).doc.gear).toContain('a tin cup');
+		expect(getCharacter(db, will, id).status).toBe('approved');
+
+		expect(status(() => grantAdvance(db, will, id))).toBe(403);
+		grantAdvance(db, gm, id);
+		const c = getCharacter(db, will, id);
+		expect([c.status, c.doc.targetAdvances, c.doc.setAdvances]).toEqual(['draft', 19, 18]);
+		expect(summarize(c).openAdvances).toBe(1);
+	});
+
+	it("reopens to the veteran's set Advances", () => {
+		const id = add('waylon-hamrick');
+		save(will, id, (d) => ledger(d).advances.push({ attribute: 'vigor' }));
+		approveCharacter(db, gm, id);
+		expect(status(() => save(will, id, (d) => ledger(d).advances.pop()))).toBe(403);
+		expect(status(() => reopenCharacter(db, will, id))).toBe(403);
+		reopenCharacter(db, gm, id);
+		expect(ledger(save(will, id, (d) => ledger(d).advances.pop()).doc).advances).toHaveLength(16);
+		expect(status(() => save(will, id, (d) => ledger(d).advances.pop()))).toBe(403);
+	});
+
+	it('takes a submitted character back when the player changes it', () => {
+		const id = add('waylon-hamrick');
+		submitCharacter(db, will, id);
+		save(gm, id, (d) => (d.notes = 'GM note'));
+		expect(getCharacter(db, will, id).status).toBe('submitted');
+		save(will, id, (d) => (d.concept = 'x'));
+		expect(getCharacter(db, will, id).status).toBe('draft');
+	});
+
+	it('waits on what needs the GM', () => {
+		const id = add('waylon-hamrick');
+		save(will, id, (d) => (d.worn = { armor: ['republic-concealable-armor'] }));
+		submitCharacter(db, will, id);
+		expect(status(() => approveCharacter(db, gm, id))).toBe(400);
+		const ref = 'armor:republic-concealable-armor';
+		expect(status(() => approveItem(db, will, id, ref, 'please'))).toBe(403);
+		expect(status(() => approveItem(db, gm, id, 'edge:luck', ''))).toBe(400);
+		approveItem(db, gm, id, ref, 'Issued by the Republic.');
+		approveCharacter(db, gm, id);
+		expect(getCharacter(db, gm, id).status).toBe('approved');
+	});
+
+	it("takes armor of the player's own making only with the GM's agreement", () => {
+		const id = add('waylon-hamrick');
+		const plate = (armor: number) => ({ armor: [{ name: 'Plate', armor, covers: ['torso'] }] });
+		save(will, id, (d) => (d.worn = plate(4) as never));
+		expect(status(() => approveCharacter(db, gm, id))).toBe(400);
+		approveItem(db, gm, id, 'armor:Plate+4:torso', 'Seen in play.');
+		approveCharacter(db, gm, id);
+		// The agreement was to +4.
+		expect(status(() => save(will, id, (d) => (d.worn = plate(20) as never)))).toBe(403);
+	});
+
+	it('assigns, clones, removes and restores', () => {
+		const id = add('waylon-hamrick', gm);
+		expect(status(() => assignOwner(db, will, id, 'will'))).toBe(403);
+		expect(status(() => assignOwner(db, gm, id, 'nobody'))).toBe(400);
+		assignOwner(db, gm, id, 'will');
+		expect(listCharacters(db, will)).toHaveLength(1);
+		expect(status(() => cloneCharacter(db, will, id))).toBe(403);
+		expect(getCharacter(db, gm, cloneCharacter(db, gm, id)).doc.name).toBe('Waylon Hamrick (copy)');
+		expect(status(() => removeCharacter(db, mike, id))).toBe(404);
+		removeCharacter(db, will, id);
+		expect(listCharacters(db, will)).toHaveLength(0);
+		expect(status(() => listRemoved(db, will))).toBe(403);
+		unremoveCharacter(db, gm, listRemoved(db, gm)[0]!.id);
+		expect(listCharacters(db, will)).toHaveLength(1);
+	});
+
+	it('lets only the GM create a character for someone else', () => {
+		expect(status(() => createCharacter(db, will, blankCharacter('x'), { ownerId: 'mike' }))).toBe(
+			403
+		);
+	});
+});

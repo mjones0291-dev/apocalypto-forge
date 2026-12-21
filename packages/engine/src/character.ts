@@ -68,7 +68,11 @@ const Location = z.enum(['head', 'torso', 'arms', 'legs']);
 /** Worn armor: a ruleset id, or a piece the ruleset does not list. */
 export const ArmorRef = z.union([
 	Id,
-	z.strictObject({ name: z.string(), armor: z.number().int(), covers: z.array(Location) })
+	z.strictObject({
+		name: z.string().trim().min(1).max(80),
+		armor: z.number().int().min(0).max(30),
+		covers: z.array(Location)
+	})
 ]);
 
 /**
@@ -110,7 +114,7 @@ export const Creation = z.strictObject({
 export const LedgerBuild = z.strictObject({
 	mode: z.literal('ledger'),
 	creation: Creation,
-	advances: z.array(Advance).default([]),
+	advances: z.array(Advance).max(100).default([]),
 	/** Where the Advance order is a reconstruction, not the player's record, say so. */
 	note: z.string().optional()
 });
@@ -139,12 +143,24 @@ export const Override = z.strictObject({
 export const CharacterDoc = z.strictObject({
 	schema: z.literal(1),
 	ruleset: z.string(),
-	name: z.string().min(1),
+	name: z.string().trim().min(1).max(120),
 	/** pc: strict; npc and monster: rule breaks are warnings (overrides need a reason). */
 	kind: z.enum(['pc', 'npc', 'monster']),
 	wildCard: z.boolean(),
+	/** Section 5: where the character came from. It grants nothing on the sheet. */
+	background: Id.optional(),
+	/** A line on who the character is, and whom he or she knows at Radio Hill. */
+	concept: z.string().max(2000).optional(),
+	ties: z.string().max(2000).optional(),
+	/** Gear in the player's words; armor that counts toward Toughness is under `worn`. */
+	gear: z.array(z.string().min(1).max(300)).max(100).default([]),
 	/** Advances the character will have once the open ones are chosen (18 for a veteran). */
-	targetAdvances: z.number().int().nonnegative().optional(),
+	targetAdvances: z.number().int().nonnegative().max(100).optional(),
+	/**
+	 * Creation and this many Advances are settled: a veteran's set Advances, or an approved
+	 * character's. The GM may change them; the player chooses only what comes after.
+	 */
+	setAdvances: z.number().int().nonnegative().optional(),
 	options: z
 		.strictObject({
 			/** Section 16: a veteran's specializations are free, up to 3 for Shooting and 2 others. */
@@ -163,7 +179,7 @@ export const CharacterDoc = z.strictObject({
 	 * blue glow"), or a remark such as "HC" for the Horror Companion's version.
 	 */
 	powerNotes: z.record(z.string(), z.string()).optional(),
-	notes: z.string().optional()
+	notes: z.string().max(10000).optional()
 });
 
 export type CharacterDoc = z.infer<typeof CharacterDoc>;

@@ -67,7 +67,9 @@ describe('output', () => {
 
 	it('leaves out what a character has none of', () => {
 		const waylon = CharacterDoc.parse(load('veterans', 'waylon-hamrick.yaml').character);
-		const keys = statBlock(waylon, evaluate(waylon, rules), rules).lines.map((l) => l.key);
+		const keys = statBlock({ ...waylon, gear: [] }, evaluate(waylon, rules), rules).lines.map(
+			(l) => l.key
+		);
 		expect(keys).toEqual([
 			'rank',
 			'attributes',
@@ -133,6 +135,18 @@ describe('overrides', () => {
 		)!;
 		expect(combat.text).toBe(
 			'**Pace** 5; **Parry** 2; **Toughness** 16 (6) in Republic concealable armor (14 by the rules).'
+		);
+	});
+});
+
+describe('the Rank line of an unfinished character', () => {
+	it('gives the Rank reached, not the one it is built to', () => {
+		const doc = CharacterDoc.parse(load('veterans', 'don-wulf.yaml').character);
+		if (doc.build.mode !== 'ledger') return;
+		doc.build.advances = doc.build.advances.slice(0, 3);
+		delete doc.setAdvances;
+		expect(toMarkdown(statBlock(doc, evaluate(doc, rules), rules))).toMatch(
+			/^.*\*\*Novice\*\* \(3 of 18 Advances taken\)/m
 		);
 	});
 });

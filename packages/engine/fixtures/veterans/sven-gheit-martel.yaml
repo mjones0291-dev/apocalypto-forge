@@ -6,6 +6,7 @@ character:
   kind: pc
   wildCard: true
   targetAdvances: 18
+  setAdvances: 16
   options: { veteranSpecializations: true }
   build:
     mode: ledger
@@ -56,6 +57,29 @@ character:
   powerNotes:
     holy-symbol: a Corax raven of Mithras and the bull-slaying
     smite: a faint blue glow
+  gear:
+    - Mick Fraser's Crusader sword (Str+d8, AP 3; performs as silver)
+    - large polymer shield
+    - M2022 battle rifle with GL
+    - M2022 handgun
+    - HK MP5A5
+    - ASR 2022 sniper rifle
+    - Republic battle rifle
+    - Kevlar helmet
+    - Kevlar riding jeans
+    - stealth suit
+
+# Section 16's "what the quiet years took": natural picks for the open Advances.
+suggested:
+  - { edge: ambidextrous }
+  - { edge: brave }
+  - { edge: dodge }
+  - { edge: quick }
+  - { edge: rock-and-roll }
+  - { edge: soldier }
+  - { edge: thief }
+  - { attribute: agility }
+  - { attribute: vigor }
 
 expect:
   rank: legendary
@@ -101,4 +125,5 @@ statblock:
   # for his cyberjack. All cyber. Strain 4 of a limit of 4 (maximum 8). His natural Agility is d10; the
   # implant makes it d12, and his Shooting d12+1. At 4 cyber Strain he takes −1 on Faith rolls (Section 6)."
   augmentations: '**Augmentations:** Attribute Increase: Agility (2 Strain), Skill Bonus: Shooting (1 Strain), Data Jack (1 Strain); all cyber. Strain 4 of a limit of 4 (maximum 8). −1 on Faith rolls at 4 cyber Strain (Section 6).'
+  gear: "**Gear:** Mick Fraser's Crusader sword (Str+d8, AP 3; performs as silver); large polymer shield; M2022 battle rifle with GL; M2022 handgun; HK MP5A5; ASR 2022 sniper rifle; Republic battle rifle; Kevlar helmet; Kevlar riding jeans; stealth suit."
   build: '**Build:** Hindrance points 4 (1 attribute step, 2 skill points); Advances: 4 attribute, 6 Edge, 6 skill; 29 skill points in all, at 15 from creation.'

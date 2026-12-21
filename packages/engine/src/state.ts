@@ -1,6 +1,14 @@
 import { EFFECT_STATS, type AttributeId, type EffectStat, type RankId } from '@sw-char/data';
 import type { AugmentationEntry } from './character.ts';
-import { compareTraits, rankIndex, stepTrait, type Die, type Trait } from './dice.ts';
+import {
+	compareTraits,
+	formatTrait,
+	rankIndex,
+	RANK_NAMES,
+	stepTrait,
+	type Die,
+	type Trait
+} from './dice.ts';
 import type { Rules } from './rules.ts';
 
 export interface SkillState {
@@ -38,6 +46,20 @@ export interface State {
 	edges: EdgeState[];
 	coreSkill?: string;
 	augmentations: AugmentationEntry[];
+}
+
+/** A copy that can be advanced without touching the original. */
+export function cloneState(s: State): State {
+	return {
+		...s,
+		attributes: { ...s.attributes },
+		skills: new Map(
+			[...s.skills].map(([k, v]) => [k, { ...v, specializations: [...v.specializations] }])
+		),
+		hindrances: s.hindrances.map((h) => ({ ...h })),
+		edges: [...s.edges],
+		augmentations: [...s.augmentations]
+	};
 }
 
 /** Everything Edges, Hindrances and implants add to the sheet. */
@@ -164,4 +186,40 @@ export function checkRequirement(
 		if (ok) return 'met';
 	}
 	return gm ? 'gm' : 'unmet';
+}
+
+/** A requirement in words: `rank>=seasoned` is "Seasoned", `a | b` is "a or b". */
+export function describeRequirement(source: string, rules: Rules): string {
+	return rules
+		.requirement(source)
+		.anyOf.map((a) => {
+			switch (a.type) {
+				case 'rank':
+					return `${RANK_NAMES[a.rank]} Rank`;
+				case 'attribute':
+					return `${rules.name('attribute', a.attribute)} ${formatTrait(a.min)}`;
+				case 'skill':
+					return `${rules.name('skill', a.skill)} ${formatTrait(a.min)}`;
+				case 'arcane':
+					return `arcane skill ${formatTrait(a.min)}`;
+				case 'edge':
+					return `${a.negate ? 'not having ' : ''}${rules.name('edge', a.edge)}`;
+				case 'hindrance':
+					return `${a.negate ? 'not having ' : ''}${rules.name('hindrance', a.hindrance)}`;
+				case 'ab': {
+					const name =
+						a.ab === 'any'
+							? 'an Arcane Background'
+							: `Arcane Background (${rules.name('arcane-background', a.ab)})`;
+					return `${a.negate ? 'not having ' : ''}${name}`;
+				}
+				case 'power':
+					return `the ${rules.name('power', a.power)} power`;
+				case 'wildcard':
+					return 'a Wild Card';
+				case 'gm':
+					return a.text;
+			}
+		})
+		.join(' or ');
 }

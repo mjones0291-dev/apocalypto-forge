@@ -8,6 +8,7 @@ character:
   kind: pc
   wildCard: true
   targetAdvances: 18
+  setAdvances: 16
   options: { veteranSpecializations: true }
   build:
     mode: ledger
@@ -57,6 +58,38 @@ character:
     - { id: toughness, type: biotech }
     - { id: adrenal-surge, type: biotech }
   worn: { armor: [republic-concealable-armor] }
+  approvals:
+    - { ref: armor:republic-concealable-armor, reason: Section 16 issues it to him. }
+  gear:
+    - Republic battle rifle with underbarrel GL
+    - Republic AA-12 with hardened-silver flechettes, disguised as a standard AA-12
+    - Republic auto shotgun disguised as a 12-gauge pump
+    - Republic handgun
+    - Republic subcompact
+    - silvered bayonet
+    - TALOS suit
+    - Kevlar vest, plates, and helmet
+    - sheriff's badge
+    - cowboy hat and duster
+    - six bird drones
+    - ring against scrying
+    - wolfshead necklace
+    - silver ammunition and a pound of scrap silver
+
+# Section 16's "what the quiet years took": natural picks for the open Advances.
+suggested:
+  - { edge: natural-leader }
+  - { edge: hold-the-line }
+  - { edge: soldier }
+  - { edge: bruiser }
+  - { edge: sidekick }
+  - { edge: professional, choice: shooting }
+  - { attribute: agility }
+  - { attribute: smarts }
+  - { attribute: spirit }
+  - { attribute: vigor }
+  - { skills: [fighting] }
+  - { skills: [battle] }
 
 expect:
   rank: legendary
@@ -96,4 +129,5 @@ statblock:
   edges: '**Edges:** Brawler, Brawny, Combat Reflexes, Command, Command Presence, Crack Shot, Inspire, Marksman.'
   # Wording: "Toughness ×2 (2 Strain) and Adrenal Surge (2), biotech. Strain 4 of a limit of 4 (maximum 8)."
   augmentations: '**Augmentations:** Toughness ×2 (2 Strain), Adrenal Surge (2 Strain); all biotech. Strain 4 of a limit of 4 (maximum 8).'
+  gear: "**Gear:** Republic battle rifle with underbarrel GL; Republic AA-12 with hardened-silver flechettes, disguised as a standard AA-12; Republic auto shotgun disguised as a 12-gauge pump; Republic handgun; Republic subcompact; silvered bayonet; TALOS suit; Kevlar vest, plates, and helmet; sheriff's badge; cowboy hat and duster; six bird drones; ring against scrying; wolfshead necklace; silver ammunition and a pound of scrap silver."
   build: '**Build:** Hindrance points 4 (1 attribute step, 2 skill points); Advances: 4 attribute, 7 Edge, 5 skill; 27 skill points in all, at 15 from creation.'

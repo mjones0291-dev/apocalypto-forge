@@ -93,4 +93,17 @@ items:
     notes: SFC Size 1 frame with Light Duty. Toughness +1, Pace 10, Strength d12; one experimental cell (Section 8).
     source: { book: APOC, section: '8' }
     provenance: NEW
+    access: gm
     summary: Experimental SOCOM powered armor; +10 Armor, +1 Toughness, Pace 10, Strength d12.
+
+ops:
+  # Section 5: a new character has no Sixth Republic or Coral Phoenix equipment unless the GM
+  # gives it in play; Section 8: the Republic issues it and never sells it.
+  - op: patch
+    id: republic-concealable-armor
+    reason: Sections 5 and 8. Republic armor is issued, never bought.
+    set: { access: gm }
+  - op: patch
+    id: republic-helmet
+    reason: Sections 5 and 8. Republic armor is issued, never bought.
+    set: { access: gm }

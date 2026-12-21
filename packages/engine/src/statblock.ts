@@ -24,6 +24,7 @@ export type StatLineKey =
 	| 'edges'
 	| 'powers'
 	| 'augmentations'
+	| 'gear'
 	| 'build';
 
 export interface StatBlock {
@@ -239,12 +240,15 @@ function buildText(ev: Evaluation): string | undefined {
 function rankText(doc: CharacterDoc, d: Derived): string {
 	const target = doc.targetAdvances ?? d.advances;
 	const open = target - d.advances;
-	const span =
-		open > 0
-			? `${target} Advances: ${d.advances} set here, ${open} of the player's choice`
+	// As Section 16 prints a veteran whose open Advances nobody has chosen yet: by the Rank it is
+	// built to. Any other unfinished character stands at the Rank it has reached.
+	const issued = open > 0 && d.advances === doc.setAdvances;
+	const span = issued
+		? `${target} Advances: ${d.advances} set here, ${open} of the player's choice`
+		: open > 0
+			? `${d.advances} of ${target} Advances taken`
 			: `${d.advances} Advances`;
-	// The Rank the character is built to: a draft with open Advances is still Legendary.
-	const rank = open > 0 ? rankForAdvances(target) : d.rank;
+	const rank = issued ? rankForAdvances(target) : d.rank;
 	return `**${RANK_NAMES[rank]}** (${span}). ${doc.wildCard ? 'Wild Card' : 'Extra'}.`;
 }
 
@@ -314,6 +318,7 @@ export function statBlock(doc: CharacterDoc, ev: Evaluation, rules: Rules): Stat
 	if (edges.length) add('edges', 'Edges', `${edges.join(', ')}.`);
 	add('powers', 'Powers', powersText(doc, d, names, rules, note));
 	add('augmentations', 'Augmentations', augmentationsText(ev.state, d, rules, names));
+	if (doc.gear.length) add('gear', 'Gear', `${doc.gear.join('; ')}.`);
 	add('build', 'Build', buildText(ev));
 
 	return { name: doc.name, lines };
@@ -360,6 +365,7 @@ export function compactStatBlock(doc: CharacterDoc, ev: Evaluation, rules: Rules
 		);
 		parts.push(`Augmentations: ${augs.join(', ')}.`);
 	}
+	if (doc.gear.length) parts.push(`Gear: ${doc.gear.join('; ')}.`);
 	return parts.join(' ');
 }
 
