@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { kindName, STATUS_NAMES } from '#lib/format.ts';
+	import { CAMPAIGN_LEVEL, kindName, LEVELS, STATUS_NAMES } from '#lib/format.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -147,10 +147,22 @@
 	</section>
 	<section class="card">
 		<h2>New character</h2>
-		<p class="muted">Section 5's sequence: creation, then 18 Advances, Legendary Rank.</p>
+		<p class="muted">
+			Section 5's sequence: creation, then as many Advances as you like. The level can change while
+			you build.
+		</p>
 		<form method="POST" action="?/create">
 			<label for="name">Name</label>
 			<input id="name" name="name" maxlength="120" required autocomplete="off" />
+			<label for="level">Level</label>
+			<select id="level" name="advances">
+				{#each LEVELS as l (l.advances)}
+					<option value={l.advances}>{l.name}, {l.advances} Advances</option>
+				{/each}
+				<option value={CAMPAIGN_LEVEL}>
+					Legendary, {CAMPAIGN_LEVEL} Advances (as the campaign's veterans)
+				</option>
+			</select>
 			{#if gm}{@render ownerSelect('new-owner')}{/if}
 			<button type="submit">Start building</button>
 		</form>

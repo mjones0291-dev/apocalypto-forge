@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { cite } from '#lib/format.ts';
 	import type { Builder } from './builder.svelte.ts';
+	import LevelButtons from './LevelButtons.svelte';
 
 	let { b }: { b: Builder } = $props();
 
@@ -21,6 +22,16 @@
 		<input type="checkbox" bind:checked={b.doc.wildCard} />
 		Wild Card (otherwise an Extra)
 	</label>
+{/if}
+
+{#if b.levelFree}
+	<h3>Level</h3>
+	<LevelButtons
+		advances={b.target}
+		min={b.build.advances.length}
+		campaign={b.doc.kind === 'pc'}
+		onset={(n) => b.setLevel(n)}
+	/>
 {/if}
 
 <label for="background">Background</label>

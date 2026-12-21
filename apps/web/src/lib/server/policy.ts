@@ -61,7 +61,12 @@ export function playerEdit(
 		overrides: stored.overrides,
 		abilities: stored.abilities,
 		source: stored.source,
-		targetAdvances: stored.targetAdvances,
+		// How far a new character is built is the player's choice; once something is settled (a
+		// veteran as issued, a character approved), further Advances are the GM's to grant.
+		targetAdvances:
+			stored.setAdvances === undefined
+				? (next.targetAdvances ?? stored.targetAdvances)
+				: stored.targetAdvances,
 		setAdvances: stored.setAdvances
 	};
 }

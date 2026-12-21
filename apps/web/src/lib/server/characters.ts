@@ -251,17 +251,21 @@ export function createCharacter(
 }
 
 /**
- * A blank character to build step by step: a player's has 18 Advances, all the player's
- * (Section 5), and an NPC as many as the GM then gives it.
+ * A blank character to build step by step. `advances` is the level it starts out aiming for; the
+ * builder can change it at any time.
  */
-export function blankCharacter(name: string, kind: 'pc' | 'npc' = 'pc'): CharacterDoc {
+export function blankCharacter(
+	name: string,
+	kind: 'pc' | 'npc' = 'pc',
+	advances = 0
+): CharacterDoc {
 	return parseDoc({
 		schema: 1,
 		ruleset: RULESET_ID,
 		name,
 		kind,
 		wildCard: kind === 'pc',
-		targetAdvances: kind === 'pc' ? 18 : 0,
+		targetAdvances: advances,
 		build: {
 			mode: 'ledger',
 			creation: {

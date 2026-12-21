@@ -42,6 +42,11 @@
 	const open = $derived(Math.max(0, b.target - taken));
 
 	let list: HTMLOListElement | undefined = $state();
+	/** One more Advance than the level asked for, opened to be chosen. */
+	async function addOne() {
+		b.setLevel(b.target + 1);
+		await goToNext();
+	}
 	/** Open the next choice and bring it into view, past the settled ones. */
 	async function goToNext() {
 		b.slot = taken + 1;
@@ -52,15 +57,26 @@
 
 <h2>Advances</h2>
 <p>
-	<strong>{taken} of {b.target} taken{open ? `, ${open} open` : ''}.</strong>
+	<strong>
+		{#if !b.target}None yet: a Novice fresh from creation.
+		{:else}{taken} of {b.target} taken{open ? `, ${open} open` : ''}.{/if}
+	</strong>
 	{#if !b.gm && b.doc.setAdvances}
 		The first {b.doc.setAdvances} are set{b.buildLocked ? '' : '; the rest are yours'}.
 	{/if}
 	{#if b.build.note}<span class="muted">{b.build.note}</span>{/if}
 </p>
 
-{#if b.gm && b.loose}
-	<LevelButtons advances={b.target} min={taken} onset={(n) => (b.doc.targetAdvances = n)} />
+{#if b.levelFree}
+	<LevelButtons
+		advances={b.target}
+		min={taken}
+		campaign={b.doc.kind === 'pc'}
+		onset={(n) => b.setLevel(n)}
+	/>
+	{#if taken}
+		<p class="muted small">To go below {taken}, take some of the Advances here back first.</p>
+	{/if}
 {/if}
 {#if open && taken > 4 && !b.buildLocked}
 	<button type="button" onclick={goToNext}>Choose Advance {taken + 1}</button>
@@ -112,6 +128,11 @@
 		</li>
 	{/each}
 </ol>
+{#if b.levelFree && !open && taken < 100}
+	<button class="secondary" type="button" onclick={addOne}>
+		{taken ? 'Add another Advance' : 'Add an Advance'}
+	</button>
+{/if}
 
 <style>
 	ol {

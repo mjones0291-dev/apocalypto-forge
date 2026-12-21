@@ -33,7 +33,10 @@
 </script>
 
 <h2>{b.doc.name || 'Unnamed'}</h2>
-<p class="rank">{RANK_NAMES[d.rank]}, {d.advances} of {b.target} Advances</p>
+<p class="rank">
+	{RANK_NAMES[d.rank]}, {d.advances}{b.target > d.advances ? ` of ${b.target}` : ''}
+	{(b.target || d.advances) === 1 ? 'Advance' : 'Advances'}
+</p>
 
 <dl class="traits">
 	{#each ATTRIBUTE_ORDER as a (a)}

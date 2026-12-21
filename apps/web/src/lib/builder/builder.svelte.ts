@@ -28,7 +28,9 @@ const CODE_STEPS: Record<string, StepId> = {
 	'skill-points': 'skills',
 	'core-skill': 'skills',
 	'hindrance-points': 'hindrances',
-	'creation-edges': 'edges'
+	'creation-edges': 'edges',
+	'open-advances': 'advances',
+	'too-many-advances': 'advances'
 };
 
 export interface BuilderData extends SessionData {
@@ -62,7 +64,7 @@ export class Builder extends EditSession {
 		return this.doc.build as Ledger;
 	}
 
-	/** Advances whose choice may be made: the character's allowance. */
+	/** The level the character is built to, in Advances: those taken and those still open. */
 	get target(): number {
 		return this.doc.targetAdvances ?? this.build.advances.length;
 	}
@@ -76,6 +78,10 @@ export class Builder extends EditSession {
 	get creationLocked(): boolean {
 		return !this.gm && (this.status === 'approved' || this.doc.setAdvances !== undefined);
 	}
+	/** A player sets the level of a character of their own making, until any of it is settled. */
+	get levelFree(): boolean {
+		return this.gm || !this.creationLocked;
+	}
 	advanceLocked(n: number): boolean {
 		return this.buildLocked || (!this.gm && n <= (this.doc.setAdvances ?? 0));
 	}
@@ -88,6 +94,11 @@ export class Builder extends EditSession {
 	}
 
 	// ---- changing Advances -------------------------------------------------------
+
+	/** Build to another level, never below the Advances already chosen. */
+	setLevel(n: number): void {
+		this.doc.targetAdvances = Math.min(100, Math.max(this.build.advances.length, n));
+	}
 
 	setAdvance(n: number, adv: Advance): void {
 		if (n <= this.build.advances.length) this.build.advances[n - 1] = adv;

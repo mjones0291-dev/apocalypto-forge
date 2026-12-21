@@ -14,17 +14,6 @@
 <h3>GM settings</h3>
 <div class="fields">
 	<div>
-		<label for="target">Advances in all</label>
-		<input
-			id="target"
-			type="number"
-			min="0"
-			max="100"
-			value={b.doc.targetAdvances ?? ''}
-			onchange={(e) => (b.doc.targetAdvances = number(e.currentTarget.value))}
-		/>
-	</div>
-	<div>
 		<label for="set">Advances settled (blank: creation is open too)</label>
 		<input
 			id="set"

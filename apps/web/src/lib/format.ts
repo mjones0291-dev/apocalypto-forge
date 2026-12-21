@@ -13,6 +13,16 @@ export const STATUS_NAMES = {
 } as const;
 
 /** "Monster, Wild Card" or "NPC, Extra". */
+/** Levels to start from. Section 5 gives this campaign's player characters 18 Advances. */
+export const LEVELS = [
+	{ advances: 0, name: 'Novice' },
+	{ advances: 4, name: 'Seasoned' },
+	{ advances: 8, name: 'Veteran' },
+	{ advances: 12, name: 'Heroic' },
+	{ advances: 16, name: 'Legendary' }
+] as const;
+export const CAMPAIGN_LEVEL = 18;
+
 export function kindName(c: { kind: CharacterDoc['kind']; wildCard: boolean }): string {
 	const kind = { pc: 'Player character', npc: 'NPC', monster: 'Monster' }[c.kind];
 	return `${kind}, ${c.wildCard ? 'Wild Card' : 'Extra'}`;

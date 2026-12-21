@@ -59,8 +59,12 @@ export const actions: Actions = {
 		const form = await request.formData();
 		const name = String(form.get('name') ?? '').trim();
 		if (!name) return fail(400, { message: 'Give the character a name; it can change later.' });
+		const advances = Number(form.get('advances') ?? 0);
+		if (!Number.isInteger(advances) || advances < 0 || advances > 100)
+			return fail(400, { message: 'Choose a level from 0 to 100 Advances.' });
 		return act(() => {
-			const id = createCharacter(getDb(), user, blankCharacter(name), owner(form));
+			const doc = blankCharacter(name, 'pc', advances);
+			const id = createCharacter(getDb(), user, doc, owner(form));
 			return resolve('/characters/[id]/edit', { id });
 		});
 	},

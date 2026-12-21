@@ -125,6 +125,34 @@ describe('saving', () => {
 	});
 });
 
+describe("a new character's level", () => {
+	const target = (id: string) => getCharacter(db, gm, id).doc.targetAdvances;
+
+	it('is any the player likes, and can change while they build', () => {
+		expect(blankCharacter('New').targetAdvances).toBe(0);
+		const id = createCharacter(db, will, blankCharacter('New', 'pc', 18));
+		expect(target(id)).toBe(18);
+		for (const n of [0, 5, 23]) {
+			save(will, id, (d) => (d.targetAdvances = n));
+			expect(target(id)).toBe(n);
+		}
+	});
+
+	it('is settled once the GM approves the character', () => {
+		const id = createCharacter(db, will, { ...veteran('don-wulf')!.doc, setAdvances: undefined });
+		save(will, id, (d) => (d.targetAdvances = ledger(d).advances.length));
+		submitCharacter(db, will, id);
+		approveCharacter(db, gm, id);
+		const n = target(id)!;
+		save(will, id, (d) => (d.targetAdvances = n + 5));
+		expect(target(id)).toBe(n);
+		// What the GM then grants is one Advance, not a free hand.
+		grantAdvance(db, gm, id);
+		save(will, id, (d) => (d.targetAdvances = n + 5));
+		expect(target(id)).toBe(n + 1);
+	});
+});
+
 describe('what a player may not change', () => {
 	it("keeps the GM's fields as stored", () => {
 		const id = add('anathema-vice', mike);

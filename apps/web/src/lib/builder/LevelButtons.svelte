@@ -1,15 +1,23 @@
 <script lang="ts">
-	/** How many Advances an NPC has: one at a time, or straight to a Rank. */
-	import { rankForAdvances, RANK_NAMES } from '@sw-char/engine';
+	/** How many Advances a character has: one at a time, or straight to a Rank. */
+	import { rankForAdvances } from '@sw-char/engine';
+	import { CAMPAIGN_LEVEL, LEVELS } from '#lib/format.ts';
 
 	let {
 		advances,
 		min = 0,
+		campaign = false,
 		onset
-	}: { advances: number; min?: number; onset: (n: number) => void } = $props();
+	}: {
+		advances: number;
+		min?: number;
+		/** Offer the level this campaign's player characters start at. */
+		campaign?: boolean;
+		onset: (n: number) => void;
+	} = $props();
 
-	const RANKS = [0, 4, 8, 12, 16].map((n) => ({ n, name: RANK_NAMES[rankForAdvances(n)] }));
 	const rank = $derived(rankForAdvances(advances));
+	const atCampaign = $derived(campaign && advances === CAMPAIGN_LEVEL);
 </script>
 
 <div class="level" role="group" aria-label="Level by Advances">
@@ -34,18 +42,31 @@
 			+
 		</button>
 	</span>
-	{#each RANKS as r (r.n)}
+	{#each LEVELS as l (l.advances)}
+		{const on = $derived(rankForAdvances(l.advances) === rank && !atCampaign)}
 		<button
 			type="button"
-			class={rankForAdvances(r.n) === rank ? '' : 'secondary'}
-			aria-pressed={rankForAdvances(r.n) === rank}
-			disabled={r.n < min && rankForAdvances(r.n) !== rank}
-			title="{r.n} Advances"
-			onclick={() => onset(Math.max(min, r.n))}
+			class={on ? '' : 'secondary'}
+			aria-pressed={on}
+			disabled={l.advances < min && rankForAdvances(l.advances) !== rank}
+			title="{l.advances} Advances"
+			onclick={() => onset(Math.max(min, l.advances))}
 		>
-			{r.name}
+			{l.name}
 		</button>
 	{/each}
+	{#if campaign}
+		<button
+			type="button"
+			class={atCampaign ? '' : 'secondary'}
+			aria-pressed={atCampaign}
+			disabled={CAMPAIGN_LEVEL < min}
+			title="What Section 5 gives this campaign's player characters"
+			onclick={() => onset(CAMPAIGN_LEVEL)}
+		>
+			Legendary, {CAMPAIGN_LEVEL} Advances
+		</button>
+	{/if}
 </div>
 
 <style>
