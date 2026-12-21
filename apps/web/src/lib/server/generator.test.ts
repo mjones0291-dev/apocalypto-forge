@@ -79,16 +79,17 @@ describe('what a player may generate', () => {
 		expect([c.ownerId, c.status, evaluate(c.doc, rules).ok]).toEqual(['will', 'draft', true]);
 	});
 
-	it("has nothing the players' ruleset lacks, at a hundred Advances as at any level", () => {
+	// A hundred Advances is slow to make, so each archetype has a test, and a limit, of its own.
+	describe("has nothing the players' ruleset lacks, at a hundred Advances as at any level", () => {
 		const theirs = new Rules(rulesetFor('player'));
-		for (const a of archetypesFor('player'))
+		it.each(archetypesFor('player').map((a) => a.id))('%s', { timeout: 60_000 }, (archetype) => {
 			for (let i = 0; i < 30; i++) {
 				const seed = `high ${i}`;
-				const r = readRequest(q({ archetype: a.id, advances: '100', seed }), 'player');
-				const { doc } = make(r);
+				const { doc } = make(readRequest(q({ archetype, advances: '100', seed }), 'player'));
 				const bad = evaluate(doc, theirs).issues.filter((x) => x.severity !== 'info');
-				expect(bad, `${a.id}, "${seed}"`).toEqual([]);
+				expect(bad, seed).toEqual([]);
 			}
+		});
 	});
 
 	it('is never a squad', () => {
