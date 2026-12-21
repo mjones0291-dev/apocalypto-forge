@@ -162,7 +162,6 @@ describe('what a player may not change', () => {
 			d.wildCard = false;
 			d.approvals = [{ ref: 'power:locate', reason: 'I say so' }];
 			d.overrides = [{ stat: 'pp', value: 99, reason: 'mine' }] as never;
-			d.options.veteranSpecializations = false;
 			d.targetAdvances = 40;
 			d.setAdvances = 0;
 			d.augmentations = [];

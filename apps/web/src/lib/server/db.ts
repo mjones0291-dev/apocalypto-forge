@@ -1,12 +1,13 @@
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
+import { correctSpecializations } from './specializations.ts';
 
 /**
  * SQLite through Node's built-in node:sqlite (no native build step, which matters on
  * Windows). Schema changes are append-only migrations, applied in order at startup.
  */
-const migrations: string[] = [
+const migrations: (string | ((db: DatabaseSync) => void))[] = [
 	// 1: users, sessions, invites
 	`CREATE TABLE users (
 		id TEXT PRIMARY KEY,
@@ -72,8 +73,43 @@ const migrations: string[] = [
 		count INTEGER NOT NULL DEFAULT 1 CHECK (count > 0),
 		PRIMARY KEY (group_id, character_id)
 	);
-	CREATE INDEX group_members_character ON group_members(character_id);`
+	CREATE INDEX group_members_character ON group_members(character_id);`,
+	// 5: saved veterans without the free specializations, each as a new version
+	correctVeterans
 ];
+
+function correctVeterans(db: DatabaseSync): void {
+	const rows = db
+		.prepare(
+			`SELECT c.id, c.name, c.veteran, v.version, v.document, v.created_by FROM characters c
+			 JOIN character_versions v ON v.character_id = c.id
+				AND v.version = (SELECT MAX(version) FROM character_versions WHERE character_id = c.id)
+			 WHERE c.veteran IS NOT NULL`
+		)
+		.all() as {
+		id: string;
+		name: string;
+		veteran: string;
+		version: number;
+		document: string;
+		created_by: string;
+	}[];
+	for (const r of rows) {
+		const doc = correctSpecializations(r.veteran, JSON.parse(r.document));
+		console.log(`Specializations: ${r.name} ${doc ? 'corrected' : 'left as saved'} (${r.id})`);
+		if (!doc) continue;
+		const now = Date.now();
+		db.prepare(
+			'INSERT INTO character_versions (character_id, version, document, created_by, created_at) VALUES (?, ?, ?, ?, ?)'
+		).run(r.id, r.version + 1, JSON.stringify(doc), r.created_by, now);
+		// What was settled is settled as corrected, or its player could save nothing more.
+		db.prepare('UPDATE characters SET settled_version = ?, updated_at = ? WHERE id = ?').run(
+			r.version + 1,
+			now,
+			r.id
+		);
+	}
+}
 
 export type Db = DatabaseSync;
 
@@ -93,7 +129,9 @@ export function migrate(db: Db, upTo = migrations.length): void {
 	for (let i = current; i < upTo; i++) {
 		db.exec('BEGIN');
 		try {
-			db.exec(migrations[i]!);
+			const step = migrations[i]!;
+			if (typeof step === 'string') db.exec(step);
+			else step(db);
 			db.exec(`PRAGMA user_version = ${i + 1}`);
 			db.exec('COMMIT');
 		} catch (err) {

@@ -1,6 +1,7 @@
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { evaluate, type CharacterDoc } from '@sw-char/engine';
 import { describe, expect, it } from 'vitest';
 import type { SessionUser } from './auth.ts';
 import { bestiary, bestiaryEntry } from './bestiary.ts';
@@ -10,6 +11,8 @@ import {
 	createCharacter,
 	getCharacter,
 	removeCharacter,
+	restoreVersion,
+	saveCharacter,
 	unremoveCharacter
 } from './characters.ts';
 import { openDb, schemaVersion, type Db } from './db.ts';
@@ -21,7 +24,9 @@ import {
 	setMember,
 	updateGroup
 } from './groups.ts';
-import { rulesetFor } from './ruleset.ts';
+import { rules, rulesetFor } from './ruleset.ts';
+import { correctSpecializations } from './specializations.ts';
+import { veteran } from './veterans.ts';
 
 const user = (id: string, role: 'gm' | 'player'): SessionUser => ({
 	id,
@@ -122,6 +127,131 @@ describe('groups', () => {
 			db.close();
 		} finally {
 			rmSync(dir, { recursive: true, force: true });
+		}
+	});
+});
+
+describe('veterans saved with free specializations', () => {
+	/** Don Wulf as he was issued: Section 16's lists at creation, and Battle for Advance 16. */
+	function asIssued(): CharacterDoc {
+		const doc = structuredClone(veteran('don-wulf')!.doc);
+		if (doc.build.mode !== 'ledger') throw new Error('not a ledger');
+		const skill = (id: string) => ledgerSkills(doc).find((s) => s.id === id)!;
+		skill('fighting').specializations = ['Unarmed', 'Short Blade'];
+		skill('shooting').specializations = [
+			'Long Gun, Self-loading',
+			'Pistol, Self-loading',
+			'Support Weapons'
+		];
+		doc.build.advances[15] = { skills: ['battle'] };
+		return doc;
+	}
+	const ledgerSkills = (d: CharacterDoc) =>
+		d.build.mode === 'ledger' ? d.build.creation.skills : [];
+
+	it('are corrected once, keeping the choices made since', () => {
+		const dir = mkdtempSync(path.join(tmpdir(), 'forge-migrate-'));
+		const file = path.join(dir, 'forge.db');
+		try {
+			const old = withUsers(openDb(file, 4));
+			const doc = asIssued();
+			const id = createCharacter(old, gm, doc, { ownerId: will.id, veteran: 'don-wulf' });
+			const later = structuredClone(doc);
+			if (later.build.mode === 'ledger')
+				later.build.advances.push({ edge: 'bruiser' }, { edge: 'sidekick' } as never);
+			saveCharacter(old, gm, id, 1, later);
+			// One the GM had already changed is left alone, and the rules check speaks up.
+			const own = asIssued();
+			ledgerSkills(own).find((s) => s.id === 'fighting')!.specializations = ['Pole Arm', 'Unarmed'];
+			const changed = createCharacter(old, gm, own, { veteran: 'don-wulf' });
+			// Stored as the live site has it, with the option that is gone.
+			old.exec(
+				`UPDATE character_versions SET document = json_set(document, '$.options', json('{"veteranSpecializations":true}'))`
+			);
+			const plain = createCharacter(old, gm, blankCharacter('Pat'));
+			old.close();
+
+			const db = openDb(file);
+			const c = getCharacter(db, will, id);
+			expect(c.version).toBe(3);
+			expect(c.settledVersion).toBe(3);
+			expect(evaluate(c.doc, rules).issues.filter((i) => i.severity === 'error')).toEqual([]);
+			const want = structuredClone(veteran('don-wulf')!.doc.build);
+			if (want.mode === 'ledger' && c.doc.build.mode === 'ledger') {
+				expect(c.doc.build.creation).toEqual(want.creation);
+				expect(c.doc.build.advances.slice(0, 16)).toEqual(want.advances);
+				expect(c.doc.build.advances.slice(16)).toMatchObject([
+					{ edge: 'bruiser' },
+					{ edge: 'sidekick' }
+				]);
+			}
+			// His player can go on saving, and the older versions still open.
+			const { doc: mine } = saveCharacter(db, will, id, 3, { ...c.doc, concept: 'Sheriff' });
+			expect(mine.concept).toBe('Sheriff');
+			expect(restoreVersion(db, gm, id, 1).version).toBe(5);
+
+			expect(getCharacter(db, gm, changed).version).toBe(1);
+			expect(evaluate(getCharacter(db, gm, changed).doc, rules).ok).toBe(false);
+			expect(getCharacter(db, gm, plain).version).toBe(1);
+			db.close();
+			const again = openDb(file);
+			expect(getCharacter(again, gm, id).version).toBe(5);
+			again.close();
+		} finally {
+			rmSync(dir, { recursive: true, force: true });
+		}
+	});
+
+	it('come out as the veterans now are, all five of them', () => {
+		const issued: Record<string, [Record<string, string[]>, number, string[]]> = {
+			'anathema-vice': [
+				{
+					fighting: ['Unarmed', 'Short Blade'],
+					shooting: ['Long Gun, Manual', 'Pistol, Self-loading', 'Long Gun, Self-loading']
+				},
+				15,
+				['language', 'repair']
+			],
+			'don-wulf': [
+				{
+					fighting: ['Unarmed', 'Short Blade'],
+					shooting: ['Long Gun, Self-loading', 'Pistol, Self-loading', 'Support Weapons']
+				},
+				15,
+				['battle']
+			],
+			'sven-gheit-martel': [
+				{
+					fighting: ['Long Blade', 'Unarmed'],
+					shooting: ['Long Gun, Self-loading', 'Pistol, Self-loading', 'Support Weapons']
+				},
+				15,
+				['survival', 'thievery']
+			],
+			'waylon-hamrick': [
+				{
+					piloting: ['Rotary', 'Drones'],
+					repair: ['Engines', 'Weapons'],
+					shooting: ['Long Gun, Self-loading', 'Pistol, Self-loading', 'Support Weapons']
+				},
+				15,
+				['repair']
+			],
+			'lars-jorgenson': [
+				{ shooting: ['Long Gun, Self-loading', 'Long Gun, Manual', 'Pistol, Self-loading'] },
+				17,
+				['athletics']
+			]
+		};
+		for (const [id, [specs, at, raised]] of Object.entries(issued)) {
+			const now = veteran(id)!.doc;
+			const was = structuredClone(now);
+			for (const [s, list] of Object.entries(specs))
+				ledgerSkills(was).find((x) => x.id === s)!.specializations = list;
+			if (was.build.mode === 'ledger') was.build.advances[at] = { skills: raised };
+			expect(correctSpecializations(id, was), id).toEqual(now);
+			// Done once, it does not match again.
+			expect(correctSpecializations(id, now), id).toBeUndefined();
 		}
 	});
 });

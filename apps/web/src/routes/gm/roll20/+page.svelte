@@ -29,7 +29,9 @@
 		<li>In the game's page on Roll20, open Settings, then Mod (API) Scripts.</li>
 		<li>Choose New Script, name it <code>apoc-import.js</code>, and paste the script in.</li>
 		<li>
-			Save. The log under the editor says <q>Forge import is ready</q>.
+			Save, then open the game itself with Launch Game. Scripts start only while someone is in the
+			game; until then the log says <q>No existing sandbox found</q>. After that it says
+			<q>Forge import is ready</q>.
 		</li>
 	</ol>
 	<button type="button" onclick={copy}>Copy the script</button>

@@ -295,12 +295,7 @@ export function rankText(doc: CharacterDoc, d: Derived): string {
 
 /** The derived sheet without implants: natural attributes, and skills before implant bonuses. */
 function withoutImplants(ev: Evaluation, doc: CharacterDoc, rules: Rules): Derived {
-	return derive(
-		{ ...ev.state, augmentations: [] },
-		rules,
-		doc.worn,
-		doc.options.veteranSpecializations
-	);
+	return derive({ ...ev.state, augmentations: [] }, rules, doc.worn);
 }
 
 /** Section 16's full entry. */

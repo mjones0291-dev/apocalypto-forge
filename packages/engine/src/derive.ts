@@ -54,10 +54,12 @@ export function priceSkill(die: Die, attribute: Die, core: boolean): number {
 	return cost;
 }
 
-/** Section 4: each specialization past the first costs a point; Section 16 veterans get some free. */
-export function paidSpecializations(skill: string, count: number, veteran: boolean): number {
-	const free = veteran ? (skill === 'shooting' ? 3 : 2) : 1;
-	return Math.max(0, count - free);
+/**
+ * Section 4: each specialization past the first costs a point. Section 16 gave veterans more for
+ * nothing; the GM ruled (December 2026) that they follow the same rule as everyone.
+ */
+export function paidSpecializations(count: number): number {
+	return Math.max(0, count - 1);
 }
 
 export function coreSkills(state: State, rules: Rules): Set<string> {
@@ -75,8 +77,7 @@ export function coreSkills(state: State, rules: Rules): Set<string> {
 export function skillPoints(
 	state: State,
 	rules: Rules,
-	attributes: Record<AttributeId, Die>,
-	veteran: boolean
+	attributes: Record<AttributeId, Die>
 ): number {
 	const core = coreSkills(state, rules);
 	let total = 0;
@@ -84,7 +85,7 @@ export function skillPoints(
 		const item = rules.get('skill', s.id);
 		if (!item) continue;
 		total += priceSkill(s.die, attributes[item.attribute], core.has(s.id));
-		if (item.specialized) total += paidSpecializations(s.id, s.specializations.length, veteran);
+		if (item.specialized) total += paidSpecializations(s.specializations.length);
 	}
 	return total;
 }
@@ -121,7 +122,6 @@ export function derive(
 	state: State,
 	rules: Rules,
 	worn: { armor: ArmorRef[]; shield?: string },
-	veteran = false,
 	mods: Mods = collectMods(state, rules)
 ): Derived {
 	const attributes = Object.fromEntries(
@@ -198,7 +198,7 @@ export function derive(
 			max: lower + mods.stat.strainlimit
 		},
 		implantPenalty: cyber > 4 ? -2 : cyber > 2 ? -1 : 0,
-		skillPoints: skillPoints(state, rules, state.attributes, veteran),
+		skillPoints: skillPoints(state, rules, state.attributes),
 		attributeSteps: ATTRIBUTE_IDS.reduce((n, a) => n + stepsAboveD4(state.attributes[a]), 0)
 	};
 }

@@ -1,4 +1,7 @@
 # Section 16, Anathema Vice. Advance order reconstructed from Section 16's totals.
+# GM ruling (December 2026): Section 16's free specializations do not stand. Beyond the first of
+# each skill there are two, paid for with the Advance that raised Language to d6 and bought
+# Repair (Weapons) d4. Unarmed is gone.
 character:
   schema: 1
   ruleset: apocalypto-2046-v2
@@ -7,7 +10,6 @@ character:
   wildCard: true
   targetAdvances: 18
   setAdvances: 16
-  options: { veteranSpecializations: true }
   build:
     mode: ledger
     note: Advance order reconstructed from Section 16's totals.
@@ -16,14 +18,12 @@ character:
       coreSkill: driving
       skills:
         - { id: faith, die: 8 }
-        - { id: fighting, die: 8, specializations: [Unarmed, Short Blade] }
+        - { id: fighting, die: 8, specializations: [Short Blade] }
         - { id: language, die: 4, text: the player names it }
         - { id: notice, die: 6 }
         - { id: occult, die: 6 }
         - { id: persuasion, die: 8 }
-        - id: shooting
-          die: 6
-          specializations: ['Long Gun, Manual', 'Pistol, Self-loading', 'Long Gun, Self-loading']
+        - { id: shooting, die: 6, specializations: ['Long Gun, Self-loading'] }
         - { id: stealth, die: 6 }
         - { id: thievery, die: 6 }
       hindrances:
@@ -50,7 +50,14 @@ character:
       - { edge: rapid-recharge }
       - { skills: [fighting] }
       - { skills: [notice] }
-      - { skills: [language, { id: repair, specialization: Weapons }] } # 16, Legendary
+      # 16, Legendary
+      - {
+          skills:
+            [
+              { id: shooting, specialization: 'Pistol, Self-loading' },
+              { id: shooting, specialization: 'Long Gun, Manual' }
+            ]
+        }
   augmentations:
     - { id: enhanced-vision, type: cyber }
   worn: { armor: [leather-jacket] }
@@ -93,12 +100,11 @@ expect:
     faith: d12
     fighting: d10
     healing: d4
-    language: d6
+    language: d4
     notice: d8
     occult: d6
     performance: d4
     persuasion: d8
-    repair: d4
     shooting: d6
     stealth: d6
     thievery: d6
@@ -120,7 +126,7 @@ expect:
 statblock:
   rank: "**Legendary** (18 Advances: 16 set here, 2 of the player's choice). Wild Card."
   attributes: '**Attributes:** Agility d8, Smarts d6, Spirit d12, Strength d6, Vigor d6.'
-  skills: '**Skills:** Athletics d4, Driving d4, Faith d12, Fighting (Unarmed; Short Blade) d10, Healing d4, Language (the player names it) d6, Notice d8, Occult d6, Performance d4, Persuasion d8, Repair (Weapons) d4, Shooting (Long Gun, Manual; Pistol, Self-loading; Long Gun, Self-loading) d6, Stealth d6, Thievery d6.'
+  skills: '**Skills:** Athletics d4, Driving d4, Faith d12, Fighting (Short Blade) d10, Healing d4, Language (the player names it) d4, Notice d8, Occult d6, Performance d4, Persuasion d8, Shooting (Long Gun, Self-loading; Pistol, Self-loading; Long Gun, Manual) d6, Stealth d6, Thievery d6.'
   # Wording: "**Toughness** 6 (1)."; Section 16 names the jacket only under Gear.
   combat: '**Pace** 6; **Parry** 7; **Toughness** 6 (1) in a leather jacket.'
   hindrances: '**Hindrances:** Heroic (Major), Talisman (Minor: her gris-gris bag), Wanted (Minor).'

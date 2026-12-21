@@ -82,6 +82,33 @@ const CASTING = ['faith', 'focus', 'performance', 'psionics', 'spellcasting', 'w
 
 const fieldOf = (skill: string) => skill.replace(/-/g, '');
 const num = (n: number | undefined) => `${n ?? 0}`;
+
+/**
+ * The dice code the sheet's rolls use, "1d12!+2[trait]", and the "d12+2" it shows. The sheet's own
+ * scripts set these when a Trait changes, but not for a Mod script: they call
+ * `getTranslationByKey`, which does not work there, and every roll would stay at d4. Weapon damage
+ * is the same.
+ */
+export function diceFields(prefix: string, t: Trait): Values {
+	const n = t.bonus ?? 0;
+	const bonus = n ? `${n > 0 ? '+' : ''}${n}` : '';
+	return {
+		[`${prefix}_rank`]: `1d${t.die}!${bonus && `${bonus}[trait]`}`,
+		[`${prefix}_display`]: `d${t.die}${bonus}`
+	};
+}
+
+function damageDice(f: Values): Values {
+	const str = f.damageatt === 'strength';
+	const dice = f.dmgnumdice === '0' ? [] : [`${f.dmgnumdice}${f.dmgdietype}`];
+	const plus = f.dmgbonusnum!;
+	const shown = [...(str ? ['Str'] : []), ...dice.map((d) => d.replace('!', ''))].join('+');
+	return {
+		weapondmg: [...(str ? ['@{strength_rank}'] : []), ...dice, plus].join('+'),
+		weapondamage: `${shown}${!shown || plus.startsWith('-') ? '' : '+'}${plus}`,
+		highlightdamage: '0'
+	};
+}
 const half = (die: number, bonus: number) => Math.floor(die / 2) + Math.trunc(bonus / 2);
 
 /** The sheet's Parry before its modifier: half of the die and its bonus together, plus 2. */
@@ -128,6 +155,12 @@ export function damageFields(damage: string): { fields: Values; note?: string } 
 
 function weaponRow(w: WeaponLine): Pick<Roll20Row, 'values' | 'initial'> {
 	const damage = damageFields(w.capped);
+	const fields = damage?.fields ?? {
+		damageatt: 'na',
+		dmgnumdice: '0',
+		dmgdietype: 'd4!',
+		dmgbonusnum: '0'
+	};
 	// The sheet rolls an unlearned skill at d4−2 of itself.
 	const unskilled = w.penalties.some((p) => p.reason === 'unskilled');
 	const penalties = w.penalties.filter((p) => p.reason !== 'unskilled');
@@ -158,9 +191,8 @@ function weaponRow(w: WeaponLine): Pick<Roll20Row, 'values' | 'initial'> {
 			weaponbutton: rof > 1 ? '2' : '0',
 			weaponAttackBonus: num(penalties.reduce((n, p) => n + p.value, 0)),
 			weaponAttackBonusReason: penalties.map((p) => p.reason).join(', '),
-			...(damage
-				? damage.fields
-				: { damageatt: 'na', dmgnumdice: '0', dmgdietype: 'd4!', dmgbonusnum: '0' }),
+			...fields,
+			...damageDice(fields),
 			weaponnotes: notes.filter(Boolean).join('; '),
 			showweaponconfig: '0'
 		},
@@ -205,8 +237,10 @@ export function roll20Character(
 	for (const a of ATTRIBUTE_ORDER) {
 		attributes[a] = `${d.attributes[a].die}`;
 		attributes[`${a}mod`] = num(d.attributes[a].bonus);
+		Object.assign(attributes, diceFields(a, d.attributes[a]));
 	}
 	attributes.animalsmarts = d.animal ? 'on' : '0';
+	if (d.animal) attributes.animalsmarts_display = '(A)';
 
 	// Skills. One the character lacks is switched off, or the sheet would keep an earlier import's.
 	for (const s of BUILT_IN) attributes[`static${s}`] = '0';
@@ -218,6 +252,7 @@ export function roll20Character(
 			attributes[`static${f}`] = 'on';
 			attributes[f] = `${s.trait.die}`;
 			attributes[`${f}mod`] = num(s.trait.bonus);
+			Object.assign(attributes, diceFields(f, s.trait));
 			for (const spec of s.specializations) {
 				specialized = true;
 				row(`${f}spec`, spec, { [`${f}SpecName`]: spec });
@@ -232,6 +267,7 @@ export function roll20Character(
 			custSkillName: name,
 			knowledgeother: `${s.trait.die}`,
 			knowledgeothermod: num(s.trait.bonus),
+			...diceFields('knowledgeother', s.trait),
 			linkedknowledgeotheratt: `${linked === 'agility' ? 'agl' : linked.slice(0, 3)}-u`
 		});
 	}
@@ -354,6 +390,10 @@ export function roll20Character(
 		);
 		for (const p of ab.powers)
 			row('spells', p.name, {
+				// What the sheet gives a power by itself. Left blank, its damage button would not roll.
+				spelldmg: '2d6!+0',
+				powerdamage: '2d6+0',
+				shighlightdamage: '0',
 				power: p.name,
 				pp: p.pp,
 				powerrange: p.range,

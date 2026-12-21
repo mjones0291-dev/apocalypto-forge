@@ -55,7 +55,6 @@ export function playerEdit(
 		ruleset: stored.ruleset,
 		kind: stored.kind,
 		wildCard: stored.wildCard,
-		options: stored.options,
 		augmentations: stored.augmentations,
 		approvals: stored.approvals,
 		overrides: stored.overrides,

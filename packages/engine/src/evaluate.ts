@@ -109,8 +109,7 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 export class Checker {
 	constructor(
 		readonly rules: Rules,
-		readonly report: Report,
-		readonly veteran: boolean
+		readonly report: Report
 	) {}
 
 	/** An item exists, is not banned, and has GM approval if it needs it. */
@@ -501,7 +500,7 @@ export function replay(
 			{ at }
 		);
 
-	const creationSkillPoints = skillPoints(state, rules, c.attributes, check.veteran);
+	const creationSkillPoints = skillPoints(state, rules, c.attributes);
 	const allowedPoints = rules.setting('skillPoints', 15) + hp.skills;
 	if (creationSkillPoints !== allowedPoints)
 		report.add(
@@ -587,7 +586,11 @@ function skillAdvance(
 ): number {
 	const { report } = check;
 	const ids = raises.map((r) => (typeof r === 'string' ? r : r.id));
-	if (new Set(ids).size !== ids.length)
+	// Two further specializations of one skill are a legal Advance (Section 4).
+	const specs = raises.every(
+		(r) => typeof r !== 'string' && r.specialization !== undefined && state.skills.has(r.id)
+	);
+	if (new Set(ids).size !== ids.length && !specs)
 		report.add('error', 'same-skill-twice', `A skill Advance raises two different skills.`, { at });
 	let points = 0;
 	for (const r of raises) {
@@ -613,10 +616,10 @@ function skillAdvance(
 					ref: `skill:${id}`,
 					at
 				});
-			// A further specialization: a point, or free for a veteran within the allowance.
-			const before = paidSpecializations(id, s.specializations.length, check.veteran);
+			// A further specialization is a point.
+			const before = paidSpecializations(s.specializations.length);
 			s.specializations.push(spec);
-			points += paidSpecializations(id, s.specializations.length, check.veteran) - before;
+			points += paidSpecializations(s.specializations.length) - before;
 			continue;
 		}
 		if (!s) {
@@ -886,8 +889,7 @@ function finalChecks(
 
 export function evaluate(doc: CharacterDoc, rules: Rules): Evaluation {
 	const report = new Report();
-	const veteran = doc.options.veteranSpecializations;
-	const check = new Checker(rules, report, veteran);
+	const check = new Checker(rules, report);
 	let state: State;
 	let build: BuildSummary | undefined;
 	if (doc.build.mode === 'ledger') {
@@ -901,7 +903,7 @@ export function evaluate(doc: CharacterDoc, rules: Rules): Evaluation {
 				`A player character is built from creation and Advances, not a sheet.`
 			);
 	}
-	const derived = derive(state, rules, doc.worn, veteran);
+	const derived = derive(state, rules, doc.worn);
 	finalChecks(doc, state, derived, rules, check, doc.build.mode === 'sheet');
 
 	const approved = new Map(doc.approvals.map((a) => [a.ref, a.reason]));

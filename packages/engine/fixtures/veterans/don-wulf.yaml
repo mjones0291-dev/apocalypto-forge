@@ -1,6 +1,9 @@
 # Section 16, Don Wulf. Section 16 gives the finished character and the Build line's totals;
 # the order of the Advances below is a reconstruction that satisfies every rule.
 # Errata: Section 16 prints Toughness 15 (6), "9 base"; Brawler's +1 makes it 10 base, 16 (6).
+# GM ruling (December 2026): Section 16's free specializations do not stand. Beyond the first of
+# each skill there are two, paid for with the Advance that raised Battle to d8. Short Blade is
+# gone.
 character:
   schema: 1
   ruleset: apocalypto-2046-v2
@@ -9,7 +12,6 @@ character:
   wildCard: true
   targetAdvances: 18
   setAdvances: 16
-  options: { veteranSpecializations: true }
   build:
     mode: ledger
     note: Advance order reconstructed from Section 16's totals.
@@ -20,13 +22,11 @@ character:
         - { id: athletics, die: 8 }
         - { id: battle, die: 6 }
         - { id: driving, die: 4 }
-        - { id: fighting, die: 8, specializations: [Unarmed, Short Blade] }
+        - { id: fighting, die: 8, specializations: [Unarmed] }
         - { id: intimidation, die: 6 }
         - { id: notice, die: 6 }
         - { id: persuasion, die: 6 }
-        - id: shooting
-          die: 8
-          specializations: ['Long Gun, Self-loading', 'Pistol, Self-loading', Support Weapons]
+        - { id: shooting, die: 8, specializations: ['Long Gun, Self-loading'] }
         - { id: stealth, die: 6 }
         - { id: survival, die: 6 }
       hindrances:
@@ -52,7 +52,14 @@ character:
       - { edge: brawler }
       - { edge: inspire }
       - { skills: [fighting] }
-      - { skills: [battle] } # 16, Legendary
+      # 16, Legendary
+      - {
+          skills:
+            [
+              { id: shooting, specialization: 'Pistol, Self-loading' },
+              { id: shooting, specialization: Support Weapons }
+            ]
+        }
   augmentations:
     - { id: toughness, type: biotech }
     - { id: toughness, type: biotech }
@@ -96,7 +103,7 @@ expect:
   attributes: { agility: d8, smarts: d6, spirit: d8, strength: d10, vigor: d8 }
   skills:
     athletics: d8
-    battle: d8
+    battle: d6
     driving: d4
     fighting: d10
     intimidation: d8
@@ -122,7 +129,7 @@ expect:
 statblock:
   rank: "**Legendary** (18 Advances: 16 set here, 2 of the player's choice). Wild Card."
   attributes: '**Attributes:** Agility d8, Smarts d6, Spirit d8, Strength d10, Vigor d8.'
-  skills: '**Skills:** Athletics d8, Battle d8, Driving d4, Fighting (Unarmed; Short Blade) d10, Intimidation d8, Language (Spanish) d4, Notice d6, Persuasion d6, Shooting (Long Gun, Self-loading; Pistol, Self-loading; Support Weapons) d12, Stealth d6, Survival d6.'
+  skills: '**Skills:** Athletics d8, Battle d6, Driving d4, Fighting (Unarmed) d10, Intimidation d8, Language (Spanish) d4, Notice d6, Persuasion d6, Shooting (Long Gun, Self-loading; Pistol, Self-loading; Support Weapons) d12, Stealth d6, Survival d6.'
   # Erratum and wording: "**Toughness** 15 (6) in Republic armor (9 base: Vigor, Brawny, and two Toughness implants)."
   combat: '**Pace** 6; **Parry** 7; **Toughness** 16 (6) in Republic concealable armor.'
   hindrances: '**Hindrances:** Vow (Major: Radio Hill and its law), Vengeful (Minor), Secret (Minor).'

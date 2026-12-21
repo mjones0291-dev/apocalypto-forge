@@ -68,6 +68,31 @@ describe('the Roll20 export', () => {
 		expect(sheetToughness(vigor, n('size')) + n('tufnessMod') + armor).toBe(d.toughness);
 	});
 
+	it("writes the dice each roll uses, which the sheet's scripts do not do for a Mod", () => {
+		const c = exported('Sven');
+		expect(c.attributes).toMatchObject({
+			agility_rank: '1d12!',
+			shooting_rank: '1d12!+1[trait]',
+			shooting_display: 'd12+1',
+			stealth_rank: '1d12!'
+		});
+		const dice = (name: string) => {
+			const { values } = exported('Don Wulf').rows.find((r) => r.key === name)!;
+			return [values.weapondmg, values.weapondamage];
+		};
+		expect(dice('Republic battle rifle')).toEqual(['2d10!+2', '2d10+2']);
+		expect(dice('Bayonet')).toEqual(['@{strength_rank}+1d4!+0', 'Str+1d4+0']);
+		for (const { id, doc } of docs) {
+			const { attributes: a, rows } = roll20Character(id, doc, evaluate(doc, rules), rules);
+			for (const f of Object.keys(a))
+				if (f.startsWith('static') && a[f] === 'on' && f !== 'staticKnowledgeOther')
+					expect(a[`${f.slice(6)}_rank`], `${id} ${f}`).toMatch(/^1d\d+!/);
+			for (const r of rows)
+				if (r.section === 'weapons') expect(r.values.weapondmg, `${id} ${r.key}`).toMatch(/\d$/);
+				else if (r.section === 'spells') expect(r.values.spelldmg, `${id} ${r.key}`).toBe('2d6!+0');
+		}
+	});
+
 	it('gives every row its own key', () => {
 		for (const { id, doc } of docs) {
 			const c = roll20Character(id, doc, evaluate(doc, rules), rules);
@@ -182,7 +207,7 @@ describe('the import script', () => {
 		const rows = names.filter((n) => n.startsWith('repeating_'));
 		expect(rows.length).toBeGreaterThan(500);
 		for (const n of rows)
-			expect(n).toMatch(/^repeating_[a-z]+_-[-0-9A-Za-z]{19}_[A-Za-z]+(_max)?$/);
+			expect(n).toMatch(/^repeating_[a-z]+_-[-0-9A-Za-z]{19}_[A-Za-z]+(_max|_rank|_display)?$/);
 	});
 
 	it('keeps text beyond ASCII whole', () => {

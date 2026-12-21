@@ -2,6 +2,8 @@
 # draft: 18 Advances, all the player's own (13 from the 2022 draft, 5 from the December sheet).
 # v2.1 gives the finished character; the order of the Advances is a reconstruction. It notes one
 # skill point unspent (Advance 18) and one shaman power still to choose (Advance 10).
+# GM ruling (December 2026): Section 16's free specializations do not stand. Beyond the first of
+# each skill there are two, paid for with the Advance that raised Athletics to d8.
 character:
   schema: 1
   ruleset: apocalypto-2046-v2
@@ -10,7 +12,6 @@ character:
   wildCard: true
   targetAdvances: 18
   setAdvances: 0
-  options: { veteranSpecializations: true }
   build:
     mode: ledger
     note: Advance order reconstructed from The Veterans v2.1.
@@ -24,9 +25,7 @@ character:
         - { id: healing, die: 4 }
         - { id: notice, die: 6 }
         - { id: persuasion, die: 8 }
-        - id: shooting
-          die: 10
-          specializations: ['Long Gun, Self-loading', 'Long Gun, Manual', 'Pistol, Self-loading']
+        - { id: shooting, die: 10, specializations: ['Long Gun, Self-loading'] }
         - { id: stealth, die: 8 }
       hindrances:
         - { id: bad-eyes, major: true }
@@ -55,7 +54,13 @@ character:
       - { edge: double-tap }
       - { attribute: agility } # 16, Legendary
       - { skills: [shooting, stealth] }
-      - { skills: [athletics] }
+      - {
+          skills:
+            [
+              { id: shooting, specialization: 'Long Gun, Manual' },
+              { id: shooting, specialization: 'Pistol, Self-loading' }
+            ]
+        }
   augmentations:
     - { id: attribute-increase, choice: vigor, type: biotech }
     - { id: skill-bonus, choice: shooting, type: cyber }
@@ -75,7 +80,7 @@ expect:
   rank: legendary
   attributes: { agility: d12, smarts: d6, spirit: d12, strength: d6, vigor: d8 }
   skills:
-    athletics: d8
+    athletics: d6
     faith: d12
     fighting: d8
     healing: d6
@@ -96,7 +101,7 @@ expect:
   build:
     hindrancePoints: { total: 4, attributes: 1, edges: 0, skills: 2 }
     advances: { attribute: 5, edge: 8, skill: 5, hindrance: 0 }
-    skillPoints: 26
+    skillPoints: 27
 
 # The v2.1 entry, line for line, as the stat-block renderer must print it. Lines marked
 # "wording" are in the renderer's fixed form; the entry's own text is in the comment.
@@ -105,7 +110,7 @@ statblock:
   rank: '**Legendary** (18 Advances). Wild Card.'
   # Wording: "(Vigor d8 with his implant.)"
   attributes: '**Attributes:** Agility d12, Smarts d6, Spirit d12, Strength d6, Vigor d6. (With implants: Vigor d8.)'
-  skills: '**Skills:** Athletics d8, Faith d12, Fighting (Short Blade) d8, Healing d6, Notice d6, Persuasion d10, Riding d4, Shooting (Long Gun, Self-loading; Long Gun, Manual; Pistol, Self-loading) d12+2 (implant), Stealth d10, Survival d6.'
+  skills: '**Skills:** Athletics d6, Faith d12, Fighting (Short Blade) d8, Healing d6, Notice d6, Persuasion d10, Riding d4, Shooting (Long Gun, Self-loading; Long Gun, Manual; Pistol, Self-loading) d12+2 (implant), Stealth d10, Survival d6.'
   combat: '**Pace** 6; **Parry** 6; **Toughness** 8 (2) in a Kevlar vest.'
   hindrances: "**Hindrances:** Bad Eyes (Major), Can't Swim (Minor), Mild Mannered (Minor)."
   edges: '**Edges:** Arcane Background (Shaman), Assassin, Crack Shot, Double Tap, Hard to Kill, Luck, Marksman, New Powers ×2.'
@@ -115,4 +120,4 @@ statblock:
   augmentations: '**Augmentations:** Attribute Increase: Vigor (2 Strain, biotech), Skill Bonus: Shooting ×2 (2 Strain, cyber). Strain 4 of a limit of 4 (maximum 8).'
   gear: '**Gear:** ASR 2022 suppressed sniper rifle with thermal scope; six magazines of ordinary rounds and six of silver; M2022 handgun with a red dot; a knife; Kevlar helmet; load-bearing harness; thermal monocular; medic kit.'
   # v2.1 has no Build line; this is the reconstruction's.
-  build: '**Build:** Hindrance points 4 (1 attribute step, 2 skill points); Advances: 5 attribute, 8 Edge, 5 skill; 26 skill points in all, at 15 from creation.'
+  build: '**Build:** Hindrance points 4 (1 attribute step, 2 skill points); Advances: 5 attribute, 8 Edge, 5 skill; 27 skill points in all, at 15 from creation.'

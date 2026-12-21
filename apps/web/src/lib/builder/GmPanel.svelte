@@ -25,10 +25,6 @@
 		/>
 	</div>
 </div>
-<label class="check">
-	<input type="checkbox" bind:checked={b.doc.options.veteranSpecializations} />
-	Veteran's free specializations (Section 16: 3 for Shooting, 2 for others)
-</label>
 
 <h4>Augmentations</h4>
 <Implants {b} />
@@ -59,9 +55,6 @@
 		display: flex;
 		flex-wrap: wrap;
 		gap: 1rem;
-	}
-	.check {
-		font-weight: 400;
 	}
 	h4 {
 		margin: 1rem 0 0.25rem;

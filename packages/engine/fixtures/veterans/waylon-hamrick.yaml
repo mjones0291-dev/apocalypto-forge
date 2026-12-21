@@ -1,4 +1,7 @@
 # Section 16, Waylon Hamrick. Advance order reconstructed from Section 16's totals.
+# GM ruling (December 2026): Section 16's free specializations do not stand. Beyond the first of
+# each skill there are two, paid for with the Advance that raised Repair to d10. Piloting
+# (Drones) and Repair (Weapons) are gone.
 character:
   schema: 1
   ruleset: apocalypto-2046-v2
@@ -7,7 +10,6 @@ character:
   wildCard: true
   targetAdvances: 18
   setAdvances: 16
-  options: { veteranSpecializations: true }
   build:
     mode: ledger
     note: Advance order reconstructed from Section 16's totals.
@@ -18,11 +20,9 @@ character:
         - { id: athletics, die: 8 }
         - { id: driving, die: 8 }
         - { id: notice, die: 6 }
-        - { id: piloting, die: 10, specializations: [Rotary, Drones] }
-        - { id: repair, die: 6, specializations: [Engines, Weapons] }
-        - id: shooting
-          die: 10
-          specializations: ['Long Gun, Self-loading', 'Pistol, Self-loading', Support Weapons]
+        - { id: piloting, die: 10, specializations: [Rotary] }
+        - { id: repair, die: 6, specializations: [Engines] }
+        - { id: shooting, die: 10, specializations: ['Long Gun, Self-loading'] }
         - { id: stealth, die: 8 }
       hindrances:
         - { id: impulsive }
@@ -47,7 +47,14 @@ character:
       - { skills: [thievery, repair] }
       - { skills: [athletics, driving] }
       - { skills: [stealth, shooting] }
-      - { skills: [repair] } # 16, Legendary
+      # 16, Legendary
+      - {
+          skills:
+            [
+              { id: shooting, specialization: 'Pistol, Self-loading' },
+              { id: shooting, specialization: Support Weapons }
+            ]
+        }
   worn: { armor: [kevlar-riding-jacket] }
   gear:
     - M2022 battle rifle with GL (Wear 1)
@@ -78,7 +85,7 @@ expect:
     notice: d8
     persuasion: d4
     piloting: d10
-    repair: d10
+    repair: d8
     shooting: d12
     stealth: d10
     survival: d4
@@ -99,7 +106,7 @@ expect:
 statblock:
   rank: "**Legendary** (18 Advances: 16 set here, 2 of the player's choice). Wild Card."
   attributes: '**Attributes:** Agility d12, Smarts d8, Spirit d6, Strength d6, Vigor d8.'
-  skills: '**Skills:** Athletics d10, Driving d10, Fighting (Short Blade) d8, Hacking d8, Notice d8, Persuasion d4, Piloting (Rotary; Drones) d10, Repair (Engines; Weapons) d10, Shooting (Long Gun, Self-loading; Pistol, Self-loading; Support Weapons) d12, Stealth d10, Survival d4, Thievery d8.'
+  skills: '**Skills:** Athletics d10, Driving d10, Fighting (Short Blade) d8, Hacking d8, Notice d8, Persuasion d4, Piloting (Rotary) d10, Repair (Engines) d8, Shooting (Long Gun, Self-loading; Pistol, Self-loading; Support Weapons) d12, Stealth d10, Survival d4, Thievery d8.'
   # Wording: "**Toughness** 8 (2) in his riding jacket."
   combat: '**Pace** 8 (running die d8); **Parry** 6; **Toughness** 8 (2) in a Kevlar riding jacket.'
   hindrances: '**Hindrances:** Impulsive (Major), Mean (Minor), Loyal (Minor).'

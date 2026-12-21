@@ -8,7 +8,6 @@ character:
   wildCard: true
   targetAdvances: 18
   setAdvances: 4
-  options: { veteranSpecializations: true }
   build:
     mode: ledger
     note: Advance order reconstructed from Section 16's totals.

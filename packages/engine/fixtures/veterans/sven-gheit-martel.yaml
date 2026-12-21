@@ -1,4 +1,7 @@
 # Section 16, Sven-Gheit Martel. Advance order reconstructed from Section 16's totals.
+# GM ruling (December 2026): Section 16's free specializations do not stand. Beyond the first of
+# each skill there are two, paid for with the Advance that raised Survival to d6 and Thievery to
+# d10. Unarmed is gone.
 character:
   schema: 1
   ruleset: apocalypto-2046-v2
@@ -7,7 +10,6 @@ character:
   wildCard: true
   targetAdvances: 18
   setAdvances: 16
-  options: { veteranSpecializations: true }
   build:
     mode: ledger
     note: Advance order reconstructed from Section 16's totals.
@@ -17,11 +19,9 @@ character:
       skills:
         - { id: athletics, die: 6 }
         - { id: faith, die: 8 }
-        - { id: fighting, die: 8, specializations: [Long Blade, Unarmed] }
+        - { id: fighting, die: 8, specializations: [Long Blade] }
         - { id: notice, die: 6 }
-        - id: shooting
-          die: 10
-          specializations: ['Long Gun, Self-loading', 'Pistol, Self-loading', Support Weapons]
+        - { id: shooting, die: 10, specializations: ['Long Gun, Self-loading'] }
         - { id: stealth, die: 10 }
         - { id: survival, die: 4 }
         - { id: thievery, die: 4 }
@@ -48,7 +48,14 @@ character:
       - { skills: [stealth] }
       - { skills: [fighting, thievery] }
       - { skills: [athletics, thievery] }
-      - { skills: [survival, thievery] } # 16, Legendary
+      # 16, Legendary
+      - {
+          skills:
+            [
+              { id: shooting, specialization: 'Pistol, Self-loading' },
+              { id: shooting, specialization: Support Weapons }
+            ]
+        }
   augmentations:
     - { id: attribute-increase, choice: agility, type: cyber }
     - { id: skill-bonus, choice: shooting, type: cyber }
@@ -93,8 +100,8 @@ expect:
     riding: d4
     shooting: d12+1
     stealth: d12
-    survival: d6
-    thievery: d10
+    survival: d4
+    thievery: d8
   pace: 6
   runningDie: d6
   parry: 7
@@ -115,7 +122,7 @@ statblock:
   rank: "**Legendary** (18 Advances: 16 set here, 2 of the player's choice). Wild Card."
   # Wording: "(Agility d12 with his implant.)"
   attributes: '**Attributes:** Agility d10, Smarts d6, Spirit d8, Strength d8, Vigor d8. (With implants: Agility d12.)'
-  skills: '**Skills:** Athletics d8, Faith d10, Fighting (Long Blade; Unarmed) d10, Notice d6, Persuasion d4, Riding d4, Shooting (Long Gun, Self-loading; Pistol, Self-loading; Support Weapons) d12+1 (implant), Stealth d12, Survival d6, Thievery d10.'
+  skills: '**Skills:** Athletics d8, Faith d10, Fighting (Long Blade) d10, Notice d6, Persuasion d4, Riding d4, Shooting (Long Gun, Self-loading; Pistol, Self-loading; Support Weapons) d12+1 (implant), Stealth d12, Survival d4, Thievery d8.'
   # Wording: "**Parry** 7, 10 with his shield; **Toughness** 10 (4) in a Kevlar vest with ceramic inserts."
   combat: '**Pace** 6; **Parry** 7, 10 with shield; **Toughness** 10 (4) in ceramic inserts.'
   hindrances: '**Hindrances:** Code of Honor (Major), Loyal (Minor), Vengeful (Minor).'

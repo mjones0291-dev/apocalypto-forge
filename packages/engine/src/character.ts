@@ -183,12 +183,11 @@ export const CharacterDoc = z.strictObject({
 	 * character's. The GM may change them; the player chooses only what comes after.
 	 */
 	setAdvances: z.number().int().nonnegative().optional(),
+	/** Held the veterans' free specializations, which are gone. Saved versions still have it. */
 	options: z
-		.strictObject({
-			/** Section 16: a veteran's specializations are free, up to 3 for Shooting and 2 others. */
-			veteranSpecializations: z.boolean().default(false)
-		})
-		.default({ veteranSpecializations: false }),
+		.unknown()
+		.optional()
+		.transform(() => undefined),
 	build: z.discriminatedUnion('mode', [LedgerBuild, SheetBuild]),
 	/** Monstrous abilities, in the order they print; a player character has none. */
 	abilities: z.array(AbilityEntry).max(60).optional(),

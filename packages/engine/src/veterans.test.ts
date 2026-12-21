@@ -115,15 +115,18 @@ describe('Section 16 veterans', () => {
 				expect(Object.fromEntries(lines.map((l) => [l.key, l.text]))).toEqual(wantLines);
 			});
 
+			it('has at most two specializations beyond the first of each skill', () => {
+				const further = ev.derived.skills.map((s) => Math.max(0, s.specializations.length - 1));
+				expect(further.reduce((a, b) => a + b, 0)).toBe(file === 'blessed-healer.yaml' ? 0 : 2);
+			});
+
 			it('spends exactly its points', () => {
 				const spent = ev.issues.filter((i) =>
 					['attribute-points', 'skill-points', 'creation-edges', 'skill-advance'].includes(i.code)
 				);
-				// The Veterans v2.1 leaves one of Lars's skill points unspent.
-				const unspent = file === 'lars-jorgenson.yaml' ? 1 : 0;
-				expect(spent).toHaveLength(unspent);
+				expect(spent).toEqual([]);
 				// Section 16's "N skill points in all": creation, Hindrance points and 2 per skill Advance.
-				expect(ev.derived.skillPoints).toBe(ev.build!.skillPointsSpent - unspent);
+				expect(ev.derived.skillPoints).toBe(ev.build!.skillPointsSpent);
 			});
 		});
 	}

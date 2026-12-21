@@ -125,7 +125,7 @@ class Maker {
 	private check(): { check: Checker; clean: () => boolean } {
 		const report = new Report();
 		return {
-			check: new Checker(this.rules, report, false),
+			check: new Checker(this.rules, report),
 			clean: () => report.issues.every((i) => i.severity === 'info')
 		};
 	}
@@ -652,7 +652,7 @@ function makePerson(
 	const creation = doc.build.creation;
 
 	const maker = new Maker(a, chance, data, doc, loadout);
-	const quiet = new Checker(rules, new Report(), false);
+	const quiet = new Checker(rules, new Report());
 	maker.state = replay(doc, doc.build, rules, quiet).state;
 	// A core skill that is specialized needs its specialization from the start (Section 4).
 	for (const id of coreSkills(maker.state, rules)) {

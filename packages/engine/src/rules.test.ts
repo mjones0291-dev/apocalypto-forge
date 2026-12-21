@@ -81,6 +81,16 @@ describe('Advances (SWADE p. 55)', () => {
 			...a.slice(3)
 		]);
 		expect(codes(same)).toContain('same-skill-twice @Advance 3');
+		// Two further specializations of one skill are a whole Advance (Section 4), but not two alike.
+		const specs = (...names: string[]) =>
+			withAdvances(don, (a) => [
+				a[0]!,
+				a[1]!,
+				{ skills: names.map((specialization) => ({ id: 'fighting', specialization })) },
+				...a.slice(3)
+			]);
+		expect(codes(specs('Short Blade', 'Long Blade'))).not.toContain('same-skill-twice @Advance 3');
+		expect(codes(specs('Short Blade', 'Short Blade'))).toContain('same-specialization @Advance 3');
 		const under = withAdvances(don, (a) => [a[0]!, a[1]!, { skills: ['stealth'] }, ...a.slice(3)]);
 		expect(codes(under, 'warning')).toContain('skill-advance @Advance 3');
 	});

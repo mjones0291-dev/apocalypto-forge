@@ -35,7 +35,16 @@
 		typeof o.raise === 'string' ? o.id : `${o.id}|${o.specialization ?? ''}`;
 	const skillChoices = $derived(
 		skillOptions
-			.filter((o) => !raises.some((r) => (typeof r === 'string' ? r : r.id) === o.id))
+			// Two raises are of different skills, but both may be specializations of one (Section 4).
+			.filter(
+				(o) =>
+					!raises.some((r) =>
+						typeof r === 'string' || typeof o.raise === 'string'
+							? (typeof r === 'string' ? r : r.id) === o.id
+							: r.id === o.id &&
+								(!step.state.skills.has(o.id) || r.specialization === o.specialization)
+					)
+			)
 			.map((o): Choice => {
 				const s = b.rules.get('skill', o.id)!;
 				return {

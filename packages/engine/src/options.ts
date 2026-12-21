@@ -106,7 +106,7 @@ export class StepOptions {
 
 	private checker(): { check: Checker; issues: Issue[] } {
 		const report = new Report();
-		const check = new Checker(this.rules, report, this.doc.options.veteranSpecializations);
+		const check = new Checker(this.rules, report);
 		return { check, issues: report.issues };
 	}
 
@@ -248,7 +248,7 @@ export class StepOptions {
 export function stepOptions(doc: CharacterDoc, rules: Rules): StepOptions[] {
 	if (doc.build.mode !== 'ledger') return [];
 	const steps: StepOptions[] = [];
-	const check = new Checker(rules, new Report(), doc.options.veteranSpecializations);
+	const check = new Checker(rules, new Report());
 	replay(doc, doc.build, rules, check, (s) => steps.push(new StepOptions(s, doc, rules)));
 	return steps;
 }
