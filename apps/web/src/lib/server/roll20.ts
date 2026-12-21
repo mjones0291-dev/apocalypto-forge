@@ -1,4 +1,5 @@
-import { evaluate, roll20Character, roll20Text, type Roll20Character } from '@sw-char/engine';
+import { evaluate, roll20Character, roll20Command, type Roll20Character } from '@sw-char/engine';
+import { deflateRawSync } from 'node:zlib';
 import type { Character } from './characters.ts';
 import { rules } from './ruleset.ts';
 
@@ -14,9 +15,12 @@ export const importScript = Object.values(
 const exported = (c: Character): Roll20Character =>
 	roll20Character(c.id, c.doc, evaluate(c.doc, rules), rules);
 
-/** What the GM pastes into a Roll20 handout. It holds the GM's notes, so only the GM gets it. */
-export function handoutText(characters: Character[]): Response {
-	return new Response(roll20Text(characters.map(exported)), {
-		headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'private, no-store' }
-	});
+/** What the GM pastes into Roll20's chat. It holds the GM's notes, so only the GM gets it. */
+export function importCommand(characters: Character[]): Response {
+	return new Response(
+		roll20Command(characters.map(exported), (b) => deflateRawSync(b, { level: 9 })),
+		{
+			headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'private, no-store' }
+		}
+	);
 }

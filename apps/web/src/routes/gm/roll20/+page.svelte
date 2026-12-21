@@ -25,6 +25,10 @@
 <section class="card">
 	<h2>Once for each game</h2>
 	<p>Try it first in a copy of the campaign, not the campaign itself.</p>
+	<p>
+		If the game has the older script, the one that needed a handout, replace all of it with this
+		one. The older one does not understand what the Forge copies now.
+	</p>
 	<ol>
 		<li>In the game's page on Roll20, open Settings, then Mod (API) Scripts.</li>
 		<li>Choose New Script, name it <code>apoc-import.js</code>, and paste the script in.</li>
@@ -46,16 +50,17 @@
 	<h2>For each character or group</h2>
 	<ol>
 		<li>On its page here, choose <strong>Copy for Roll20</strong>.</li>
-		<li>In the game, make a handout, paste the text into its Notes, and save.</li>
-		<li>
-			In chat, type <code>!apoc-import</code> and the handout's name, such as
-			<code>!apoc-import From the Forge</code>.
-		</li>
-		<li>Open each new character's sheet once and look it over. Then delete the handout.</li>
+		<li>In the game, click in the chat box, paste, and press Enter.</li>
+		<li>Open each new character's sheet once and look it over.</li>
 	</ol>
 	<p>
-		The text can be read by anyone who opens the handout, and it includes your GM notes. Do not show
-		the handout to players.
+		What you paste is one long command. Roll20 does not show a command to the players, but this one
+		holds your GM notes, so try the first one in a game with nobody else in it.
+	</p>
+	<p>
+		If the reply says that only part of the text arrived, or there is no reply, make a handout,
+		paste the same text into its Notes, and save. Then type <code>!apoc-import</code> and the handout's
+		name in chat, and delete the handout afterward.
 	</p>
 </section>
 
@@ -67,8 +72,8 @@
 		and shots stay as they are in Roll20, and so do rows you added there by hand.
 	</p>
 	<p>
-		The Bio and GM notes are written only the first time. To write them again, type
-		<code>!apoc-import --bio From the Forge</code>.
+		The Bio and GM notes are written only the first time. To write them again, paste the text, then
+		type a space and <code>--bio</code> at the end before you press Enter.
 	</p>
 </section>
 

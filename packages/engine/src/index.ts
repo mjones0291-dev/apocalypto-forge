@@ -50,4 +50,4 @@ export {
 } from './statblock.ts';
 export { characterSheet, netDice, signedNumber, type Sheet, type SheetItem } from './sheet.ts';
 export { offSpecialization, specName, weaponLines, weaponsIn, type WeaponLine } from './weapons.ts';
-export { roll20Character, roll20Text, type Roll20Character, type Roll20Row } from './roll20.ts';
+export { roll20Character, roll20Command, type Roll20Character, type Roll20Row } from './roll20.ts';

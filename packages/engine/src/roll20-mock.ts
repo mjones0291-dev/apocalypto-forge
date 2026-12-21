@@ -24,6 +24,7 @@ export class MockRoll20 {
 	gm = true;
 	/** Called for every setWithWorker, as Roll20 would run the sheet's scripts. */
 	onWorker?: (attr: MockObj, before: Props) => void;
+	private script: { read: (text: string) => unknown };
 	private handlers: Record<string, ((msg?: unknown) => void)[]> = {};
 	private timers: { at: number; n: number; fn: () => void }[] = [];
 	private now = 0;
@@ -43,6 +44,7 @@ export class MockRoll20 {
 		};
 		const url = new URL('../../../roll20/apoc-import.js', import.meta.url);
 		vm.runInNewContext(readFileSync(url, 'utf8'), api);
+		this.script = (api as unknown as { ApocImport: { read: (s: string) => unknown } }).ApocImport;
 		this.handlers.ready?.forEach((h) => h());
 	}
 
@@ -79,6 +81,11 @@ export class MockRoll20 {
 				return key === 'type' ? o.type === v : o.props[key] === v;
 			})
 		);
+	}
+
+	/** What the script makes of a text, as plain data of this realm. */
+	read(text: string): unknown {
+		return JSON.parse(JSON.stringify(this.script.read(text)));
 	}
 
 	say(content: string): void {

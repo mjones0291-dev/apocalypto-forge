@@ -1,10 +1,11 @@
 import { readFileSync } from 'node:fs';
+import { constants, deflateRawSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { evaluate } from './evaluate.ts';
 import {
 	damageFields,
 	roll20Character,
-	roll20Text,
+	roll20Command,
 	sheetParry,
 	sheetToughness,
 	type Roll20Character
@@ -174,13 +175,64 @@ describe('the Roll20 export', () => {
 	});
 });
 
+const command = (chars: Roll20Character[]) => roll20Command(chars, deflateRawSync);
+
 describe('the import script', () => {
+	it('takes what the Forge copied straight from chat', () => {
+		const r = new MockRoll20();
+		const wulf = exported('Don Wulf');
+		const text = command([wulf]);
+		expect(text).toMatch(/^!apoc-import FORGE\(\d+\.[-\w]+\)FORGE$/);
+		expect(text.length).toBeLessThan(6000);
+		r.say(text);
+		const [who] = r.find({ _type: 'character' });
+		expect(who!.props).toMatchObject({ name: 'Don Wulf', bio: wulf.bio, gmnotes: wulf.gmnotes });
+		expect(r.attributes(who!)).toMatchObject({ shooting_rank: '1d12!' });
+		who!.set('bio', 'mine');
+		r.say(text);
+		expect(who!.props.bio).toBe('mine');
+		r.say(`${text} --bio`);
+		expect(who!.props.bio).toBe(wulf.bio);
+		expect(r.find({ _type: 'character' })).toHaveLength(1);
+	});
+
+	it('reads every character back exactly, however it was compressed', () => {
+		const chars = docs.map(({ id, doc }) => roll20Character(id, doc, evaluate(doc, rules), rules));
+		const ways: ((b: Uint8Array) => Uint8Array)[] = [
+			(b) => deflateRawSync(b),
+			(b) => deflateRawSync(b, { level: 0 }),
+			(b) => deflateRawSync(b, { level: 1 }),
+			(b) => deflateRawSync(b, { strategy: constants.Z_FIXED }),
+			(b) => deflateRawSync(b, { strategy: constants.Z_HUFFMAN_ONLY })
+		];
+		const r = new MockRoll20();
+		for (const way of ways) expect(r.read(roll20Command(chars, way))).toEqual(chars);
+		for (const c of chars) expect(r.read(command([c]))).toEqual([c]);
+		expect(chars.length).toBeGreaterThan(50);
+	});
+
+	it('says how much arrived when chat cuts the text short', () => {
+		const r = new MockRoll20();
+		const text = command([exported('Don Wulf')]);
+		r.say(text.slice(0, 2000));
+		expect(r.chat.at(-1)).toMatch(/only 19\d\d of the \d{4} characters/);
+		r.say(text.replace(/\)FORGE$/, 'A)FORGE'));
+		expect(r.chat.at(-1)).toContain('damaged');
+		r.say('!apoc-import FORGE(4.AAAA)FORGE');
+		expect(r.chat.at(-1)).toContain('damaged');
+		r.gm = false;
+		const said = r.chat.length;
+		r.say(text);
+		expect(r.chat).toHaveLength(said);
+		expect(r.objs).toHaveLength(0);
+	});
+
 	const setup = (...list: Roll20Character[]) => {
 		const r = new MockRoll20();
 		const handout = r.create('handout', { name: 'From the Forge', notes: '' });
 		const run = (chars: Roll20Character[], flags = '') => {
 			// Roll20's editor wraps the text in markup and may break it across lines.
-			const text = roll20Text(chars).replace(/(.{500})/g, '$1<br>\n');
+			const text = command(chars).replace(/(.{500})/g, '$1<br>\n');
 			handout.set('notes', `<p>Pasted:&nbsp;</p><p>${text}</p>`);
 			r.say(`!apoc-import ${flags}From the forge`);
 		};
@@ -226,7 +278,7 @@ describe('the import script', () => {
 			for (const [k, v] of Object.entries(wulf.attributes))
 				if (v !== '' && k !== attr.props.name) expect(a[k], k).toBe(v);
 		};
-		r.create('handout', { name: 'x', notes: roll20Text([wulf]) });
+		r.create('handout', { name: 'x', notes: command([wulf]) });
 		r.say('!apoc-import x');
 		expect(checked).toBe(true);
 	});
@@ -290,7 +342,7 @@ describe('the import script', () => {
 	it('leaves a character of the same name that it did not make alone', () => {
 		const r = new MockRoll20();
 		const mine = r.create('character', { name: 'Don Wulf', bio: 'the old one' });
-		r.create('handout', { name: 'x', notes: roll20Text([exported('Don Wulf')]) });
+		r.create('handout', { name: 'x', notes: command([exported('Don Wulf')]) });
 		r.say('!apoc-import x');
 		expect(r.find({ type: 'character' })).toHaveLength(2);
 		expect(r.attributes(mine)).toEqual({});
@@ -300,17 +352,18 @@ describe('the import script', () => {
 	it('says what is wrong and changes nothing', () => {
 		const { r, handout, who } = setup(exported('bear'));
 		const objects = r.objs.length;
-		const text = roll20Text([exported('raider')]);
+		const text = command([exported('raider')]);
 		const say = (notes: string, command = '!apoc-import From the Forge') => {
 			handout.set('notes', notes);
 			r.say(command);
 			return r.chat.at(-1);
 		};
 		expect(say('hello')).toContain('no text from the Forge');
-		expect(say(text.slice(0, 900))).toContain('cut short');
-		expect(say(`FORGE[${text.slice(6, 900)}]FORGE`)).toContain('damaged');
+		expect(say(text.slice(0, 900))).toMatch(/only \d+ of the/);
+		expect(say(`${text.slice(0, 900)})FORGE`)).toContain('damaged');
+		expect(say('FORGE[abc]FORGE')).toContain('older Forge');
 		expect(say(text, '!apoc-import Nowhere')).toContain('No handout is called');
-		expect(say(text, '!apoc-import')).toContain('Say which handout');
+		expect(say(text, '!apoc-import')).toContain('Copy a character in the Forge');
 		const said = r.chat.length;
 		r.gm = false;
 		say(text);

@@ -453,13 +453,22 @@ export function roll20Character(
 export const ROLL20_FORMAT = 1;
 
 /**
- * What goes in the Roll20 handout: JSON in plain ASCII, then base64, between two marks. A handout
- * is HTML that Roll20 rewrites, and nothing in this text gives it anything to rewrite.
+ * One chat message that imports the characters: JSON in plain ASCII, deflated, then base64 with "-"
+ * and "_", so nothing in it means anything to Roll20's chat or to a handout's HTML. The number is
+ * how long the text is, for the script to say so if some went missing. `deflate` is the caller's
+ * raw deflate (RFC 1951), since the engine does no I/O and has no library for it.
  */
-export function roll20Text(characters: Roll20Character[]): string {
+export function roll20Command(
+	characters: Roll20Character[],
+	deflate: (bytes: Uint8Array) => Uint8Array
+): string {
 	const json = JSON.stringify({ format: ROLL20_FORMAT, characters }).replace(
 		/[\u007f-\uffff]/g,
 		(c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`
 	);
-	return `FORGE[${btoa(json)}]FORGE`;
+	const bytes = deflate(new TextEncoder().encode(json));
+	let binary = '';
+	for (const b of bytes) binary += String.fromCharCode(b);
+	const text = btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+	return `!apoc-import FORGE(${text.length}.${text})FORGE`;
 }

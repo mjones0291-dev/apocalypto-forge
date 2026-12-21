@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 
-	/** Where the handout text is served, and what to call what it holds. */
+	/** Where the chat command is served, and what to call what it holds. */
 	let { from, what }: { from: string; what: string } = $props();
 
 	let said = $state('');
@@ -13,7 +13,7 @@
 			const res = await fetch(from);
 			if (!res.ok) throw new Error();
 			await navigator.clipboard.writeText(await res.text());
-			said = `${what} copied. Paste it into a Roll20 handout.`;
+			said = `${what} copied. Paste it into the game's chat on Roll20 and press Enter.`;
 		} catch {
 			failed = true;
 		}
