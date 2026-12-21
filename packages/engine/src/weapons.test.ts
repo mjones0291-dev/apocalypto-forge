@@ -109,9 +109,13 @@ describe('weapon lines', () => {
 	});
 
 	it('fixes a bayonet to the rifle, as a Pole Arm', () => {
-		const fixed = line('Don Wulf', 'Bayonet, fixed');
+		const fixed = line('Don Wulf', 'Bayonet, fixed to the rifle');
+		expect(fixed.notes).toMatch(/^silver; /);
 		expect(netDice(fixed)).toBe('d10−2');
 		expect(fixed.dice).toBe('d10+d6');
+		// Waylon has Short Blade: his penalty is only for the bayonet on the rifle.
+		expect(line('Waylon', 'Bayonet, in the hand').penalties).toEqual([]);
+		expect(line('Waylon', 'Bayonet, fixed to the rifle').penalties).toHaveLength(1);
 	});
 
 	it("puts a creature's natural weapons last, its own bonus after the dice", () => {

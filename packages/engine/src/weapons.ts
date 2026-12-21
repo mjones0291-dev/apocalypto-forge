@@ -251,7 +251,7 @@ export function weaponsIn(entry: string, rules: Rules): Found[] {
 	const out: Found[] = found.flatMap((w) =>
 		profiles(w).map((p) => ({
 			id: w.id,
-			profile: silver ? { ...p, notes: ['silver', p.notes].filter(Boolean).join('; ') } : p
+			profile: silver ? silvered(p) : p
 		}))
 	);
 	if (/\b(?:GL|grenade launcher)\b/.test(text.replace(/\bM203\b/, '')) && found.length)
@@ -260,6 +260,11 @@ export function weaponsIn(entry: string, rules: Rules): Found[] {
 }
 
 const dieOf = (s: string | undefined) => Number(/d(\d+)/.exec(s ?? '')?.[1] ?? 0);
+
+const silvered = (p: Profile): Profile => ({
+	...p,
+	notes: ['silver', p.notes].filter(Boolean).join('; ')
+});
 
 /** Everything the character attacks with: gear first, then a creature's natural weapons. */
 export function weaponLines(doc: CharacterDoc, ev: Evaluation, rules: Rules): WeaponLine[] {
@@ -316,10 +321,13 @@ export function weaponLines(doc: CharacterDoc, ev: Evaluation, rules: Rules): We
 	};
 	for (const { id, profile, from } of carried) {
 		add(profile, from);
-		// A bayonet goes on any rifle the character has.
+		// A bayonet goes on any rifle the character has, and is a spear there (Section 4: Pole Arm).
 		if (id === 'bayonet' && carried.some((c) => c.profile.spec?.startsWith('shooting/long-gun'))) {
 			const fixed = rules.get('weapon', 'bayonet-fixed');
-			if (fixed) add(profiles(fixed)[0]!, from);
+			if (fixed) {
+				const p = profiles(fixed)[0]!;
+				add(/^silver\b/.test(profile.notes ?? '') ? silvered(p) : p, from);
+			}
 		}
 	}
 	for (const a of ev.state.abilities) {

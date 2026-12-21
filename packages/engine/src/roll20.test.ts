@@ -81,7 +81,7 @@ describe('the Roll20 export', () => {
 			return [values.weapondmg, values.weapondamage];
 		};
 		expect(dice('Republic battle rifle')).toEqual(['2d10!+2', '2d10+2']);
-		expect(dice('Bayonet')).toEqual(['@{strength_rank}+1d4!+0', 'Str+1d4+0']);
+		expect(dice('Bayonet, in the hand')).toEqual(['@{strength_rank}+1d4!+0', 'Str+1d4+0']);
 		for (const { id, doc } of docs) {
 			const { attributes: a, rows } = roll20Character(id, doc, evaluate(doc, rules), rules);
 			for (const f of Object.keys(a))

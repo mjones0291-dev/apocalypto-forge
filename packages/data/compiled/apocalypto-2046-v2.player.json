@@ -11563,33 +11563,8 @@
 			"layer": "swade"
 		},
 		{
-			"id": "bayonet",
-			"name": "Bayonet",
-			"source": {
-				"book": "SWADE",
-				"page": 72
-			},
-			"provenance": "SWADE",
-			"visibility": "player",
-			"access": "open",
-			"creationOnly": false,
-			"requirements": [],
-			"effects": [],
-			"summary": "A bayonet used as a knife.",
-			"needsReview": false,
-			"kind": "weapon",
-			"weaponType": "melee",
-			"spec": "fighting/short-blade",
-			"damage": "Str+d4",
-			"minStr": "d4",
-			"weight": 1,
-			"heavyWeapon": false,
-			"notes": "held in the hand",
-			"layer": "swade"
-		},
-		{
 			"id": "bayonet-fixed",
-			"name": "Bayonet, fixed",
+			"name": "Bayonet, fixed to the rifle",
 			"source": {
 				"book": "SWADE",
 				"page": 72
@@ -11612,6 +11587,34 @@
 			"minStr": "d4",
 			"heavyWeapon": false,
 			"notes": "Parry +1, Reach 1, two hands",
+			"layer": "swade"
+		},
+		{
+			"id": "bayonet",
+			"name": "Bayonet, in the hand",
+			"source": {
+				"book": "SWADE",
+				"page": 72
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "A bayonet used as a knife.",
+			"needsReview": false,
+			"kind": "weapon",
+			"aliases": [
+				"bayonet",
+				"bayonets"
+			],
+			"weaponType": "melee",
+			"spec": "fighting/short-blade",
+			"damage": "Str+d4",
+			"minStr": "d4",
+			"weight": 1,
+			"heavyWeapon": false,
 			"layer": "swade"
 		},
 		{

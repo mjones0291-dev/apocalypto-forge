@@ -18,19 +18,19 @@ items:
     provenance: SWADE
     summary: A knife or dagger; it can be thrown.
   - id: bayonet
-    name: Bayonet
+    name: Bayonet, in the hand
+    aliases: [bayonet, bayonets]
     kind: weapon
     weaponType: melee
     spec: fighting/short-blade
     damage: Str+d4
     minStr: d4
     weight: 1
-    notes: held in the hand
     source: { book: SWADE, page: 72 }
     provenance: SWADE
     summary: A bayonet used as a knife.
   - id: bayonet-fixed
-    name: Bayonet, fixed
+    name: Bayonet, fixed to the rifle
     aliases: [fixed bayonet]
     kind: weapon
     weaponType: melee
