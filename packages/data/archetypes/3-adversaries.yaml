@@ -1,0 +1,430 @@
+# Section 24: the GM's. Each starts from its bestiary profile, exactly as printed when it has no
+# more Advances than the profile does.
+
+profiles:
+  # ---- The Iron Covenant
+  - id: covenant-levy
+    name: Covenant levy
+    summary: Low-grade recruits on horseback; they break when their officer falls.
+    group: Iron Covenant
+    gm: true
+    profile: covenant-levy
+    names: missouri
+    age: [17, 50]
+    pools: [common, shooter, rider]
+    specializations: &irregular
+      fighting: [Long Blade, Axe and Club]
+      repair: [Weapons, Engines]
+
+  - id: covenant-regular
+    name: Covenant regular
+    summary: The rifleman of the Covenant's squads.
+    group: Iron Covenant
+    gm: true
+    profile: covenant-regular
+    names: missouri
+    age: [19, 45]
+    pools: &soldier [common, shooter, automatic, brawler]
+    specializations: &military
+      fighting: [Pole Arm, Axe and Club, Unarmed]
+      repair: [Weapons, Engines]
+      electronics: [Radio]
+
+  - id: covenant-sergeant
+    name: Covenant sergeant
+    summary: A Wild Card who keeps a fanatic squad on its feet.
+    group: Iron Covenant
+    gm: true
+    profile: covenant-sergeant
+    names: missouri
+    title: Sergeant
+    age: [25, 50]
+    pools: &officer [common, shooter, automatic, leader]
+    specializations: *military
+
+  - id: covenant-lieutenant
+    name: Covenant lieutenant
+    summary: Leads a platoon, or what is left of one.
+    group: Iron Covenant
+    gm: true
+    profile: covenant-lieutenant
+    names: missouri
+    title: Lieutenant
+    age: [24, 45]
+    pools: *officer
+    specializations: *military
+
+  - id: covenant-ss
+    name: Covenant SS special forces
+    summary: Night-fighters who do not surrender.
+    group: Iron Covenant
+    gm: true
+    profile: covenant-ss
+    names: missouri
+    age: [22, 42]
+    pools: [common, shooter, automatic, rogue]
+    specializations: *military
+
+  - id: blood-regulator
+    name: Blood Regulator
+    summary: An Iron Covenant sorcerer who spends other people's blood.
+    group: Iron Covenant
+    gm: true
+    profile: blood-regulator
+    names: missouri
+    age: [30, 70]
+    pools: [common, mystic, talker]
+    attributes: { smarts: 5, spirit: 5, agility: 1.5, strength: 1, vigor: 3 }
+    skills: { spellcasting: 6, occult: 5, intimidation: 4, performance: 0 }
+    specializations: *military
+    # Section 24 fixes its Power Points at 20, and a black magician's powers are the GM's.
+    edges: { new-powers: 0, power-points: 0, charismatic: 0, work-the-crowd: 0 }
+
+  # ---- Soldiers of other powers
+  - id: fort-soldier
+    name: Fort Leonard Wood soldier
+    summary: Disciplined, devout and well armed.
+    group: Soldiers and militias
+    gm: true
+    profile: fort-soldier
+    names: missouri
+    age: [18, 45]
+    pools: *soldier
+    specializations: *military
+
+  - id: fort-veteran
+    name: Fort Leonard Wood veteran
+    summary: A Fort soldier with the years to lead others.
+    group: Soldiers and militias
+    gm: true
+    profile: fort-veteran
+    names: missouri
+    age: [26, 55]
+    pools: *officer
+    specializations: *military
+
+  - id: commonwealth-militiaman
+    name: Commonwealth militiaman
+    summary: A neighbor with a rifle, a horse and a winter coat.
+    group: Soldiers and militias
+    gm: true
+    profile: commonwealth-militiaman
+    names: missouri
+    age: [17, 60]
+    pools: [common, shooter, outdoors, rider]
+    specializations: *irregular
+
+  - id: galveston-militiaman
+    name: Galveston militiaman
+    summary: Augmented, and armed by the French.
+    group: Soldiers and militias
+    gm: true
+    profile: galveston-militiaman
+    names: gulf
+    age: [18, 45]
+    pools: *soldier
+    specializations: *military
+
+  - id: galveston-veteran
+    name: Galveston veteran
+    summary: The same, with a few campaigns behind them.
+    group: Soldiers and militias
+    gm: true
+    profile: galveston-veteran
+    names: gulf
+    age: [25, 52]
+    pools: *officer
+    specializations: *military
+
+  # ---- Raiders
+  - id: raider
+    name: Raider
+    summary: Hungry, badly armed, and ready to bargain when the leader falls.
+    group: Raiders
+    gm: true
+    profile: raider
+    names: river
+    age: [16, 50]
+    pools: [common, brawler, rogue]
+    specializations: *irregular
+
+  - id: raider-boss
+    name: Raider boss
+    summary: The one the others are afraid of.
+    group: Raiders
+    gm: true
+    profile: raider-boss
+    names: river
+    age: [24, 55]
+    pools: [common, shooter, automatic, brawler, leader]
+    specializations: *irregular
+
+  - id: plain-folk-raider
+    name: Plain-folk gone bad
+    summary: They come at night with torches and scripture.
+    group: Raiders
+    gm: true
+    profile: plain-folk
+    names: plain
+    age: [17, 65]
+    pools: [common, brawler, outdoors]
+    skills: { driving: 0, gambling: 0, craft: 1 }
+    specializations: *irregular
+
+  # ---- Things of the old world
+  - id: werewolf
+    name: Einsatzgruppe werewolf
+    summary: A Wild Card who leads the wolves; only silver Wounds it.
+    group: Things of the old world
+    gm: true
+    profile: werewolf
+    names: missouri
+    age: [28, 60]
+    pools: [beast, shooter]
+    specializations: *military
+
+  - id: werewolf-covenant
+    name: Covenant werewolf
+    summary: One of the Covenant's pack, an Extra.
+    group: Things of the old world
+    gm: true
+    profile: werewolf-covenant
+    names: missouri
+    age: [22, 50]
+    pools: [beast]
+    specializations: *military
+
+  - id: werewolf-wolfpack
+    name: Wolfpack werewolf
+    summary: Fewer, stronger and more experienced than the Covenant's.
+    group: Things of the old world
+    gm: true
+    profile: werewolf-wolfpack-edges
+    names: missouri
+    age: [25, 60]
+    pools: [beast]
+    specializations: *military
+
+  - id: werewolf-armed
+    name: Armed werewolf
+    summary: A wolf in hybrid form with a machine gun or a rocket launcher.
+    group: Things of the old world
+    gm: true
+    profile: werewolf-armed
+    names: missouri
+    age: [25, 50]
+    pools: [beast, shooter, automatic]
+    specializations: *military
+
+  - id: sidhe-warrior
+    name: Sidhe warrior
+    summary: A longbow in the snow, and iron the only answer.
+    group: Things of the old world
+    gm: true
+    profile: sidhe-warrior
+    names: sidhe
+    pools: [beast, shooter]
+    attributes: { agility: 5, spirit: 4, strength: 2 }
+    edges: &fey { brawny: 0, giant-killer: 0, soldier: 0, acrobat: 2, assassin: 1.4 }
+    specializations: &archer
+      fighting: [Short Blade, Long Blade]
+      shooting: [Bow]
+
+  - id: sidhe-noble
+    name: Sidhe noble
+    summary: A lord or lady of the winter court, with a fuller glamour.
+    group: Things of the old world
+    gm: true
+    profile: sidhe-noble
+    names: sidhe
+    pools: [beast, shooter, leader]
+    attributes: { agility: 5, spirit: 5, strength: 2 }
+    edges: *fey
+    specializations: *archer
+
+  # ---- The dead
+  - id: zombie
+    name: Zombie
+    summary: The walking dead of Horror Companion p. 176.
+    group: The dead
+    gm: true
+    profile: zombie
+    pools: [beast]
+    attributes: { smarts: 0 }
+    edges:
+      &mindless {
+        level-headed: 0,
+        improved-level-headed: 0,
+        counterattack: 0,
+        improved-counterattack: 0,
+        nerves-of-steel: 0,
+        dodge: 0,
+        improved-dodge: 0
+      }
+    specializations: *irregular
+
+  - id: armed-dead
+    name: Armed dead
+    summary: Dead soldiers who remember their rifles while someone holds their leash.
+    group: The dead
+    gm: true
+    profile: armed-dead
+    pools: [beast, shooter]
+    attributes: { smarts: 0 }
+    edges: { nerves-of-steel: 0 }
+    specializations: *military
+
+  - id: hybrid
+    name: Hybrid
+    summary: Armed dead with claws and a hide like plate.
+    group: The dead
+    gm: true
+    profile: hybrid
+    pools: [beast, shooter]
+    attributes: { smarts: 0 }
+    edges: { nerves-of-steel: 0 }
+    specializations: *military
+
+  - id: icehole
+    name: Icehole
+    summary: A frozen swordsman who commands the lesser dead.
+    group: The dead
+    gm: true
+    profile: icehole
+    pools: [beast]
+    specializations: &frozen
+      fighting: [Long Blade, Short Blade]
+      shooting: [Bow]
+
+  - id: icehole-leader
+    name: Icehole leader
+    summary: The same as a Wild Card.
+    group: The dead
+    gm: true
+    profile: icehole-leader
+    pools: [beast, leader]
+    skills: { persuasion: 0 }
+    specializations: *frozen
+
+  - id: intruder
+    name: Intruder
+    summary: It climbs, it waits, and its bite holds you still.
+    group: The dead
+    gm: true
+    profile: intruder
+    pools: [beast]
+    edges: *mindless
+    specializations: *irregular
+
+squads:
+  - id: covenant-squad
+    name: Covenant squad
+    summary: A sergeant and eight regulars, as Section 24 has it.
+    members:
+      - { archetype: covenant-sergeant, count: 1 }
+      - { archetype: covenant-regular, count: 8 }
+  - id: covenant-cavalry
+    name: Covenant levy patrol
+    summary: A sergeant and a dozen or so mounted levies.
+    members:
+      - { archetype: covenant-sergeant, count: 1 }
+      - { archetype: covenant-levy, count: [10, 14] }
+  - id: covenant-ss-team
+    name: Covenant SS team
+    summary: A lieutenant and four to six special forces.
+    members:
+      - { archetype: covenant-lieutenant, count: 1 }
+      - { archetype: covenant-ss, count: [4, 6] }
+  - id: covenant-ritual
+    name: Blood Regulator and escort
+    summary: The sorcerer, a guard of regulars and the armed dead.
+    members:
+      - { archetype: blood-regulator, count: 1 }
+      - { archetype: covenant-regular, count: 4 }
+      - { archetype: armed-dead, count: [4, 8] }
+  - id: covenant-wolves
+    name: Covenant werewolves
+    summary: A Wild Card and a few of the pack; rarely more than a handful.
+    members:
+      - { archetype: werewolf, count: 1 }
+      - { archetype: werewolf-covenant, count: [3, 5] }
+  - id: wolfpack
+    name: Wolfpack
+    summary: One in three is a Wild Card, and the rest have Advances.
+    members:
+      - { archetype: werewolf, count: 1 }
+      - { archetype: werewolf-wolfpack, count: 2 }
+  - id: raider-band
+    name: Raider band
+    summary: A boss and whoever still follows.
+    members:
+      - { archetype: raider-boss, count: 1 }
+      - { archetype: raider, count: [5, 10] }
+  - id: plain-folk-band
+    name: Plain-folk gone bad
+    summary: Night riders with a wagon for what they take.
+    members:
+      - { archetype: plain-folk-raider, count: [8, 14] }
+  - id: fort-squad
+    name: Fort Leonard Wood squad
+    summary: A veteran and eight soldiers, on foot.
+    members:
+      - { archetype: fort-veteran, count: 1 }
+      - { archetype: fort-soldier, count: 8 }
+  - id: commonwealth-patrol
+    name: Commonwealth patrol
+    summary: An officer, who is a Wild Card, and mounted militia.
+    members:
+      - { archetype: commonwealth, count: 1, advances: 4 }
+      - { archetype: commonwealth-militiaman, count: [6, 10] }
+  - id: galveston-squad
+    name: Galveston squad
+    summary: Two veterans and six militia.
+    members:
+      - { archetype: galveston-veteran, count: 2 }
+      - { archetype: galveston-militiaman, count: 6 }
+  - id: walking-dead
+    name: Walking dead
+    summary: A crowd of zombies with nobody in charge.
+    members:
+      - { archetype: zombie, count: [6, 14] }
+  - id: icehole-host
+    name: Icehole and armed dead
+    summary: A frozen captain and the dead it commands.
+    members:
+      - { archetype: icehole-leader, count: 1 }
+      - { archetype: armed-dead, count: [6, 10] }
+  - id: sidhe-hunt
+    name: Sidhe hunting party
+    summary: A noble and a few warriors.
+    members:
+      - { archetype: sidhe-noble, count: 1 }
+      - { archetype: sidhe-warrior, count: [3, 5] }
+
+names:
+  sidhe:
+    ageless: true
+    women:
+      [
+        Ashwither,
+        Briarwen,
+        Frostmantle,
+        Hollin,
+        Nightrime,
+        Rowanshade,
+        Silverthaw,
+        Thornmere,
+        Whitewillow
+      ]
+    men:
+      [
+        Alderbane,
+        Coldharrow,
+        Elderfall,
+        Hoarwind,
+        Icevane,
+        Mistletarn,
+        Ravenholt,
+        Stagrime,
+        Winterthorn
+      ]

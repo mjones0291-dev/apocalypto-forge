@@ -144,3 +144,23 @@ pnpm --filter @sw-char/data check-layer <layer>   # schemas and DSL syntax of on
 pnpm --filter @sw-char/data check-layer           # the whole ruleset, with ids resolved
 npx prettier --write packages/data/layers         # formatting (CI checks it)
 ```
+
+## Archetypes for the random generator
+
+`archetypes/*.yaml` says what a random character of some kind tends to be. The files are not part of
+the compiled ruleset: the web server bundles them, and Section 24's never reach a player's browser.
+The schema is `packages/engine/src/archetype.ts`.
+
+- `pools` hold weights that several archetypes share. An archetype's own weight wins over a pool's,
+  and `0` takes something out. Weights are relative within their list.
+- `people` are built from creation, one Advance at a time. `profiles` start from a bestiary profile
+  (`packages/engine/fixtures/bestiary`) and add Advances to it; mark them `gm: true`.
+- `train` is bought before any other skill, `minimum` before any other attribute, and whatever a
+  `loadouts` entry names as a specialization is always learned.
+- `apart` lists things one person should not have together.
+- Leave out whatever needs the GM's agreement. The generator passes over anything that draws an
+  error, a warning or an approval, so such an entry would only never come up.
+
+Changing a weight, a list or their order changes what existing seeds make. Characters already saved
+are not affected. After a change run `pnpm --filter @sw-char/engine test`, which makes 1,000 of every
+archetype at every Rank.

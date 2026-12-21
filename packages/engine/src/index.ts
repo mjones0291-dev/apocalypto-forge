@@ -23,6 +23,20 @@ export {
 	type SkillOption
 } from './options.ts';
 export { describeRequirement, type State } from './state.ts';
+export * from './archetype.ts';
+export { formatSeed, parseSeed, reroll, SEED_PARTS, type Seed, type SeedPart } from './random.ts';
+export {
+	findArchetype,
+	generate,
+	generateSquad,
+	leastAdvances,
+	type AgeBand,
+	type Generated,
+	type GenerateOptions,
+	type GeneratorData,
+	type Sex,
+	type SquadMember
+} from './generate.ts';
 export {
 	abilityText,
 	ATTRIBUTE_ORDER,

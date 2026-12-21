@@ -1,0 +1,184 @@
+# Section 6's traditions, for people of the backgrounds they suit best. Section 5 has an Arcane
+# Background agreed with the GM first, which is between the player and the GM: the rules allow it.
+
+people:
+  - id: blessed
+    name: Blessed preacher or healer
+    summary: Faith that answers. Talk to the GM first, as with any Arcane Background.
+    group: Arcane
+    background: commonwealth-militia
+    names: missouri
+    age: [20, 66]
+    pools: [common, talker, medic, mystic]
+    core: [riding, craft]
+    attributes: { agility: 2, smarts: 3, spirit: 6, strength: 1.5, vigor: 3 }
+    minimum: { spirit: 8 }
+    arcane: blessed
+    train: { faith: 8, healing: 6, persuasion: 6 }
+    skills:
+      {
+        faith: 6,
+        healing: 4.5,
+        persuasion: 4,
+        occult: 1.5,
+        shooting: 1.5,
+        thievery: 0,
+        gambling: 0
+      }
+    specializations:
+      craft: [farming, carpentry, weaving]
+      shooting: ['Long Gun, Manual', 'Pistol, Manual']
+      fighting: [Unarmed, Axe and Club]
+      science: [Biology]
+    edges: { champion: 2, assassin: 0 }
+    powers:
+      healing: 8
+      relief: 4
+      protection: 3
+      boost-lower-trait: 3
+      sanctify: 2
+      banish: 2
+      arcane-protection: 2
+      smite: 1.5
+      divination: 1
+      resurrection: 0.5
+      warriors-gift: 1
+      light-darkness: 1
+      havoc: 0
+    hindrances:
+      vow: { weight: 10, text: [the ministry, to turn nobody away] }
+      heroic: 4
+      pacifist: 2.4
+      ruthless: 0
+      greedy: 0
+      lyin-eyes: 0
+      wanted: 0
+      doubting-thomas: 0
+    loadouts:
+      - specializations: { shooting: 'Long Gun, Manual' }
+        gear: [holy symbol, a much-mended Bible, 'single-shot shotgun (40 shells)', a mule]
+
+  - id: shaman
+    name: Shaman
+    summary: Bargains with the spirits of a place. Talk to the GM first.
+    group: Arcane
+    background: ozark-hill-family
+    names: river
+    age: [19, 72]
+    pools: [common, outdoors, medic, mystic]
+    core: [riding, craft]
+    attributes: { agility: 3, smarts: 2.5, spirit: 6, strength: 1.5, vigor: 3 }
+    minimum: { spirit: 8 }
+    arcane: shaman
+    train: { faith: 8, survival: 6, occult: 4 }
+    skills: { faith: 6, occult: 3.5, survival: 4, healing: 3, driving: 0.1 }
+    specializations:
+      craft: [carving, leatherwork, weaving]
+      shooting: [Bow, 'Long Gun, Manual']
+      fighting: [Axe and Club, Short Blade]
+      science: [Biology]
+    edges: { fetish: 2.4, beast-bond: 1.6 }
+    powers:
+      beast-friend: 4
+      healing: 4
+      boost-lower-trait: 3
+      protection: 3
+      farsight: 2
+      shape-change: 3
+      entangle: 3
+      wilderness-walk: 3
+      elemental-manipulation: 2
+      environmental-protection: 2
+      banish: 1.5
+    hindrances:
+      vow: { weight: 5, text: [the spirits of the place, a taboo] }
+      outsider: { weight: 2, as: minor }
+      night-terrors: 2
+      doubting-thomas: 0
+    loadouts:
+      - specializations: { shooting: Bow }
+        gear: [bow and 40 arrows, medicine bundle]
+      - specializations: { shooting: 'Long Gun, Manual' }
+        gear: ['old hunting rifle (40 rounds)', medicine bundle]
+
+  - id: voodooist
+    name: Voodooist
+    summary: Serves the loa, up from the lower river. Talk to the GM first.
+    group: Arcane
+    background: river-trader
+    names: river
+    age: [20, 68]
+    pools: [common, talker, medic, mystic]
+    core: [craft]
+    attributes: { agility: 2.5, smarts: 3, spirit: 6, strength: 1.5, vigor: 3 }
+    minimum: { spirit: 8 }
+    arcane: voodooist
+    train: { faith: 8, persuasion: 6, occult: 6 }
+    skills: { faith: 6, occult: 4, boating: 2, performance: 2, healing: 2.5 }
+    specializations:
+      craft: [charm-making, cooking, distilling]
+      shooting: ['Pistol, Manual']
+      fighting: [Short Blade, Unarmed]
+      science: [Biology]
+    powers:
+      aspect-of-the-rada-loa: 5
+      fury-of-the-petro-loa: 4
+      healing: 3
+      curse: 3
+      fear: 2.4
+      puppet: 1.5
+      protection: 2.4
+      divination: 1.5
+      zombie: 0.5
+      boost-lower-trait: 2.4
+    hindrances:
+      vow: { weight: 5, text: [the loa, a promise made at the crossroads] }
+      suspicious: 1
+      doubting-thomas: 0
+    loadouts:
+      - specializations: { shooting: 'Pistol, Manual' }
+        gear: [gris-gris bag, 'revolver (40 rounds)', rum and tobacco for the loa]
+
+  - id: witch
+    name: Witch
+    summary: Black magic, and its price in Corruption. Talk to the GM first.
+    group: Arcane
+    background: ozark-hill-family
+    names: missouri
+    age: [17, 70]
+    pools: [common, rogue, mystic]
+    core: [craft]
+    attributes: { agility: 3, smarts: 6, spirit: 4, strength: 1, vigor: 2.5 }
+    minimum: { spirit: 8 }
+    arcane: witch
+    train: { spellcasting: 8, occult: 6 }
+    skills: { spellcasting: 6, occult: 4, stealth: 3, thievery: 1, survival: 2 }
+    specializations:
+      craft: [herb-lore, weaving, distilling]
+      shooting: ['Pistol, Manual', 'Long Gun, Manual']
+      fighting: [Short Blade, Unarmed]
+      science: [Biology, Chemistry]
+    edges: { familiar: 2.4, devils-touch-apoc: 1.4 }
+    powers:
+      beguile: 3
+      bolt: 3
+      deflection: 3
+      detect-conceal-arcana: 3
+      disguise: 2
+      invisibility: 3
+      curse: 2.4
+      entangle: 2
+      fly: 1.5
+      teleport: 1
+      sound-silence: 1.5
+      shape-change: 1.5
+    hindrances:
+      secret:
+        weight: 5
+        text: [the black book under the floor, who taught the craft]
+      outsider: { weight: 3, as: minor }
+      curious: 3
+      doubting-thomas: 0
+    loadouts:
+      - specializations: { shooting: 'Pistol, Manual' }
+        gear: ['revolver (40 rounds)', dried herbs and candles, a book of charms]

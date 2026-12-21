@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
+import type { CharacterDoc } from '@sw-char/engine';
 import type { SessionUser } from './auth.ts';
-import { CharacterError, getCharacter, gmOnly } from './characters.ts';
+import { CharacterError, createCharacter, getCharacter, gmOnly } from './characters.ts';
 import type { Db } from './db.ts';
 
 /**
@@ -106,4 +107,17 @@ export function setMember(
 		`INSERT INTO group_members (group_id, character_id, count) VALUES (?, ?, ?)
 		 ON CONFLICT (group_id, character_id) DO UPDATE SET count = excluded.count`
 	).run(groupId, characterId, count);
+}
+
+/** Put a squad on the roster: a sheet for each kind of member, in a group with their numbers. */
+export function createSquad(
+	db: Db,
+	user: SessionUser,
+	name: string,
+	members: { doc: CharacterDoc; count: number }[]
+): string {
+	gmOnly(user);
+	const group = createGroup(db, user, name);
+	for (const m of members) setMember(db, user, group, createCharacter(db, user, m.doc), m.count);
+	return group;
 }

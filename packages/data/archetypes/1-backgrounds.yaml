@@ -1,0 +1,747 @@
+# One archetype for each background of Section 5. Anyone may use these.
+
+people:
+  - id: rancher
+    name: Radio Hill rancher
+    summary: Cattle, horses and weather; solid, local and good with a rifle.
+    group: Backgrounds
+    background: radio-hill-rancher
+    names: missouri
+    age: [17, 68]
+    pools: [common, shooter, outdoors, rider]
+    core: [riding]
+    attributes: { agility: 4, smarts: 2.5, spirit: 3, strength: 3, vigor: 3.5 }
+    train: { riding: 6, shooting: 6, survival: 6, fighting: 4 }
+    skills: { craft: 2, shooting: 4.5, stealth: 1.5, repair: 0.8 }
+    specializations:
+      craft: [ranching, farming, leatherwork]
+      shooting: ['Long Gun, Manual', 'Pistol, Manual']
+      fighting: [Unarmed, Short Blade, Axe and Club]
+      repair: [Engines, Weapons]
+    hindrances:
+      obligation: { weight: 1.2, as: minor, text: [the family's herd, the Radio Hill watch] }
+    loadouts:
+      - weight: 3
+        specializations: { shooting: 'Long Gun, Manual' }
+        gear: ['lever-action rifle (40 rounds)', a horse and tack]
+      - weight: 2
+        specializations: { shooting: 'Long Gun, Manual' }
+        gear: ['bolt-action hunting rifle (40 rounds)', a horse and tack]
+      - weight: 1
+        specializations: { shooting: 'Long Gun, Manual' }
+        gear: ['double-barreled shotgun (40 shells)', a horse and tack]
+
+  - id: fall-born
+    name: Born after the Fall
+    summary: Under twenty-three; knows the land and the work and little of the old world.
+    group: Backgrounds
+    background: born-after-the-fall
+    names: missouri
+    age: [16, 22]
+    pools: [common, shooter, outdoors]
+    core: [riding, craft]
+    attributes: { agility: 5, smarts: 2.5, spirit: 3, strength: 2.5, vigor: 3 }
+    train: { survival: 6, notice: 6, stealth: 6, shooting: 6, fighting: 4 }
+    skills: { riding: 3, shooting: 4.5, craft: 1.5, driving: 0.2, research: 0.1 }
+    specializations:
+      craft: [farming, leatherwork, weaving, smithing]
+      shooting: ['Long Gun, Muzzle-loading', 'Long Gun, Manual', Bow]
+      fighting: [Short Blade, Unarmed, Axe and Club]
+    hindrances:
+      illiterate: 1.6
+      curious: 2.4
+      impulsive: 2
+      overconfident: 1.6
+      driven:
+        weight: 1.6
+        text: [to see the ocean, to see a city with its lights on, to prove the elders wrong]
+    loadouts:
+      - weight: 2
+        specializations: { shooting: 'Long Gun, Muzzle-loading' }
+        gear: ['black-powder rifle (powder and ball for 40 shots)', a horse and tack]
+      - weight: 2
+        specializations: { shooting: 'Long Gun, Manual' }
+        gear: ['lever-action rifle (40 rounds)', a horse and tack]
+      - weight: 1
+        specializations: { shooting: Bow }
+        gear: [bow and 40 arrows, a horse and tack]
+
+  - id: survivor
+    name: Pre-Fall survivor
+    summary: Over forty; remembers a trade, a city and a career.
+    group: Backgrounds
+    background: pre-fall-survivor
+    names: missouri
+    age: [41, 72]
+    pools: [common, maker, medic, talker]
+    core: [driving, craft]
+    attributes: { agility: 2, smarts: 5, spirit: 4, strength: 1.5, vigor: 2.5 }
+    train: { repair: 6, research: 6, shooting: 4, fighting: 4 }
+    skills:
+      academics: 2
+      driving: 2.5
+      electronics: 3
+      hacking: 1
+      healing: 3
+      persuasion: 2.5
+      science: 2.5
+      shooting: 2.5
+    specializations:
+      craft: [carpentry, gunsmithing, cooking, brewing]
+      electronics: [Radio, Computers and Sensors]
+      repair: [Engines, Electrical, Weapons]
+      science: [Biology, Chemistry, Engineering]
+      shooting: ['Pistol, Self-loading', 'Long Gun, Manual']
+      fighting: [Unarmed, Short Blade]
+    hindrances:
+      bad-eyes: 1.8
+      hard-of-hearing: { weight: 1.2, as: minor }
+      night-terrors: 2.2
+      stubborn: 3
+      illiterate: 0
+      driven:
+        weight: 2
+        text:
+          [
+            to save what can be saved of the old knowledge,
+            to find a daughter last seen in St. Louis
+          ]
+    edges: { scholar: { weight: 2, choices: [academics, science] }, jack-of-all-trades: 1.8 }
+    loadouts:
+      - weight: 2
+        specializations: { shooting: 'Pistol, Self-loading' }
+        gear: ['old service pistol (40 rounds)', the tools of a pre-Fall trade]
+      - weight: 1
+        specializations: { shooting: 'Pistol, Manual' }
+        gear: ['revolver (40 rounds)', the tools of a pre-Fall trade]
+
+  - id: commonwealth
+    name: Commonwealth militia or official
+    summary: Springfield's people, radio nets and procedures.
+    group: Backgrounds
+    background: commonwealth-militia
+    names: missouri
+    age: [18, 58]
+    pools: [common, shooter, leader]
+    core: [riding, driving]
+    attributes: { agility: 3.5, smarts: 3.5, spirit: 3.5, strength: 2.5, vigor: 3 }
+    minimum: { agility: 6 }
+    train: { shooting: 6, persuasion: 6, battle: 4, fighting: 4 }
+    skills: { electronics: 1.5, riding: 2, survival: 2, research: 1 }
+    specializations:
+      electronics: [Radio]
+      shooting: ['Long Gun, Manual', 'Pistol, Manual', 'Long Gun, Self-loading']
+      fighting: [Pole Arm, Unarmed, Short Blade]
+      craft: [farming, carpentry]
+    hindrances:
+      obligation: { weight: 30, text: [the Commonwealth militia, an office in Springfield] }
+      loyal: 3
+    loadouts:
+      - weight: 3
+        specializations: { shooting: 'Long Gun, Manual' }
+        gear: ['issued bolt-action rifle (40 rounds)', handheld radio, a horse and tack]
+      - weight: 1
+        specializations: { shooting: 'Long Gun, Manual' }
+        gear:
+          ['issued lever-action rifle (40 rounds)', a book of forms and stamps, a horse and tack]
+
+  - id: fort-soldier-pc
+    name: Fort soldier or deserter
+    summary: Drill, weapons and vehicles, and the sect that runs Fort Leonard Wood.
+    group: Backgrounds
+    background: fort-leonard-wood
+    names: missouri
+    age: [18, 50]
+    pools: [common, shooter, automatic, brawler]
+    core: [driving]
+    attributes: { agility: 4, smarts: 2.5, spirit: 3, strength: 3.5, vigor: 4 }
+    minimum: { agility: 6 }
+    train: { shooting: 8, fighting: 6 }
+    skills: { battle: 1.5, driving: 3, repair: 2.5, fighting: 4 }
+    specializations:
+      fighting: [Pole Arm, Unarmed]
+      repair: [Engines, Weapons]
+      shooting: ['Long Gun, Self-loading', Support Weapons, 'Pistol, Self-loading']
+    edges: { soldier: 3.5 }
+    hindrances:
+      vow: { weight: 25, text: [the Fort and its faith, never to take a life again without cause] }
+      wanted: { weight: 25, text: [a deserter from the Fort] }
+      night-terrors: 1.8
+    loadouts:
+      - weight: 1
+        specializations: { shooting: 'Long Gun, Self-loading', fighting: Pole Arm }
+        gear: ['M4 Carbine (40 rounds)', bayonet, a Bible]
+      - weight: 1
+        specializations: { shooting: 'Long Gun, Self-loading', fighting: Pole Arm }
+        gear: ['M16A2/A4 (40 rounds)', bayonet, a Bible]
+
+  - id: river-trader
+    name: River trader
+    summary: The Mississippi's towns, prices and gossip, and whom to bribe.
+    group: Backgrounds
+    background: river-trader
+    names: river
+    age: [18, 65]
+    pools: [common, talker, rogue]
+    core: [craft, driving]
+    attributes: { agility: 3.5, smarts: 4, spirit: 4, strength: 2, vigor: 2.5 }
+    train: { boating: 6, persuasion: 8, gambling: 6, shooting: 4, fighting: 4 }
+    skills: { boating: 4, gambling: 3.5, thievery: 1.5, shooting: 2.5, survival: 0.5 }
+    specializations:
+      craft: [boatbuilding, cooking, distilling]
+      shooting: ['Pistol, Manual', 'Pistol, Self-loading', 'Long Gun, Manual']
+      fighting: [Short Blade, Unarmed]
+    edges:
+      card-sharp: 1.6
+      connections:
+        weight: 2.4
+        choices: [river captains, the Cairo market, Memphis traders, the levee gangs]
+      rich: 0.8
+    hindrances: { greedy: 5, cant-swim: 0.3, big-mouth: 1.6, lyin-eyes: 0.3 }
+    loadouts:
+      - weight: 2
+        specializations: { shooting: 'Pistol, Manual' }
+        gear: ['revolver (40 rounds)', a share in a river boat, trade goods and a ledger]
+      - weight: 1
+        specializations: { shooting: 'Long Gun, Manual' }
+        gear: ['pump shotgun (40 shells)', a share in a river boat, trade goods and a ledger]
+
+  - id: plain-folk
+    name: Plain-folk
+    summary: Amish or Mennonite; horse, plow, carpentry and faith.
+    group: Backgrounds
+    background: plain-folk
+    names: plain
+    age: [17, 70]
+    pools: [common, outdoors, medic]
+    core: [craft]
+    attributes: { agility: 2.5, smarts: 3, spirit: 4, strength: 4, vigor: 4 }
+    train: { craft: 8, riding: 6, repair: 4, fighting: 4 }
+    skills:
+      craft: 5
+      riding: 4
+      repair: 2.5
+      persuasion: 2.5
+      shooting: 0.7
+      driving: 0
+      gambling: 0
+      electronics: 0
+      intimidation: 0
+    specializations:
+      craft: [carpentry, farming, smithing, leatherwork, weaving, cooking]
+      fighting: [Unarmed, Axe and Club]
+      repair: [Weapons, Engines]
+      shooting: ['Long Gun, Manual']
+    edges:
+      combat-reflexes: 0.5
+      dodge: 1
+      champion: 0
+      bolster: 1.4
+      reliable: 2.4
+      common-bond: 2
+      quick: 0.6
+    hindrances:
+      pacifist: 25
+      vow: { weight: 25, text: [the Ordnung, plain living] }
+      code-of-honor: 2.4
+      mild-mannered: 2
+      ruthless: 0
+      greedy: 0
+      death-wish: 0
+      arrogant: 0
+      habit: 0
+      wanted: 0
+      vengeful: 0
+    loadouts:
+      - specializations: { shooting: 'Long Gun, Manual', craft: carpentry, repair: Engines }
+        gear: [squirrel rifle for the table (40 rounds), a horse and a share in a buggy, hand tools]
+      - specializations: { craft: farming, fighting: Axe and Club }
+        gear: [axe, a horse and a share in a buggy, a family Bible]
+
+  - id: hill-family
+    name: Ozark hill family
+    summary: Hunting, trapping, distilling and kin across the hills.
+    group: Backgrounds
+    background: ozark-hill-family
+    names: missouri
+    age: [16, 70]
+    pools: [common, shooter, outdoors]
+    core: [craft, riding]
+    attributes: { agility: 4.5, smarts: 2, spirit: 3, strength: 3, vigor: 4 }
+    train: { survival: 8, shooting: 6, stealth: 6, fighting: 4 }
+    skills: { craft: 2.5, shooting: 5, fighting: 2.5, persuasion: 0.6 }
+    specializations:
+      craft: [distilling, trapping, leatherwork, smithing]
+      shooting: ['Long Gun, Manual', Bow, 'Pistol, Manual']
+      fighting: [Unarmed, Short Blade, Axe and Club]
+    edges: { liquid-courage: 1.2 }
+    hindrances:
+      suspicious: 5
+      loyal: 6
+      vengeful: 2
+      illiterate: 1.2
+      enemy: { weight: 2, text: [a feuding family, the revenue men of Springfield] }
+    loadouts:
+      - weight: 3
+        specializations: { shooting: 'Long Gun, Manual' }
+        gear: ['bolt-action hunting rifle (40 rounds)', traps and snares, a jug of corn liquor]
+      - weight: 1
+        specializations: { shooting: 'Long Gun, Manual' }
+        gear: ['pump shotgun (40 shells)', traps and snares, a jug of corn liquor]
+
+  - id: townie
+    name: Springfield townie
+    summary: The Commonwealth's market, workshops, schools and politics.
+    group: Backgrounds
+    background: springfield-townie
+    names: missouri
+    age: [17, 62]
+    pools: [common, talker, maker]
+    core: [craft]
+    attributes: { agility: 3, smarts: 4.5, spirit: 4, strength: 2, vigor: 2.5 }
+    train: { persuasion: 6, research: 6, craft: 6, shooting: 4, fighting: 4 }
+    skills: { academics: 1.5, craft: 4, shooting: 2.5, thievery: 0.8, survival: 0.3 }
+    specializations:
+      craft: [printing, tailoring, gunsmithing, brewing, clockmaking, cooking]
+      electronics: [Radio, Computers and Sensors]
+      repair: [Electrical, Engines, Weapons]
+      science: [Chemistry, Engineering, Biology]
+      shooting: ['Pistol, Self-loading', 'Pistol, Manual']
+      fighting: [Unarmed, Short Blade]
+    edges:
+      connections:
+        weight: 2.4
+        choices: [the Springfield market, the Commonwealth's clerks, the workshops, the schools]
+      rich: 0.8
+    loadouts:
+      - weight: 2
+        specializations: { shooting: 'Pistol, Self-loading' }
+        gear: ['compact pistol (40 rounds)', good town clothes, the tools of a trade]
+      - weight: 1
+        specializations: { shooting: 'Pistol, Manual' }
+        gear: ['revolver (40 rounds)', good town clothes, the tools of a trade]
+
+  - id: defector
+    name: Nation defector
+    summary: The old Nation's ranks and drill; somebody wants this one back or dead.
+    group: Backgrounds
+    background: nation-defector
+    names: missouri
+    age: [20, 58]
+    pools: [common, shooter, automatic, leader]
+    core: [riding]
+    attributes: { agility: 4, smarts: 3, spirit: 3.5, strength: 3, vigor: 3.5 }
+    minimum: { agility: 6 }
+    train: { shooting: 8, riding: 6, intimidation: 6, battle: 4, fighting: 6 }
+    skills: { intimidation: 3.5, riding: 3, fighting: 3, stealth: 2 }
+    specializations:
+      shooting: ['Long Gun, Self-loading', 'Long Gun, Manual', 'Pistol, Self-loading']
+      fighting: [Short Blade, Long Blade, Unarmed]
+    hindrances:
+      enemy: { weight: 25, as: major, text: [the Iron Covenant, an old commander in the Nation] }
+      dark-secret: 14
+      wanted: { weight: 14, as: major, text: [by the Iron Covenant, for crimes under the Nation] }
+      shamed: { weight: 1.8, text: [what was done under orders] }
+      night-terrors: 2
+    loadouts:
+      - weight: 2
+        specializations: { shooting: 'Long Gun, Self-loading' }
+        gear: ['M4 Carbine (40 rounds)', an old uniform coat with the patches cut off]
+      - weight: 1
+        specializations: { shooting: 'Long Gun, Manual' }
+        gear: ['lever-action carbine (40 rounds)', a horse and tack]
+
+  - id: drifter
+    name: Drifter
+    summary: From the ash country or the dead cities; a stranger at every gate.
+    group: Backgrounds
+    background: drifter
+    names: river
+    age: [17, 60]
+    pools: [common, rogue, outdoors]
+    core: [driving, riding, craft]
+    attributes: { agility: 4.5, smarts: 3, spirit: 3, strength: 2, vigor: 3.5 }
+    train: { survival: 6, notice: 6, thievery: 6, stealth: 6, fighting: 6 }
+    skills: { shooting: 3, fighting: 2.5, repair: 1.5 }
+    specializations:
+      craft: [scavenging, cooking, leatherwork]
+      repair: [Weapons, Engines, Electrical]
+      shooting: ['Pistol, Manual', 'Long Gun, Manual', 'Pistol, Self-loading']
+      fighting: [Short Blade, Axe and Club, Unarmed]
+    edges: { scavenger: 2, danger-sense: 3, luck: 3 }
+    hindrances: { outsider: 25, suspicious: 2.4, poverty: 2 }
+    loadouts:
+      - weight: 1
+        specializations: { shooting: 'Pistol, Manual' }
+        gear: ['revolver (40 rounds)', a scavenger's map of somewhere far off]
+      - weight: 1
+        specializations: { shooting: 'Long Gun, Manual' }
+        gear: ['sawed-off shotgun (40 shells)', a bag of salvage]
+      - weight: 1
+        specializations: { shooting: 'Pistol, Self-loading' }
+        gear: ['worn 9mm pistol (40 rounds)', a gas mask with one good filter]
+
+  # Section 5 keeps Republic gear for the GM to give, but names a Republic weapon on issue for this
+  # background and the next. So a player character has the rifle, and the armor is an NPC's.
+  - id: republic
+    name: Sixth Republic soldier or technician
+    summary: French, seconded to the Commonwealth; modern drill and medicine.
+    group: Backgrounds
+    background: sixth-republic
+    names: french
+    age: [21, 50]
+    pools: [common, shooter, automatic, maker, medic]
+    core: [driving]
+    attributes: { agility: 4, smarts: 4.5, spirit: 3, strength: 2, vigor: 3 }
+    minimum: { agility: 6 }
+    train: { shooting: 6, electronics: 6, healing: 4, language: 4, fighting: 4 }
+    skills: { battle: 1.5, electronics: 4, repair: 3, shooting: 5, language: 0.2, riding: 0.2 }
+    specializations:
+      craft: [cooking, carpentry]
+      electronics: [Radio, Computers and Sensors]
+      language: [English]
+      repair: [Electrical, Weapons, Engines]
+      science: [Biology, Engineering, Chemistry]
+      shooting: ['Long Gun, Self-loading', 'Pistol, Self-loading']
+      fighting: [Unarmed, Short Blade]
+    edges: { soldier: 2 }
+    hindrances:
+      obligation: { weight: 90, as: major, text: [the Sixth Republic] }
+      outsider: { weight: 2, as: minor }
+      illiterate: 0
+      poverty: 0
+    loadouts:
+      - for: npc
+        specializations: { shooting: 'Long Gun, Self-loading' }
+        gear: ['Republic battle rifle, on issue (40 rounds)', a field technician's kit]
+        armor: [republic-concealable-armor]
+      - for: pc
+        specializations: { shooting: 'Long Gun, Self-loading' }
+        gear:
+          [
+            'Republic battle rifle, on issue (40 rounds)',
+            a field technician's kit,
+            letters from Paris
+          ]
+
+  - id: galveston
+    name: Galveston militia
+    summary: The Gulf coast, its port, its storms and the French ships.
+    group: Backgrounds
+    background: galveston-militia
+    names: gulf
+    age: [18, 55]
+    pools: [common, shooter, automatic, outdoors]
+    core: [driving, craft]
+    attributes: { agility: 4, smarts: 3, spirit: 2.5, strength: 3, vigor: 4 }
+    minimum: { agility: 6 }
+    train: { boating: 6, shooting: 8, survival: 4, fighting: 6 }
+    skills: { boating: 4, shooting: 6, riding: 0.3, language: 0.5 }
+    specializations:
+      craft: [boatbuilding, fishing, cooking]
+      language: [Spanish, French]
+      shooting: ['Long Gun, Self-loading', Support Weapons, 'Pistol, Self-loading']
+      fighting: [Unarmed, Short Blade]
+      repair: [Engines, Weapons]
+    edges: { soldier: 2 }
+    hindrances:
+      obligation: { weight: 50, text: [the Galveston militia] }
+      outsider: { weight: 1.5, as: minor }
+      cant-swim: 0
+    loadouts:
+      - specializations: { shooting: 'Long Gun, Self-loading' }
+        gear: ['Republic battle rifle, on issue (40 rounds)', sea bag and oilskins]
+
+names:
+  missouri:
+    women:
+      - Abby
+      - Annie
+      - Bess
+      - Carla
+      - Charlene
+      - Darla
+      - Dot
+      - Ellie
+      - Faye
+      - Grace
+      - Hazel
+      - Ida
+      - Jolene
+      - June
+      - Kay
+      - Lorna
+      - Mabel
+      - Nora
+      - Opal
+      - Pearl
+      - Rose
+      - Ruth
+      - Sadie
+      - Tess
+      - Vera
+      - Willa
+    men:
+      - Amos
+      - Boyd
+      - Cal
+      - Clint
+      - Dale
+      - Earl
+      - Emmett
+      - Floyd
+      - Gus
+      - Hank
+      - Harlan
+      - Ike
+      - Jesse
+      - Kyle
+      - Lyle
+      - Marvin
+      - Ned
+      - Otis
+      - Porter
+      - Ray
+      - Roscoe
+      - Silas
+      - Travis
+      - Vernon
+      - Wade
+      - Wyatt
+    family:
+      - Ackley
+      - Barlow
+      - Bledsoe
+      - Coble
+      - Cutter
+      - Dade
+      - Eads
+      - Fenton
+      - Garrity
+      - Hobbs
+      - Jessup
+      - Kimes
+      - Lawson
+      - Maddox
+      - Nettles
+      - Ogle
+      - Pruitt
+      - Ragsdale
+      - Skaggs
+      - Tarrant
+      - Underhill
+      - Vance
+      - Whitlock
+      - Yates
+  river:
+    women:
+      [
+        Ada,
+        Billie,
+        Cass,
+        Delphine,
+        Etta,
+        Fern,
+        Imani,
+        Jo,
+        Lena,
+        Marguerite,
+        Odessa,
+        Roxie,
+        Simone,
+        Tasha,
+        Yolanda,
+        Zora
+      ]
+    men:
+      [
+        Augie,
+        Beau,
+        Cyrus,
+        Dante,
+        Ellis,
+        Felix,
+        Isaiah,
+        Jules,
+        Leon,
+        Marcus,
+        Nate,
+        Percy,
+        Reuben,
+        Sully,
+        Tobias,
+        Virgil
+      ]
+    family:
+      [
+        Baptiste,
+        Boone,
+        Carver,
+        Delacroix,
+        Easley,
+        Fontaine,
+        Gaines,
+        Holloway,
+        Kincaid,
+        Landry,
+        Mercer,
+        Novak,
+        Pike,
+        Quarles,
+        Rivers,
+        Sayers,
+        Tolliver,
+        Voss,
+        Webb,
+        Zimmer
+      ]
+  plain:
+    women:
+      [
+        Anna,
+        Barbara,
+        Edna,
+        Fannie,
+        Katie,
+        Lizzie,
+        Lydia,
+        Martha,
+        Miriam,
+        Naomi,
+        Rebecca,
+        Sarah,
+        Susanna,
+        Verna
+      ]
+    men:
+      [Abram, Daniel, David, Eli, Ezra, Isaac, Jacob, Jonas, Levi, Mose, Noah, Reuben, Samuel, Yost]
+    family:
+      [
+        Beiler,
+        Bontrager,
+        Graber,
+        Hershberger,
+        Hostetler,
+        Kauffman,
+        King,
+        Lapp,
+        Mast,
+        Miller,
+        Schrock,
+        Stoltzfus,
+        Troyer,
+        Yoder,
+        Zook
+      ]
+  french:
+    women:
+      [
+        Amélie,
+        Camille,
+        Claire,
+        Elise,
+        Fatou,
+        Inès,
+        Juliette,
+        Léa,
+        Manon,
+        Margaux,
+        Nadia,
+        Sandrine,
+        Solène,
+        Yasmine
+      ]
+    men:
+      [
+        Adrien,
+        Antoine,
+        Bastien,
+        Cédric,
+        Étienne,
+        Guillaume,
+        Hugo,
+        Karim,
+        Laurent,
+        Mathieu,
+        Olivier,
+        Rémi,
+        Thierry,
+        Yann
+      ]
+    family:
+      [
+        Arnaud,
+        Benali,
+        Blanchard,
+        Chevalier,
+        Diallo,
+        Dupuis,
+        Fournier,
+        Garnier,
+        Lambert,
+        Lefort,
+        Mercier,
+        Morvan,
+        Perrin,
+        Roussel,
+        Tessier,
+        Vidal
+      ]
+  gulf:
+    women:
+      [
+        Alma,
+        Carmen,
+        Corinne,
+        Daniela,
+        Elena,
+        Gloria,
+        Hope,
+        Luz,
+        Marisol,
+        Nell,
+        Paloma,
+        Raquel,
+        Selena,
+        Tammy,
+        Ximena
+      ]
+    men:
+      [
+        Andres,
+        Buck,
+        Cesar,
+        Diego,
+        Gil,
+        Hector,
+        Jorge,
+        Luis,
+        Mateo,
+        Oscar,
+        Rafael,
+        Ramon,
+        Shane,
+        Tomas,
+        Victor
+      ]
+    family:
+      [
+        Alvarez,
+        Benoit,
+        Cantu,
+        Castillo,
+        Dugas,
+        Flores,
+        Garza,
+        Guidry,
+        Leal,
+        Longoria,
+        McCall,
+        Navarro,
+        Pena,
+        Salinas,
+        Thibodeaux,
+        Trevino,
+        Vega,
+        Womack
+      ]

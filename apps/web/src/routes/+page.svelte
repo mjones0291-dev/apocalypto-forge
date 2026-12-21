@@ -122,8 +122,9 @@
 		{/if}
 		{#if gm}
 			<p>
-				Add one from the <a href={resolve('/bestiary')}>bestiary</a>, or build one there from
-				nothing.
+				Add one from the <a href={resolve('/bestiary')}>bestiary</a>, build one there from nothing,
+				or <a href={resolve('/generate')}>generate</a> one, or a whole
+				<a href={resolve('/generate/squad')}>squad</a>.
 			</p>
 		{/if}
 	</section>
@@ -149,7 +150,7 @@
 		<h2>New character</h2>
 		<p class="muted">
 			Section 5's sequence: creation, then as many Advances as you like. The level can change while
-			you build.
+			you build. Or <a href={resolve('/generate')}>generate one</a> at random and go from there.
 		</p>
 		<form method="POST" action="?/create">
 			<label for="name">Name</label>

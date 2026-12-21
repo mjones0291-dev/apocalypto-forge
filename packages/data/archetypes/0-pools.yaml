@@ -1,0 +1,396 @@
+# What the random generator draws on. Weights are relative within a list. An archetype names the
+# pools it uses and sets its own weights over theirs; 0 takes something out.
+#
+# Left out on purpose: whatever needs the GM's agreement (Horror Companion Hindrances, Cyborg,
+# Trademark Weapon), Harrowed, and Hindrances that decide the whole character (Blind, Mute).
+
+pools:
+  common:
+    skills:
+      athletics: 2
+      notice: 3
+      persuasion: 1
+      stealth: 1.5
+      fighting: 3
+      shooting: 2
+      survival: 1
+      intimidation: 0.7
+      taunt: 0.4
+      healing: 0.5
+      riding: 0.7
+      driving: 0.6
+      gambling: 0.4
+      repair: 0.5
+      research: 0.3
+    hindrances:
+      all-thumbs: 0.7
+      anemic: 0.5
+      arrogant: 1
+      bad-eyes: 0.7
+      bad-luck: 0.6
+      big-mouth: 1.2
+      cant-swim: 1
+      cautious: 1.8
+      code-of-honor: 1.4
+      curious: 1.4
+      death-wish: 0.6
+      doubting-thomas: 1.2
+      driven:
+        weight: 1.8
+        text:
+          - to find a brother lost in the Fall
+          - to see one town rebuilt
+          - to outlive an old rival
+          - to pay back a debt of honor
+          - to get the family's land back
+          - to learn what became of a hometown
+      enemy:
+        weight: 1.4
+        text:
+          - a raider chief
+          - a crooked trader
+          - a former partner
+          - a family across the river
+          - an officer with a long memory
+      greedy: 1
+      habit:
+        weight: 1.6
+        text: [corn liquor, tobacco, cards, pain pills, chewing coca]
+      hard-of-hearing: { weight: 0.6, as: minor }
+      heavy-sleeper: 0.7
+      heroic: 1.6
+      hesitant: 0.4
+      illiterate: 0.6
+      impulsive: 1.4
+      jealous: 0.6
+      loyal: 2.4
+      lyin-eyes: 0.6
+      mean: 1.2
+      mild-mannered: 0.6
+      night-terrors: 1.2
+      obese: 0.4
+      one-eye: 0.4
+      outsider: { weight: 0.6, as: minor }
+      overconfident: 1
+      phobia:
+        weight: 1
+        text: [snakes, deep water, tight spaces, fire, heights, dogs, the dark]
+      poverty: 1
+      quirk:
+        weight: 1.6
+        text:
+          - counts everything
+          - talks to the horse
+          - never finishes a meal
+          - saves string
+          - quotes old commercials
+          - will not sit with a back to the door
+      ruthless: 0.9
+      secret:
+        weight: 0.8
+        text: [a second family, a false name, a stolen stake, a killing nobody has pinned down]
+      shamed:
+        weight: 0.8
+        text: [ran from a fight, left someone behind, sold out a neighbor]
+      slow: { weight: 0.3, as: minor }
+      small: 0.4
+      stubborn: 2.4
+      suspicious: 1.6
+      thin-skinned: 0.8
+      trouble-magnet: 0.7
+      ugly: 0.5
+      vengeful: 1.2
+    edges:
+      alertness: 3
+      attractive: 0.6
+      brave: 1.4
+      brawny: 1.8
+      combat-reflexes: 2.6
+      common-bond: 0.5
+      danger-sense: 1.6
+      dodge: 2
+      improved-dodge: 1.4
+      elan: 1
+      fast-healer: 0.8
+      fleet-footed: 1.3
+      great-luck: 1
+      grit: 0.8
+      guts: 1
+      hard-to-kill: 1.4
+      harder-to-kill: 0.9
+      iron-jaw: 0.8
+      level-headed: 2.6
+      improved-level-headed: 1.8
+      luck: 2
+      nerves-of-steel: 1.4
+      improved-nerves-of-steel: 0.9
+      professional: 1.4
+      expert: 1
+      master: 0.5
+      quick: 1.8
+      reliable: 0.8
+      strong-willed: 1.2
+      iron-will: 0.7
+      tough-as-nails: 1.4
+      tougher-than-nails: 0.7
+
+  shooter:
+    attributes: { agility: 5, vigor: 3 }
+    skills: { shooting: 6, notice: 3.5 }
+    edges:
+      marksman: 4
+      crack-shot: 2.4
+      dead-shot: 1.6
+      steady-hands: 1.4
+      quick-draw: 1
+      giant-killer: 0.7
+      killer-instinct: 0.5
+      soldier: 1.4
+
+  # For those who are issued something that fires fast.
+  automatic:
+    edges:
+      double-tap: 2
+      rapid-fire: 2.4
+      improved-rapid-fire: 1.4
+      rock-and-roll: 2.4
+
+  brawler:
+    attributes: { strength: 4, vigor: 4, agility: 4 }
+    skills: { fighting: 6, athletics: 3, intimidation: 2 }
+    edges:
+      block: 3
+      improved-block: 2
+      brawler: 1.6
+      bruiser: 1
+      brute: 1
+      counterattack: 1.4
+      improved-counterattack: 0.8
+      first-strike: 2
+      improved-first-strike: 1
+      frenzy: 3
+      improved-frenzy: 2
+      martial-artist: 0.6
+      mighty-blow: 1.2
+      sweep: 1
+      weapon-master: 1
+
+  leader:
+    attributes: { smarts: 4, spirit: 4 }
+    skills: { battle: 4, persuasion: 3, intimidation: 2 }
+    edges:
+      command: 6
+      command-presence: 2
+      fervor: 1.2
+      hold-the-line: 2
+      inspire: 2.4
+      natural-leader: 1.6
+      tactician: 1.8
+      master-tactician: 1
+
+  outdoors:
+    attributes: { agility: 3, spirit: 3, vigor: 3 }
+    skills: { survival: 4, stealth: 3, notice: 4, riding: 2 }
+    edges:
+      woodsman: 4
+      scout: 3
+      beast-bond: 1
+      beast-master: 0.5
+      free-runner: 0.8
+
+  rider:
+    skills: { riding: 4 }
+    edges: { born-in-the-saddle: 2.4, beast-bond: 1.6, steady-hands: 1.2 }
+
+  talker:
+    attributes: { spirit: 4, smarts: 3 }
+    skills: { persuasion: 5, taunt: 2, intimidation: 1.5, performance: 0.7, gambling: 1 }
+    edges:
+      bolster: 0.8
+      charismatic: 3
+      humiliate: 0.7
+      menacing: 0.7
+      provoke: 0.8
+      rabble-rouser: 0.6
+      retort: 0.8
+      streetwise: 2
+      strong-willed: 1.6
+      tale-teller: 1
+      work-the-room: 1.4
+      work-the-crowd: 0.8
+
+  maker:
+    attributes: { smarts: 5 }
+    skills: { repair: 4, craft: 3, research: 2, electronics: 1.5, science: 1 }
+    edges:
+      investigator: 0.8
+      jack-of-all-trades: 1
+      mcgyver: 1.6
+      mr-fix-it: 2.6
+      scholar: { weight: 0.8, choices: [academics, science] }
+
+  medic:
+    attributes: { smarts: 4, spirit: 3 }
+    skills: { healing: 5, science: 1.5, research: 1.5 }
+    edges: { healer: 4 }
+
+  rogue:
+    attributes: { agility: 5, smarts: 3 }
+    skills: { stealth: 4, thievery: 4, notice: 3.5, athletics: 3 }
+    edges:
+      acrobat: 1.2
+      assassin: 1
+      extraction: 1.4
+      improved-extraction: 0.8
+      free-runner: 1
+      scavenger: 1
+      streetwise: 1.4
+      thief: 3
+
+  mystic:
+    skills: { occult: 3 }
+    edges:
+      arcane-resistance: 1
+      improved-arcane-resistance: 0.6
+      artificer: 0.8
+      channeling: 1
+      concentration: 1.6
+      new-powers: 6
+      power-points: 4
+      power-surge: 0.8
+      rapid-recharge: 1.8
+      improved-rapid-recharge: 1
+
+  # Creatures that fight with what they were born or raised with.
+  beast:
+    attributes: { agility: 4, spirit: 2, strength: 4, vigor: 4, smarts: 0.5 }
+    skills: { fighting: 6, athletics: 3, notice: 3, stealth: 3, intimidation: 3 }
+    edges:
+      alertness: 1.4
+      brawny: 1
+      combat-reflexes: 2.6
+      counterattack: 1.4
+      improved-counterattack: 0.8
+      dodge: 1.4
+      improved-dodge: 1
+      first-strike: 2
+      improved-first-strike: 1
+      fleet-footed: 1.6
+      frenzy: 3.4
+      improved-frenzy: 3
+      hard-to-kill: 1.6
+      harder-to-kill: 1
+      level-headed: 2
+      improved-level-headed: 1.6
+      mighty-blow: 1
+      nerves-of-steel: 1.4
+      quick: 2
+      sweep: 1
+      tough-as-nails: 1.4
+
+# Things that do not go together in one person.
+apart:
+  - [hindrance:heroic, hindrance:yellow]
+  - [hindrance:heroic, hindrance:ruthless]
+  - [hindrance:heroic, hindrance:greedy]
+  - [hindrance:code-of-honor, hindrance:ruthless]
+  - [hindrance:code-of-honor, hindrance:greedy]
+  - [hindrance:overconfident, hindrance:cautious]
+  - [hindrance:impulsive, hindrance:cautious]
+  - [hindrance:impulsive, hindrance:hesitant]
+  - [hindrance:curious, hindrance:cautious]
+  - [hindrance:death-wish, hindrance:cautious]
+  - [hindrance:overconfident, hindrance:hesitant]
+  - [hindrance:mild-mannered, hindrance:mean]
+  - [hindrance:mild-mannered, hindrance:arrogant]
+  - [hindrance:mild-mannered, hindrance:ruthless]
+  - [hindrance:pacifist, hindrance:vengeful]
+  - [hindrance:pacifist, hindrance:ruthless]
+  - [hindrance:pacifist, hindrance:mean]
+  - [hindrance:pacifist, hindrance:death-wish]
+  - [hindrance:one-eye, hindrance:bad-eyes]
+  - [hindrance:obese, hindrance:small]
+  - [hindrance:big-mouth, hindrance:secret]
+  - [hindrance:big-mouth, hindrance:dark-secret]
+  - [hindrance:secret, hindrance:dark-secret]
+  - [hindrance:enemy, hindrance:wanted]
+  - [hindrance:vow, hindrance:wanted]
+  - [hindrance:heavy-sleeper, hindrance:night-terrors]
+  - [hindrance:heavy-sleeper, edge:alertness]
+  - [hindrance:heavy-sleeper, edge:danger-sense]
+  - [hindrance:hard-of-hearing, edge:alertness]
+  - [hindrance:all-thumbs, edge:mr-fix-it]
+  - [hindrance:all-thumbs, edge:mcgyver]
+  - [hindrance:ugly, edge:attractive]
+  - [hindrance:mean, edge:charismatic]
+  - [hindrance:bad-eyes, edge:marksman]
+  - [hindrance:one-eye, edge:marksman]
+  - [hindrance:illiterate, edge:scholar]
+  - [hindrance:illiterate, edge:investigator]
+  - [hindrance:pacifist, edge:marksman]
+  - [hindrance:pacifist, edge:dead-shot]
+  - [hindrance:pacifist, edge:frenzy]
+  - [hindrance:pacifist, edge:killer-instinct]
+  - [hindrance:pacifist, edge:assassin]
+  - [hindrance:hesitant, edge:combat-reflexes]
+
+trades:
+  - farming
+  - carpentry
+  - smithing
+  - leatherwork
+  - distilling
+  - weaving
+  - masonry
+  - cooking
+  - gunsmithing
+  - wheelwrighting
+
+manners:
+  - never sits with a back to the door
+  - hums when nervous
+  - says very little before noon
+  - answers a question with a question
+  - keeps a tally of favors owed
+  - laughs at the wrong moment
+  - whittles while others argue
+  - remembers every face and no names
+  - swears only in front of friends
+  - always knows what the weather will do
+  - gives nicknames to everyone
+  - checks the same pocket over and over
+  - tells the same three stories
+  - will not talk about the winter of the Fall
+  - cannot leave a machine alone
+  - haggles out of habit
+  - eats fast and watches the plate of the next person
+  - writes everything down
+  - trusts dogs before people
+  - stands too close
+  - speaks softly when angry
+  - keeps an old photograph and will not say of whom
+  - offers coffee before business
+  - counts the exits
+  - apologizes to the horse
+  - reads old magazines as if they were news
+  - mends whatever is at hand while listening
+  - stares at airplanes that are not there
+  - whistles one tune, badly
+  - has a proverb for everything
+
+# Section 5: what everyone starts with, besides the weapon of their background.
+kit:
+  - cold-weather kit
+  - pack, bedroll, mess kit and canteen
+  - knife
+  - three days' rations
+
+# What the $250 may go to, at the ruleset's prices. A pistol is
+# bought only by one trained for it.
+shop:
+  leather-jacket: 3
+  kevlar-vest: 3
+  kevlar-helmet: 1.5
+  glock-17: 1.5
+  m1911a1: 1.5
+  beretta-92f: 1
