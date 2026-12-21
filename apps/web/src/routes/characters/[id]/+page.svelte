@@ -138,21 +138,25 @@
 							<option value={g.id}>{g.name}</option>
 						{/each}
 					</select>
-					<input
-						class="num"
-						name="count"
-						type="number"
-						min="1"
-						max="999"
-						required
-						value="1"
-						aria-label="How many"
-					/>
+					{#if c.kind === 'pc'}
+						<input type="hidden" name="count" value="1" />
+					{:else}
+						<input
+							class="num"
+							name="count"
+							type="number"
+							min="1"
+							max="999"
+							required
+							value="1"
+							aria-label="How many"
+						/>
+					{/if}
 					<button class="secondary" type="submit">Add</button>
 				</form>
 			{:else if !data.groups.length}
 				<p class="muted">
-					No groups yet. <a href={resolve('/groups')}>Make one</a> for a faction or an encounter.
+					No groups yet. <a href={resolve('/groups')}>Make one</a> for the party, a faction or an encounter.
 				</p>
 			{/if}
 		</section>

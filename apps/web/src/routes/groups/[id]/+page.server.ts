@@ -2,7 +2,7 @@ import { compactStatBlock, evaluate, toText } from '@sw-char/engine';
 import { resolve } from '$app/paths';
 import { getDb, requireUser } from '#lib/server/app.ts';
 import type { SessionUser } from '#lib/server/auth.ts';
-import { listCharacters } from '#lib/server/characters.ts';
+import { listCharacters, type Character } from '#lib/server/characters.ts';
 import type { Db } from '#lib/server/db.ts';
 import { deleteGroup, getGroup, setMember, updateGroup } from '#lib/server/groups.ts';
 import { act, orError } from '#lib/server/respond.ts';
@@ -13,18 +13,28 @@ export const load: PageServerLoad = ({ locals, params }) => {
 	const user = requireUser(locals.user, 'gm');
 	const db = getDb();
 	const { members, ...group } = orError(() => getGroup(db, user, params.id));
-	const all = listCharacters(db, user).filter((c) => c.doc.kind !== 'pc');
+	const all = listCharacters(db, user);
+	const others = all.filter((c) => !members.some((m) => m.characterId === c.id));
+	const named = (c: Character) => ({ id: c.id, name: c.doc.name });
 	return {
 		group,
 		members: members.flatMap((m) => {
 			const c = all.find((x) => x.id === m.characterId);
 			if (!c) return [];
 			const block = compactStatBlock(c.doc, evaluate(c.doc, rules), rules);
-			return [{ id: c.id, name: c.doc.name, count: m.count, block, text: toText(block) }];
+			return [
+				{
+					id: c.id,
+					name: c.doc.name,
+					pc: c.doc.kind === 'pc',
+					count: m.count,
+					block,
+					text: toText(block)
+				}
+			];
 		}),
-		others: all
-			.filter((c) => !members.some((m) => m.characterId === c.id))
-			.map((c) => ({ id: c.id, name: c.doc.name }))
+		pcs: others.filter((c) => c.doc.kind === 'pc').map(named),
+		others: others.filter((c) => c.doc.kind !== 'pc').map(named)
 	};
 };
 
@@ -44,6 +54,10 @@ export const actions: Actions = {
 	member: action((db, user, id, f) =>
 		setMember(db, user, id, field(f, 'character'), count(field(f, 'count')))
 	),
+	/** Player characters, one of each, as many as are ticked. */
+	party: action((db, user, id, f) => {
+		for (const c of f.getAll('character')) setMember(db, user, id, String(c), 1);
+	}),
 	remove: action((db, user, id) => {
 		deleteGroup(db, user, id);
 		return resolve('/groups');

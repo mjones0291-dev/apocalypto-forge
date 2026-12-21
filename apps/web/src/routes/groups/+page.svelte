@@ -8,7 +8,9 @@
 <svelte:head><title>Groups · Character Forge</title></svelte:head>
 
 <h1>Groups</h1>
-<p class="muted">Sort NPCs and monsters into factions, or gather an encounter with its numbers.</p>
+<p class="muted">
+	The party, a faction, or an encounter with its numbers. A group copies into Roll20 all at once.
+</p>
 {#if form?.message}<p class="error" role="alert">{form.message}</p>{/if}
 
 {#if data.groups.length}
@@ -34,7 +36,7 @@
 		<input
 			name="name"
 			aria-label="Name of the group"
-			placeholder="Covenant patrol, or The Sixth Republic"
+			placeholder="The party, or Covenant patrol"
 			maxlength="120"
 			required
 			autocomplete="off"

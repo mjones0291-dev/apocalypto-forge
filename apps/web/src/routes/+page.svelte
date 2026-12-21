@@ -8,6 +8,10 @@
 	const gm = $derived(data.user?.role === 'gm');
 	const pcs = $derived(data.characters.filter((c) => c.kind === 'pc'));
 	const others = $derived(data.characters.filter((c) => c.kind !== 'pc'));
+	/** Those the NPCs and monsters can be sorted by; a group of only PCs is not one. */
+	const theirGroups = $derived(
+		data.groups.filter((g) => others.some((c) => g.members.includes(c.id)))
+	);
 	const groupsOf = (id: string) => data.groups.filter((g) => g.members.includes(id));
 	/** A group's id, "none" for those in no group, or "" for all. */
 	let group = $state('');
@@ -80,10 +84,10 @@
 					placeholder="Search by name"
 					aria-label="Search NPCs and monsters"
 				/>
-				{#if data.groups.length}
+				{#if theirGroups.length}
 					<select bind:value={group} aria-label="Group">
 						<option value="">Every group</option>
-						{#each data.groups as g (g.id)}<option value={g.id}>{g.name}</option>{/each}
+						{#each theirGroups as g (g.id)}<option value={g.id}>{g.name}</option>{/each}
 						<option value="none">In no group</option>
 					</select>
 				{/if}

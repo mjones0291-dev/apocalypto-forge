@@ -85,14 +85,30 @@ describe('groups', () => {
 		expect(getCharacter(db, gm, regular).doc.name).toBe('Covenant regular');
 	});
 
-	it('refuse bad numbers, player characters and players', () => {
+	it('gather the party, one of each player character', () => {
+		const db = withUsers(openDb(':memory:'));
+		const id = createGroup(db, gm, 'The party');
+		const wolf = createCharacter(db, gm, veteran('don-wulf')!.doc);
+		// A player's own, unfinished and not shared.
+		const pat = createCharacter(db, will, blankCharacter('Pat'));
+		setMember(db, gm, id, wolf, 1);
+		setMember(db, gm, id, pat, 1);
+		setMember(db, gm, id, pat, 1);
+		expect(getGroup(db, gm, id).members).toEqual([
+			{ characterId: wolf, count: 1 },
+			{ characterId: pat, count: 1 }
+		]);
+		expect(status(() => setMember(db, gm, id, pat, 2))).toBe(400);
+		setMember(db, gm, id, pat, 0);
+		expect(getGroup(db, gm, id).members).toHaveLength(1);
+	});
+
+	it('refuse bad numbers and players', () => {
 		const db = withUsers(openDb(':memory:'));
 		const id = createGroup(db, gm, 'Encounter');
 		const wolf = createCharacter(db, gm, bestiaryEntry('wolf')!.doc);
-		const pc = createCharacter(db, gm, blankCharacter('Pat'));
 		for (const n of [-1, 1.5, 1000, NaN])
 			expect(status(() => setMember(db, gm, id, wolf, n))).toBe(400);
-		expect(status(() => setMember(db, gm, id, pc, 1))).toBe(400);
 		expect(status(() => setMember(db, gm, 'nope', wolf, 1))).toBe(404);
 		expect(status(() => setMember(db, gm, id, 'nope', 1))).toBe(404);
 		expect(status(() => createGroup(db, gm, '  '))).toBe(400);

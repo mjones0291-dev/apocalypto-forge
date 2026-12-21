@@ -7,6 +7,8 @@
 	let { data, form }: PageProps = $props();
 
 	const total = $derived(data.members.reduce((n, m) => n + m.count, 0));
+	let ticked = $state<string[]>([]);
+	const allTicked = $derived(ticked.length === data.pcs.length);
 	let copied = $state('');
 	async function copy() {
 		const text = data.members
@@ -42,21 +44,25 @@
 	</div>
 	{#each data.members as m (m.id)}
 		<div class="member">
-			<form method="POST" action="?/member" class="row">
-				<input type="hidden" name="character" value={m.id} />
-				<input
-					class="num"
-					name="count"
-					type="number"
-					min="0"
-					max="999"
-					required
-					value={m.count}
-					aria-label="How many: {m.name}"
-				/>
-				<button class="link" type="submit" aria-label="Set how many: {m.name}">Set</button>
+			{#if m.pc}
 				<a href={resolve('/characters/[id]', { id: m.id })}>{m.name}</a>
-			</form>
+			{:else}
+				<form method="POST" action="?/member" class="row">
+					<input type="hidden" name="character" value={m.id} />
+					<input
+						class="num"
+						name="count"
+						type="number"
+						min="0"
+						max="999"
+						required
+						value={m.count}
+						aria-label="How many: {m.name}"
+					/>
+					<button class="link" type="submit" aria-label="Set how many: {m.name}">Set</button>
+					<a href={resolve('/characters/[id]', { id: m.id })}>{m.name}</a>
+				</form>
+			{/if}
 			<form method="POST" action="?/member">
 				<input type="hidden" name="character" value={m.id} />
 				<input type="hidden" name="count" value="0" />
@@ -68,8 +74,34 @@
 		<p class="muted">Nobody yet.</p>
 	{/each}
 
+	{#if data.pcs.length}
+		<h3>Add player characters</h3>
+		<form method="POST" action="?/party">
+			<div class="ticks">
+				{#each data.pcs as p (p.id)}
+					<label>
+						<input type="checkbox" name="character" value={p.id} bind:group={ticked} />
+						{p.name}
+					</label>
+				{/each}
+			</div>
+			<div class="row">
+				<button class="secondary" type="submit" disabled={!ticked.length}>Add the ticked</button>
+				{#if data.pcs.length > 1}
+					<button
+						class="link"
+						type="button"
+						onclick={() => (ticked = allTicked ? [] : data.pcs.map((p) => p.id))}
+					>
+						{allTicked ? 'Untick all' : 'Tick all'}
+					</button>
+				{/if}
+			</div>
+		</form>
+	{/if}
+
 	{#if data.others.length}
-		<h3>Add from the roster</h3>
+		<h3>Add NPCs and monsters</h3>
 		<form method="POST" action="?/member" class="row">
 			<input
 				class="num"
@@ -166,5 +198,22 @@
 	}
 	.num {
 		width: 5rem;
+	}
+	.ticks {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem 1.25rem;
+		margin-bottom: 0.5rem;
+	}
+	.ticks label {
+		display: flex;
+		gap: 0.4rem;
+		align-items: center;
+		margin: 0;
+		font-weight: normal;
+	}
+	.ticks input {
+		width: auto;
+		margin: 0;
 	}
 </style>

@@ -52,9 +52,9 @@ export const load: PageServerLoad = ({ locals, params }) => {
 					versions: listVersions(db, user, c.id)
 				}
 			: {}),
-		// Factions and encounters: the GM's, for NPCs and monsters.
+		// The party, factions and encounters: the GM's.
 		groups:
-			user.role === 'gm' && c.doc.kind !== 'pc'
+			user.role === 'gm'
 				? listGroups(db, user).map((g) => ({
 						id: g.id,
 						name: g.name,

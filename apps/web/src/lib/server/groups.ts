@@ -5,8 +5,8 @@ import { CharacterError, createCharacter, getCharacter, gmOnly } from './charact
 import type { Db } from './db.ts';
 
 /**
- * The GM's groups of NPCs and monsters: a faction, an encounter. One sheet may be in many groups,
- * and stands for `count` of its kind in each.
+ * The GM's groups: the party, a faction, an encounter. One sheet may be in many groups. An NPC or
+ * monster stands for `count` of its kind in each; a player character is always one.
  */
 export interface Group {
 	id: string;
@@ -83,7 +83,7 @@ export function deleteGroup(db: Db, user: SessionUser, id: string): void {
 	db.prepare('DELETE FROM character_groups WHERE id = ?').run(id);
 }
 
-/** Put an NPC or monster in a group, or change how many of it there are; 0 takes it out. */
+/** Put a character in a group, or change how many of it there are; 0 takes it out. */
 export function setMember(
 	db: Db,
 	user: SessionUser,
@@ -101,8 +101,9 @@ export function setMember(
 		);
 		return;
 	}
-	if (getCharacter(db, user, characterId).doc.kind === 'pc')
-		throw new CharacterError(400, 'Groups are for NPCs and monsters.');
+	const { doc } = getCharacter(db, user, characterId);
+	if (doc.kind === 'pc' && count > 1)
+		throw new CharacterError(400, `There is only one ${doc.name}.`);
 	db.prepare(
 		`INSERT INTO group_members (group_id, character_id, count) VALUES (?, ?, ?)
 		 ON CONFLICT (group_id, character_id) DO UPDATE SET count = excluded.count`
