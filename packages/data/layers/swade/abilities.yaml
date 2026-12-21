@@ -1,0 +1,268 @@
+# Monstrous abilities, SWADE pp. 175-178. GM-only by default.
+layer: swade
+items:
+  - id: aquatic
+    name: Aquatic
+    kind: ability
+    takes: number
+    label: 'Aquatic (Pace {n})'
+    source: { book: SWADE, page: 175 }
+    provenance: SWADE
+    summary: At home in water; cannot drown. The number is its Pace there.
+  - id: natural-armor
+    name: Armor
+    kind: ability
+    takes: number
+    label: 'Armor {+n}'
+    effects: [armor +1]
+    source: { book: SWADE, page: 175 }
+    provenance: SWADE
+    summary: Hide, plating or shell adds this much Armor all over, counted in Toughness.
+  - id: bite
+    name: Bite
+    kind: ability
+    takes: text
+    label: 'Bite ({text})'
+    source: { book: SWADE, page: 104 }
+    provenance: SWADE
+    summary: Natural weapon; the words give its damage.
+  - id: claws
+    name: Claws
+    kind: ability
+    takes: text
+    label: 'Claws ({text})'
+    source: { book: SWADE, page: 104 }
+    provenance: SWADE
+    summary: Natural weapon; the words give its damage.
+  - id: bite-claws
+    name: Bite/Claws
+    kind: ability
+    takes: text
+    label: 'Bite/Claws ({text})'
+    source: { book: SWADE, page: 104 }
+    provenance: SWADE
+    summary: Natural weapons; the words give their damage.
+  - id: horns
+    name: Horns
+    kind: ability
+    takes: text
+    label: 'Horns ({text})'
+    source: { book: SWADE, page: 104 }
+    provenance: SWADE
+    summary: Natural weapon; the words give its damage.
+  - id: kick
+    name: Kick
+    kind: ability
+    takes: text
+    label: 'Kick ({text})'
+    source: { book: SWADE, page: 104 }
+    provenance: SWADE
+    summary: Natural weapon; the words give its damage.
+  - id: breath-weapon
+    name: Breath Weapon
+    kind: ability
+    takes: text
+    label: 'Breath Weapon ({text})'
+    source: { book: SWADE, page: 175 }
+    provenance: SWADE
+    summary: Cone Template attack that may be Evaded and takes the whole turn; the words give its damage.
+  - id: burrow
+    name: Burrow
+    kind: ability
+    takes: number
+    label: 'Burrow (Pace {n})'
+    source: { book: SWADE, page: 175 }
+    provenance: SWADE
+    summary: Tunnels at this Pace and may erupt under a foe, Stealth against Notice, for Vulnerable or the Drop.
+  - id: construct
+    name: Construct
+    kind: ability
+    source: { book: SWADE, page: 176 }
+    provenance: SWADE
+    summary: +2 to recover from Shaken, 1 less Wound penalty, no breath, poison, disease or bleeding out; Repair mends it.
+  - id: elemental
+    name: Elemental
+    kind: ability
+    source: { book: SWADE, page: 176 }
+    provenance: SWADE
+    summary: No extra damage from Called Shots, 1 less Wound penalty, no breath, poison or disease; heals by magic or rest.
+  - id: environmental-resistance
+    name: Environmental Resistance
+    kind: ability
+    takes: text
+    label: 'Environmental Resistance ({text})'
+    source: { book: SWADE, page: 176 }
+    provenance: SWADE
+    summary: Takes 4 less damage from the named source and adds 4 to resist it.
+  - id: environmental-weakness
+    name: Environmental Weakness
+    kind: ability
+    takes: text
+    label: 'Environmental Weakness ({text})'
+    source: { book: SWADE, page: 176 }
+    provenance: SWADE
+    summary: Takes 4 more damage from the named source and subtracts 4 when resisting it.
+  - id: ethereal
+    name: Ethereal
+    kind: ability
+    source: { book: SWADE, page: 176 }
+    provenance: SWADE
+    summary: Passes through objects and is unseen at will; only magic and magical weapons harm it.
+  - id: fear
+    name: Fear
+    kind: ability
+    takes: number
+    label: 'Fear {n}'
+    source: { book: SWADE, page: 176 }
+    provenance: SWADE
+    summary: All who see it make a Fear check, at the number given if there is one.
+  - id: fearless
+    name: Fearless
+    kind: ability
+    source: { book: SWADE, page: 176 }
+    provenance: SWADE
+    summary: Immune to Fear and Intimidation, though not to Taunt.
+  - id: flight
+    name: Flight
+    kind: ability
+    takes: number
+    label: 'Flight (Pace {n})'
+    source: { book: SWADE, page: 176 }
+    provenance: SWADE
+    summary: Flies at this Pace, maneuvering with Athletics.
+  - id: hardy
+    name: Hardy
+    kind: ability
+    source: { book: SWADE, page: 177 }
+    provenance: SWADE
+    summary: A second Shaken result does not cause a Wound.
+  - id: immunity
+    name: Immunity
+    kind: ability
+    takes: text
+    label: 'Immunity ({text})'
+    source: { book: SWADE, page: 177 }
+    provenance: SWADE
+    summary: Ignores damage and Stun from the named kind of attack.
+  - id: infection
+    name: Infection
+    kind: ability
+    takes: text
+    label: 'Infection ({text})'
+    source: { book: SWADE, page: 177 }
+    provenance: SWADE
+    summary: A victim it Shakes or Wounds makes a Vigor roll or suffers the effect described.
+  - id: infravision
+    name: Infravision
+    kind: ability
+    source: { book: SWADE, page: 177 }
+    provenance: SWADE
+    summary: Halves Illumination penalties against anything warm.
+  - id: invulnerability
+    name: Invulnerability
+    kind: ability
+    takes: text
+    label: 'Invulnerability ({text})'
+    source: { book: SWADE, page: 177 }
+    provenance: SWADE
+    summary: Can be Shaken or Stunned, but only the named source Wounds it.
+  - id: low-light-vision
+    name: Low Light Vision
+    kind: ability
+    source: { book: SWADE, page: 177 }
+    provenance: SWADE
+    summary: Ignores penalties for Dim and Dark Illumination, not Pitch Darkness.
+  - id: paralysis
+    name: Paralysis
+    kind: ability
+    takes: text
+    label: 'Paralysis ({text})'
+    source: { book: SWADE, page: 177 }
+    provenance: SWADE
+    summary: A victim it Shakes or damages makes a Vigor roll or is Stunned and paralyzed for 2d6 rounds.
+  - id: poison
+    name: Poison
+    kind: ability
+    takes: number
+    label: 'Poison ({n})'
+    source: { book: SWADE, page: 177 }
+    provenance: SWADE
+    summary: A Shaken or Wounded victim makes a Vigor roll at this modifier against the poison (SWADE p. 128).
+  - id: regeneration-fast
+    name: Regeneration (Fast)
+    kind: ability
+    source: { book: SWADE, page: 177 }
+    provenance: SWADE
+    summary: Rolls Vigor each round to heal a Wound, two with a raise, even when Incapacitated.
+  - id: regeneration-slow
+    name: Regeneration (Slow)
+    kind: ability
+    source: { book: SWADE, page: 178 }
+    provenance: SWADE
+    summary: Makes a natural healing roll once a day.
+  - id: resilient
+    name: Resilient
+    kind: ability
+    source: { book: SWADE, page: 178 }
+    provenance: SWADE
+    summary: An Extra that takes one Wound before it is Incapacitated.
+  - id: very-resilient
+    name: Very Resilient
+    kind: ability
+    source: { book: SWADE, page: 178 }
+    provenance: SWADE
+    summary: An Extra that takes two Wounds before it is Incapacitated.
+  - id: size
+    name: Size
+    kind: ability
+    takes: number
+    label: 'Size {n}'
+    effects: [size +1]
+    source: { book: SWADE, page: 178 }
+    provenance: SWADE
+    summary: Adds its number to Toughness. Size 4 and up takes 1 more Wound, 8 and up 2, 12 and up 3.
+  - id: stun
+    name: Stun
+    kind: ability
+    takes: text
+    label: 'Stun ({text})'
+    source: { book: SWADE, page: 178 }
+    provenance: SWADE
+    summary: Whoever it hits makes a Vigor roll or is Stunned, even with no damage.
+  - id: swat
+    name: Swat
+    kind: ability
+    takes: text
+    label: 'Swat ({text})'
+    source: { book: SWADE, page: 178 }
+    provenance: SWADE
+    summary: Ignores up to 4 points of Scale penalty with the named attack.
+  - id: tentacles
+    name: Tentacles
+    kind: ability
+    takes: number
+    label: 'Tentacles ({n})'
+    source: { book: SWADE, page: 178 }
+    provenance: SWADE
+    summary: This many tentacle actions count as one of its turn's actions; +2 to grapple with them.
+  - id: undead
+    name: Undead
+    kind: ability
+    effects: [toughness +2]
+    source: { book: SWADE, page: 178 }
+    provenance: SWADE
+    summary: +2 Toughness and to recover from Shaken, no extra Called Shot damage, 1 less Wound penalty; only magic heals it.
+  - id: wall-walker
+    name: Wall Walker
+    kind: ability
+    source: { book: SWADE, page: 178 }
+    provenance: SWADE
+    summary: Walks on walls and ceilings at its normal Pace.
+  - id: weakness
+    name: Weakness
+    kind: ability
+    takes: text
+    label: 'Weakness ({text})'
+    source: { book: SWADE, page: 178 }
+    provenance: SWADE
+    summary: The named source hurts it more, or is the only thing that can.

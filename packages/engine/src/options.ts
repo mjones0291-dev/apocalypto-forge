@@ -5,12 +5,24 @@
 import { ATTRIBUTE_IDS, type RankId } from '@sw-char/data';
 import type { Advance, CharacterDoc, EdgeEntry } from './character.ts';
 import type { Die } from './dice.ts';
-import { Checker, replay, Report, takeAdvance, type Issue, type StepState } from './evaluate.ts';
+import {
+	Checker,
+	judge,
+	replay,
+	Report,
+	sheetState,
+	takeAdvance,
+	type Issue,
+	type StepState
+} from './evaluate.ts';
 import type { Rules } from './rules.ts';
 import { arcaneBackground, cloneState, knownPowers, type State } from './state.ts';
 
-/** ok: legal now. gm: legal once the GM agrees. blocked: breaks a rule; `reasons` says which. */
-export type OptionStatus = 'ok' | 'gm' | 'blocked';
+/**
+ * ok: legal now. gm: legal once the GM agrees. breaks: breaks a rule, as an NPC may. blocked: may
+ * not be taken. `reasons` says why.
+ */
+export type OptionStatus = 'ok' | 'gm' | 'breaks' | 'blocked';
 
 export interface Option {
 	id: string;
@@ -32,7 +44,20 @@ type SkillRaise = Extract<Advance, { skills: unknown }>['skills'][number];
 
 const raiseId = (r: SkillRaise) => (typeof r === 'string' ? r : r.id);
 
-function option(id: string, issues: Issue[]): Option {
+function option(id: string, raw: Issue[], kind: CharacterDoc['kind']): Option {
+	if (kind !== 'pc') {
+		// Only the breaks matter: the GM needs no one's leave.
+		const breaks = judge(
+			raw.filter((i) => i.severity === 'error'),
+			kind
+		);
+		return {
+			id,
+			status: breaks.length ? 'breaks' : 'ok',
+			reasons: [...new Set(breaks.map((i) => i.message))]
+		};
+	}
+	const issues = raw;
 	const errors = issues.filter((i) => i.severity === 'error');
 	const approvals = issues.filter((i) => i.severity === 'approval');
 	const pick = errors.length ? errors : approvals;
@@ -69,6 +94,12 @@ export class StepOptions {
 		return new StepOptions({ ...this.step, state }, this.doc, this.rules);
 	}
 
+	/** For a finished sheet: the options for the Edge at `index`, judged beside all the others. */
+	without(index: number): StepOptions {
+		const state = { ...this.state, edges: this.state.edges.filter((_, i) => i !== index) };
+		return new StepOptions({ ...this.step, state }, this.doc, this.rules);
+	}
+
 	private get at(): string {
 		return this.n === 0 ? 'creation' : `Advance ${this.n}`;
 	}
@@ -93,13 +124,13 @@ export class StepOptions {
 			attributeRanks: new Set(this.step.tracker.attributeRanks)
 		};
 		takeAdvance(adv, this.n, cloneState(this.state), tracker, check);
-		return option('', this.settle(issues));
+		return option('', this.settle(issues), this.doc.kind);
 	}
 
 	edge(entry: EdgeEntry): Option {
 		const { check, issues } = this.checker();
 		check.edge(entry, cloneState(this.state), this.rank, this.at, this.n === 0);
-		return option(entry.id, this.settle(issues));
+		return option(entry.id, this.settle(issues), this.doc.kind);
 	}
 
 	edges(): Option[] {
@@ -149,7 +180,7 @@ export class StepOptions {
 			.map((p) => {
 				const { check, issues } = this.checker();
 				check.power(p.id, abId, this.state, this.rank, this.at);
-				const o = option(p.id, this.settle(issues));
+				const o = option(p.id, this.settle(issues), this.doc.kind);
 				return known.has(p.id)
 					? { id: p.id, status: 'blocked', reasons: [`${p.name} is already known.`] }
 					: o;
@@ -167,7 +198,7 @@ export class StepOptions {
 		const consider = (raise: SkillRaise, extra: Partial<SkillOption>) => {
 			const id = raiseId(raise);
 			const both = this.skillCost([...picked, raise]);
-			const o = option(id, this.settle(both.issues));
+			const o = option(id, this.settle(both.issues), this.doc.kind);
 			out.push({ ...o, raise, cost: both.cost - spent, ...extra });
 		};
 		for (const s of this.rules.all('skill')) {
@@ -220,4 +251,17 @@ export function stepOptions(doc: CharacterDoc, rules: Rules): StepOptions[] {
 	const check = new Checker(rules, new Report(), doc.options.veteranSpecializations);
 	replay(doc, doc.build, rules, check, (s) => steps.push(new StepOptions(s, doc, rules)));
 	return steps;
+}
+
+/** The options for a finished sheet (an NPC's or a monster's): what fits it as it stands. */
+export function sheetOptions(doc: CharacterDoc, rules: Rules): StepOptions | undefined {
+	if (doc.build.mode !== 'sheet') return undefined;
+	const state = sheetState(doc, doc.build, rules);
+	const step: StepState = {
+		n: 0,
+		rank: state.rank,
+		state,
+		tracker: { attributeRanks: new Set(), lastAttribute: -1 }
+	};
+	return new StepOptions(step, doc, rules);
 }

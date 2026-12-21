@@ -10,6 +10,7 @@ import {
 	summarize,
 	unremoveCharacter
 } from '#lib/server/characters.ts';
+import { listGroups } from '#lib/server/groups.ts';
 import { act } from '#lib/server/respond.ts';
 import { veteran, veterans } from '#lib/server/veterans.ts';
 import type { Actions, PageServerLoad } from './$types';
@@ -25,7 +26,14 @@ export const load: PageServerLoad = ({ locals }) => {
 			.filter((v) => gm || v.doc.kind === 'pc')
 			.map((v) => ({ id: v.id, name: v.doc.name })),
 		players: gm ? listUsers(db).map((u) => ({ id: u.id, name: u.displayName })) : [],
-		removed: gm ? listRemoved(db, user) : []
+		removed: gm ? listRemoved(db, user) : [],
+		groups: gm
+			? listGroups(db, user).map((g) => ({
+					id: g.id,
+					name: g.name,
+					members: g.members.map((m) => m.characterId)
+				}))
+			: []
 	};
 };
 

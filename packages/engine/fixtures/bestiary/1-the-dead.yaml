@@ -1,0 +1,140 @@
+# Section 24, "The dead". `printed` is what the reference prints, copied from its text.
+group: The dead
+order: 1
+profiles:
+  - id: zombie
+    name: Zombie
+    printed: { pace: 4, parry: 5, toughness: '7', fear: 0 }
+    sheet:
+      source: HC p. 176
+      attributes: { agility: 6, smarts: 4, spirit: 4, strength: 6, vigor: 6 }
+      pace: 4
+      skills:
+        - { id: athletics, die: 4 }
+        - { id: fighting, die: 6 }
+        - { id: intimidation, die: 6 }
+        - { id: notice, die: 4 }
+        - { id: stealth, die: 6 }
+      abilities:
+        - { id: bite-claws, text: Str }
+        - { id: fear }
+        - { id: fearless }
+        - { id: undead }
+        - { id: weakness, text: Head }
+
+  - id: armed-dead
+    name: Armed dead
+    printed: { pace: 4, parry: 6, toughness: '7', fear: 0 }
+    sheet:
+      source: Section 24
+      attributes: { agility: 8, smarts: 4, spirit: 4, strength: 8, vigor: 6 }
+      pace: 4
+      skills:
+        - { id: fighting, die: 8 }
+        - { id: intimidation, die: 6 }
+        - { id: notice, die: 4 }
+        - { id: shooting, die: 6 }
+      abilities:
+        - { id: fear }
+        - { id: fearless }
+        - { id: undead }
+        - { id: weakness, text: Head }
+        - name: Coordinated
+          text: >-
+            within 12" of their raiser or an undead Wild Card the group shares an Action Card,
+            uses cover and fires at RoF 1. Without one they advance in the open on whoever is nearest
+      gear: ['AK-47 or lever-action rifle, 30 rounds', 'club (Str+d8)']
+
+  - id: hybrid
+    name: Hybrid
+    from: armed-dead
+    printed: { pace: 4, parry: 6, toughness: '10 (3)', fear: -1 }
+    sheet:
+      attributes: { strength: 10 }
+      abilities:
+        - { id: fear, value: -1 }
+        - { id: natural-armor, value: 3 }
+        - { id: claws, text: Str+d6 }
+
+  - id: icehole
+    name: Icehole
+    printed: { pace: 8, parry: 9, toughness: '10 (2)', fear: -2 }
+    sheet:
+      source: Section 24
+      attributes: { agility: 8, smarts: 6, spirit: 6, strength: 8, vigor: 8 }
+      skills:
+        - { id: athletics, die: 8 }
+        - { id: fighting, die: 12 }
+        - { id: intimidation, die: 8 }
+        - { id: notice, die: 8 }
+        - { id: shooting, die: 6 }
+        - { id: stealth, die: 8 }
+      edges:
+        - { id: block }
+        - { id: combat-reflexes }
+        - { id: fleet-footed }
+        - { id: frenzy }
+      abilities:
+        - { id: fear, value: -2 }
+        - { id: fearless }
+        - { id: undead }
+        - { id: weakness, text: 'Fire: +4 damage' }
+        - { id: weakness, text: 'Warmth: Distracted on a Mild day or within 2" of a large fire' }
+        - name: Frost blade
+          text: a Wound from it also means a Vigor roll against cold or a level of Fatigue
+        - name: Command of the dead
+          text: +1 to damage and to Shaken recovery for its fellow undead within 10"
+        - name: Cold as a hole
+          text: +2 to Notice it on a thermal sight
+      worn: { armor: [{ name: Reinforced leather, armor: 2, covers: [torso, arms, legs] }] }
+      gear: ['frost blade (Str+d8+2)', 'crossbow (15/30/60, 2d6, AP 2)']
+
+  - id: icehole-leader
+    name: Icehole leader
+    from: icehole
+    printed: { pace: 8, parry: 9, toughness: '10 (2)', fear: -2 }
+    sheet: { wildCard: true }
+
+  - id: undead-automaton
+    name: Undead automaton
+    printed: { pace: 5, parry: 6, toughness: '18 (6)', fear: -2 }
+    sheet:
+      source: Section 24
+      wildCard: true
+      attributes: { agility: 6, smarts: 4, spirit: 8, strength: 12, vigor: 12 }
+      attributeBonus: { strength: 2 }
+      pace: 5
+      skills:
+        - { id: fighting, die: 8 }
+        - { id: intimidation, die: 10 }
+        - { id: notice, die: 8 }
+        - { id: shooting, die: 8 }
+      abilities:
+        - { id: size, value: 2 }
+        - { id: fear, value: -2 }
+        - { id: fearless }
+        - { id: undead }
+        - name: Caged head
+          text: a Called Shot to the head at −4 ignores the plate
+      worn: { armor: [{ name: Steel plate, armor: 6, covers: [torso, arms, legs] }] }
+      gear: ['20mm cannon (50/100/200, 2d12, AP 4, RoF 4, 60 rounds; SWADE p. 80)']
+
+  - id: intruder
+    name: Intruder
+    printed: { pace: 8, parry: 6, toughness: '9', fear: 0 }
+    sheet:
+      source: Section 24
+      attributes: { agility: 8, smarts: 6, spirit: 6, strength: 8, vigor: 10 }
+      pace: 8
+      skills:
+        - { id: athletics, die: 8 }
+        - { id: fighting, die: 8 }
+        - { id: notice, die: 8 }
+        - { id: stealth, die: 10 }
+      abilities:
+        - { id: bite-claws, text: Str+d6 }
+        - { id: paralysis, text: 'bite: Vigor roll or Stunned' }
+        - { id: fear }
+        - { id: fearless }
+        - { id: undead }
+        - { id: weakness, text: Head }

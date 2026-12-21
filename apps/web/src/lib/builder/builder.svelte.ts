@@ -1,7 +1,4 @@
-import type { CompiledRuleset } from '@sw-char/data';
 import {
-	evaluate,
-	Rules,
 	stepOptions,
 	type Advance,
 	type CharacterDoc,
@@ -9,9 +6,9 @@ import {
 	type Issue,
 	type StepOptions
 } from '@sw-char/engine';
+import { EditSession, type SessionData } from './session.svelte.ts';
 
 export type Ledger = Extract<CharacterDoc['build'], { mode: 'ledger' }>;
-export type Status = 'draft' | 'submitted' | 'approved';
 
 export const STEPS = [
 	{ id: 'concept', name: 'Concept' },
@@ -34,57 +31,30 @@ const CODE_STEPS: Record<string, StepId> = {
 	'creation-edges': 'edges'
 };
 
-export interface BuilderData {
-	id: string;
-	version: number;
-	status: Status;
-	doc: CharacterDoc;
+export interface BuilderData extends SessionData {
 	/** The document as it stood when its settled part was settled. */
 	settled: CharacterDoc;
 	suggested: Advance[];
-	gm: boolean;
-	ruleset: CompiledRuleset;
 }
 
 /**
- * The character being edited: the document, everything the engine derives from it, and what this
- * user may change. The server applies the same limits when the character is saved.
+ * A character built from creation and its Advances, and what this user may change of it. The
+ * server applies the same limits when the character is saved.
  */
-export class Builder {
-	readonly id: string;
-	readonly gm: boolean;
-	readonly rules: Rules;
+export class Builder extends EditSession {
 	readonly suggested: Advance[];
 	private readonly settled: Ledger;
 
-	doc: CharacterDoc = $state()!;
-	status: Status = $state('draft');
 	step: StepId = $state('concept');
 	/** The Advance open for editing. */
 	slot: number | null = $state(null);
 
-	private version = $state(0);
-	private savedText = $state('');
-	saving = $state(false);
-	message = $state('');
-
-	/** The engine reads a plain copy, never the reactive proxy. */
-	readonly snap: CharacterDoc = $derived.by(() => $state.snapshot(this.doc) as CharacterDoc);
-	readonly ev = $derived.by(() => evaluate(this.snap, this.rules));
 	readonly steps: StepOptions[] = $derived.by(() => stepOptions(this.snap, this.rules));
-	private readonly text = $derived.by(() => JSON.stringify(this.snap));
-	readonly dirty = $derived.by(() => this.text !== this.savedText);
 
 	constructor(data: BuilderData) {
-		this.id = data.id;
-		this.gm = data.gm;
-		this.rules = new Rules(data.ruleset);
+		super(data);
 		this.suggested = data.suggested;
 		this.settled = data.settled.build as Ledger;
-		this.doc = data.doc;
-		this.status = data.status;
-		this.version = data.version;
-		this.savedText = JSON.stringify(data.doc);
 		if (this.creationLocked) this.step = 'advances';
 	}
 
@@ -156,49 +126,6 @@ export class Builder {
 				kind as 'skill'
 			] ??
 			'edges';
-	}
-
-	// ---- saving --------------------------------------------------------------------
-
-	async save(): Promise<boolean> {
-		if (this.saving) return false;
-		if (!this.snap.name.trim()) {
-			this.message = 'Give the character a name first.';
-			return false;
-		}
-		this.saving = true;
-		this.message = '';
-		const sent = this.text;
-		try {
-			const res = await fetch(`/characters/${this.id}`, {
-				method: 'PUT',
-				headers: { 'Content-Type': 'application/json' },
-				body: `{"base":${this.version},"doc":${sent}}`
-			});
-			const body = (await res.json().catch(() => ({}))) as {
-				version?: number;
-				status?: Status;
-				message?: string;
-			};
-			if (!res.ok || !body.version || !body.status) {
-				this.message =
-					res.status === 401
-						? 'You have been signed out. Sign in again in another tab, then save here.'
-						: (body.message ?? 'The server could not save this. Try again.');
-				return false;
-			}
-			this.version = body.version;
-			this.status = body.status;
-			// Anything typed while the save was on its way is still unsaved.
-			this.savedText = sent;
-			this.message = 'Saved.';
-			return true;
-		} catch {
-			this.message = 'No connection to the server; nothing was saved.';
-			return false;
-		} finally {
-			this.saving = false;
-		}
 	}
 }
 

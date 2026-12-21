@@ -1,7 +1,6 @@
 <script lang="ts">
-	import { cite } from '#lib/format.ts';
 	import type { Builder } from './builder.svelte.ts';
-	import OptionList, { type Choice } from './OptionList.svelte';
+	import HindrancePicker from './HindrancePicker.svelte';
 
 	let { b }: { b: Builder } = $props();
 
@@ -15,25 +14,6 @@
 		2 * c.hindrancePoints.attributes + 2 * c.hindrancePoints.edges + c.hindrancePoints.skills
 	);
 
-	const choices = $derived(
-		b.rules
-			.all('hindrance')
-			.filter((h) => !c.hindrances.some((x) => x.id === h.id))
-			.sort((x, y) => x.name.localeCompare(y.name))
-			.map((h): Choice => ({
-				key: h.id,
-				name: h.name,
-				status: h.access === 'gm' ? 'gm' : 'ok',
-				meta:
-					h.severity === 'minor-or-major'
-						? 'Minor or Major'
-						: h.severity === 'major'
-							? 'Major'
-							: 'Minor',
-				summary: h.summary,
-				cite: cite(h.source)
-			}))
-	);
 	function add(id: string) {
 		const both = b.rules.get('hindrance', id)?.severity === 'minor-or-major';
 		b.build.creation.hindrances.push({ id, ...(both ? { major: false } : {}) });
@@ -114,7 +94,7 @@
 					class="step"
 					type="button"
 					aria-label="More: {s.name}"
-					disabled={b.creationLocked || spent + s.cost > points}
+					disabled={b.creationLocked || (spent + s.cost > points && !b.loose)}
 					onclick={() => b.build.creation.hindrancePoints[s.key]++}
 				>
 					+
@@ -126,35 +106,12 @@
 
 {#if !b.creationLocked}
 	<h3>Add a Hindrance</h3>
-	<OptionList {choices} onpick={add} label="Hindrances" />
+	<HindrancePicker rules={b.rules} have={c.hindrances} onpick={add} />
 {/if}
 
 <style>
 	.over {
 		color: var(--accent);
-	}
-	.taken {
-		border: 1px solid var(--rule);
-		border-radius: var(--radius);
-		background: #fff;
-		padding: 0.6rem 0.8rem;
-		margin-bottom: 0.5rem;
-	}
-	.taken p {
-		margin: 0.25rem 0 0.4rem;
-		font-size: 0.9rem;
-	}
-	.head {
-		display: flex;
-		gap: 0.75rem;
-		align-items: center;
-	}
-	.head select {
-		width: auto;
-		padding: 0.2rem 0.4rem;
-	}
-	.head button {
-		margin-left: auto;
 	}
 	.spends {
 		display: grid;

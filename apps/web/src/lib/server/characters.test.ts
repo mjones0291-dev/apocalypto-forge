@@ -1,6 +1,7 @@
 import { evaluate, type CharacterDoc } from '@sw-char/engine';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { SessionUser } from './auth.ts';
+import { bestiaryEntry } from './bestiary.ts';
 import {
 	approveCharacter,
 	approveItem,
@@ -276,6 +277,38 @@ describe('the GM and the status', () => {
 		expect(status(() => listRemoved(db, will))).toBe(403);
 		unremoveCharacter(db, gm, listRemoved(db, gm)[0]!.id);
 		expect(listCharacters(db, will)).toHaveLength(1);
+	});
+
+	it('keeps NPCs and monsters with the GM', () => {
+		const wolf = bestiaryEntry('wolf')!.doc;
+		expect(status(() => createCharacter(db, will, wolf))).toBe(403);
+		expect(status(() => createCharacter(db, will, blankCharacter('x', 'npc')))).toBe(403);
+		expect(status(() => createCharacter(db, gm, wolf, { ownerId: 'will' }))).toBe(400);
+		const id = createCharacter(db, gm, wolf);
+		expect(status(() => assignOwner(db, gm, id, 'will'))).toBe(400);
+		// Sharing is for player characters: a player never sees this one.
+		setVisibility(db, gm, id, 'party');
+		expect(status(() => getCharacter(db, will, id))).toBe(404);
+		expect(listCharacters(db, will)).toEqual([]);
+		// It may turn from monster to NPC, but not into a player character.
+		save(gm, id, (d) => (d.kind = 'npc'));
+		expect(status(() => save(gm, id, (d) => (d.kind = 'pc')))).toBe(400);
+	});
+
+	it("ignores abilities in a player's save", () => {
+		const id = add('waylon-hamrick');
+		save(will, id, (d) => {
+			d.abilities = [{ id: 'hardy' }];
+			d.source = 'mine';
+		});
+		const { doc } = getCharacter(db, will, id);
+		expect(doc.abilities).toBeUndefined();
+		expect(doc.source).toBeUndefined();
+	});
+
+	it('shows the number the GM keeps on the roster', () => {
+		const id = createCharacter(db, gm, bestiaryEntry('glory-winter')!.doc);
+		expect(summarize(getCharacter(db, gm, id))).toMatchObject({ toughness: '8', parry: 5 });
 	});
 
 	it('lets only the GM create a character for someone else', () => {

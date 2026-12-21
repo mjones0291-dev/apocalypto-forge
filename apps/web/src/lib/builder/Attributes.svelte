@@ -40,7 +40,7 @@
 						class="step"
 						type="button"
 						aria-label="Raise {ATTRIBUTE_NAMES[a]}"
-						disabled={b.creationLocked || c.attributes[a] === 12 || used >= allowed}
+						disabled={b.creationLocked || c.attributes[a] === 12 || (used >= allowed && !b.loose)}
 						onclick={() => change(a, 2)}
 					>
 						+

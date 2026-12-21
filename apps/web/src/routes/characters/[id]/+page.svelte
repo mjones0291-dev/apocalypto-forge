@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import Issues from '#lib/builder/Issues.svelte';
-	import { STATUS_NAMES } from '#lib/format.ts';
+	import { kindName, STATUS_NAMES } from '#lib/format.ts';
 	import Rich from '#lib/Rich.svelte';
 	import type { PageProps } from './$types';
 
@@ -34,12 +34,18 @@
 	<div>
 		<h1>{c.name}</h1>
 		<p class="muted">
-			{c.rank}, {c.advances} Advances{c.openAdvances ? `, ${c.openAdvances} open` : ''} · {c.ownerName}
-			{#if c.kind === 'pc'}· {STATUS_NAMES[c.status]}{/if}
+			{#if c.kind === 'pc'}
+				{c.rank}, {c.advances} Advances{c.openAdvances ? `, ${c.openAdvances} open` : ''} · {c.ownerName}
+				· {STATUS_NAMES[c.status]}
+			{:else}
+				{kindName(c)}{c.advances
+					? `, ${c.advances} ${c.advances === 1 ? 'Advance' : 'Advances'}`
+					: ''}{data.source ? ` · ${data.source}` : ''}
+			{/if}
 			{#if c.visibility === 'party'}· shared with the party{/if}
 		</p>
 	</div>
-	{#if data.canEdit && data.buildable}
+	{#if data.canEdit && (data.buildable || gm)}
 		<a class="button" href={resolve('/characters/[id]/edit', { id: c.id })}>
 			{c.openAdvances && c.status !== 'approved' ? 'Choose Advances' : 'Edit'}
 		</a>
@@ -105,6 +111,46 @@
 		</section>
 	{/if}
 
+	{#if data.groups}
+		<section class="card">
+			<h2>Groups</h2>
+			{#each data.groups.filter((g) => g.count) as g (g.id)}
+				<form method="POST" action="?/group" class="member">
+					<input type="hidden" name="group" value={g.id} />
+					<input type="hidden" name="count" value="0" />
+					<a href={resolve('/groups/[id]', { id: g.id })}>{g.name}</a>
+					{#if g.count > 1}<span class="muted">× {g.count}</span>{/if}
+					<button class="link" type="submit" aria-label="Take out of {g.name}">Take out</button>
+				</form>
+			{/each}
+			{#if data.groups.some((g) => !g.count)}
+				<form method="POST" action="?/group" class="row">
+					<label for="group">Add to</label>
+					<select id="group" name="group">
+						{#each data.groups.filter((g) => !g.count) as g (g.id)}
+							<option value={g.id}>{g.name}</option>
+						{/each}
+					</select>
+					<input
+						class="num"
+						name="count"
+						type="number"
+						min="1"
+						max="999"
+						required
+						value="1"
+						aria-label="How many"
+					/>
+					<button class="secondary" type="submit">Add</button>
+				</form>
+			{:else if !data.groups.length}
+				<p class="muted">
+					No groups yet. <a href={resolve('/groups')}>Make one</a> for a faction or an encounter.
+				</p>
+			{/if}
+		</section>
+	{/if}
+
 	<section class="card">
 		<h2>Manage</h2>
 		<div class="actions">
@@ -167,7 +213,7 @@
 				to reopen it later.
 			</p>
 		{/if}
-		{#if gm}
+		{#if gm && c.kind === 'pc'}
 			<form method="POST" action="?/assign" class="row">
 				<label for="owner">Player</label>
 				<select id="owner" name="owner">
@@ -259,5 +305,16 @@
 	.row {
 		margin-top: 1rem;
 		max-width: 460px;
+	}
+	.row label {
+		white-space: nowrap;
+	}
+	.num {
+		width: 5rem;
+	}
+	.member {
+		display: flex;
+		gap: 0.5rem;
+		align-items: baseline;
 	}
 </style>

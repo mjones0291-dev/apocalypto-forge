@@ -32,8 +32,23 @@ export const SkillEntry = z.strictObject({
 	bonus: z.number().int().positive().optional(),
 	specializations: z.array(z.string()).default([]),
 	/** Free text, for a skill such as Language (Spanish). */
-	text: z.string().optional()
+	text: z.string().optional(),
+	/** On a monster, the name of something it rolls that the ruleset has no skill for. */
+	name: z.string().trim().min(1).max(60).optional()
 });
+
+/**
+ * A monstrous ability: one of the ruleset's, with the number or words it names, or one of the
+ * GM's own.
+ */
+export const AbilityEntry = z.union([
+	z.strictObject({
+		id: Id,
+		value: z.number().int().min(-20).max(40).optional(),
+		text: z.string().max(400).optional()
+	}),
+	z.strictObject({ name: z.string().trim().min(1).max(80), text: z.string().max(400).optional() })
+]);
 
 /** An Edge as taken: its choice (which background, which skill) and the powers it brings. */
 export const EdgeEntry = z.strictObject({
@@ -122,8 +137,15 @@ export const LedgerBuild = z.strictObject({
 /** A character as a finished sheet: for NPCs and monsters, checked but not priced. */
 export const SheetBuild = z.strictObject({
 	mode: z.literal('sheet'),
-	advances: z.number().int().nonnegative(),
+	advances: z.number().int().nonnegative().max(100),
 	attributes: Attributes,
+	/** What an attribute has past its die: Strength d12+2, or a cat's d4−3. */
+	attributeBonus: z.partialRecord(AttributeId, z.number().int().min(-3).max(40)).optional(),
+	/** Smarts on the animal scale: d6 (A) (SWADE p. 180). */
+	animal: z.boolean().optional(),
+	/** A creature's own Pace and running die, before any Edge; 6 and d6 otherwise. */
+	pace: z.number().int().min(0).max(100).optional(),
+	runningDie: DieSize.optional(),
 	coreSkill: z.string().optional(),
 	skills: z.array(SkillEntry),
 	hindrances: z.array(HindranceEntry).default([]),
@@ -168,6 +190,10 @@ export const CharacterDoc = z.strictObject({
 		})
 		.default({ veteranSpecializations: false }),
 	build: z.discriminatedUnion('mode', [LedgerBuild, SheetBuild]),
+	/** Monstrous abilities, in the order they print; a player character has none. */
+	abilities: z.array(AbilityEntry).max(60).optional(),
+	/** Where the profile comes from: "SWADE p. 181", "Section 24". */
+	source: z.string().max(120).optional(),
 	augmentations: z.array(AugmentationEntry).default([]),
 	worn: z
 		.strictObject({ armor: z.array(ArmorRef).default([]), shield: Id.optional() })
@@ -190,3 +216,6 @@ export type EdgeEntry = z.infer<typeof EdgeEntry>;
 export type HindranceEntry = z.infer<typeof HindranceEntry>;
 export type AugmentationEntry = z.infer<typeof AugmentationEntry>;
 export type ArmorRef = z.infer<typeof ArmorRef>;
+export type AbilityEntry = z.infer<typeof AbilityEntry>;
+export type SheetBuild = z.infer<typeof SheetBuild>;
+export type Override = z.infer<typeof Override>;

@@ -167,6 +167,7 @@
 					entry={toEntry(edge)}
 					{step}
 					rules={b.rules}
+					loose={b.loose}
 					onchange={(e) => set(toAdvance(e))}
 				/>
 				<details>
@@ -194,7 +195,7 @@
 					</button>
 				{/each}
 			</div>
-			{#if attributes.length && attributes.every((o) => o.status === 'blocked')}
+			{#if attributes.length && attributes.every((o) => o.reasons.length)}
 				<p class="error">{attributes[0]!.reasons.join(' ')}</p>
 			{/if}
 		{:else if kind === 'skills'}

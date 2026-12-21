@@ -24,7 +24,9 @@
 	<p>Everything checks.</p>
 {/if}
 <p>
-	{#if errors}
+	{#if b.loose}
+		An NPC may keep a rule break. Save, and it is on your roster.
+	{:else if errors}
 		You can save this as it is and come back to it. Fix the problems before submitting it.
 	{:else if b.status === 'draft'}
 		Save, then submit it to the GM from <a href={resolve('/characters/[id]', { id: b.id })}>

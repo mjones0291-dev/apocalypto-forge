@@ -15,7 +15,7 @@
 </script>
 
 <script lang="ts">
-	/** A searchable list of choices. What is not allowed yet stays hidden until asked for. */
+	/** A searchable list of choices. What breaks a rule stays hidden until asked for. */
 	let {
 		choices,
 		onpick,
@@ -34,12 +34,15 @@
 	let showAll = $state(false);
 
 	const groups = $derived([...new Set(choices.map((c) => c.group ?? ''))].filter(Boolean).sort());
-	const blocked = $derived(choices.filter((c) => c.status === 'blocked').length);
+	const against = (c: Choice) => c.status === 'blocked' || c.status === 'breaks';
+	const hidden = $derived(choices.filter(against).length);
+	/** An NPC may take what a player character may not. */
+	const open = $derived(choices.some((c) => c.status === 'breaks'));
 	const shown = $derived.by(() => {
 		const q = query.trim().toLowerCase();
 		return choices.filter(
 			(c) =>
-				(showAll || c.status !== 'blocked') &&
+				(showAll || !against(c)) &&
 				(!group || c.group === group) &&
 				(!q || c.name.toLowerCase().includes(q) || (c.summary ?? '').toLowerCase().includes(q))
 		);
@@ -61,10 +64,10 @@
 			{#each groups as g (g)}<option value={g}>{g}</option>{/each}
 		</select>
 	{/if}
-	{#if blocked}
+	{#if hidden}
 		<label for="{uid}-all" class="check">
 			<input id="{uid}-all" type="checkbox" bind:checked={showAll} />
-			Show {blocked} not available, with the reason
+			Show {hidden} that {open ? 'break a rule' : 'are not available'}, with the reason
 		</label>
 	{/if}
 </div>
@@ -77,6 +80,7 @@
 					<span class="name">{c.name}</span>
 					{#if c.meta}<span class="tag">{c.meta}</span>{/if}
 					{#if c.status === 'gm'}<span class="tag gm">Ask the GM</span>{/if}
+					{#if c.status === 'breaks'}<span class="tag gm">Breaks a rule</span>{/if}
 					{#if c.cite}<span class="cite">{c.cite}</span>{/if}
 				</span>
 				{#if c.summary}<span class="summary">{c.summary}</span>{/if}

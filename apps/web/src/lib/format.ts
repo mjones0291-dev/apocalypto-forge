@@ -1,4 +1,4 @@
-import type { Advance, Rules, SkillOption, State } from '@sw-char/engine';
+import type { Advance, CharacterDoc, Rules, SkillOption, State } from '@sw-char/engine';
 
 /** "SWADE p. 43", or "Section 5" for the Apocalypto reference. */
 export function cite(s: { book: string; page?: number; section?: string }): string {
@@ -11,6 +11,12 @@ export const STATUS_NAMES = {
 	submitted: 'Submitted',
 	approved: 'Approved'
 } as const;
+
+/** "Monster, Wild Card" or "NPC, Extra". */
+export function kindName(c: { kind: CharacterDoc['kind']; wildCard: boolean }): string {
+	const kind = { pc: 'Player character', npc: 'NPC', monster: 'Monster' }[c.kind];
+	return `${kind}, ${c.wildCard ? 'Wild Card' : 'Extra'}`;
+}
 
 export const ATTRIBUTE_NAMES = {
 	agility: 'Agility',

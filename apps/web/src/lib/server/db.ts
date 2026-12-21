@@ -58,24 +58,39 @@ const migrations: string[] = [
 		CHECK (status IN ('draft', 'submitted', 'approved'));
 	ALTER TABLE characters ADD COLUMN veteran TEXT;
 	ALTER TABLE characters ADD COLUMN settled_version INTEGER NOT NULL DEFAULT 1;
-	ALTER TABLE characters ADD COLUMN deleted_at INTEGER;`
+	ALTER TABLE characters ADD COLUMN deleted_at INTEGER;`,
+	// 4: the GM's groups of NPCs and monsters
+	`CREATE TABLE character_groups (
+		id TEXT PRIMARY KEY,
+		name TEXT NOT NULL,
+		notes TEXT NOT NULL DEFAULT '',
+		created_at INTEGER NOT NULL
+	);
+	CREATE TABLE group_members (
+		group_id TEXT NOT NULL REFERENCES character_groups(id) ON DELETE CASCADE,
+		character_id TEXT NOT NULL REFERENCES characters(id) ON DELETE CASCADE,
+		count INTEGER NOT NULL DEFAULT 1 CHECK (count > 0),
+		PRIMARY KEY (group_id, character_id)
+	);
+	CREATE INDEX group_members_character ON group_members(character_id);`
 ];
 
 export type Db = DatabaseSync;
 
-export function openDb(file: string): Db {
+export function openDb(file: string, upTo?: number): Db {
 	if (file !== ':memory:') mkdirSync(path.dirname(file), { recursive: true });
 	const db = new DatabaseSync(file);
 	db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;');
-	migrate(db);
+	migrate(db, upTo);
 	return db;
 }
 
-export function migrate(db: Db): void {
+/** Apply the migrations the database lacks. `upTo` stops early, for tests of an older one. */
+export function migrate(db: Db, upTo = migrations.length): void {
 	const current = Number(
 		(db.prepare('PRAGMA user_version').get() as { user_version: number }).user_version
 	);
-	for (let i = current; i < migrations.length; i++) {
+	for (let i = current; i < upTo; i++) {
 		db.exec('BEGIN');
 		try {
 			db.exec(migrations[i]!);

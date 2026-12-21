@@ -31,6 +31,11 @@ describe('the Apocalypto 2026 v2.0 ruleset', () => {
 		const player = forAudience(ruleset, 'player');
 		expect(player.items.every((i) => i.visibility === 'player')).toBe(true);
 		expect(player.banned.every((b) => b.visibility === 'player')).toBe(true);
+		// The bestiary's side of the rules: monstrous abilities, and the GM's sorcerers.
+		expect(ruleset.items.filter((i) => i.kind === 'ability').length).toBeGreaterThan(30);
+		expect(player.items.filter((i) => i.kind === 'ability')).toEqual([]);
+		expect(get('arcane-background', 'black-magic')).toMatchObject({ visibility: 'gm' });
+		expect(JSON.stringify(player)).not.toContain('black-magic');
 	});
 
 	// Everything Section 16's veterans and drafts are built from, and their natural open picks.

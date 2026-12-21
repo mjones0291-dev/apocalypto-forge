@@ -4,6 +4,7 @@
 	import { describeAdvance } from '#lib/format.ts';
 	import AdvanceEditor from './AdvanceEditor.svelte';
 	import type { Builder } from './builder.svelte.ts';
+	import LevelButtons from './LevelButtons.svelte';
 
 	let { b }: { b: Builder } = $props();
 
@@ -22,7 +23,11 @@
 				next: n === taken + 1,
 				locked: b.advanceLocked(n),
 				problems: b.ev.issues.filter(
-					(x) => x.at === `Advance ${n}` && (x.severity === 'error' || x.severity === 'approval')
+					(x) =>
+						x.at === `Advance ${n}` &&
+						(x.severity === 'error' ||
+							x.severity === 'approval' ||
+							(b.loose && x.severity === 'warning' && !x.code.startsWith('open-')))
 				),
 				openPowers:
 					adv && 'edge' in adv && b.steps[n]
@@ -54,6 +59,9 @@
 	{#if b.build.note}<span class="muted">{b.build.note}</span>{/if}
 </p>
 
+{#if b.gm && b.loose}
+	<LevelButtons advances={b.target} min={taken} onset={(n) => (b.doc.targetAdvances = n)} />
+{/if}
 {#if open && taken > 4 && !b.buildLocked}
 	<button type="button" onclick={goToNext}>Choose Advance {taken + 1}</button>
 {/if}

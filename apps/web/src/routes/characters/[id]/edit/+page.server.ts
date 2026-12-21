@@ -10,8 +10,8 @@ export const load: PageServerLoad = ({ locals, params }) => {
 	const db = getDb();
 	const c = orError(() => getCharacter(db, user, params.id));
 	if (!canEdit(user, c)) error(403, 'Only the owner and the GM can change this character.');
-	if (c.doc.build.mode !== 'ledger')
-		error(400, 'This is an NPC sheet; the NPC builder is not here yet.');
+	if (c.doc.build.mode === 'sheet' && user.role !== 'gm')
+		error(403, 'Only the GM changes an NPC or a monster.');
 	return {
 		id: c.id,
 		version: c.version,

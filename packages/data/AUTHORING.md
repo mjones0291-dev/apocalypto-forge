@@ -58,7 +58,7 @@ shaman`; DLWC `voodooist witch`.
 | `effects`      | no       | DSL strings, **only** sheet changes                                   |
 | `access`       | no       | `open` (default) or `gm` (needs the GM's agreement)                   |
 | `creationOnly` | no       | `true` for things taken only at creation                              |
-| `visibility`   | no       | `player` (default) or `gm`                                            |
+| `visibility`   | no       | `player` (default; `gm` for abilities) or `gm`                        |
 | `needsReview`  | no       | `true` when you are unsure of a mechanic; say why in your report      |
 
 Book codes: `SWADE DLWW DLWC HC FC SFC SPC`. Page offsets differ by book and edition, so
@@ -76,6 +76,10 @@ harrowed cyber`); `improves` (id of the Edge it improves, for Improved/Very/Grea
 - `hindrance`: `severity` (`minor`, `major`, `minor-or-major`); for `minor-or-major`, `effects`
   are the Minor version's and `effectsMajor` the Major's; `takes: text` if it names something
   (Phobia, Vow).
+- `ability`: a monstrous ability (SWADE pp. 175-178), `visibility: gm` unless stated. `takes` is
+  `number` (Size, Armor, Fear, Flight) or `text` (Weakness, Bite); `label` says how it prints
+  (`Size {n}`, `Armor {+n}`, `Weakness ({text})`). Effects count once per point of the number, so
+  Size's effect is `size +1`. The creatures themselves are in `packages/engine/fixtures/bestiary`.
 - `power`: `rank` (`novice`…`legendary`), `pp` (number, or text such as `special` or `1-3`),
   `range` (`Sm`, `Touch`, `Self`, `Sm x2`, `Cone`…), `duration` (`I`, `5`, `1 hour`, `10 min`,
   `S`…), `modifiers` (leave empty unless asked: list of `{ id, name, cost }`).

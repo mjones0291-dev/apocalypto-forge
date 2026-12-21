@@ -44,6 +44,7 @@
 				rules={b.rules}
 				locked={b.creationLocked}
 				readonly={b.buildLocked}
+				loose={b.loose}
 				settledPowers={b.creationLocked ? b.settledPowers(0, i) : []}
 				onchange={(next) => (b.build.creation.edges[i] = next)}
 			/>
@@ -52,7 +53,7 @@
 {/each}
 
 {#if !b.creationLocked && b.steps[0]}
-	{#if c.edges.length < allowed}
+	{#if c.edges.length < allowed || b.loose}
 		<h3>Add an Edge</h3>
 		<EdgePicker
 			step={b.steps[0]}
@@ -67,24 +68,5 @@
 <style>
 	.over {
 		color: var(--accent);
-	}
-	.taken {
-		border: 1px solid var(--rule);
-		border-radius: var(--radius);
-		background: #fff;
-		padding: 0.6rem 0.8rem;
-		margin-bottom: 0.5rem;
-	}
-	.taken p {
-		margin: 0.25rem 0;
-		font-size: 0.9rem;
-	}
-	.head {
-		display: flex;
-		gap: 0.75rem;
-		align-items: baseline;
-	}
-	.head button {
-		margin-left: auto;
 	}
 </style>

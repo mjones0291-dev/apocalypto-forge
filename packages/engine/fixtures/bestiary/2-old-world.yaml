@@ -1,0 +1,203 @@
+# Section 24, "Things of the old world".
+group: Things of the old world
+order: 2
+profiles:
+  - id: werewolf
+    name: Einsatzgruppe werewolf
+    printed: { pace: 8, parry: 9, toughness: '8', fear: -2 }
+    sheet:
+      source: Section 24; HC p. 172
+      wildCard: true
+      attributes: { agility: 8, smarts: 8, spirit: 6, strength: 12, vigor: 10 }
+      attributeBonus: { strength: 2 }
+      pace: 8
+      skills:
+        - { id: athletics, die: 8 }
+        - { id: battle, die: 6 }
+        - { id: fighting, die: 12, bonus: 2 }
+        - { id: intimidation, die: 10 }
+        - { id: notice, die: 12 }
+        - { id: shooting, die: 8 }
+        - { id: stealth, die: 10 }
+        - { id: survival, die: 10 }
+      edges:
+        - { id: combat-reflexes }
+        - { id: frenzy }
+        - { id: marksman }
+      abilities:
+        - { id: bite-claws, text: Str+d8 }
+        - { id: size, value: 1 }
+        - { id: fear, value: -2 }
+        - { id: infection, text: HC p. 171 }
+        - { id: infravision }
+        - { id: invulnerability, text: only silver Wounds it }
+        - { id: regeneration-slow }
+        - { id: weakness, text: 'Silver: +4 damage, −4 to resist, and no regeneration' }
+        - name: Change
+          text: an action, at will, and it can use weapons in either form
+      gear: ['MP5 or M4 in human form, with a Kevlar vest: Toughness 9 (2)']
+
+  - id: werewolf-covenant
+    name: Covenant werewolf
+    from: werewolf
+    printed: { pace: 8, parry: 9, toughness: '8', fear: -2 }
+    sheet: { wildCard: false }
+
+  # The wolfpack stands two Advances above the plain werewolf, in raised skills or in an Edge: one
+  # of each kind to start from.
+  - id: werewolf-wolfpack-senses
+    name: Wolfpack werewolf (Fighting and Notice)
+    from: werewolf-covenant
+    printed: { pace: 8, toughness: '8', fear: -2 }
+    sheet:
+      advances: 2
+      skills:
+        - { id: fighting, die: 12, bonus: 3 }
+        - { id: notice, die: 12, bonus: 1 }
+
+  - id: werewolf-wolfpack-edges
+    name: Wolfpack werewolf (Edges)
+    from: werewolf-covenant
+    printed: { pace: 8, parry: 9, toughness: '8', fear: -2 }
+    sheet:
+      advances: 2
+      edges: [{ id: improved-frenzy }, { id: level-headed }]
+
+  - id: werewolf-armed
+    name: Armed werewolf
+    from: werewolf
+    printed: { toughness: '11 (2)' }
+    # Size 1, Vigor d10 and hide +2 make 10. Its human form's Brawny would make 11.
+    differs: { toughness: '10 (2)' }
+    sheet:
+      source: Section 24
+      skills: [{ id: notice, die: 10, bonus: 2 }]
+      edges: [{ id: dodge }, { id: improved-dodge }, { id: level-headed }, { id: quick }]
+      abilities: [{ id: natural-armor, value: 2 }]
+      gear: ['FN FAL Para, MG-42 or RPG launcher']
+
+  - id: sidhe-warrior
+    name: Sidhe warrior
+    printed: { pace: 8, runningDie: d10, parry: 8, toughness: '7 (2)' }
+    # Fleet-Footed takes the running die one step, d6 to d8.
+    differs: { runningDie: d8 }
+    sheet:
+      source: Section 24
+      wildCard: true
+      attributes: { agility: 10, smarts: 6, spirit: 8, strength: 6, vigor: 6 }
+      skills:
+        - { id: athletics, die: 8 }
+        - { id: fighting, die: 10 }
+        - { id: intimidation, die: 8 }
+        - { id: notice, die: 8 }
+        - { id: shooting, die: 10 }
+        - { id: stealth, die: 10 }
+      edges:
+        - { id: ambidextrous }
+        - { id: block }
+        - { id: combat-reflexes }
+        - { id: first-strike }
+        - { id: fleet-footed }
+        - { id: two-fisted }
+      abilities:
+        - { id: low-light-vision }
+        - { id: invulnerability, text: except to magic and iron }
+        - id: weakness
+          text: 'Iron: iron, steel and steel-core bullets do normal damage, and plain lead does not'
+        - name: Glamour
+          text: >-
+            entangle, invisibility, light/darkness and wilderness walk, each once a scene, rolled
+            with Spirit and taking the iron-and-electron modifier
+        - name: Terror of engines
+          text: Distracted within 10 yards of a running engine
+        - name: True aspect
+          text: Fear −2 when it drops its glamour
+      worn: { armor: [{ name: Studded leather, armor: 2, covers: [torso, arms, legs] }] }
+      gear: ['longbow (15/30/60, 2d6+1, AP 1)', 'two long knives (Str+d4)']
+
+  # Section 24 lists Improved Block and Improved Frenzy alone; each stands on its first Edge.
+  - id: sidhe-noble
+    name: Sidhe noble
+    from: sidhe-warrior
+    printed: { pace: 8, parry: 10, toughness: '8 (2)' }
+    sheet:
+      attributes: { agility: 12, smarts: 8, spirit: 10, strength: 8, vigor: 8 }
+      drop: [Glamour]
+      skills:
+        - { id: fighting, die: 12 }
+        - { id: intimidation, die: 10 }
+        - { id: persuasion, die: 10 }
+        - { id: shooting, die: 12 }
+        - { id: stealth, die: 8 }
+      edges:
+        - { id: attractive }
+        - { id: very-attractive }
+        - { id: command }
+        - { id: fervor }
+        - { id: inspire }
+        - { id: improved-block }
+        - { id: frenzy }
+        - { id: improved-frenzy }
+      abilities:
+        - name: Glamour
+          text: >-
+            entangle, fly, healing, invisibility, light/darkness, puppet, summon ally (a war tree)
+            and wilderness walk, each once a scene, rolled with Spirit and taking the
+            iron-and-electron modifier
+        - name: War tree
+          text: Size 4, Strength d12+3, Toughness 15 (3), branches Str+d8, Reach 2
+
+  - id: lady-of-the-briars
+    name: The Lady of the Briars
+    from: sidhe-noble
+    printed: { pace: 8, parry: 10, toughness: '8 (2)' }
+    sheet:
+      attributes: { spirit: 12 }
+      skills: [{ id: persuasion, die: 12 }]
+      abilities:
+        - name: Unnatural blizzard
+          text: it takes three days of ritual, away from any running engine
+
+  - id: leanhaum-shee
+    name: Leanhaum-shee
+    printed: { pace: 6, parry: 5, toughness: '6' }
+    sheet:
+      source: HC p. 144
+      wildCard: true
+      # HC also gives Common Knowledge d4, which is a Smarts roll here (Section 4).
+      attributes: { agility: 8, smarts: 10, spirit: 10, strength: 6, vigor: 8 }
+      skills:
+        - { id: athletics, die: 8 }
+        - { id: fighting, die: 6 }
+        - { id: notice, die: 6 }
+        - { id: persuasion, die: 12, bonus: 2 }
+        - { id: stealth, die: 6 }
+        - { id: taunt, die: 10 }
+      abilities: [{ id: enslave }, { id: life-drain }, { id: unearthly-beauty }]
+
+  - id: white-beast
+    name: White beast
+    printed: { pace: 10, parry: 9, toughness: '8 (1)', fear: -1 }
+    sheet:
+      source: Section 24
+      wildCard: true
+      animal: true
+      attributes: { agility: 10, smarts: 4, spirit: 12, strength: 10, vigor: 12 }
+      pace: 10
+      skills:
+        - { id: athletics, die: 10 }
+        - { id: fighting, die: 12, bonus: 2 }
+        - { id: intimidation, die: 10 }
+        - { id: notice, die: 8 }
+        - { id: stealth, die: 12 }
+        - { id: survival, die: 8 }
+      edges: [{ id: frenzy }, { id: improved-frenzy }, { id: quick }]
+      abilities:
+        - { id: bite-claws, text: Str+d8 }
+        - { id: natural-armor, value: 1 }
+        - { id: size, value: -1 }
+        - { id: fear, value: -1 }
+        - { id: fearless }
+        - { id: hardy }
+        - name: Pin
+          text: a raise on its attack holds the victim until a raise on an opposed Strength roll

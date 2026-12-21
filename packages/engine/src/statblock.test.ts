@@ -1,5 +1,5 @@
-/** The stat-block renderer: Section 24's compact form, and the plain-text and Markdown wrappers. */
-import { readdirSync, readFileSync } from 'node:fs';
+/** The stat-block renderer's output. Section 24's one-paragraph form is in bestiary.test.ts. */
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { CompiledRuleset } from '@sw-char/data';
@@ -27,25 +27,7 @@ const rules = new Rules(
 const load = (dir: string, file: string) =>
 	parse(readFileSync(path.join(here, '..', 'fixtures', dir, file), 'utf8')) as {
 		character: unknown;
-		compact?: string;
-		warnings?: string[];
 	};
-
-describe('Section 24 compact form', () => {
-	const dir = 'bestiary';
-	for (const file of readdirSync(path.join(here, '..', 'fixtures', dir))) {
-		it(file.replace('.yaml', ''), () => {
-			const raw = load(dir, file);
-			const doc = CharacterDoc.parse(raw.character);
-			const ev = evaluate(doc, rules);
-			// An NPC's errors are warnings: name every one the sheet raises.
-			expect(ev.issues.filter((i) => i.severity === 'warning').map((i) => i.code)).toEqual(
-				raw.warnings ?? []
-			);
-			expect(compactStatBlock(doc, ev, rules)).toBe(raw.compact);
-		});
-	}
-});
 
 describe('output', () => {
 	const doc = CharacterDoc.parse(load('veterans', 'sven-gheit-martel.yaml').character);

@@ -1,0 +1,261 @@
+# Section 24, "Black magicians" and "People with guns". Section 24 gives no Advances: each NPC has
+# the fewest that the Ranks of its Edges allow.
+group: People with guns
+order: 4
+profiles:
+  - id: blood-regulator
+    name: Blood Regulator
+    printed: { pace: 6, parry: 5, toughness: '8 (2)' }
+    # Blood Magic is a witch's Edge; Section 23 gives it to the Regulators.
+    warnings: [requirement]
+    sheet:
+      source: Section 24
+      kind: npc
+      wildCard: true
+      advances: 4
+      attributes: { agility: 6, smarts: 10, spirit: 10, strength: 6, vigor: 8 }
+      skills:
+        - { id: fighting, die: 6 }
+        - { id: intimidation, die: 10 }
+        - { id: notice, die: 6 }
+        - { id: occult, die: 10 }
+        - { id: persuasion, die: 8 }
+        - { id: shooting, die: 8, specializations: ['Pistol, Self-loading'] }
+        - { id: spellcasting, die: 10 }
+        - { id: stealth, die: 6 }
+      hindrances:
+        - { id: mean }
+        - { id: vow, major: true, text: the Covenant }
+      edges:
+        - id: arcane-background
+          choice: black-magic
+          powers: [corpse-sense, curse, deflection, disguise, fear, puppet, summon-demon, zombie]
+        - { id: artificer }
+        - { id: blood-magic }
+      overrides:
+        - { stat: pp, value: 20, reason: 'Section 24; the GM sets it (DLWW p. 83)' }
+      worn: { armor: [kevlar-vest] }
+      gear: [Glock 17, a knife for the captives, two deflection charms and a fear charm (Artificer)]
+
+  - id: sepp-billings
+    name: Sepp Billings
+    from: blood-regulator
+    printed: { pace: 6, parry: 5, toughness: '8 (2)' }
+    warnings: [requirement]
+    sheet:
+      attributes: { smarts: 12 }
+      drop: [arcane-background]
+      skills:
+        - { id: spellcasting, die: 12 }
+        - { id: persuasion, die: 10 }
+      edges:
+        - id: arcane-background
+          choice: black-magic
+          powers: [boost-lower-trait, invisibility, puppet]
+      notes: Puppet with the Mind Rider modifier (DLWW).
+
+  - id: covenant-levy
+    name: Covenant levy
+    printed: { pace: 6, parry: 5, toughness: '6 (1)' }
+    sheet:
+      source: Section 24
+      kind: npc
+      attributes: { agility: 6, smarts: 4, spirit: 4, strength: 6, vigor: 6 }
+      skills:
+        - { id: fighting, die: 6 }
+        - { id: notice, die: 4 }
+        - { id: riding, die: 6 }
+        - { id: shooting, die: 6 }
+        - { id: survival, die: 4 }
+      worn: { armor: [leather-jacket] }
+      gear:
+        - black-powder carbine or rifle-musket (20 shots)
+        - saber or tomahawk (Str+d6)
+        - a horse
+
+  # The flak jacket and steel helmet are not on the armor lists, so they are entered as worn.
+  - id: covenant-regular
+    name: Covenant regular
+    printed: { pace: 6, parry: 6, toughness: '8 (2)' }
+    compact: '**Covenant regular (Extra).** d6/d6/d8/d6/d8. Athletics d6, Fighting d8, Notice d8, Shooting d8, Stealth d6, Survival d6. Pace 6; Parry 6; Toughness 8 (2). Edges: Combat Reflexes. Hindrances: Loyal, Vow (Major).'
+    sheet:
+      source: Section 24
+      kind: npc
+      advances: 4
+      attributes: { agility: 6, smarts: 6, spirit: 8, strength: 6, vigor: 8 }
+      skills:
+        - { id: athletics, die: 6 }
+        - { id: fighting, die: 8 }
+        - { id: notice, die: 8 }
+        - { id: shooting, die: 8 }
+        - { id: stealth, die: 6 }
+        - { id: survival, die: 6 }
+      hindrances:
+        - { id: loyal }
+        - { id: vow, major: true }
+      edges: [{ id: combat-reflexes }]
+      worn:
+        armor:
+          - { name: Flak jacket, armor: 2, covers: [torso] }
+          - { name: Steel helmet, armor: 3, covers: [head] }
+      gear: ['AK-47 (60 rounds) or Spencer carbine', bayonet, 'axe (Str+d6)']
+
+  - id: covenant-sergeant
+    name: Covenant sergeant
+    from: covenant-regular
+    printed: { pace: 6, parry: 6, toughness: '9 (2)' }
+    sheet:
+      wildCard: true
+      attributes: { strength: 8 }
+      skills:
+        - { id: battle, die: 6 }
+        - { id: shooting, die: 10 }
+        - { id: stealth, die: 8 }
+      edges: [{ id: brawny }, { id: command }, { id: marksman }]
+      worn: { armor: [kevlar-vest, kevlar-helmet] }
+      gear: ['AK-47 (100 rounds)', bayonet]
+      notes: His squad follows the Fanatics rule (SWADE p. 138).
+
+  - id: covenant-lieutenant
+    name: Covenant lieutenant
+    from: covenant-sergeant
+    printed: { pace: 6, parry: 6, toughness: '9 (2)' }
+    sheet: { edges: [{ id: command-presence }] }
+
+  - id: covenant-ss
+    name: Covenant SS special forces
+    from: covenant-regular
+    printed: { pace: 6, parry: 6, toughness: '8 (2)' }
+    # Improved Dodge rests on Dodge, which needs Agility d8; Section 24 leaves them at d6.
+    warnings: [requirement]
+    sheet:
+      attributes: { spirit: 10 }
+      drop: [vow]
+      skills:
+        - { id: shooting, die: 10 }
+        - { id: stealth, die: 8 }
+      edges: [{ id: dodge }, { id: improved-dodge }, { id: elan }, { id: rock-and-roll }]
+      # Fanatic is a rule for followers, not a Hindrance in any of the books in force.
+      abilities:
+        - name: Fanatic
+          text: the Fanatics rule (SWADE p. 138), and they do not surrender
+      worn: { armor: [kevlar-vest, kevlar-helmet] }
+      gear: [M4 with optic and suppressor, night-vision goggles]
+
+  - id: fort-soldier
+    name: Fort Leonard Wood soldier
+    printed: { pace: 6, parry: 5, toughness: '8 (2)' }
+    sheet:
+      source: Section 24
+      kind: npc
+      attributes: { agility: 6, smarts: 6, spirit: 8, strength: 8, vigor: 6 }
+      skills:
+        - { id: athletics, die: 6 }
+        - { id: fighting, die: 6 }
+        - { id: notice, die: 6 }
+        - { id: riding, die: 6 }
+        - { id: shooting, die: 8, specializations: ['Long Gun, Self-loading'] }
+      hindrances: [{ id: obligation, major: true, text: the Fort and its faith }]
+      edges: [{ id: brawny }, { id: soldier }]
+      worn: { armor: [kevlar-vest, kevlar-helmet] }
+      gear: ["SCAR-17 (the FN FAL's profile) with M203", bayonet, a Bible]
+
+  - id: fort-veteran
+    name: Fort Leonard Wood veteran
+    from: fort-soldier
+    printed: { pace: 6, parry: 5, toughness: '8 (2)' }
+    sheet: { advances: 4, edges: [{ id: command }, { id: marksman }] }
+
+  - id: galveston-militiaman
+    name: Galveston militiaman
+    printed: { pace: 6, parry: 5, toughness: '13 (6)' }
+    sheet:
+      source: Section 24
+      kind: npc
+      attributes: { agility: 6, smarts: 6, spirit: 6, strength: 6, vigor: 8 }
+      skills:
+        - { id: athletics, die: 6 }
+        - { id: boating, die: 6 }
+        - { id: fighting, die: 6 }
+        - { id: notice, die: 6 }
+        - { id: shooting, die: 8, specializations: ['Long Gun, Self-loading'] }
+        - { id: survival, die: 6 }
+      augmentations: [{ id: toughness, type: biotech }]
+      worn: { armor: [republic-concealable-armor, republic-helmet] }
+      gear: [Republic battle rifle with grenade launcher]
+
+  - id: galveston-veteran
+    name: Galveston veteran
+    from: galveston-militiaman
+    printed: { pace: 6, parry: 5, toughness: '13 (6)' }
+    sheet:
+      advances: 4
+      skills: [{ id: shooting, die: 10, specializations: ['Long Gun, Self-loading'] }]
+      edges: [{ id: combat-reflexes }]
+
+  - id: commonwealth-militiaman
+    name: Commonwealth militiaman
+    printed: { pace: 6, parry: 5, toughness: '6 (1)' }
+    sheet:
+      source: Section 24
+      kind: npc
+      attributes: { agility: 6, smarts: 6, spirit: 6, strength: 6, vigor: 6 }
+      skills:
+        - { id: fighting, die: 6 }
+        - { id: notice, die: 6 }
+        - { id: riding, die: 6 }
+        - { id: shooting, die: 6 }
+        - { id: survival, die: 4 }
+      worn: { armor: [{ name: Winter coat, armor: 1, covers: [torso, arms] }] }
+      gear: [lever-action or hunting rifle (20 rounds), knife, cold-weather kit, a horse]
+
+  - id: raider
+    name: Raider
+    printed: { pace: 6, parry: 5, toughness: '6 (1)' }
+    sheet:
+      source: Section 24
+      kind: npc
+      attributes: { agility: 6, smarts: 4, spirit: 6, strength: 6, vigor: 6 }
+      skills:
+        - { id: athletics, die: 6 }
+        - { id: fighting, die: 6 }
+        - { id: intimidation, die: 6 }
+        - { id: notice, die: 4 }
+        - { id: shooting, die: 6 }
+        - { id: stealth, die: 6 }
+      worn: { armor: [leather-jacket] }
+      gear: [double-barrel or revolver (12 rounds), machete, 1d6 × 10¢]
+
+  # The renderer sorts Edges by name; Section 24 lists "Command, Combat Reflexes".
+  - id: raider-boss
+    name: Raider boss
+    printed: { pace: 6, parry: 6, toughness: '8 (2)' }
+    compact: '**Raider boss (WC).** d8/d6/d8/d8/d8. Fighting d8, Intimidation d8, Notice d6, Persuasion d6, Riding d6, Shooting d8. Pace 6; Parry 6; Toughness 8 (2). Edges: Combat Reflexes, Command.'
+    sheet:
+      source: Section 24
+      kind: npc
+      wildCard: true
+      advances: 4
+      attributes: { agility: 8, smarts: 6, spirit: 8, strength: 8, vigor: 8 }
+      skills:
+        - { id: fighting, die: 8 }
+        - { id: intimidation, die: 8 }
+        - { id: notice, die: 6 }
+        - { id: persuasion, die: 6 }
+        - { id: riding, die: 6 }
+        - { id: shooting, die: 8 }
+      edges: [{ id: command }, { id: combat-reflexes }]
+      worn: { armor: [kevlar-vest] }
+      gear: [M4 (40 rounds), pistol, a horse]
+
+  - id: plain-folk
+    name: Plain-folk gone bad
+    from: raider
+    printed: { pace: 6, parry: 5, toughness: '6 (1)' }
+    sheet:
+      attributes: { strength: 8 }
+      skills:
+        - { id: craft, die: 6 }
+        - { id: riding, die: 6 }
+      hindrances: [{ id: vow, major: true, text: the elder }]
+      gear: [double-barrel, axe (Str+d6), horse and wagon]

@@ -1,0 +1,79 @@
+# Section 24, "Spirits and demons": the Horror Companion profiles it cites. Their Common Knowledge
+# is left out: it is a Smarts roll in Apocalypto (Section 4).
+group: Spirits and demons
+order: 3
+profiles:
+  - id: possessor
+    name: Possessor
+    printed: { pace: 6, parry: 2, toughness: '5' }
+    sheet:
+      source: HC p. 123
+      wildCard: true
+      attributes: { agility: 6, smarts: 6, spirit: 10, strength: 6, vigor: 6 }
+      skills:
+        - { id: notice, die: 6 }
+        - { id: stealth, die: 10 }
+        - { id: taunt, die: 12 }
+      abilities: [{ id: demon }, { id: ethereal }, { id: possession }, { id: retaliate }]
+
+  - id: imp
+    name: Imp
+    printed: { pace: 6, parry: 6, toughness: '4' }
+    sheet:
+      source: HC p. 121
+      attributes: { agility: 10, smarts: 8, spirit: 8, strength: 4, vigor: 6 }
+      skills:
+        - { id: athletics, die: 10 }
+        - { id: fighting, die: 8 }
+        - { id: notice, die: 8 }
+        - { id: persuasion, die: 6 }
+        - { id: shooting, die: 8 }
+        - { id: spellcasting, die: 10 }
+        - { id: stealth, die: 10 }
+        - { id: taunt, die: 8 }
+      abilities:
+        - { id: claws, text: Str+d4 }
+        - { id: demon }
+        - { id: low-light-vision }
+        - name: Powers
+          text: invisibility and slumber (Spellcasting, 20 Power Points)
+        - { id: shadow-magic }
+        - { id: size, value: -1 }
+        - { id: weakness, text: 'Imp Code: it cannot lie, and must parley when asked' }
+
+  - id: demonic-legionnaire
+    name: Demonic legionnaire
+    printed: { pace: 6, parry: 6, toughness: '8 (2)', fear: 0 }
+    sheet:
+      source: HC p. 118
+      attributes: { agility: 8, smarts: 6, spirit: 8, strength: 8, vigor: 8 }
+      skills:
+        - { id: athletics, die: 8 }
+        - { id: fighting, die: 8 }
+        - { id: intimidation, die: 8 }
+        - { id: notice, die: 6 }
+        - { id: shooting, die: 8 }
+        - { id: stealth, die: 6 }
+      hindrances: [{ id: mean }]
+      edges: [{ id: brave }]
+      abilities: [{ id: demon }, { id: fear }]
+      worn:
+        armor: [{ name: Carapace armor, armor: 2, covers: [torso, arms, legs] }]
+        shield: medium-shield
+      gear: ['barbed long sword (Str+d8, +2 damage against 2 Armor or less)']
+
+  - id: ghost
+    name: Ghost
+    printed: { pace: 6, parry: 5, toughness: '5', fear: -2 }
+    sheet:
+      source: HC p. 131
+      attributes: { agility: 6, smarts: 6, spirit: 10, strength: 6, vigor: 6 }
+      skills:
+        - { id: athletics, die: 6 }
+        - { id: fighting, die: 6 }
+        - { id: intimidation, die: 12 }
+        - { id: notice, die: 12 }
+        - { id: stealth, die: 12 }
+        - { id: taunt, die: 10 }
+      abilities: [{ id: ethereal }, { id: fear, value: -2 }]
+      gear: ['thrown objects (Str+d4)']

@@ -1,7 +1,7 @@
 <script lang="ts">
-	import type { Builder } from './builder.svelte.ts';
+	import type { EditSession } from './session.svelte.ts';
 
-	let { b }: { b: Builder } = $props();
+	let { b }: { b: EditSession } = $props();
 
 	const byName = (x: { name: string }, y: { name: string }) => x.name.localeCompare(y.name);
 	const armor = $derived(
@@ -29,6 +29,19 @@
 			? b.doc.worn.armor.filter((x) => x !== id)
 			: [...b.doc.worn.armor, id]);
 	const custom = $derived(b.doc.worn.armor.filter((x) => typeof x !== 'string'));
+
+	const PLACES = ['torso', 'arms', 'legs', 'head'] as const;
+	let piece = $state({ name: '', armor: 1, covers: ['torso'] as (typeof PLACES)[number][] });
+	/** Armor the lists do not have, in the GM's numbers. */
+	function addPiece(e: SubmitEvent) {
+		e.preventDefault();
+		const name = piece.name.trim();
+		const covers = PLACES.filter((p) => piece.covers.includes(p));
+		if (!name || !covers.length) return;
+		const armor = Math.min(30, Math.max(0, Math.trunc(piece.armor) || 0));
+		b.doc.worn.armor.push({ name, armor, covers });
+		piece.name = '';
+	}
 	function setShield(id: string) {
 		if (id) b.doc.worn.shield = id;
 		else delete b.doc.worn.shield;
@@ -46,18 +59,17 @@
 		if (Object.keys(notes).length) b.doc.powerNotes = notes;
 		else delete b.doc.powerNotes;
 	}
-	function setNotes(text: string) {
-		if (text) b.doc.notes = text;
-		else delete b.doc.notes;
-	}
 </script>
 
 <h2>Gear</h2>
-<p>
-	A new character has the background's kit, ${b.rules.setting('startingSilver', 250)} in silver and Wear
-	{b.rules.setting('startingWear', 2)} on what they carry (Section 5). Keep your own count of the silver:
-	the prices below are Section 8's.
-</p>
+{#if !b.loose}
+	<p>
+		A new character has the background's kit, ${b.rules.setting('startingSilver', 250)} in silver and
+		Wear
+		{b.rules.setting('startingWear', 2)} on what they carry (Section 5). Keep your own count of the silver:
+		the prices below are Section 8's.
+	</p>
+{/if}
 
 <h3>Worn armor</h3>
 <p class="muted">Only this counts toward Toughness.</p>
@@ -73,7 +85,48 @@
 		</label>
 	{/each}
 </div>
-{#each custom as a, i (i)}<p>Also worn: {a.name} (+{a.armor})</p>{/each}
+{#each custom as a, i (i)}
+	<p>
+		Also worn: {a.name} (+{a.armor}
+		{a.covers.join(', ')})
+		<button
+			class="link"
+			type="button"
+			aria-label="Take off {a.name}"
+			onclick={() => (b.doc.worn.armor = b.doc.worn.armor.filter((x) => x !== a))}
+		>
+			Remove
+		</button>
+	</p>
+{/each}
+{#if b.gm}
+	<form class="add own" onsubmit={addPiece}>
+		<input
+			class="grow"
+			aria-label="Armor the lists do not have"
+			placeholder="Armor the lists do not have"
+			maxlength="80"
+			bind:value={piece.name}
+		/>
+		<input
+			class="num"
+			type="number"
+			min="0"
+			max="30"
+			aria-label="Its Armor"
+			bind:value={piece.armor}
+		/>
+		{#each PLACES as p (p)}
+			<label class="check">
+				<input type="checkbox" value={p} bind:group={piece.covers} />
+				{p}
+			</label>
+		{/each}
+		<button class="secondary" type="submit" disabled={!piece.name.trim() || !piece.covers.length}>
+			Wear it
+		</button>
+	</form>
+{/if}
 <label for="shield">Shield</label>
 <select
 	id="shield"
@@ -110,7 +163,13 @@
 		line = '';
 	}}
 >
-	<input aria-label="Add an item" placeholder="Add an item" maxlength="300" bind:value={line} />
+	<input
+		class="grow"
+		aria-label="Add an item"
+		placeholder="Add an item"
+		maxlength="300"
+		bind:value={line}
+	/>
 	<button class="secondary" type="submit">Add</button>
 </form>
 <label for="weapon">Or add a weapon from Section 8's list</label>
@@ -142,13 +201,15 @@
 	{/each}
 {/if}
 
-<label for="notes">Notes (the player and the GM both see these)</label>
+<label for="notes">
+	{b.loose ? 'Notes, for the GM only' : 'Notes (the player and the GM both see these)'}
+</label>
 <textarea
 	id="notes"
 	rows="4"
 	maxlength="10000"
 	value={b.doc.notes ?? ''}
-	oninput={(e) => setNotes(e.currentTarget.value)}></textarea>
+	oninput={(e) => b.put('notes', e.currentTarget.value)}></textarea>
 
 <style>
 	.armor {
@@ -166,11 +227,7 @@
 	ul {
 		padding-left: 1.2rem;
 	}
-	.add {
-		display: flex;
-		gap: 0.5rem;
-	}
-	.add button {
-		margin: 0;
+	.own {
+		margin: 0.5rem 0;
 	}
 </style>

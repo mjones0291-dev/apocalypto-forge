@@ -1,0 +1,227 @@
+# Section 24's allies and named Wild Cards whose five attributes it prints. The one-line entries
+# (Deets, Stafford, Rountree and the rest) leave attributes to the GM, so they are not here.
+# Each has the fewest Advances that the Ranks of its Edges allow, unless Section 24 gives a Rank.
+group: Allies and named Wild Cards
+order: 7
+profiles:
+  - id: jess-riddle
+    name: Jessica "Jess" Riddle
+    printed: { pace: 6, parry: 5, toughness: '7 (2)' }
+    sheet:
+      source: Section 24
+      kind: npc
+      wildCard: true
+      advances: 16
+      attributes: { agility: 8, smarts: 12, spirit: 8, strength: 6, vigor: 6 }
+      skills:
+        - { id: athletics, die: 4 }
+        - { id: fighting, die: 6 }
+        - { id: intimidation, die: 12 }
+        - { id: notice, die: 8 }
+        - { id: occult, die: 8 }
+        - { id: persuasion, die: 8 }
+        - { id: riding, die: 4 }
+        - id: shooting
+          die: 8
+          specializations: ['Pistol, Self-loading', 'Long Gun, Self-loading']
+        - { id: spellcasting, die: 12 }
+        - { id: stealth, die: 6 }
+      hindrances:
+        - { id: ailin, major: false }
+        - { id: heroic }
+        - { id: loyal }
+        - { id: secret, major: false }
+        - { id: thin-skinned, major: false }
+        - { id: vengeful, major: false }
+      edges:
+        - id: arcane-background
+          choice: witch
+          powers: [beguile, boost-lower-trait, detect-conceal-arcana]
+        - { id: attractive }
+        - { id: blood-magic }
+        - { id: devils-touch-apoc }
+        - { id: familiar }
+        - { id: new-powers, powers: [invisibility, shape-change] }
+        - { id: new-powers, powers: [sound-silence, transform] }
+        - { id: power-points }
+        - { id: rabble-rouser }
+      worn: { armor: [kevlar-vest, kevlar-helmet] }
+      gear:
+        - M2022 carbine with grenade launcher
+        - M2022 handgun
+        - Colt 1911
+        - her notebook of rituals
+
+  # Copied whole from the GM's Imperial Grand sheet (GM ruling, December 2026), not built from
+  # Advances. Its abilities are named here in a few words; Section 24 has them in full.
+  - id: glory-winter
+    name: Glory Winter
+    printed: { pace: 6, parry: 5, toughness: '8' }
+    warnings: [override]
+    sheet:
+      source: Section 24
+      wildCard: true
+      attributes: { agility: 8, smarts: 12, spirit: 12, strength: 6, vigor: 8 }
+      skills:
+        - { id: arcane-ways, name: Arcane (the Ways), die: 12, bonus: 2 }
+        - { id: athletics, die: 8 }
+        - { id: common-knowledge, name: Common Knowledge, die: 10 }
+        - { id: fighting, die: 6 }
+        - { id: notice, die: 12, bonus: 2 }
+        - { id: occult, die: 6 }
+        - { id: performance, die: 10 }
+        - { id: persuasion, die: 12 }
+        - { id: shooting, die: 6, specializations: ['Pistol, Manual'] }
+        - { id: stealth, die: 10 }
+      hindrances:
+        - { id: arrogant, major: false }
+        - { id: curious, major: false }
+        - { id: obligation, major: true, text: Winterhold }
+      overrides:
+        - { stat: toughness, value: 8, reason: her Imperial Grand sheet copied whole (GM ruling) }
+      abilities:
+        - { name: Reckless (Major) }
+        - { name: Keeper of the Ways, text: she knows every way in the network and where it leads }
+        - {
+            name: 'Open, close, seal',
+            text: 'an action, at any distance, and a raise seals for 24 hours'
+          }
+        - { name: Door Step, text: 'passes through any way, with a willing passenger or more' }
+        - name: There's Always a Door
+          text: opens a new door for 12 Power Points, drawn from Fatigue and Wounds
+        - { name: Guide }
+        - name: Dimensional Disruption
+          text: one target within 12" rolls Spirit or is disoriented for 1d6 rounds
+        - { name: Illusion Mastery, text: 'illusion as a free action, at −4 to dispel' }
+        - {
+            name: Beguiling Presence,
+            text: 'who sees her rolls Spirit or is Distracted, once a scene'
+          }
+        - { name: Storm-Cloud Regard, text: 'opposed Spirit enthralls one target, once a scene' }
+        - { name: Veil of Worlds, text: unseen until she does anything but move }
+        - { name: Inheritance, text: "a Gift and a Curse, as the leanhaum-shee's at half strength" }
+        - { id: low-light-vision }
+        - { id: weakness, text: 'Cold iron: +4 damage' }
+        - { name: Innate Deflection, text: −2 to attacks against her }
+        - { id: hardy }
+        - { id: immunity, text: Fear and compulsion }
+        - name: Expelled, not killed
+          text: a killing blow sends her to Winterhold for about a week
+        - { name: The diamond, text: 'hostile powers take −4, and −4 damage' }
+      gear: [a Radio Hill revolver, "Crazy Mary's book", the diamond]
+
+  - id: dolf-varner
+    name: President Dolf Varner
+    printed: { toughness: '8 (2)' }
+    sheet:
+      source: Section 24
+      kind: npc
+      wildCard: true
+      advances: 4
+      attributes: { agility: 6, smarts: 10, spirit: 10, strength: 8, vigor: 8 }
+      skills:
+        - { id: battle, die: 12 }
+        - { id: notice, die: 8 }
+        - { id: persuasion, die: 10 }
+        - { id: shooting, die: 8 }
+      edges:
+        - { id: command }
+        - { id: command-presence }
+        - { id: inspire }
+        - { id: natural-leader }
+        - { id: tactician }
+      # Section 24 prints his Armor, not what he wears.
+      worn: { armor: [{ name: Body armor, armor: 2, covers: [torso] }] }
+
+  - id: sebastien-lagarde
+    name: Sebastien Lagarde
+    sheet:
+      source: Section 24
+      kind: npc
+      wildCard: true
+      attributes: { agility: 6, smarts: 12, spirit: 6, strength: 6, vigor: 6 }
+      skills:
+        - { id: electronics, die: 10 }
+        - { id: healing, die: 10 }
+        - { id: occult, die: 6 }
+        - { id: repair, die: 10, specializations: [Engines, Electrical] }
+        - { id: science, die: 12, specializations: [Biology, Chemistry, Engineering] }
+
+  - id: kate-carrion
+    name: Kate Carrion
+    from: werewolf
+    printed: { pace: 8, parry: 9, toughness: '8', fear: -2 }
+    sheet:
+      source: Section 24
+      attributes: { smarts: 10, spirit: 10 }
+      skills:
+        - { id: battle, die: 10 }
+        - { id: persuasion, die: 8 }
+      edges: [{ id: command }, { id: command-presence }, { id: tactician }]
+
+  - id: council-secretary-bingham
+    name: Council Secretary Bingham
+    sheet:
+      source: Section 24
+      kind: npc
+      wildCard: true
+      attributes: { agility: 6, smarts: 10, spirit: 8, strength: 6, vigor: 6 }
+      skills:
+        - { id: notice, die: 8 }
+        - { id: persuasion, die: 10 }
+        - { id: research, die: 8 }
+
+  - id: ruth-kessler
+    name: Colonel Ruth Kessler
+    printed: { toughness: '8 (2)' }
+    sheet:
+      source: Section 24
+      kind: npc
+      wildCard: true
+      advances: 4
+      attributes: { agility: 8, smarts: 8, spirit: 8, strength: 6, vigor: 8 }
+      skills:
+        - { id: battle, die: 10 }
+        - { id: fighting, die: 6 }
+        - { id: persuasion, die: 8 }
+        - { id: riding, die: 8 }
+        - { id: shooting, die: 8 }
+      edges: [{ id: combat-reflexes }, { id: command }, { id: command-presence }]
+      worn: { armor: [{ name: Body armor, armor: 2, covers: [torso] }] }
+
+  - id: colonel-garza
+    name: Colonel Garza
+    sheet:
+      source: Section 24
+      kind: npc
+      wildCard: true
+      advances: 8
+      attributes: { agility: 6, smarts: 8, spirit: 12, strength: 6, vigor: 6 }
+      skills:
+        - { id: battle, die: 8 }
+        - { id: persuasion, die: 10 }
+        - { id: shooting, die: 6 }
+      hindrances:
+        - { id: vow, major: true }
+        - { id: delusional, major: true }
+      edges: [{ id: command }, { id: fervor }, { id: inspire }]
+
+  - id: dale-martin
+    name: Staff Sergeant Dale Martin
+    printed: { toughness: '8 (2)' }
+    sheet:
+      source: Section 24
+      kind: npc
+      wildCard: true
+      advances: 4
+      attributes: { agility: 8, smarts: 6, spirit: 8, strength: 8, vigor: 8 }
+      skills:
+        - { id: driving, die: 10 }
+        - { id: fighting, die: 6 }
+        - { id: notice, die: 8 }
+        - { id: repair, die: 8, specializations: [Engines] }
+        - id: shooting
+          die: 8
+          specializations: ['Long Gun, Self-loading', Support Weapons]
+      edges: [{ id: combat-reflexes }, { id: command }, { id: soldier }]
+      worn: { armor: [{ name: Body armor, armor: 2, covers: [torso] }] }

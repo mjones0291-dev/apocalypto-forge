@@ -1,0 +1,107 @@
+# The animals Section 24 cites from SWADE.
+group: Animals
+order: 5
+profiles:
+  - id: wolf
+    name: Dog or wolf
+    printed: { pace: 8, parry: 5, toughness: '4', runningDie: d10 }
+    sheet:
+      source: SWADE p. 181
+      animal: true
+      attributes: { agility: 8, smarts: 6, spirit: 6, strength: 6, vigor: 6 }
+      pace: 8
+      runningDie: 10
+      skills:
+        - { id: athletics, die: 8 }
+        - { id: fighting, die: 6 }
+        - { id: notice, die: 10 }
+        - { id: stealth, die: 8 }
+      edges: [{ id: alertness }]
+      abilities: [{ id: bite, text: Str+d4 }, { id: size, value: -1 }]
+
+  - id: wolf-leader
+    name: Pack leader (dog or wolf)
+    from: wolf
+    printed: { pace: 8, parry: 5, toughness: '4', runningDie: d10 }
+    sheet: { wildCard: true }
+
+  - id: dire-wolf
+    name: Dire wolf
+    printed: { pace: 10, parry: 6, toughness: '6', runningDie: d10 }
+    sheet:
+      source: SWADE p. 181
+      animal: true
+      attributes: { agility: 8, smarts: 4, spirit: 6, strength: 8, vigor: 8 }
+      pace: 10
+      runningDie: 10
+      skills:
+        - { id: athletics, die: 8 }
+        - { id: fighting, die: 8 }
+        - { id: intimidation, die: 8 }
+        - { id: notice, die: 6 }
+        - { id: stealth, die: 8 }
+      edges: [{ id: alertness }]
+      abilities: [{ id: bite, text: Str+d6 }]
+
+  - id: bear
+    name: Bear
+    printed: { pace: 8, parry: 6, toughness: '10' }
+    sheet:
+      source: SWADE p. 180
+      animal: true
+      attributes: { agility: 6, smarts: 6, spirit: 8, strength: 12, vigor: 12 }
+      attributeBonus: { strength: 2 }
+      pace: 8
+      skills:
+        - { id: athletics, die: 8 }
+        - { id: fighting, die: 8 }
+        - { id: notice, die: 8 }
+        - { id: stealth, die: 8 }
+      edges: [{ id: brute }]
+      abilities: [{ id: bite-claws, text: Str+d6 }, { id: size, value: 2 }]
+
+  - id: bull
+    name: Bull
+    printed: { pace: 7, parry: 4, toughness: '11' }
+    sheet:
+      source: SWADE p. 180
+      animal: true
+      attributes: { agility: 6, smarts: 4, spirit: 8, strength: 12, vigor: 12 }
+      attributeBonus: { strength: 3 }
+      pace: 7
+      skills:
+        - { id: athletics, die: 8 }
+        - { id: fighting, die: 4 }
+        - { id: notice, die: 6 }
+      abilities: [{ id: horns, text: Str+d6 }, { id: size, value: 3 }]
+
+  - id: horse
+    name: Horse
+    printed: { pace: 12, parry: 4, toughness: '8' }
+    sheet:
+      source: SWADE p. 184
+      animal: true
+      attributes: { agility: 8, smarts: 4, spirit: 6, strength: 12, vigor: 8 }
+      # Fleet-Footed makes 12 of it.
+      pace: 10
+      skills:
+        - { id: athletics, die: 8 }
+        - { id: fighting, die: 4 }
+        - { id: notice, die: 6 }
+      edges: [{ id: fleet-footed }]
+      abilities: [{ id: kick, text: 'Str+d4, front or rear' }, { id: size, value: 2 }]
+
+  - id: mule
+    name: Mule
+    printed: { pace: 6, parry: 2, toughness: '8' }
+    sheet:
+      source: SWADE p. 186
+      animal: true
+      attributes: { agility: 4, smarts: 4, spirit: 6, strength: 8, vigor: 8 }
+      skills:
+        - { id: athletics, die: 4 }
+        - { id: notice, die: 4 }
+      abilities:
+        - { id: kick, text: Str }
+        - { id: size, value: 2 }
+        - { name: Ornery, text: −1 to Riding rolls on it }

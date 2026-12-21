@@ -12,6 +12,7 @@
 		locked = false,
 		settledPowers = [],
 		readonly = false,
+		loose = false,
 		onchange
 	}: {
 		entry: EdgeEntry;
@@ -21,16 +22,19 @@
 		locked?: boolean;
 		settledPowers?: string[];
 		readonly?: boolean;
+		/** An NPC may know more powers than its Edges bring. */
+		loose?: boolean;
 		onchange: (entry: EdgeEntry) => void;
 	} = $props();
 
 	const uid = $props.id();
+	let more = $state(false);
 	const item = $derived(rules.get('edge', entry.id));
 	const choices = $derived(locked ? undefined : step.choices(entry.id));
 	const slots = $derived(step.powerSlots(entry));
 	const powers = $derived(entry.powers ?? []);
 	const powerChoices = $derived.by(() => {
-		if (readonly || slots <= powers.length) return [];
+		if (readonly || !slots || (slots <= powers.length && !loose)) return [];
 		return step
 			.powers(entry)
 			.filter((o) => !powers.includes(o.id))
@@ -99,7 +103,9 @@
 {#if slots > 0}
 	<p class="count">
 		<strong>Powers</strong>
-		{powers.length} of {slots} chosen
+		{loose
+			? `${powers.length} chosen; the Edge brings ${slots}`
+			: `${powers.length} of ${slots} chosen`}
 	</p>
 	{#if powers.length}
 		<ul class="chosen">
@@ -120,8 +126,10 @@
 			{/each}
 		</ul>
 	{/if}
-	{#if powerChoices.length}
+	{#if powerChoices.length && (slots > powers.length || more)}
 		<OptionList choices={powerChoices} label="powers" onpick={(id) => setPowers([...powers, id])} />
+	{:else if powerChoices.length}
+		<button class="secondary" type="button" onclick={() => (more = true)}>Add more powers</button>
 	{/if}
 {/if}
 

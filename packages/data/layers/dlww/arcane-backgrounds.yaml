@@ -94,3 +94,18 @@ items:
       - wall-walker
       - warriors-gift
       - wilderness-walk
+
+  # The GM's sorcerers (Section 23). "Works like Arcane Background (Magic)" of SWADE, with as many
+  # Power Points as the GM likes, and no Rank to limit the powers.
+  - id: black-magic
+    name: Black Magic
+    kind: arcane-background
+    visibility: gm
+    skill: spellcasting
+    startingPowers: 3
+    startingPp: 10
+    gmSets: true
+    source: { book: DLWW, page: 83 }
+    provenance: DL
+    summary: Villains' Spellcasting; the GM sets its powers and Power Points. Rerolls in tainted and hellish places (Section 6).
+    powerList: any

@@ -6,7 +6,7 @@
  * ("9 base: …", "not enough to penalize her magic") and its free prose (taglines, Gear, what the quiet years took) are not; the asides that carry a rule
  * come out in one fixed wording instead.
  */
-import type { CharacterDoc } from './character.ts';
+import type { AbilityEntry, CharacterDoc } from './character.ts';
 import { armorPiece, derive, torsoLayers, type Derived } from './derive.ts';
 import { formatTrait, rankForAdvances, RANK_NAMES, type Trait } from './dice.ts';
 import type { Evaluation } from './evaluate.ts';
@@ -22,6 +22,7 @@ export type StatLineKey =
 	| 'combat'
 	| 'hindrances'
 	| 'edges'
+	| 'abilities'
 	| 'powers'
 	| 'augmentations'
 	| 'gear'
@@ -63,7 +64,11 @@ type Stat = CharacterDoc['overrides'][number]['stat'];
  * The sheet as stated: an override replaces the derived value (an NPC kept as her sheet has it),
  * and `note` says what the rules give, so the stat block never hides the difference.
  */
-function stated(doc: CharacterDoc, d: Derived): { d: Derived; note: (stat: Stat) => string } {
+function stated(
+	doc: CharacterDoc,
+	d: Derived,
+	rules: Rules
+): { d: Derived; note: (stat: Stat) => string } {
 	const rulesValue: Record<Stat, number | undefined> = {
 		pp: d.arcane?.powerPoints,
 		powers: d.arcane?.powersAllowed,
@@ -73,6 +78,8 @@ function stated(doc: CharacterDoc, d: Derived): { d: Derived; note: (stat: Stat)
 	};
 	const shown: Derived = { ...d, ...(d.arcane ? { arcane: { ...d.arcane } } : {}) };
 	const changed = new Set<Stat>();
+	// Where the GM sets the number (Black Magic), there is no other to give.
+	const free = !!d.arcane && !!rules.get('arcane-background', d.arcane.background)?.gmSets;
 	for (const o of doc.overrides) {
 		if (rulesValue[o.stat] === undefined || rulesValue[o.stat] === o.value) continue;
 		changed.add(o.stat);
@@ -82,7 +89,10 @@ function stated(doc: CharacterDoc, d: Derived): { d: Derived; note: (stat: Stat)
 	}
 	return {
 		d: shown,
-		note: (stat) => (changed.has(stat) ? ` (${rulesValue[stat]} by the rules)` : '')
+		note: (stat) =>
+			changed.has(stat) && !(free && (stat === 'pp' || stat === 'powers'))
+				? ` (${rulesValue[stat]} by the rules)`
+				: ''
 	};
 }
 
@@ -125,8 +135,11 @@ function collapse(names: string[]): string[] {
 		.map(([n, c]) => (c > 1 ? `${n} ×${c}` : n));
 }
 
+const skillName = (s: { id: string; name?: string }, rules: Rules) =>
+	rules.get('skill', s.id) ? rules.name('skill', s.id) : (s.name ?? rules.name('skill', s.id));
+
 function skillText(
-	s: { id: string; trait: Trait; specializations: string[]; text?: string },
+	s: { id: string; trait: Trait; specializations: string[]; text?: string; name?: string },
 	rules: Rules,
 	full: boolean
 ): string {
@@ -134,12 +147,12 @@ function skillText(
 		...(s.text ? [s.text] : []),
 		...(full || s.specializations.length ? s.specializations : [])
 	];
-	const name = rules.name('skill', s.id);
+	const name = skillName(s, rules);
 	return `${name}${notes.length ? ` (${notes.join('; ')})` : ''} ${formatTrait(s.trait)}`;
 }
 
 function sortedSkills(d: Derived, rules: Rules) {
-	return [...d.skills].sort((a, b) => byText(rules.name('skill', a.id), rules.name('skill', b.id)));
+	return [...d.skills].sort((a, b) => byText(skillName(a, rules), skillName(b, rules)));
 }
 
 function hindranceText(state: State, rules: Rules, always: boolean): string[] {
@@ -154,6 +167,30 @@ function hindranceText(state: State, rules: Rules, always: boolean): string[] {
 
 function edgeNames(state: State, names: Names): string[] {
 	return collapse(state.edges.map((e) => names.edge(e.id, e.choice)));
+}
+
+const signed = (n: number) => (n < 0 ? `−${-n}` : `${n}`);
+
+/** "Size 2", "Fear −2", "Weakness (Silver)", or the GM's own: "*Pin:* what it does". */
+export function abilityText(a: AbilityEntry, rules: Rules): string {
+	if (!('id' in a)) return a.text ? `*${a.name}:* ${a.text.replace(/[.;\s]+$/, '')}` : a.name;
+	const item = rules.get('ability', a.id);
+	const name = item?.name ?? rules.name('ability', a.id);
+	if (item?.takes === 'number') {
+		// "Fear" alone is a Fear check with no modifier.
+		if (a.value === undefined || (a.value === 0 && a.id === 'fear')) return name;
+		return (item.label ?? `${name} {n}`)
+			.replace('{+n}', a.value > 0 ? `+${a.value}` : signed(a.value))
+			.replace('{n}', signed(a.value));
+	}
+	if (!a.text) return name;
+	return item?.label ? item.label.replace('{text}', () => a.text!) : `${name} (${a.text})`;
+}
+
+function abilitiesText(state: State, rules: Rules): string | undefined {
+	return state.abilities.length
+		? `${state.abilities.map((a) => abilityText(a, rules)).join('; ')}.`
+		: undefined;
 }
 
 function powersText(
@@ -238,6 +275,10 @@ function buildText(ev: Evaluation): string | undefined {
 }
 
 function rankText(doc: CharacterDoc, d: Derived): string {
+	const type = doc.wildCard ? 'Wild Card' : 'Extra';
+	// A creature has no Rank; what it has learned since its profile is told in Advances.
+	if (doc.kind === 'monster')
+		return `**${type}**${d.advances ? `, with ${count(d.advances, 'Advance', 'Advances')}` : ''}.`;
 	const target = doc.targetAdvances ?? d.advances;
 	const open = target - d.advances;
 	// As Section 16 prints a veteran whose open Advances nobody has chosen yet: by the Rank it is
@@ -249,7 +290,7 @@ function rankText(doc: CharacterDoc, d: Derived): string {
 			? `${d.advances} of ${target} Advances taken`
 			: `${d.advances} Advances`;
 	const rank = issued ? rankForAdvances(target) : d.rank;
-	return `**${RANK_NAMES[rank]}** (${span}). ${doc.wildCard ? 'Wild Card' : 'Extra'}.`;
+	return `**${RANK_NAMES[rank]}** (${span}). ${type}.`;
 }
 
 /** The derived sheet without implants: natural attributes, and skills before implant bonuses. */
@@ -264,7 +305,7 @@ function withoutImplants(ev: Evaluation, doc: CharacterDoc, rules: Rules): Deriv
 
 /** Section 16's full entry. */
 export function statBlock(doc: CharacterDoc, ev: Evaluation, rules: Rules): StatBlock {
-	const { d, note } = stated(doc, ev.derived);
+	const { d, note } = stated(doc, ev.derived, rules);
 	const bare = withoutImplants(ev, doc, rules);
 	const names = new Names(rules);
 	const lines: StatBlock['lines'] = [];
@@ -275,7 +316,8 @@ export function statBlock(doc: CharacterDoc, ev: Evaluation, rules: Rules): Stat
 	add('rank', undefined, rankText(doc, d));
 
 	const attrs = ATTRIBUTE_ORDER.map(
-		(a) => `${rules.name('attribute', a)} ${formatTrait(bare.attributes[a])}`
+		(a) =>
+			`${rules.name('attribute', a)} ${formatTrait(bare.attributes[a])}${a === 'smarts' && d.animal ? ' (A)' : ''}`
 	);
 	const raised = ATTRIBUTE_ORDER.filter(
 		(a) => formatTrait(bare.attributes[a]) !== formatTrait(d.attributes[a])
@@ -316,6 +358,7 @@ export function statBlock(doc: CharacterDoc, ev: Evaluation, rules: Rules): Stat
 	if (hindrances.length) add('hindrances', 'Hindrances', `${hindrances.join(', ')}.`);
 	const edges = edgeNames(ev.state, names);
 	if (edges.length) add('edges', 'Edges', `${edges.join(', ')}.`);
+	add('abilities', 'Special Abilities', abilitiesText(ev.state, rules));
 	add('powers', 'Powers', powersText(doc, d, names, rules, note));
 	add('augmentations', 'Augmentations', augmentationsText(ev.state, d, rules, names));
 	if (doc.gear.length) add('gear', 'Gear', `${doc.gear.join('; ')}.`);
@@ -330,10 +373,14 @@ export function toMarkdown(block: StatBlock): string {
 
 /** Section 24's one-paragraph form: "**Raider boss (WC).** d8/d6/d8/d8/d8. Fighting d8, …". */
 export function compactStatBlock(doc: CharacterDoc, ev: Evaluation, rules: Rules): string {
-	const { d, note } = stated(doc, ev.derived);
+	const { d, note } = stated(doc, ev.derived, rules);
 	const names = new Names(rules);
 	const parts: string[] = [`**${doc.name} (${doc.wildCard ? 'WC' : 'Extra'}).**`];
-	parts.push(`${ATTRIBUTE_ORDER.map((a) => formatTrait(d.attributes[a])).join('/')}.`);
+	parts.push(
+		`${ATTRIBUTE_ORDER.map(
+			(a) => `${formatTrait(d.attributes[a])}${a === 'smarts' && d.animal ? ' (A)' : ''}`
+		).join('/')}.`
+	);
 	const skills = sortedSkills(d, rules).map((s) => skillText(s, rules, false));
 	if (skills.length) parts.push(`${skills.join(', ')}.`);
 	const pace =
@@ -349,6 +396,8 @@ export function compactStatBlock(doc: CharacterDoc, ev: Evaluation, rules: Rules
 	if (edges.length) parts.push(`Edges: ${edges.join(', ')}.`);
 	const hindrances = hindranceText(ev.state, rules, false);
 	if (hindrances.length) parts.push(`Hindrances: ${hindrances.join(', ')}.`);
+	const abilities = abilitiesText(ev.state, rules);
+	if (abilities) parts.push(`Abilities: ${abilities}`);
 	if (d.arcane) {
 		const powers = [...d.arcane.powers]
 			.map((p) => `*${names.power(p)}*`)

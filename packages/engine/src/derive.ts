@@ -17,7 +17,9 @@ export interface Derived {
 	advances: number;
 	/** Attributes with implants and Edges applied. */
 	attributes: Record<AttributeId, Trait>;
-	skills: { id: string; trait: Trait; specializations: string[]; text?: string }[];
+	skills: { id: string; trait: Trait; specializations: string[]; text?: string; name?: string }[];
+	/** Smarts is on the animal scale. */
+	animal: boolean;
 	size: number;
 	pace: number;
 	runningDie: Trait;
@@ -27,6 +29,8 @@ export interface Derived {
 	/** Toughness with worn armor, and the armor part of it: "16 (6)". */
 	toughness: number;
 	armor: number;
+	/** The modifier to the Fear check it causes (0 for a plain one); absent when it causes none. */
+	fear?: number;
 	arcane?: {
 		background: string;
 		skill: string;
@@ -128,7 +132,8 @@ export function derive(
 			id: s.id,
 			trait: skillTrait(state, mods, s.id)!,
 			specializations: s.specializations,
-			...(s.text ? { text: s.text } : {})
+			...(s.text ? { text: s.text } : {}),
+			...(s.name ? { name: s.name } : {})
 		}))
 		.sort((a, b) => (a.id < b.id ? -1 : 1));
 
@@ -155,7 +160,7 @@ export function derive(
 				ab.startingPp +
 				mods.stat.pp -
 				3 * state.edges.filter((e) => e.id === 'power-points' && e.rank === 'legendary').length,
-			powersAllowed: ab.startingPowers + mods.stat.powers,
+			powersAllowed: ab.gmSets ? knownPowers(state).length : ab.startingPowers + mods.stat.powers,
 			powers: knownPowers(state)
 		};
 	}
@@ -168,19 +173,22 @@ export function derive(
 		else biotech += strain;
 	}
 	const lower = Math.min(attributes.spirit.die, attributes.vigor.die);
+	const fear = state.abilities.find((a) => 'id' in a && a.id === 'fear');
 
 	return {
 		rank: state.rank,
 		advances: state.advances,
 		attributes,
 		skills,
+		animal: !!state.animal,
 		size,
-		pace: 6 + mods.stat.pace,
-		runningDie: stepTrait({ die: 6 }, mods.stat.runningdie),
+		pace: (state.pace ?? 6) + mods.stat.pace,
+		runningDie: stepTrait({ die: state.runningDie ?? 6 }, mods.stat.runningdie),
 		parry,
 		...(shield?.parry ? { parryWithShield: parry + shield.parry } : {}),
 		toughness: base + armor,
 		armor,
+		...(fear ? { fear: 'value' in fear ? (fear.value ?? 0) : 0 } : {}),
 		...(arcane ? { arcane } : {}),
 		strain: {
 			total: cyber + biotech,

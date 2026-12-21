@@ -20,6 +20,7 @@ import {
 	withdrawCharacter
 } from '#lib/server/characters.ts';
 import type { Db } from '#lib/server/db.ts';
+import { listGroups, setMember } from '#lib/server/groups.ts';
 import { act, orError } from '#lib/server/respond.ts';
 import { rules } from '#lib/server/ruleset.ts';
 import type { Actions, PageServerLoad, RequestEvent } from './$types';
@@ -41,6 +42,7 @@ export const load: PageServerLoad = ({ locals, params }) => {
 		concept: c.doc.concept,
 		canEdit: edit,
 		buildable: c.doc.build.mode === 'ledger',
+		source: c.doc.source,
 		// The rest is between the player and the GM; the party sees the sheet.
 		...(edit
 			? {
@@ -50,6 +52,15 @@ export const load: PageServerLoad = ({ locals, params }) => {
 					versions: listVersions(db, user, c.id)
 				}
 			: {}),
+		// Factions and encounters: the GM's, for NPCs and monsters.
+		groups:
+			user.role === 'gm' && c.doc.kind !== 'pc'
+				? listGroups(db, user).map((g) => ({
+						id: g.id,
+						name: g.name,
+						count: g.members.find((m) => m.characterId === c.id)?.count ?? 0
+					}))
+				: undefined,
 		players: user.role === 'gm' ? listUsers(db).map((u) => ({ id: u.id, name: u.displayName })) : []
 	};
 };
@@ -76,6 +87,9 @@ export const actions: Actions = {
 	),
 	share: action((db, user, id, f) =>
 		setVisibility(db, user, id, field(f, 'visibility') === 'party' ? 'party' : 'owner')
+	),
+	group: action((db, user, id, f) =>
+		setMember(db, user, field(f, 'group'), id, Number(field(f, 'count') || NaN))
 	),
 	assign: action((db, user, id, f) => assignOwner(db, user, id, field(f, 'owner'))),
 	restore: action((db, user, id, f) => {

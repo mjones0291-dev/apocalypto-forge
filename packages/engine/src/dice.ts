@@ -12,7 +12,7 @@ export interface Trait {
 
 export function formatTrait(t: Trait): string {
 	const b = t.bonus ?? 0;
-	return b > 0 ? `d${t.die}+${b}` : b < 0 ? `d${t.die}${b}` : `d${t.die}`;
+	return b > 0 ? `d${t.die}+${b}` : b < 0 ? `d${t.die}−${-b}` : `d${t.die}`;
 }
 
 /** Raise (or lower) a trait n die types; past d12 each step is +1 (SWADE p. 13). */

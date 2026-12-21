@@ -188,7 +188,9 @@ export const ArcaneBackground = z.strictObject({
 	/** Power ids the background may learn, or "any" (SWADE's generic backgrounds). */
 	powerList: z.union([z.literal('any'), z.array(Id)]),
 	/** Powers every member starts with, counted in startingPowers (holy symbol). */
-	requiredPowers: z.array(Id).default([])
+	requiredPowers: z.array(Id).default([]),
+	/** The GM sets how many powers and Power Points such a caster has (Black Magic, DLWW p. 83). */
+	gmSets: z.boolean().optional()
 });
 
 /**
@@ -283,6 +285,20 @@ export const Background = z.strictObject({
 	kit: z.string().optional()
 });
 
+/**
+ * A monstrous ability (SWADE pp. 175-178): what a creature has in place of Edges. GM-only unless
+ * a layer says otherwise, since only the GM builds creatures.
+ */
+export const Ability = z.strictObject({
+	...core,
+	visibility: Visibility.default('gm'),
+	kind: z.literal('ability'),
+	/** It names a number (Size 2, Fear -2) or words (Weakness (Silver)). Effects count per point. */
+	takes: z.enum(['number', 'text']).optional(),
+	/** How it prints once named: `{n}`, `{+n}` with its sign, `{text}`. The name alone otherwise. */
+	label: z.string().optional()
+});
+
 export const Item = z.discriminatedUnion('kind', [
 	Attribute,
 	Skill,
@@ -294,7 +310,8 @@ export const Item = z.discriminatedUnion('kind', [
 	Armor,
 	Augmentation,
 	Gear,
-	Background
+	Background,
+	Ability
 ]);
 export type Item = z.infer<typeof Item>;
 export type ItemInput = z.input<typeof Item>;

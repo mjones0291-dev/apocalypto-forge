@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { CharacterDoc, evaluate, RANK_NAMES } from '@sw-char/engine';
+import { CharacterDoc, evaluate, formatToughness, RANK_NAMES } from '@sw-char/engine';
 import type { SessionUser } from './auth.ts';
 import type { Db } from './db.ts';
 import { keepsSettled, playerEdit, PolicyError, type Status } from './policy.ts';
@@ -132,7 +132,7 @@ function editable(db: Db, user: SessionUser, id: string): Character {
 	return c;
 }
 
-function gmOnly(user: SessionUser): void {
+export function gmOnly(user: SessionUser): void {
 	if (!isGm(user)) throw new CharacterError(403, 'Only the GM can do that.');
 }
 
@@ -141,6 +141,8 @@ export function summarize(c: Character) {
 	const ev = evaluate(c.doc, rules);
 	const count = (s: string) => ev.issues.filter((i) => i.severity === s).length;
 	const taken = ev.state.advances;
+	const kept = (stat: 'pace' | 'parry' | 'toughness') =>
+		c.doc.overrides.find((o) => o.stat === stat)?.value;
 	return {
 		id: c.id,
 		name: c.doc.name,
@@ -154,7 +156,12 @@ export function summarize(c: Character) {
 		advances: taken,
 		openAdvances: Math.max(0, (c.doc.targetAdvances ?? taken) - taken),
 		errors: count('error'),
-		approvals: count('approval')
+		approvals: count('approval'),
+		// For the GM's list of NPCs and monsters.
+		wildCard: c.doc.wildCard,
+		pace: kept('pace') ?? ev.derived.pace,
+		parry: kept('parry') ?? ev.derived.parry,
+		toughness: String(kept('toughness') ?? formatToughness(ev.derived))
 	};
 }
 export type Summary = ReturnType<typeof summarize>;
@@ -211,9 +218,13 @@ function insertVersion(
 	);
 }
 
-function requireAccount(db: Db, id: string): void {
-	if (!db.prepare('SELECT 1 FROM users WHERE id = ?').get(id))
-		throw new CharacterError(400, 'No such account.');
+/** An account to own a character. An NPC or monster is the GM's: its sheet is not for players. */
+function requireOwner(db: Db, id: string, kind: CharacterDoc['kind']): void {
+	const u = db.prepare('SELECT role FROM users WHERE id = ?').get(id) as
+		{ role: string } | undefined;
+	if (!u) throw new CharacterError(400, 'No such account.');
+	if (kind !== 'pc' && u.role !== 'gm')
+		throw new CharacterError(400, 'An NPC or monster stays with the GM.');
 }
 
 /** Put a document the server made (a template or a blank) on the roster. */
@@ -225,10 +236,8 @@ export function createCharacter(
 ): string {
 	const doc = parseDoc(input);
 	const ownerId = opts.ownerId ?? user.id;
-	if (ownerId !== user.id) {
-		gmOnly(user);
-		requireAccount(db, ownerId);
-	}
+	if (ownerId !== user.id || doc.kind !== 'pc') gmOnly(user);
+	requireOwner(db, ownerId, doc.kind);
 	const id = randomUUID();
 	const now = Date.now();
 	transaction(db, () => {
@@ -241,15 +250,18 @@ export function createCharacter(
 	return id;
 }
 
-/** A blank player character: 18 Advances, all the player's (Section 5). */
-export function blankCharacter(name: string): CharacterDoc {
+/**
+ * A blank character to build step by step: a player's has 18 Advances, all the player's
+ * (Section 5), and an NPC as many as the GM then gives it.
+ */
+export function blankCharacter(name: string, kind: 'pc' | 'npc' = 'pc'): CharacterDoc {
 	return parseDoc({
 		schema: 1,
 		ruleset: RULESET_ID,
 		name,
-		kind: 'pc',
-		wildCard: true,
-		targetAdvances: 18,
+		kind,
+		wildCard: kind === 'pc',
+		targetAdvances: kind === 'pc' ? 18 : 0,
 		build: {
 			mode: 'ledger',
 			creation: {
@@ -280,6 +292,9 @@ export function saveCharacter(
 				409,
 				'This character was changed elsewhere since you opened it. Reload to see the newer version.'
 			);
+		// A sheet may turn from NPC to monster, but a player character stays one.
+		if ((c.doc.kind === 'pc') !== (next.kind === 'pc') && isGm(user))
+			throw new CharacterError(400, 'A player character and an NPC cannot change places.');
 		const settled = settledDoc(db, c);
 		let doc = next;
 		if (!isGm(user)) {
@@ -404,8 +419,7 @@ export function grantAdvance(db: Db, user: SessionUser, id: string): void {
 
 export function assignOwner(db: Db, user: SessionUser, id: string, ownerId: string): void {
 	gmOnly(user);
-	getCharacter(db, user, id);
-	requireAccount(db, ownerId);
+	requireOwner(db, ownerId, getCharacter(db, user, id).doc.kind);
 	db.prepare('UPDATE characters SET owner_id = ? WHERE id = ?').run(ownerId, id);
 }
 

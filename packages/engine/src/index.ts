@@ -4,6 +4,7 @@
  */
 export * from './dice.ts';
 export * from './character.ts';
+export * from './profile.ts';
 export { Rules, type ItemOf } from './rules.ts';
 export { derive, paidSpecializations, priceSkill, torsoArmor, type Derived } from './derive.ts';
 export {
@@ -14,6 +15,7 @@ export {
 	type Severity
 } from './evaluate.ts';
 export {
+	sheetOptions,
 	StepOptions,
 	stepOptions,
 	type Option,
@@ -22,6 +24,7 @@ export {
 } from './options.ts';
 export { describeRequirement, type State } from './state.ts';
 export {
+	abilityText,
 	ATTRIBUTE_ORDER,
 	compactStatBlock,
 	formatToughness,

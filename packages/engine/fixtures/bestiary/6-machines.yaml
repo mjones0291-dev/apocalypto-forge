@@ -1,0 +1,52 @@
+# Section 24, "Machines".
+group: Machines
+order: 6
+profiles:
+  - id: covenant-hunter-killer
+    name: Iron Covenant hunter-killer, Mk III
+    printed: { pace: 8, parry: 7, toughness: '16 (6)', fear: -2 }
+    sheet:
+      source: Section 24
+      wildCard: true
+      attributes: { agility: 10, smarts: 8, spirit: 10, strength: 12, vigor: 12 }
+      attributeBonus: { strength: 5, vigor: 4 }
+      pace: 8
+      skills:
+        - { id: fighting, die: 10 }
+        - { id: notice, die: 10 }
+        - { id: shooting, die: 12, bonus: 4 }
+        - { id: stealth, die: 6 }
+      abilities:
+        - { id: construct }
+        - { id: fearless }
+        - { id: fear, value: -2 }
+        - { id: natural-armor, value: 6 }
+        - { id: infravision }
+        - { id: low-light-vision }
+        - name: Sensor head
+          text: >-
+            a Called Shot to it at −4 ignores the plating, and a Wound there leaves the machine
+            Distracted for the rest of the fight
+        - { name: EMP, text: an electromagnetic pulse Stuns it (SFC p. 44) }
+      gear:
+        - 50mm autocannon (50/100/200, 4d8, AP 8, RoF 1, 30 rounds; Heavy Weapon)
+        - cutter (Str+d10, AP 4)
+
+  - id: republic-hunter-killer
+    name: Sixth Republic hunter-killer
+    printed: { pace: 8, parry: 7, toughness: '13 (5)' }
+    sheet:
+      source: Section 24
+      wildCard: true
+      attributes: { agility: 10, smarts: 8, spirit: 8, strength: 10, vigor: 12 }
+      pace: 8
+      skills:
+        - { id: fighting, die: 10 }
+        - { id: notice, die: 10 }
+        - { id: shooting, die: 12, bonus: 2 }
+      abilities:
+        - { id: construct }
+        - { id: fearless }
+        - { id: natural-armor, value: 5 }
+        - { id: infravision }
+      gear: ['20mm recoilless (2d12, AP 6)', 'ATLASS 84mm (4d10, AP 60; Heavy Weapon)']

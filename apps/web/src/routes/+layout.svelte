@@ -16,6 +16,8 @@
 			<a class="brand" href={resolve('/')}>Character Forge</a>
 			<a href={resolve('/')}>Roster</a>
 			{#if data.user.role === 'gm'}
+				<a href={resolve('/bestiary')}>Bestiary</a>
+				<a href={resolve('/groups')}>Groups</a>
 				<a href={resolve('/gm/players')}>Players</a>
 			{/if}
 			<span class="spacer"></span>
@@ -41,7 +43,8 @@
 		margin: 0 auto;
 		padding: 0.6rem 1rem;
 		display: flex;
-		gap: 1.25rem;
+		flex-wrap: wrap;
+		gap: 0.4rem 1.25rem;
 		align-items: center;
 	}
 	nav a {

@@ -78,7 +78,8 @@ function blankState(doc: CharacterDoc): State {
 		skills: new Map(),
 		hindrances: [],
 		edges: [],
-		augmentations: doc.augmentations
+		augmentations: doc.augmentations,
+		abilities: doc.abilities ?? []
 	};
 }
 
@@ -89,7 +90,8 @@ function addSkills(state: State, skills: SkillEntry[]) {
 			die: s.die,
 			bonus: s.bonus ?? 0,
 			specializations: [...s.specializations],
-			...(s.text ? { text: s.text } : {})
+			...(s.text ? { text: s.text } : {}),
+			...(s.name ? { name: s.name } : {})
 		});
 	}
 }
@@ -268,7 +270,8 @@ export class Checker {
 			const fromEffects = item.effects
 				.map((e) => rules.effect(e))
 				.reduce((n, e) => n + (e.type === 'stat' && e.stat === 'powers' ? e.value : 0), 0);
-			if (powers.length > starting + fromEffects)
+			const free = !!abId && !!rules.get('arcane-background', abId)?.gmSets;
+			if (!free && powers.length > starting + fromEffects)
 				report.add(
 					'error',
 					'too-many-powers',
@@ -296,7 +299,7 @@ export class Checker {
 				report.add('approval', 'off-list', `${p.name} is not on the ${ab.name} list.`, { ref, at });
 			else report.add('error', 'off-list', `${p.name} is not on the ${ab.name} list.`, { ref, at });
 		}
-		if (rankIndex(p.rank) > rankIndex(rank))
+		if (!ab?.gmSets && rankIndex(p.rank) > rankIndex(rank))
 			report.add('error', 'power-rank', `${p.name} is a ${RANK_NAMES[p.rank]} power.`, { ref, at });
 		this.requirements('power', id, p.requirements, state, rank, at);
 	}
@@ -647,7 +650,7 @@ function skillAdvance(
 	return points;
 }
 
-function sheetState(
+export function sheetState(
 	doc: CharacterDoc,
 	build: Extract<CharacterDoc['build'], { mode: 'sheet' }>,
 	rules: Rules
@@ -656,6 +659,10 @@ function sheetState(
 	state.advances = build.advances;
 	state.rank = rankForAdvances(build.advances);
 	state.attributes = { ...build.attributes };
+	if (build.attributeBonus) state.attributeBonus = build.attributeBonus;
+	if (build.animal) state.animal = true;
+	if (build.pace !== undefined) state.pace = build.pace;
+	if (build.runningDie) state.runningDie = build.runningDie;
 	if (build.coreSkill) state.coreSkill = build.coreSkill;
 	addSkills(state, build.skills);
 	state.hindrances = hindranceStates(build.hindrances, rules);
@@ -670,6 +677,14 @@ function sheetState(
 	);
 	return state;
 }
+
+const STAT_NAMES = {
+	pp: 'Power Points',
+	powers: 'Powers',
+	parry: 'Parry',
+	toughness: 'Toughness',
+	pace: 'Pace'
+} as const;
 
 const cap = (s: string) => s[0]!.toUpperCase() + s.slice(1);
 
@@ -702,8 +717,20 @@ function finalChecks(
 				true
 			);
 		}
-		for (const s of state.skills.values()) check.known('skill', s.id, 'sheet');
+		for (const s of state.skills.values())
+			if (!s.name || doc.kind !== 'monster') check.known('skill', s.id, 'sheet');
 	}
+	for (const a of state.abilities) {
+		if (!('id' in a) || !check.known('ability', a.id)) continue;
+		const item = rules.get('ability', a.id)!;
+		// Fear with no number is a plain Fear check; the rest mean nothing without theirs.
+		if (item.takes === 'number' && a.value === undefined && a.id !== 'fear')
+			report.add('warning', 'no-value', `${item.name} needs its number.`, {
+				ref: `ability:${a.id}`
+			});
+	}
+	if (doc.kind === 'pc' && state.abilities.length)
+		report.add('error', 'pc-abilities', 'A player character has no monstrous abilities.');
 
 	// What a Hindrance needs (an Arcane Background), judged on the finished character. The Edges it
 	// rules out are checked where they are taken.
@@ -732,9 +759,27 @@ function finalChecks(
 		);
 	}
 
+	for (const a of ATTRIBUTE_IDS) {
+		if (!state.attributeBonus?.[a]) continue;
+		const natural = formatTrait({ die: state.attributes[a], bonus: state.attributeBonus[a] });
+		report.add(
+			'error',
+			'above-d12',
+			`${rules.name('attribute', a)} ${natural}: nothing raises it past d12 (Professional, Expert or an implant).`,
+			{ ref: `attribute:${a}` }
+		);
+	}
+	if (state.pace !== undefined || state.runningDie || state.animal)
+		report.add(
+			'error',
+			'creature-only',
+			'Only a creature has its own Pace, running die or animal Smarts.'
+		);
+
 	const ab = derived.arcane;
+	const background = ab && rules.get('arcane-background', ab.background);
 	if (ab) {
-		const item = rules.get('arcane-background', ab.background);
+		const item = background;
 		for (const p of item?.requiredPowers ?? [])
 			if (!ab.powers.includes(p))
 				report.add(
@@ -811,11 +856,13 @@ function finalChecks(
 	};
 	for (const o of doc.overrides) {
 		const rule = value[o.stat];
+		// Black Magic has as many Power Points as the GM says (DLWW p. 83).
+		if (background?.gmSets && (o.stat === 'pp' || o.stat === 'powers')) continue;
 		if (rule !== o.value)
 			report.add(
 				'error',
 				'override',
-				`${o.stat} ${o.value} where the rules give ${rule ?? 'nothing'}: ${o.reason}`,
+				`${STAT_NAMES[o.stat]} ${o.value} where the rules give ${rule ?? 'none'}: ${o.reason}`,
 				{
 					ref: `stat:${o.stat}`
 				}
@@ -857,13 +904,10 @@ export function evaluate(doc: CharacterDoc, rules: Rules): Evaluation {
 	const derived = derive(state, rules, doc.worn, veteran);
 	finalChecks(doc, state, derived, rules, check, doc.build.mode === 'sheet');
 
-	// NPCs and monsters may break the rules; the break is still shown.
-	const lenient = doc.kind !== 'pc';
 	const approved = new Map(doc.approvals.map((a) => [a.ref, a.reason]));
-	const issues = dedupe(report.issues).map((i): Issue => {
+	const issues = judge(dedupe(report.issues), doc.kind).map((i): Issue => {
 		if (i.severity === 'approval' && i.ref && approved.has(i.ref))
 			return { ...i, severity: 'info', message: `${i.message} Approved: ${approved.get(i.ref)}` };
-		if (i.severity === 'error' && lenient) return { ...i, severity: 'warning' };
 		return i;
 	});
 	return {
@@ -873,6 +917,26 @@ export function evaluate(doc: CharacterDoc, rules: Rules): Evaluation {
 		issues,
 		ok: !issues.some((i) => i.severity === 'error' || i.severity === 'approval')
 	};
+}
+
+/**
+ * What still concerns a monster: things the ruleset does not have, choices left out, and a stated
+ * number the arithmetic does not give. How it came by the rest is the GM's affair.
+ */
+const MONSTER_CODES = new Set(['unknown', 'banned', 'override', 'no-choice', 'no-value']);
+
+/**
+ * How strictly the issues bind. A player character's stand. An NPC may break the rules, though the
+ * break is shown, and being the GM's own it needs no approval. A monster is built free-form.
+ */
+export function judge(list: Issue[], kind: CharacterDoc['kind']): Issue[] {
+	if (kind === 'pc') return list;
+	return list
+		.filter((i) => kind === 'npc' || MONSTER_CODES.has(i.code))
+		.map((i): Issue => {
+			if (i.severity === 'error') return { ...i, severity: 'warning' };
+			return i.severity === 'approval' ? { ...i, severity: 'info' } : i;
+		});
 }
 
 function dedupe(list: Issue[]): Issue[] {

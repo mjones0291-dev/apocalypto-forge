@@ -10,23 +10,25 @@
 	const background = $derived(
 		b.doc.background ? b.rules.get('background', b.doc.background) : undefined
 	);
-	/** Empty fields are left out of the document. */
-	function put(field: 'background' | 'concept' | 'ties', value: string) {
-		if (value) b.doc[field] = value;
-		else delete b.doc[field];
-	}
 </script>
 
 <h2>Concept</h2>
 <label for="name">Name</label>
 <input id="name" maxlength="120" bind:value={b.doc.name} disabled={b.buildLocked} />
 
+{#if b.gm && b.loose}
+	<label class="check">
+		<input type="checkbox" bind:checked={b.doc.wildCard} />
+		Wild Card (otherwise an Extra)
+	</label>
+{/if}
+
 <label for="background">Background</label>
 <select
 	id="background"
 	value={b.doc.background ?? ''}
 	disabled={b.buildLocked}
-	onchange={(e) => put('background', e.currentTarget.value)}
+	onchange={(e) => b.put('background', e.currentTarget.value)}
 >
 	<option value="">None chosen</option>
 	{#each backgrounds as g (g.id)}<option value={g.id}>{g.name}</option>{/each}
@@ -54,7 +56,7 @@
 	rows="3"
 	maxlength="2000"
 	value={b.doc.concept ?? ''}
-	oninput={(e) => put('concept', e.currentTarget.value)}></textarea>
+	oninput={(e) => b.put('concept', e.currentTarget.value)}></textarea>
 
 <label for="ties">Ties to the veterans and Radio Hill</label>
 <textarea
@@ -62,7 +64,7 @@
 	rows="3"
 	maxlength="2000"
 	value={b.doc.ties ?? ''}
-	oninput={(e) => put('ties', e.currentTarget.value)}></textarea>
+	oninput={(e) => b.put('ties', e.currentTarget.value)}></textarea>
 
 <style>
 	.about {

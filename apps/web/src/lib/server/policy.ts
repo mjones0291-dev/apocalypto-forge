@@ -59,6 +59,8 @@ export function playerEdit(
 		augmentations: stored.augmentations,
 		approvals: stored.approvals,
 		overrides: stored.overrides,
+		abilities: stored.abilities,
+		source: stored.source,
 		targetAdvances: stored.targetAdvances,
 		setAdvances: stored.setAdvances
 	};

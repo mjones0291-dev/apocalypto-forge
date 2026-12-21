@@ -1,5 +1,11 @@
 <script lang="ts">
-	import { ATTRIBUTE_ORDER, formatToughness, formatTrait, RANK_NAMES } from '@sw-char/engine';
+	import {
+		ATTRIBUTE_ORDER,
+		formatToughness,
+		formatTrait,
+		RANK_NAMES,
+		type Issue
+	} from '@sw-char/engine';
 	import { ATTRIBUTE_NAMES } from '#lib/format.ts';
 	import type { Builder } from './builder.svelte.ts';
 	import Issues from './Issues.svelte';
@@ -7,11 +13,17 @@
 	let { b }: { b: Builder } = $props();
 
 	const d = $derived(b.ev.derived);
+	const isOpen = (i: Issue) => i.code.startsWith('open-');
+	/** What breaks a rule: an NPC may, so there it is only a warning. */
 	const issues = $derived(
-		b.ev.issues.filter((i) => i.severity === 'error' || i.severity === 'approval')
+		b.ev.issues.filter((i) =>
+			b.loose
+				? i.severity === 'warning' && !isOpen(i)
+				: i.severity === 'error' || i.severity === 'approval'
+		)
 	);
 	const notes = $derived(
-		b.ev.issues.filter((i) => i.severity === 'warning' || i.code.startsWith('open-'))
+		b.ev.issues.filter((i) => isOpen(i) || (i.severity === 'warning' && !b.loose))
 	);
 	const skills = $derived(
 		d.skills
@@ -67,7 +79,7 @@
 </p>
 
 {#if issues.length}
-	<h3>To settle</h3>
+	<h3>{b.loose ? 'Rule breaks an NPC may keep' : 'To settle'}</h3>
 	<Issues {issues} ongo={(i) => b.goTo(i)} />
 {:else}
 	<p class="good">No rule problems.</p>

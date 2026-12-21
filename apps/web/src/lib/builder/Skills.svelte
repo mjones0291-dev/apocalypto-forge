@@ -95,7 +95,7 @@
 						type="button"
 						aria-label="Raise {s.name}"
 						title={die === 12 ? '' : `Costs ${cost}`}
-						disabled={b.creationLocked || die === 12 || used + cost > allowed}
+						disabled={b.creationLocked || die === 12 || (used + cost > allowed && !b.loose)}
 						onclick={() => raise(s.id)}
 					>
 						+

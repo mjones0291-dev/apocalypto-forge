@@ -31,6 +31,856 @@
 	},
 	"items": [
 		{
+			"id": "aquatic",
+			"name": "Aquatic",
+			"source": {
+				"book": "SWADE",
+				"page": 175
+			},
+			"provenance": "SWADE",
+			"visibility": "gm",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "At home in water; cannot drown. The number is its Pace there.",
+			"needsReview": false,
+			"kind": "ability",
+			"takes": "number",
+			"label": "Aquatic (Pace {n})",
+			"layer": "swade"
+		},
+		{
+			"id": "natural-armor",
+			"name": "Armor",
+			"source": {
+				"book": "SWADE",
+				"page": 175
+			},
+			"provenance": "SWADE",
+			"visibility": "gm",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [
+				"armor +1"
+			],
+			"summary": "Hide, plating or shell adds this much Armor all over, counted in Toughness.",
+			"needsReview": false,
+			"kind": "ability",
+			"takes": "number",
+			"label": "Armor {+n}",
+			"layer": "swade"
+		},
+		{
+			"id": "bite",
+			"name": "Bite",
+			"source": {
+				"book": "SWADE",
+				"page": 104
+			},
+			"provenance": "SWADE",
+			"visibility": "gm",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Natural weapon; the words give its damage.",
+			"needsReview": false,
+			"kind": "ability",
+			"takes": "text",
+			"label": "Bite ({text})",
+			"layer": "swade"
+		},
+		{
+			"id": "bite-claws",
+			"name": "Bite/Claws",
+			"source": {
+				"book": "SWADE",
+				"page": 104
+			},
+			"provenance": "SWADE",
+			"visibility": "gm",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Natural weapons; the words give their damage.",
+			"needsReview": false,
+			"kind": "ability",
+			"takes": "text",
+			"label": "Bite/Claws ({text})",
+			"layer": "swade"
+		},
+		{
+			"id": "breath-weapon",
+			"name": "Breath Weapon",
+			"source": {
+				"book": "SWADE",
+				"page": 175
+			},
+			"provenance": "SWADE",
+			"visibility": "gm",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Cone Template attack that may be Evaded and takes the whole turn; the words give its damage.",
+			"needsReview": false,
+			"kind": "ability",
+			"takes": "text",
+			"label": "Breath Weapon ({text})",
+			"layer": "swade"
+		},
+		{
+			"id": "burrow",
+			"name": "Burrow",
+			"source": {
+				"book": "SWADE",
+				"page": 175
+			},
+			"provenance": "SWADE",
+			"visibility": "gm",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Tunnels at this Pace and may erupt under a foe, Stealth against Notice, for Vulnerable or the Drop.",
+			"needsReview": false,
+			"kind": "ability",
+			"takes": "number",
+			"label": "Burrow (Pace {n})",
+			"layer": "swade"
+		},
+		{
+			"id": "claws",
+			"name": "Claws",
+			"source": {
+				"book": "SWADE",
+				"page": 104
+			},
+			"provenance": "SWADE",
+			"visibility": "gm",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Natural weapon; the words give its damage.",
+			"needsReview": false,
+			"kind": "ability",
+			"takes": "text",
+			"label": "Claws ({text})",
+			"layer": "swade"
+		},
+		{
+			"id": "construct",
+			"name": "Construct",
+			"source": {
+				"book": "SWADE",
+				"page": 176
+			},
+			"provenance": "SWADE",
+			"visibility": "gm",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "+2 to recover from Shaken, 1 less Wound penalty, no breath, poison, disease or bleeding out; Repair mends it.",
+			"needsReview": false,
+			"kind": "ability",
+			"layer": "swade"
+		},
+		{
+			"id": "demon",
+			"name": "Demon",
+			"source": {
+				"book": "HC",
+				"page": 118
+			},
+			"provenance": "HC",
+			"visibility": "gm",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "+2 to recover from Shaken, no poison or disease, half damage from anything nonmagical but cold iron.",
+			"needsReview": false,
+			"kind": "ability",
+			"layer": "hc"
+		},
+		{
+			"id": "elemental",
+			"name": "Elemental",
+			"source": {
+				"book": "SWADE",
+				"page": 176
+			},
+			"provenance": "SWADE",
+			"visibility": "gm",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "No extra damage from Called Shots, 1 less Wound penalty, no breath, poison or disease; heals by magic or rest.",
+			"needsReview": false,
+			"kind": "ability",
+			"layer": "swade"
+		},
+		{
+			"id": "enslave",
+			"name": "Enslave",
+			"source": {
+				"book": "HC",
+				"page": 144
+			},
+			"provenance": "HC",
+			"visibility": "gm",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Works as puppet rolled with Persuasion, with no end until she dies or takes another; one thrall at a time.",
+			"needsReview": false,
+			"kind": "ability",
+			"layer": "hc"
+		},
+		{
+			"id": "environmental-resistance",
+			"name": "Environmental Resistance",
+			"source": {
+				"book": "SWADE",
+				"page": 176
+			},
+			"provenance": "SWADE",
+			"visibility": "gm",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Takes 4 less damage from the named source and adds 4 to resist it.",
+			"needsReview": false,
+			"kind": "ability",
+			"takes": "text",
+			"label": "Environmental Resistance ({text})",
+			"layer": "swade"
+		},
+		{
+			"id": "environmental-weakness",
+			"name": "Environmental Weakness",
+			"source": {
+				"book": "SWADE",
+				"page": 176
+			},
+			"provenance": "SWADE",
+			"visibility": "gm",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Takes 4 more damage from the named source and subtracts 4 when resisting it.",
+			"needsReview": false,
+			"kind": "ability",
+			"takes": "text",
+			"label": "Environmental Weakness ({text})",
+			"layer": "swade"
+		},
+		{
+			"id": "ethereal",
+			"name": "Ethereal",
+			"source": {
+				"book": "SWADE",
+				"page": 176
+			},
+			"provenance": "SWADE",
+			"visibility": "gm",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Passes through objects and is unseen at will; only magic and magical weapons harm it.",
+			"needsReview": false,
+			"kind": "ability",
+			"layer": "swade"
+		},
+		{
+			"id": "fear",
+			"name": "Fear",
+			"source": {
+				"book": "SWADE",
+				"page": 176
+			},
+			"provenance": "SWADE",
+			"visibility": "gm",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "All who see it make a Fear check, at the number given if there is one.",
+			"needsReview": false,
+			"kind": "ability",
+			"takes": "number",
+			"label": "Fear {n}",
+			"layer": "swade"
+		},
+		{
+			"id": "fearless",
+			"name": "Fearless",
+			"source": {
+				"book": "SWADE",
+				"page": 176
+			},
+			"provenance": "SWADE",
+			"visibility": "gm",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Immune to Fear and Intimidation, though not to Taunt.",
+			"needsReview": false,
+			"kind": "ability",
+			"layer": "swade"
+		},
+		{
+			"id": "flight",
+			"name": "Flight",
+			"source": {
+				"book": "SWADE",
+				"page": 176
+			},
+			"provenance": "SWADE",
+			"visibility": "gm",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Flies at this Pace, maneuvering with Athletics.",
+			"needsReview": false,
+			"kind": "ability",
+			"takes": "number",
+			"label": "Flight (Pace {n})",
+			"layer": "swade"
+		},
+		{
+			"id": "hardy",
+			"name": "Hardy",
+			"source": {
+				"book": "SWADE",
+				"page": 177
+			},
+			"provenance": "SWADE",
+			"visibility": "gm",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "A second Shaken result does not cause a Wound.",
+			"needsReview": false,
+			"kind": "ability",
+			"layer": "swade"
+		},
+		{
+			"id": "horns",
+			"name": "Horns",
+			"source": {
+				"book": "SWADE",
+				"page": 104
+			},
+			"provenance": "SWADE",
+			"visibility": "gm",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Natural weapon; the words give its damage.",
+			"needsReview": false,
+			"kind": "ability",
+			"takes": "text",
+			"label": "Horns ({text})",
+			"layer": "swade"
+		},
+		{
+			"id": "immunity",
+			"name": "Immunity",
+			"source": {
+				"book": "SWADE",
+				"page": 177
+			},
+			"provenance": "SWADE",
+			"visibility": "gm",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Ignores damage and Stun from the named kind of attack.",
+			"needsReview": false,
+			"kind": "ability",
+			"takes": "text",
+			"label": "Immunity ({text})",
+			"layer": "swade"
+		},
+		{
+			"id": "infection",
+			"name": "Infection",
+			"source": {
+				"book": "SWADE",
+				"page": 177
+			},
+			"provenance": "SWADE",
+			"visibility": "gm",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "A victim it Shakes or Wounds makes a Vigor roll or suffers the effect described.",
+			"needsReview": false,
+			"kind": "ability",
+			"takes": "text",
+			"label": "Infection ({text})",
+			"layer": "swade"
+		},
+		{
+			"id": "infravision",
+			"name": "Infravision",
+			"source": {
+				"book": "SWADE",
+				"page": 177
+			},
+			"provenance": "SWADE",
+			"visibility": "gm",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Halves Illumination penalties against anything warm.",
+			"needsReview": false,
+			"kind": "ability",
+			"layer": "swade"
+		},
+		{
+			"id": "invulnerability",
+			"name": "Invulnerability",
+			"source": {
+				"book": "SWADE",
+				"page": 177
+			},
+			"provenance": "SWADE",
+			"visibility": "gm",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Can be Shaken or Stunned, but only the named source Wounds it.",
+			"needsReview": false,
+			"kind": "ability",
+			"takes": "text",
+			"label": "Invulnerability ({text})",
+			"layer": "swade"
+		},
+		{
+			"id": "kick",
+			"name": "Kick",
+			"source": {
+				"book": "SWADE",
+				"page": 104
+			},
+			"provenance": "SWADE",
+			"visibility": "gm",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Natural weapon; the words give its damage.",
+			"needsReview": false,
+			"kind": "ability",
+			"takes": "text",
+			"label": "Kick ({text})",
+			"layer": "swade"
+		},
+		{
+			"id": "life-drain",
+			"name": "Life Drain",
+			"source": {
+				"book": "HC",
+				"page": 144
+			},
+			"provenance": "HC",
+			"visibility": "gm",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Each week in thrall, the victim makes a Spirit roll or loses a die of Vigor; below d4 he dies.",
+			"needsReview": false,
+			"kind": "ability",
+			"layer": "hc"
+		},
+		{
+			"id": "low-light-vision",
+			"name": "Low Light Vision",
+			"source": {
+				"book": "SWADE",
+				"page": 177
+			},
+			"provenance": "SWADE",
+			"visibility": "gm",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Ignores penalties for Dim and Dark Illumination, not Pitch Darkness.",
+			"needsReview": false,
+			"kind": "ability",
+			"layer": "swade"
+		},
+		{
+			"id": "paralysis",
+			"name": "Paralysis",
+			"source": {
+				"book": "SWADE",
+				"page": 177
+			},
+			"provenance": "SWADE",
+			"visibility": "gm",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "A victim it Shakes or damages makes a Vigor roll or is Stunned and paralyzed for 2d6 rounds.",
+			"needsReview": false,
+			"kind": "ability",
+			"takes": "text",
+			"label": "Paralysis ({text})",
+			"layer": "swade"
+		},
+		{
+			"id": "poison",
+			"name": "Poison",
+			"source": {
+				"book": "SWADE",
+				"page": 177
+			},
+			"provenance": "SWADE",
+			"visibility": "gm",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "A Shaken or Wounded victim makes a Vigor roll at this modifier against the poison (SWADE p. 128).",
+			"needsReview": false,
+			"kind": "ability",
+			"takes": "number",
+			"label": "Poison ({n})",
+			"layer": "swade"
+		},
+		{
+			"id": "possession",
+			"name": "Possession",
+			"source": {
+				"book": "HC",
+				"page": 123
+			},
+			"provenance": "HC",
+			"visibility": "gm",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Uses puppet at will, rolled with Spirit, on one victim at a time; resisted at −2, and it lasts 24 hours.",
+			"needsReview": false,
+			"kind": "ability",
+			"layer": "hc"
+		},
+		{
+			"id": "regeneration-fast",
+			"name": "Regeneration (Fast)",
+			"source": {
+				"book": "SWADE",
+				"page": 177
+			},
+			"provenance": "SWADE",
+			"visibility": "gm",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Rolls Vigor each round to heal a Wound, two with a raise, even when Incapacitated.",
+			"needsReview": false,
+			"kind": "ability",
+			"layer": "swade"
+		},
+		{
+			"id": "regeneration-slow",
+			"name": "Regeneration (Slow)",
+			"source": {
+				"book": "SWADE",
+				"page": 178
+			},
+			"provenance": "SWADE",
+			"visibility": "gm",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Makes a natural healing roll once a day.",
+			"needsReview": false,
+			"kind": "ability",
+			"layer": "swade"
+		},
+		{
+			"id": "resilient",
+			"name": "Resilient",
+			"source": {
+				"book": "SWADE",
+				"page": 178
+			},
+			"provenance": "SWADE",
+			"visibility": "gm",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "An Extra that takes one Wound before it is Incapacitated.",
+			"needsReview": false,
+			"kind": "ability",
+			"layer": "swade"
+		},
+		{
+			"id": "retaliate",
+			"name": "Retaliate",
+			"source": {
+				"book": "HC",
+				"page": 123
+			},
+			"provenance": "HC",
+			"visibility": "gm",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Each time it resists being banished or exorcised, the caster takes Fatigue that can kill.",
+			"needsReview": false,
+			"kind": "ability",
+			"layer": "hc"
+		},
+		{
+			"id": "shadow-magic",
+			"name": "Shadow Magic",
+			"source": {
+				"book": "HC",
+				"page": 121
+			},
+			"provenance": "HC",
+			"visibility": "gm",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Its powers work only where there is an Illumination penalty.",
+			"needsReview": false,
+			"kind": "ability",
+			"layer": "hc"
+		},
+		{
+			"id": "size",
+			"name": "Size",
+			"source": {
+				"book": "SWADE",
+				"page": 178
+			},
+			"provenance": "SWADE",
+			"visibility": "gm",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [
+				"size +1"
+			],
+			"summary": "Adds its number to Toughness. Size 4 and up takes 1 more Wound, 8 and up 2, 12 and up 3.",
+			"needsReview": false,
+			"kind": "ability",
+			"takes": "number",
+			"label": "Size {n}",
+			"layer": "swade"
+		},
+		{
+			"id": "stun",
+			"name": "Stun",
+			"source": {
+				"book": "SWADE",
+				"page": 178
+			},
+			"provenance": "SWADE",
+			"visibility": "gm",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Whoever it hits makes a Vigor roll or is Stunned, even with no damage.",
+			"needsReview": false,
+			"kind": "ability",
+			"takes": "text",
+			"label": "Stun ({text})",
+			"layer": "swade"
+		},
+		{
+			"id": "swat",
+			"name": "Swat",
+			"source": {
+				"book": "SWADE",
+				"page": 178
+			},
+			"provenance": "SWADE",
+			"visibility": "gm",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Ignores up to 4 points of Scale penalty with the named attack.",
+			"needsReview": false,
+			"kind": "ability",
+			"takes": "text",
+			"label": "Swat ({text})",
+			"layer": "swade"
+		},
+		{
+			"id": "tentacles",
+			"name": "Tentacles",
+			"source": {
+				"book": "SWADE",
+				"page": 178
+			},
+			"provenance": "SWADE",
+			"visibility": "gm",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "This many tentacle actions count as one of its turn's actions; +2 to grapple with them.",
+			"needsReview": false,
+			"kind": "ability",
+			"takes": "number",
+			"label": "Tentacles ({n})",
+			"layer": "swade"
+		},
+		{
+			"id": "undead",
+			"name": "Undead",
+			"source": {
+				"book": "SWADE",
+				"page": 178
+			},
+			"provenance": "SWADE",
+			"visibility": "gm",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [
+				"toughness +2"
+			],
+			"summary": "+2 Toughness and to recover from Shaken, no extra Called Shot damage, 1 less Wound penalty; only magic heals it.",
+			"needsReview": false,
+			"kind": "ability",
+			"layer": "swade"
+		},
+		{
+			"id": "unearthly-beauty",
+			"name": "Unearthly Beauty",
+			"source": {
+				"book": "HC",
+				"page": 144
+			},
+			"provenance": "HC",
+			"visibility": "gm",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Limited free action; one onlooker within 6\" makes a Spirit roll or is Stunned, once per encounter.",
+			"needsReview": false,
+			"kind": "ability",
+			"layer": "hc"
+		},
+		{
+			"id": "very-resilient",
+			"name": "Very Resilient",
+			"source": {
+				"book": "SWADE",
+				"page": 178
+			},
+			"provenance": "SWADE",
+			"visibility": "gm",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "An Extra that takes two Wounds before it is Incapacitated.",
+			"needsReview": false,
+			"kind": "ability",
+			"layer": "swade"
+		},
+		{
+			"id": "wall-walker",
+			"name": "Wall Walker",
+			"source": {
+				"book": "SWADE",
+				"page": 178
+			},
+			"provenance": "SWADE",
+			"visibility": "gm",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Walks on walls and ceilings at its normal Pace.",
+			"needsReview": false,
+			"kind": "ability",
+			"layer": "swade"
+		},
+		{
+			"id": "weakness",
+			"name": "Weakness",
+			"source": {
+				"book": "SWADE",
+				"page": 178
+			},
+			"provenance": "SWADE",
+			"visibility": "gm",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "The named source hurts it more, or is the only thing that can.",
+			"needsReview": false,
+			"kind": "ability",
+			"takes": "text",
+			"label": "Weakness ({text})",
+			"layer": "swade"
+		},
+		{
+			"id": "black-magic",
+			"name": "Black Magic",
+			"source": {
+				"book": "DLWW",
+				"page": 83
+			},
+			"provenance": "DL",
+			"visibility": "gm",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Villains' Spellcasting; the GM sets its powers and Power Points. Rerolls in tainted and hellish places (Section 6).",
+			"needsReview": false,
+			"kind": "arcane-background",
+			"skill": "spellcasting",
+			"startingPowers": 3,
+			"startingPp": 10,
+			"powerList": "any",
+			"requiredPowers": [],
+			"gmSets": true,
+			"layer": "dlww"
+		},
+		{
 			"id": "blessed",
 			"name": "Blessed",
 			"source": {

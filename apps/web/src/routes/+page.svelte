@@ -1,20 +1,26 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { STATUS_NAMES } from '#lib/format.ts';
+	import { kindName, STATUS_NAMES } from '#lib/format.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
 
 	const gm = $derived(data.user?.role === 'gm');
-	const groups = $derived(
-		[
-			{
-				title: 'Player characters',
-				list: data.characters.filter((c) => c.kind === 'pc')
-			},
-			{ title: 'NPCs and monsters', list: data.characters.filter((c) => c.kind !== 'pc') }
-		].filter((g, i) => i === 0 || g.list.length)
-	);
+	const pcs = $derived(data.characters.filter((c) => c.kind === 'pc'));
+	const others = $derived(data.characters.filter((c) => c.kind !== 'pc'));
+	const groupsOf = (id: string) => data.groups.filter((g) => g.members.includes(id));
+	/** A group's id, "none" for those in no group, or "" for all. */
+	let group = $state('');
+	let query = $state('');
+	const shown = $derived.by(() => {
+		const q = query.trim().toLowerCase();
+		return others.filter((c) => {
+			const mine = groupsOf(c.id);
+			const inGroup =
+				!group || (group === 'none' ? !mine.length : mine.some((g) => g.id === group));
+			return inGroup && (!q || c.name.toLowerCase().includes(q));
+		});
+	});
 	const date = (ms: number) => new Date(ms).toLocaleDateString(undefined, { dateStyle: 'medium' });
 	const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 </script>
@@ -24,46 +30,104 @@
 <h1>Roster</h1>
 {#if form?.message}<p class="error" role="alert">{form.message}</p>{/if}
 
-{#each groups as g (g.title)}
+<section class="card">
+	<h2>Player characters</h2>
+	{#if pcs.length === 0}
+		<p class="muted">None yet. Add a veteran or start a new character below.</p>
+	{:else}
+		<div class="scroll">
+			<table>
+				<thead>
+					<tr>
+						<th>Name</th><th>Player</th><th>Rank</th><th>Status</th><th>Changed</th>
+					</tr>
+				</thead>
+				<tbody>
+					{#each pcs as c (c.id)}
+						<tr>
+							<td><a href={resolve('/characters/[id]', { id: c.id })}>{c.name}</a></td>
+							<td>{c.ownerId === data.user?.id && !gm ? 'You' : c.ownerName}</td>
+							<td>
+								{c.rank}, {plural(c.advances, 'Advance')}
+								{#if c.openAdvances}<span class="tag open">{c.openAdvances} open</span>{/if}
+							</td>
+							<td>
+								{STATUS_NAMES[c.status]}
+								{#if c.errors}
+									<span class="tag bad">{plural(c.errors, 'rule problem')}</span>
+								{/if}
+								{#if c.approvals}
+									<span class="tag gm">{plural(c.approvals, 'GM decision')}</span>
+								{/if}
+							</td>
+							<td class="muted">{date(c.updatedAt)}</td>
+						</tr>
+					{/each}
+				</tbody>
+			</table>
+		</div>
+	{/if}
+</section>
+
+{#if gm || others.length}
 	<section class="card">
-		<h2>{g.title}</h2>
-		{#if g.list.length === 0}
-			<p class="muted">None yet. Add a veteran or start a new character below.</p>
-		{:else}
+		<h2>NPCs and monsters</h2>
+		{#if others.length}
+			<div class="filters">
+				<input
+					type="search"
+					bind:value={query}
+					placeholder="Search by name"
+					aria-label="Search NPCs and monsters"
+				/>
+				{#if data.groups.length}
+					<select bind:value={group} aria-label="Group">
+						<option value="">Every group</option>
+						{#each data.groups as g (g.id)}<option value={g.id}>{g.name}</option>{/each}
+						<option value="none">In no group</option>
+					</select>
+				{/if}
+			</div>
 			<div class="scroll">
 				<table>
 					<thead>
 						<tr>
-							<th>Name</th><th>Player</th><th>Rank</th><th>Status</th><th>Changed</th>
+							<th>Name</th><th>Kind</th><th>Pace</th><th>Parry</th><th>Toughness</th><th>Groups</th>
 						</tr>
 					</thead>
 					<tbody>
-						{#each g.list as c (c.id)}
+						{#each shown as c (c.id)}
 							<tr>
 								<td><a href={resolve('/characters/[id]', { id: c.id })}>{c.name}</a></td>
-								<td>{c.ownerId === data.user?.id && !gm ? 'You' : c.ownerName}</td>
+								<td>{kindName(c)}{c.advances ? `, ${plural(c.advances, 'Advance')}` : ''}</td>
+								<td>{c.pace}</td>
+								<td>{c.parry}</td>
+								<td>{c.toughness}</td>
 								<td>
-									{c.rank}, {plural(c.advances, 'Advance')}
-									{#if c.openAdvances}<span class="tag open">{c.openAdvances} open</span>{/if}
+									{#each groupsOf(c.id) as g, i (g.id)}{i ? ', ' : ''}<a
+											href={resolve('/groups/[id]', { id: g.id })}
+										>
+											{g.name}
+										</a>{/each}
 								</td>
-								<td>
-									{STATUS_NAMES[c.status]}
-									{#if c.kind === 'pc' && c.errors}
-										<span class="tag bad">{plural(c.errors, 'rule problem')}</span>
-									{/if}
-									{#if c.approvals}
-										<span class="tag gm">{plural(c.approvals, 'GM decision')}</span>
-									{/if}
-								</td>
-								<td class="muted">{date(c.updatedAt)}</td>
 							</tr>
+						{:else}
+							<tr><td colspan="6" class="muted">Nothing here matches.</td></tr>
 						{/each}
 					</tbody>
 				</table>
 			</div>
+		{:else}
+			<p class="muted">None yet.</p>
+		{/if}
+		{#if gm}
+			<p>
+				Add one from the <a href={resolve('/bestiary')}>bestiary</a>, or build one there from
+				nothing.
+			</p>
 		{/if}
 	</section>
-{/each}
+{/if}
 
 <div class="columns">
 	<section class="card">
@@ -133,5 +197,18 @@
 	}
 	.scroll {
 		overflow-x: auto;
+	}
+	.filters {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		margin-bottom: 0.5rem;
+	}
+	.filters input {
+		flex: 1 1 200px;
+		width: auto;
+	}
+	.filters select {
+		width: auto;
 	}
 </style>

@@ -1,5 +1,5 @@
 import { EFFECT_STATS, type AttributeId, type EffectStat, type RankId } from '@sw-char/data';
-import type { AugmentationEntry } from './character.ts';
+import type { AbilityEntry, AugmentationEntry } from './character.ts';
 import {
 	compareTraits,
 	formatTrait,
@@ -18,6 +18,8 @@ export interface SkillState {
 	bonus: number;
 	specializations: string[];
 	text?: string;
+	/** A creature's own Trait, which the ruleset has no skill for. */
+	name?: string;
 }
 
 export interface EdgeState {
@@ -46,6 +48,12 @@ export interface State {
 	edges: EdgeState[];
 	coreSkill?: string;
 	augmentations: AugmentationEntry[];
+	// What only a sheet states: a creature's attributes past their die, its own Pace, its abilities.
+	attributeBonus?: Partial<Record<AttributeId, number>>;
+	animal?: boolean;
+	pace?: number;
+	runningDie?: Die;
+	abilities: AbilityEntry[];
 }
 
 /** A copy that can be advanced without touching the original. */
@@ -77,11 +85,11 @@ export function collectMods(state: State, rules: Rules): Mods {
 		step: new Map(),
 		bonus: new Map()
 	};
-	const apply = (list: readonly string[], choice?: string) => {
+	const apply = (list: readonly string[], choice?: string, times = 1) => {
 		for (const src of list) {
 			const e = rules.effect(src);
 			if (e.type === 'stat') {
-				mods.stat[e.stat] += e.value;
+				mods.stat[e.stat] += e.value * times;
 				continue;
 			}
 			const trait = e.trait === '@' ? choice : e.trait;
@@ -100,11 +108,21 @@ export function collectMods(state: State, rules: Rules): Mods {
 		const item = rules.get('augmentation', a.id);
 		if (item) apply(item.effects, a.choice);
 	}
+	for (const a of state.abilities) {
+		const item = 'id' in a ? rules.get('ability', a.id) : undefined;
+		// "Size 2" applies Size's effect twice.
+		if (item && 'id' in a)
+			apply(item.effects, undefined, item.takes === 'number' ? (a.value ?? 0) : 1);
+	}
 	return mods;
 }
 
 export function attributeTrait(state: State, mods: Mods, a: AttributeId): Trait {
-	return stepTrait({ die: state.attributes[a] }, mods.step.get(a) ?? 0);
+	const bonus = state.attributeBonus?.[a];
+	return stepTrait(
+		{ die: state.attributes[a], ...(bonus ? { bonus } : {}) },
+		mods.step.get(a) ?? 0
+	);
 }
 
 export function skillTrait(state: State, mods: Mods, id: string): Trait | undefined {
