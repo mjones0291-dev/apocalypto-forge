@@ -11428,6 +11428,9 @@
 			"summary": "AA-12 auto shotgun: 12-gauge drum, Long Gun (Self-loading).",
 			"needsReview": false,
 			"kind": "weapon",
+			"aliases": [
+				"AA-12"
+			],
 			"weaponType": "ranged",
 			"spec": "shooting/long-gun/self-loading",
 			"damage": "by ammunition",
@@ -11531,6 +11534,87 @@
 			"layer": "apoc-2046-v2.0"
 		},
 		{
+			"id": "axe",
+			"name": "Axe",
+			"source": {
+				"book": "SWADE",
+				"page": 72
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "A hand axe, hatchet or tomahawk.",
+			"needsReview": false,
+			"kind": "weapon",
+			"aliases": [
+				"hand axe",
+				"hatchet",
+				"tomahawk"
+			],
+			"weaponType": "melee",
+			"spec": "fighting/axe-club",
+			"damage": "Str+d6",
+			"minStr": "d6",
+			"weight": 2,
+			"heavyWeapon": false,
+			"layer": "swade"
+		},
+		{
+			"id": "bayonet",
+			"name": "Bayonet",
+			"source": {
+				"book": "SWADE",
+				"page": 72
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "A bayonet used as a knife.",
+			"needsReview": false,
+			"kind": "weapon",
+			"weaponType": "melee",
+			"spec": "fighting/short-blade",
+			"damage": "Str+d4",
+			"minStr": "d4",
+			"weight": 1,
+			"heavyWeapon": false,
+			"notes": "held in the hand",
+			"layer": "swade"
+		},
+		{
+			"id": "bayonet-fixed",
+			"name": "Bayonet, fixed",
+			"source": {
+				"book": "SWADE",
+				"page": 72
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "A bayonet on the end of a rifle, used as a spear.",
+			"needsReview": false,
+			"kind": "weapon",
+			"aliases": [
+				"fixed bayonet"
+			],
+			"weaponType": "melee",
+			"spec": "fighting/pole-arm",
+			"damage": "Str+d6",
+			"minStr": "d4",
+			"heavyWeapon": false,
+			"notes": "Parry +1, Reach 1, two hands",
+			"layer": "swade"
+		},
+		{
 			"id": "beretta-92f",
 			"name": "Beretta 92F",
 			"source": {
@@ -11546,6 +11630,10 @@
 			"summary": "Beretta 92F: 9mm, Pistol (Self-loading).",
 			"needsReview": false,
 			"kind": "weapon",
+			"aliases": [
+				"Beretta",
+				"service pistol"
+			],
 			"weaponType": "ranged",
 			"spec": "shooting/pistol/self-loading",
 			"range": "12/24/48",
@@ -11562,6 +11650,150 @@
 			"heavyWeapon": false,
 			"caliber": "9mm",
 			"layer": "apoc-2046-v2.0"
+		},
+		{
+			"id": "bow",
+			"name": "Bow",
+			"source": {
+				"book": "SWADE",
+				"page": 73
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "A bow; quiet, and its arrows can often be recovered.",
+			"needsReview": false,
+			"kind": "weapon",
+			"aliases": [
+				"hunting bow"
+			],
+			"weaponType": "ranged",
+			"spec": "shooting/bow",
+			"range": "12/24/48",
+			"damage": "2d6",
+			"rof": "1",
+			"minStr": "d6",
+			"weight": 3,
+			"velocity": "LV",
+			"heavyWeapon": false,
+			"layer": "swade"
+		},
+		{
+			"id": "bowie-knife",
+			"name": "Bowie knife",
+			"source": {
+				"book": "DLWW",
+				"page": 29
+			},
+			"provenance": "DL",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "A heavy fighting knife; it can be thrown.",
+			"needsReview": false,
+			"kind": "weapon",
+			"weaponType": "melee",
+			"spec": "fighting/short-blade",
+			"damage": "Str+d4+1",
+			"ap": 1,
+			"minStr": "d4",
+			"weight": 2,
+			"heavyWeapon": false,
+			"layer": "dlww"
+		},
+		{
+			"id": "club",
+			"name": "Club",
+			"source": {
+				"book": "SWADE",
+				"page": 72
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "A light club.",
+			"needsReview": false,
+			"kind": "weapon",
+			"aliases": [
+				"cudgel",
+				"baton"
+			],
+			"weaponType": "melee",
+			"spec": "fighting/axe-club",
+			"damage": "Str+d4",
+			"minStr": "d4",
+			"weight": 2,
+			"heavyWeapon": false,
+			"layer": "swade"
+		},
+		{
+			"id": "crossbow",
+			"name": "Crossbow",
+			"source": {
+				"book": "SWADE",
+				"page": 73
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "A modern crossbow.",
+			"needsReview": false,
+			"kind": "weapon",
+			"weaponType": "ranged",
+			"spec": "shooting/bow",
+			"range": "15/30/60",
+			"damage": "2d6",
+			"ap": 2,
+			"rof": "1",
+			"minStr": "d6",
+			"weight": 7,
+			"velocity": "LV",
+			"heavyWeapon": false,
+			"layer": "swade"
+		},
+		{
+			"id": "double-barrel-shotgun",
+			"name": "Double-barreled shotgun",
+			"source": {
+				"book": "SWADE",
+				"page": 74
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "A double-barreled shotgun; slugs are high-velocity at Short Range.",
+			"needsReview": false,
+			"kind": "weapon",
+			"aliases": [
+				"double-barrel shotgun",
+				"double-barrel",
+				"double-barreled"
+			],
+			"weaponType": "ranged",
+			"spec": "shooting/long-gun/manual",
+			"range": "12/24/48",
+			"damage": "1–3d6",
+			"rof": "1",
+			"shots": "2",
+			"minStr": "d6",
+			"weight": 11,
+			"velocity": "LV",
+			"heavyWeapon": false,
+			"layer": "swade"
 		},
 		{
 			"id": "dynamite",
@@ -11630,6 +11862,9 @@
 			"summary": "FN FAL: 7.62mm NATO, Long Gun (Self-loading).",
 			"needsReview": false,
 			"kind": "weapon",
+			"aliases": [
+				"FAL"
+			],
 			"weaponType": "ranged",
 			"spec": "shooting/long-gun/self-loading",
 			"range": "30/60/120",
@@ -11663,6 +11898,9 @@
 			"summary": "FN FAL Para 16: 7.62mm NATO, Long Gun (Self-loading).",
 			"needsReview": false,
 			"kind": "weapon",
+			"aliases": [
+				"FN FAL Para"
+			],
 			"weaponType": "ranged",
 			"spec": "shooting/long-gun/self-loading",
 			"range": "24/48/96",
@@ -11696,6 +11934,9 @@
 			"summary": "FN Five-seveN: 5.7mm, Pistol (Self-loading).",
 			"needsReview": false,
 			"kind": "weapon",
+			"aliases": [
+				"Five-seveN"
+			],
 			"weaponType": "ranged",
 			"spec": "shooting/pistol/self-loading",
 			"range": "12/24/48",
@@ -11729,6 +11970,9 @@
 			"summary": "FN P90: 5.7mm, Long Gun (Self-loading).",
 			"needsReview": false,
 			"kind": "weapon",
+			"aliases": [
+				"P90"
+			],
 			"weaponType": "ranged",
 			"spec": "shooting/long-gun/self-loading",
 			"range": "12/24/48",
@@ -11748,6 +11992,39 @@
 			"layer": "apoc-2046-v2.0"
 		},
 		{
+			"id": "frag-grenade",
+			"name": "Frag grenade",
+			"source": {
+				"book": "SWADE",
+				"page": 78
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "A Mk67 or similar fragmentation grenade.",
+			"needsReview": false,
+			"kind": "weapon",
+			"aliases": [
+				"frag grenades",
+				"hand grenades",
+				"hand grenade",
+				"grenades"
+			],
+			"weaponType": "thrown",
+			"spec": "athletics",
+			"range": "5/10/20",
+			"damage": "3d6 MBT",
+			"weight": 1,
+			"cost": 10,
+			"availability": "R",
+			"heavyWeapon": false,
+			"notes": "May be Evaded; not a Heavy Weapon (Section 8)",
+			"layer": "swade"
+		},
+		{
 			"id": "glock-17",
 			"name": "Glock 17",
 			"source": {
@@ -11763,6 +12040,11 @@
 			"summary": "Glock 17: 9mm, Pistol (Self-loading).",
 			"needsReview": false,
 			"kind": "weapon",
+			"aliases": [
+				"Glock",
+				"Glock 9mm",
+				"9mm pistol"
+			],
 			"weaponType": "ranged",
 			"spec": "shooting/pistol/self-loading",
 			"range": "12/24/48",
@@ -11796,6 +12078,9 @@
 			"summary": "Glock 23: .40 S&W, Pistol (Self-loading).",
 			"needsReview": false,
 			"kind": "weapon",
+			"aliases": [
+				"compact pistol"
+			],
 			"weaponType": "ranged",
 			"spec": "shooting/pistol/self-loading",
 			"range": "12/24/48",
@@ -11829,6 +12114,10 @@
 			"summary": "HK MP5A5: 9mm, Long Gun (Self-loading).",
 			"needsReview": false,
 			"kind": "weapon",
+			"aliases": [
+				"MP5",
+				"HK MP5"
+			],
 			"weaponType": "ranged",
 			"spec": "shooting/long-gun/self-loading",
 			"range": "12/24/48",
@@ -11847,6 +12136,164 @@
 			"layer": "apoc-2046-v2.0"
 		},
 		{
+			"id": "hunting-rifle",
+			"name": "Hunting rifle",
+			"source": {
+				"book": "SWADE",
+				"page": 75
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "A .308 or similar; the countryside's commonest serious rifle.",
+			"needsReview": false,
+			"kind": "weapon",
+			"aliases": [
+				"bolt-action hunting rifle",
+				"bolt-action rifle",
+				"deer rifle"
+			],
+			"weaponType": "ranged",
+			"spec": "shooting/long-gun/manual",
+			"range": "24/48/96",
+			"damage": "2d8",
+			"ap": 2,
+			"rof": "1",
+			"shots": "5",
+			"minStr": "d6",
+			"weight": 8,
+			"velocity": "HV",
+			"heavyWeapon": false,
+			"notes": "Snapfire",
+			"layer": "swade"
+		},
+		{
+			"id": "knife",
+			"name": "Knife",
+			"source": {
+				"book": "SWADE",
+				"page": 72
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "A knife or dagger; it can be thrown.",
+			"needsReview": false,
+			"kind": "weapon",
+			"aliases": [
+				"dagger",
+				"long knife",
+				"long knives",
+				"knives"
+			],
+			"weaponType": "melee",
+			"spec": "fighting/short-blade",
+			"damage": "Str+d4",
+			"minStr": "d4",
+			"weight": 1,
+			"heavyWeapon": false,
+			"layer": "swade"
+		},
+		{
+			"id": "lever-action",
+			"name": "Lever-action rifle",
+			"source": {
+				"book": "SWADE",
+				"page": 75
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "A Winchester '73 or similar in a black-powder cartridge.",
+			"needsReview": false,
+			"kind": "weapon",
+			"aliases": [
+				"lever-action carbine",
+				"lever-action",
+				"Winchester '73",
+				"Winchester"
+			],
+			"weaponType": "ranged",
+			"spec": "shooting/long-gun/manual",
+			"range": "24/48/96",
+			"damage": "2d8−1",
+			"ap": 2,
+			"rof": "1",
+			"shots": "15",
+			"minStr": "d6",
+			"weight": 10,
+			"velocity": "LV",
+			"heavyWeapon": false,
+			"layer": "swade"
+		},
+		{
+			"id": "long-sword",
+			"name": "Long sword",
+			"source": {
+				"book": "SWADE",
+				"page": 72
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "A long sword.",
+			"needsReview": false,
+			"kind": "weapon",
+			"aliases": [
+				"sword"
+			],
+			"weaponType": "melee",
+			"spec": "fighting/long-blade",
+			"damage": "Str+d8",
+			"minStr": "d8",
+			"weight": 3,
+			"heavyWeapon": false,
+			"layer": "swade"
+		},
+		{
+			"id": "long-bow",
+			"name": "Longbow",
+			"source": {
+				"book": "SWADE",
+				"page": 73
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "A longbow.",
+			"needsReview": false,
+			"kind": "weapon",
+			"aliases": [
+				"long bow"
+			],
+			"weaponType": "ranged",
+			"spec": "shooting/bow",
+			"range": "15/30/60",
+			"damage": "2d6",
+			"ap": 1,
+			"rof": "1",
+			"minStr": "d8",
+			"weight": 3,
+			"velocity": "LV",
+			"heavyWeapon": false,
+			"layer": "swade"
+		},
+		{
 			"id": "m16a2-a4",
 			"name": "M16A2/A4",
 			"source": {
@@ -11862,6 +12309,11 @@
 			"summary": "M16A2/A4: 5.56mm, Long Gun (Self-loading).",
 			"needsReview": false,
 			"kind": "weapon",
+			"aliases": [
+				"M16",
+				"M16A2",
+				"M16A4"
+			],
 			"weaponType": "ranged",
 			"spec": "shooting/long-gun/self-loading",
 			"range": "30/60/120",
@@ -11895,6 +12347,11 @@
 			"summary": "M1911A1: .45 ACP, Pistol (Self-loading).",
 			"needsReview": false,
 			"kind": "weapon",
+			"aliases": [
+				"M1911",
+				"Colt 1911",
+				"1911"
+			],
 			"weaponType": "ranged",
 			"spec": "shooting/pistol/self-loading",
 			"range": "12/24/48",
@@ -12068,6 +12525,9 @@
 			"summary": "M203 GL HEDP: Support Weapons.",
 			"needsReview": false,
 			"kind": "weapon",
+			"aliases": [
+				"M203"
+			],
 			"weaponType": "ranged",
 			"spec": "shooting/support",
 			"range": "24/48/96 Snapfire",
@@ -12112,6 +12572,9 @@
 			"summary": "M249 SAW: 5.56mm belt, Support Weapons.",
 			"needsReview": false,
 			"kind": "weapon",
+			"aliases": [
+				"M249"
+			],
 			"weaponType": "ranged",
 			"spec": "shooting/support",
 			"range": "33/65/130",
@@ -12179,6 +12642,9 @@
 			"summary": "M4 Carbine: 5.56mm, Long Gun (Self-loading).",
 			"needsReview": false,
 			"kind": "weapon",
+			"aliases": [
+				"M4"
+			],
 			"weaponType": "ranged",
 			"spec": "shooting/long-gun/self-loading",
 			"range": "24/48/96",
@@ -12231,6 +12697,34 @@
 			"layer": "apoc-2046-v2.0"
 		},
 		{
+			"id": "machete",
+			"name": "Machete",
+			"source": {
+				"book": "SWADE",
+				"page": 72
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "A machete, on SWADE's short sword profile.",
+			"needsReview": false,
+			"kind": "weapon",
+			"aliases": [
+				"machetes"
+			],
+			"weaponType": "melee",
+			"spec": "fighting/long-blade",
+			"damage": "Str+d6",
+			"minStr": "d6",
+			"weight": 2,
+			"heavyWeapon": false,
+			"notes": "As a short sword",
+			"layer": "swade"
+		},
+		{
 			"id": "mossberg-590",
 			"name": "Mossberg 590",
 			"source": {
@@ -12246,6 +12740,9 @@
 			"summary": "Mossberg 590: 12-gauge pump, Long Gun (Manual).",
 			"needsReview": false,
 			"kind": "weapon",
+			"aliases": [
+				"Mossberg"
+			],
 			"weaponType": "ranged",
 			"spec": "shooting/long-gun/manual",
 			"damage": "by ammunition",
@@ -12317,6 +12814,37 @@
 			"layer": "apoc-2046-v2.0"
 		},
 		{
+			"id": "pump-shotgun",
+			"name": "Pump shotgun",
+			"source": {
+				"book": "SWADE",
+				"page": 74
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "A pump-action shotgun; slugs are high-velocity at Short Range.",
+			"needsReview": false,
+			"kind": "weapon",
+			"aliases": [
+				"pump-action shotgun"
+			],
+			"weaponType": "ranged",
+			"spec": "shooting/long-gun/manual",
+			"range": "12/24/48",
+			"damage": "1–3d6",
+			"rof": "1",
+			"shots": "6",
+			"minStr": "d4",
+			"weight": 8,
+			"velocity": "LV",
+			"heavyWeapon": false,
+			"layer": "swade"
+		},
+		{
 			"id": "rpk",
 			"name": "RPK",
 			"source": {
@@ -12365,6 +12893,9 @@
 			"summary": "Republic AA-12, hardened-silver flechettes: Long Gun (Self-loading).",
 			"needsReview": false,
 			"kind": "weapon",
+			"aliases": [
+				"Republic AA-12"
+			],
 			"weaponType": "ranged",
 			"spec": "shooting/long-gun/self-loading",
 			"range": "12/24/48",
@@ -12522,6 +13053,162 @@
 			"heavyWeapon": false,
 			"notes": "Sixth Republic; integral optic; suppressed; Notice −2 to spot it concealed",
 			"layer": "apoc-2046-v2.0"
+		},
+		{
+			"id": "revolver",
+			"name": "Revolver",
+			"source": {
+				"book": "SWADE",
+				"page": 74
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "A .38 cartridge revolver.",
+			"needsReview": false,
+			"kind": "weapon",
+			"aliases": [
+				".38 revolver",
+				"police revolver"
+			],
+			"weaponType": "ranged",
+			"spec": "shooting/pistol/manual",
+			"range": "10/20/40",
+			"damage": "2d6",
+			"rof": "1",
+			"shots": "6",
+			"minStr": "d4",
+			"weight": 2,
+			"velocity": "LV",
+			"heavyWeapon": false,
+			"layer": "swade"
+		},
+		{
+			"id": "rifle-musket",
+			"name": "Rifle-musket",
+			"source": {
+				"book": "SWADE",
+				"page": 73
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "A Springfield 1861 or the like; muzzle-loading.",
+			"needsReview": false,
+			"kind": "weapon",
+			"aliases": [
+				"black-powder rifle",
+				"black-powder carbine"
+			],
+			"weaponType": "ranged",
+			"spec": "shooting/long-gun/muzzle-loading",
+			"range": "15/30/60",
+			"damage": "2d8",
+			"rof": "1",
+			"shots": "1",
+			"minStr": "d6",
+			"weight": 11,
+			"velocity": "LV",
+			"heavyWeapon": false,
+			"notes": "Reload 3",
+			"layer": "swade"
+		},
+		{
+			"id": "saber",
+			"name": "Saber",
+			"source": {
+				"book": "SWADE",
+				"page": 72
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "A saber or short sword.",
+			"needsReview": false,
+			"kind": "weapon",
+			"aliases": [
+				"cavalry saber",
+				"short sword"
+			],
+			"weaponType": "melee",
+			"spec": "fighting/long-blade",
+			"damage": "Str+d6",
+			"minStr": "d6",
+			"weight": 2,
+			"heavyWeapon": false,
+			"layer": "swade"
+		},
+		{
+			"id": "sawed-off-shotgun",
+			"name": "Sawed-off shotgun",
+			"source": {
+				"book": "SWADE",
+				"page": 74
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "A sawed-off double-barreled shotgun.",
+			"needsReview": false,
+			"kind": "weapon",
+			"aliases": [
+				"sawed-off"
+			],
+			"weaponType": "ranged",
+			"spec": "shooting/long-gun/manual",
+			"range": "5/10/20",
+			"damage": "1–3d6",
+			"rof": "1",
+			"shots": "2",
+			"minStr": "d4",
+			"weight": 6,
+			"velocity": "LV",
+			"heavyWeapon": false,
+			"layer": "swade"
+		},
+		{
+			"id": "spencer-carbine",
+			"name": "Spencer carbine",
+			"source": {
+				"book": "SWADE",
+				"page": 75
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "A Spencer repeating carbine.",
+			"needsReview": false,
+			"kind": "weapon",
+			"aliases": [
+				"Spencer"
+			],
+			"weaponType": "ranged",
+			"spec": "shooting/long-gun/manual",
+			"range": "20/40/80",
+			"damage": "2d8",
+			"ap": 2,
+			"rof": "1",
+			"shots": "7",
+			"minStr": "d4",
+			"weight": 8,
+			"velocity": "LV",
+			"heavyWeapon": false,
+			"layer": "swade"
 		}
 	],
 	"banned": [

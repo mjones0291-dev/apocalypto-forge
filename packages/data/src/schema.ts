@@ -207,6 +207,8 @@ export const WeaponSpec = z
 export const Weapon = z.strictObject({
 	...core,
 	kind: z.literal('weapon'),
+	/** What a gear list may call it instead: "revolver", "MP5", "underbarrel GL". */
+	aliases: z.array(z.string().min(2)).optional(),
 	weaponType: z.enum(['melee', 'ranged', 'thrown', 'explosive']),
 	spec: WeaponSpec,
 	range: z.string().optional(),

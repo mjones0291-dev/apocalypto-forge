@@ -34,6 +34,14 @@ each invitation is a one-time link that expires after seven days.
 SQLite uses Node's built-in `node:sqlite`, so there is no native build step. The database is
 `$DATA_DIR/forge.db` (default `apps/web/data/`).
 
+## Roll20
+
+`roll20/apoc-import.js` is a Roll20 Mod script for games on the "Official Savage Worlds" sheet.
+The GM's **Roll20** page in the app has the script and the steps. The mapping to the sheet's fields
+is `packages/engine/src/roll20.ts`; its tests check every field name against
+`packages/engine/fixtures/roll20-fields.json`, a list read from the sheet's public source
+(v1.00.33). If Roll20 changes the sheet, refresh that list first.
+
 ## Deploy to fly.io
 
 One-time setup (pick your own app name and update `app` and `ORIGIN` in `fly.toml`):

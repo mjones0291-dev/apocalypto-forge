@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import Rich from '#lib/Rich.svelte';
+	import Roll20Copy from '#lib/Roll20Copy.svelte';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -33,6 +34,10 @@
 		{#if data.members.length}
 			<span class="muted" role="status">{copied}</span>
 			<button class="secondary" type="button" onclick={copy}>Copy every stat block</button>
+			<Roll20Copy
+				from={resolve('/groups/[id]/roll20', { id: data.group.id })}
+				what={data.group.name}
+			/>
 		{/if}
 	</div>
 	{#each data.members as m (m.id)}
@@ -129,7 +134,7 @@
 	.head h2 {
 		flex: 1;
 	}
-	.head button,
+	.head :global(button),
 	.row button {
 		margin: 0;
 	}

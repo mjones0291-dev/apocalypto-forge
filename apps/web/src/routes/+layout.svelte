@@ -20,6 +20,7 @@
 				<a href={resolve('/bestiary')}>Bestiary</a>
 				<a href={resolve('/groups')}>Groups</a>
 				<a href={resolve('/gm/players')}>Players</a>
+				<a href={resolve('/gm/roll20')}>Roll20</a>
 			{/if}
 			<span class="spacer"></span>
 			<span class="who">{data.user.displayName}{data.user.role === 'gm' ? ' (GM)' : ''}</span>
@@ -59,6 +60,11 @@
 	}
 	.spacer {
 		flex: 1;
+	}
+	@media print {
+		header {
+			display: none;
+		}
 	}
 	.who {
 		font-size: 0.9rem;

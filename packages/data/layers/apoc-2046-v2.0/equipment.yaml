@@ -107,3 +107,78 @@ ops:
     id: republic-helmet
     reason: Sections 5 and 8. Republic armor is issued, never bought.
     set: { access: gm }
+  # What gear lists call the weapons of Section 8's tables.
+  - op: patch
+    id: m4-carbine
+    reason: Names used in gear lists.
+    set: { aliases: [M4] }
+  - op: patch
+    id: m16a2-a4
+    reason: Names used in gear lists.
+    set: { aliases: [M16, M16A2, M16A4] }
+  - op: patch
+    id: fn-fal-para-16
+    reason: Names used in gear lists.
+    set: { aliases: [FN FAL Para] }
+  - op: patch
+    id: fn-fal
+    reason: Names used in gear lists.
+    set: { aliases: [FAL] }
+  - op: patch
+    id: hk-mp5a5
+    reason: Names used in gear lists.
+    set: { aliases: [MP5, HK MP5] }
+  - op: patch
+    id: m1911a1
+    reason: Names used in gear lists.
+    set: { aliases: [M1911, Colt 1911, '1911'] }
+  - op: patch
+    id: glock-17
+    reason: Names used in gear lists.
+    set: { aliases: [Glock, Glock 9mm, '9mm pistol'] }
+  - op: patch
+    id: beretta-92f
+    reason: Names used in gear lists.
+    set: { aliases: [Beretta, service pistol] }
+  - op: patch
+    id: aa-12-auto-shotgun
+    reason: Names used in gear lists.
+    set: { aliases: [AA-12] }
+  - op: patch
+    id: mossberg-590
+    reason: Names used in gear lists.
+    set: { aliases: [Mossberg] }
+  - op: patch
+    id: m249-saw
+    reason: Names used in gear lists.
+    set: { aliases: [M249] }
+  - op: patch
+    id: m203
+    reason: Names used in gear lists.
+    set: { aliases: [M203] }
+  - op: patch
+    id: republic-aa-12
+    reason: Names used in gear lists.
+    set: { aliases: [Republic AA-12] }
+  - op: patch
+    id: fn-p90
+    reason: Names used in gear lists.
+    set: { aliases: [P90] }
+  - op: patch
+    id: fn-five-seven
+    reason: Names used in gear lists.
+    set: { aliases: [Five-seveN] }
+  - op: patch
+    id: glock-23
+    reason: Names used in gear lists.
+    set: { aliases: [compact pistol] }
+  - op: patch
+    id: frag-grenade
+    reason: Section 8 prices it and says it is not a Heavy Weapon.
+    set:
+      {
+        cost: 10,
+        availability: R,
+        heavyWeapon: false,
+        notes: May be Evaded; not a Heavy Weapon (Section 8)
+      }

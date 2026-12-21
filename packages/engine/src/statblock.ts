@@ -52,7 +52,7 @@ function armorPhrase(name: string): string {
 }
 
 /** " in a Kevlar vest": the worn torso armor behind the Toughness line's armor figure. */
-function wornText(doc: CharacterDoc, rules: Rules): string {
+export function wornText(doc: CharacterDoc, rules: Rules): string {
 	const pieces = doc.worn.armor.map((r) => armorPiece(r, rules)).filter((p) => !!p);
 	const layers = torsoLayers(pieces).map((l) => armorPhrase(l.piece.name));
 	return layers.length ? ` in ${layers.join(' and ')}` : '';
@@ -64,7 +64,7 @@ type Stat = CharacterDoc['overrides'][number]['stat'];
  * The sheet as stated: an override replaces the derived value (an NPC kept as her sheet has it),
  * and `note` says what the rules give, so the stat block never hides the difference.
  */
-function stated(
+export function stated(
 	doc: CharacterDoc,
 	d: Derived,
 	rules: Rules
@@ -98,10 +98,10 @@ function stated(
 
 const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
-const byText = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+export const byText = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-class Names {
+export class Names {
 	constructor(private rules: Rules) {}
 
 	/** A chosen trait or background: "shooting" → "Shooting"; free text passes through. */
@@ -135,7 +135,7 @@ function collapse(names: string[]): string[] {
 		.map(([n, c]) => (c > 1 ? `${n} ×${c}` : n));
 }
 
-const skillName = (s: { id: string; name?: string }, rules: Rules) =>
+export const skillName = (s: { id: string; name?: string }, rules: Rules) =>
 	rules.get('skill', s.id) ? rules.name('skill', s.id) : (s.name ?? rules.name('skill', s.id));
 
 function skillText(
@@ -151,7 +151,7 @@ function skillText(
 	return `${name}${notes.length ? ` (${notes.join('; ')})` : ''} ${formatTrait(s.trait)}`;
 }
 
-function sortedSkills(d: Derived, rules: Rules) {
+export function sortedSkills(d: Derived, rules: Rules) {
 	return [...d.skills].sort((a, b) => byText(skillName(a, rules), skillName(b, rules)));
 }
 
@@ -169,7 +169,7 @@ function edgeNames(state: State, names: Names): string[] {
 	return collapse(state.edges.map((e) => names.edge(e.id, e.choice)));
 }
 
-const signed = (n: number) => (n < 0 ? `−${-n}` : `${n}`);
+export const signed = (n: number) => (n < 0 ? `−${-n}` : `${n}`);
 
 /** "Size 2", "Fear −2", "Weakness (Silver)", or the GM's own: "*Pin:* what it does". */
 export function abilityText(a: AbilityEntry, rules: Rules): string {
@@ -219,7 +219,7 @@ function powersText(
 	return list.length ? `${head} ${list.join(', ')}.` : head;
 }
 
-function augmentationsText(
+export function augmentationsText(
 	state: State,
 	d: Derived,
 	rules: Rules,
@@ -274,7 +274,7 @@ function buildText(ev: Evaluation): string | undefined {
 	return `Hindrance points ${hp.total}${spent.length ? ` (${spent.join(', ')})` : ''}; Advances: ${advances.join(', ')}; ${ev.derived.skillPoints} skill points in all, at ${base} from creation.`;
 }
 
-function rankText(doc: CharacterDoc, d: Derived): string {
+export function rankText(doc: CharacterDoc, d: Derived): string {
 	const type = doc.wildCard ? 'Wild Card' : 'Extra';
 	// A creature has no Rank; what it has learned since its profile is told in Advances.
 	if (doc.kind === 'monster')

@@ -1,0 +1,15 @@
+layer: dlww
+items:
+  # Only what the campaign's gear lists name.
+  - id: bowie-knife
+    name: Bowie knife
+    kind: weapon
+    weaponType: melee
+    spec: fighting/short-blade
+    damage: Str+d4+1
+    ap: 1
+    minStr: d4
+    weight: 2
+    source: { book: DLWW, page: 29 }
+    provenance: DL
+    summary: A heavy fighting knife; it can be thrown.

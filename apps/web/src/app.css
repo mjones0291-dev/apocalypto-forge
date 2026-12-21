@@ -73,7 +73,8 @@ button,
 	cursor: pointer;
 	text-decoration: none;
 }
-button.secondary {
+button.secondary,
+.button.secondary {
 	background: transparent;
 	color: var(--accent);
 	border: 1px solid var(--accent);
@@ -162,4 +163,14 @@ form.inline {
 /* The builder needs room for its sidebar. */
 main:has(.wide) {
 	max-width: 1240px;
+}
+@media print {
+	:root,
+	body {
+		background: #fff;
+	}
+	main {
+		max-width: none;
+		padding: 0;
+	}
 }

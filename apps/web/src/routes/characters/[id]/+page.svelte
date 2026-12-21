@@ -3,6 +3,7 @@
 	import Issues from '#lib/builder/Issues.svelte';
 	import { kindName, STATUS_NAMES } from '#lib/format.ts';
 	import Rich from '#lib/Rich.svelte';
+	import Roll20Copy from '#lib/Roll20Copy.svelte';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -65,6 +66,12 @@
 		<button class="secondary" type="button" onclick={() => copy('One paragraph', data.compact)}>
 			Copy as one paragraph
 		</button>
+		<a class="button secondary" href={resolve('/characters/[id]/sheet', { id: c.id })}>
+			Printable sheet
+		</a>
+		{#if gm}
+			<Roll20Copy from={resolve('/characters/[id]/roll20', { id: c.id })} what={c.name} />
+		{/if}
 		<span class="muted" role="status">{copied}</span>
 	</div>
 </section>
@@ -278,7 +285,8 @@
 		align-items: center;
 		margin-top: 0.75rem;
 	}
-	.actions button {
+	.actions :global(button),
+	.actions .button {
 		margin-top: 0;
 	}
 	.pre {

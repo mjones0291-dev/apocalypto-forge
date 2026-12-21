@@ -3,6 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import type { CompiledRuleset } from '@sw-char/data';
 import { parse } from 'yaml';
 import { ArchetypeFile, loadArchetypes } from './archetype.ts';
+import { CharacterDoc } from './character.ts';
 import type { GeneratorData } from './generate.ts';
 import { ProfileFile, resolveProfiles } from './profile.ts';
 import { Rules } from './rules.ts';
@@ -30,4 +31,11 @@ export function testData(): GeneratorData {
 			rules.ruleset.id
 		)
 	};
+}
+
+/** Section 16's characters, as the golden tests have them. */
+export function testVeterans(): CharacterDoc[] {
+	return read('../fixtures/veterans/').map((v) =>
+		CharacterDoc.parse((v as { character: unknown }).character)
+	);
 }

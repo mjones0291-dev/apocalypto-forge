@@ -1,0 +1,136 @@
+import { describe, expect, it } from 'vitest';
+import type { CharacterDoc } from './character.ts';
+import { evaluate } from './evaluate.ts';
+import { netDice } from './sheet.ts';
+import { testData, testVeterans } from './test-data.ts';
+import { offSpecialization, specName, weaponLines, weaponsIn } from './weapons.ts';
+
+const data = testData();
+const { rules } = data;
+const veterans = testVeterans();
+const lines = (doc: CharacterDoc) => weaponLines(doc, evaluate(doc, rules), rules);
+
+describe('weapons from the gear list', () => {
+	it('names every weapon the fixtures and archetypes carry', () => {
+		const gear = new Set([
+			...veterans.flatMap((v) => v.gear),
+			...data.profiles.flatMap((p) => p.doc.gear),
+			// The archetypes' kits, wherever they stand in the file.
+			...[...JSON.stringify(data.archetypes).matchAll(/"gear":(\[[^\]]*\])/g)].flatMap(
+				(m) => JSON.parse(m[1]!) as string[]
+			)
+		]);
+		const table = Object.fromEntries(
+			[...gear].sort().map((g) => [
+				g,
+				weaponsIn(g, rules)
+					.map((w) => w.profile.name)
+					.join(' + ')
+			])
+		);
+		expect(table).toMatchSnapshot();
+	});
+
+	it('takes the longest name, and not what a weapon passes for', () => {
+		const names = (g: string) => weaponsIn(g, rules).map((w) => w.id);
+		expect(names('Republic AA-12 with flechettes, disguised as a standard AA-12')).toEqual([
+			'republic-aa-12'
+		]);
+		expect(names('Republic auto shotgun disguised as a 12-gauge pump shotgun')).toEqual([
+			'republic-auto-shotgun'
+		]);
+		expect(names('bowstring')).toEqual([]);
+		expect(names('axes to grind')).toEqual([]);
+	});
+
+	it('reads a profile written beside the name', () => {
+		expect(weaponsIn('crossbow (15/30/60, 2d6, AP 2)', rules)[0]!.profile).toMatchObject({
+			name: 'Crossbow',
+			spec: 'shooting/bow',
+			range: '15/30/60',
+			damage: '2d6',
+			ap: 2
+		});
+		expect(weaponsIn('frost blade (Str+d8+2)', rules)[0]!.profile).toMatchObject({
+			name: 'Frost blade',
+			skill: 'fighting',
+			damage: 'Str+d8+2'
+		});
+		expect(weaponsIn("a map (the way to Doc's place)", rules)).toEqual([]);
+	});
+
+	it('fires the launcher under a rifle as Support Weapons', () => {
+		const gl = weaponsIn('M2022 battle rifle with GL (Wear 1)', rules).map((w) => w.profile);
+		expect(gl.map((p) => p.name)).toEqual([
+			'M2022 Battle Rifle',
+			'M2022 GL, infantry',
+			'M2022 GL, vehicle'
+		]);
+		expect(gl.slice(1).every((p) => p.spec === 'shooting/support')).toBe(true);
+	});
+});
+
+describe('off specialization (Section 4)', () => {
+	it('is −2 for a shared row or column of the Shooting grid and −4 otherwise', () => {
+		const own = ['Long Gun, Manual'];
+		expect(offSpecialization('shooting/long-gun/manual', own)).toBe(0);
+		expect(offSpecialization('shooting/long-gun/self-loading', own)).toBe(-2);
+		expect(offSpecialization('shooting/pistol/manual', own)).toBe(-2);
+		expect(offSpecialization('shooting/pistol/self-loading', own)).toBe(-4);
+		expect(offSpecialization('shooting/support', own)).toBe(-2);
+		expect(offSpecialization('shooting/bow', ['Support Weapons'])).toBe(-2);
+		expect(offSpecialization('shooting/pistol/manual', ['Bow'])).toBe(-4);
+	});
+
+	it('is −2 for Fighting, and nothing where no specialization is written down', () => {
+		expect(offSpecialization('fighting/axe-club', ['Unarmed'])).toBe(-2);
+		expect(offSpecialization('fighting/axe-club', [])).toBe(0);
+		expect(offSpecialization('athletics', ['Unarmed'])).toBe(0);
+	});
+
+	it("spells specializations as the ruleset's skills do", () => {
+		const listed = ['shooting', 'fighting'].flatMap(
+			(s) => rules.get('skill', s)?.specializations ?? []
+		);
+		const specs = new Set(rules.all('weapon').map((w) => specName(w.spec)));
+		for (const s of specs) if (s) expect(listed).toContain(s);
+	});
+});
+
+describe('weapon lines', () => {
+	const line = (name: string, weapon: string) =>
+		lines(veterans.find((v) => v.name.includes(name))!).find((w) => w.name === weapon)!;
+
+	it('gives net dice and Strength in the damage', () => {
+		expect(netDice(line('Anathema', 'Republic battle rifle'))).toBe('d6');
+		expect(netDice(line('Anathema', 'Republic battle rifle, GL, infantry'))).toBe('d6−2');
+		expect(line('Anathema', 'Bowie knife').dice).toBe('d6+d4+1');
+		expect(netDice(line('Lars', 'ASR 2022'))).toBe('d12+2');
+	});
+
+	it('fixes a bayonet to the rifle, as a Pole Arm', () => {
+		const fixed = line('Don Wulf', 'Bayonet, fixed');
+		expect(netDice(fixed)).toBe('d10−2');
+		expect(fixed.dice).toBe('d10+d6');
+	});
+
+	it("puts a creature's natural weapons last, its own bonus after the dice", () => {
+		const bear = data.profiles.find((p) => p.id === 'bear')!.doc;
+		expect(lines(bear).map((w) => [w.name, w.dice])).toEqual([['Bite/Claws', 'd12+d6+2']]);
+	});
+
+	it('holds a weak arm to its own die, and to −1 a step with a gun (SWADE p. 67)', () => {
+		const folk = data.profiles.find((p) => p.id === 'plain-folk')!.doc;
+		const weak = {
+			...folk,
+			build: {
+				...folk.build,
+				attributes: { agility: 6, smarts: 6, spirit: 6, strength: 4, vigor: 6 }
+			},
+			gear: ['long sword', 'double-barreled shotgun']
+		} as CharacterDoc;
+		const [sword, gun] = lines(weak);
+		expect(sword).toMatchObject({ capped: 'Str+d4', dice: 'd4+d4', weak: true });
+		expect(gun!.penalties).toContainEqual({ value: -1, reason: 'Min Str' });
+	});
+});

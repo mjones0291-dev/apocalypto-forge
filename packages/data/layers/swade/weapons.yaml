@@ -1,0 +1,303 @@
+layer: swade
+items:
+  # Only the SWADE weapons that the campaign's gear lists name and Section 8's tables do not.
+  # Section 8 ("Other weapons") uses them by citation; the specializations are Section 4's, and the
+  # velocities are Section 8's.
+
+  # Hand weapons
+  - id: knife
+    name: Knife
+    aliases: [dagger, long knife, long knives, knives]
+    kind: weapon
+    weaponType: melee
+    spec: fighting/short-blade
+    damage: Str+d4
+    minStr: d4
+    weight: 1
+    source: { book: SWADE, page: 72 }
+    provenance: SWADE
+    summary: A knife or dagger; it can be thrown.
+  - id: bayonet
+    name: Bayonet
+    kind: weapon
+    weaponType: melee
+    spec: fighting/short-blade
+    damage: Str+d4
+    minStr: d4
+    weight: 1
+    notes: held in the hand
+    source: { book: SWADE, page: 72 }
+    provenance: SWADE
+    summary: A bayonet used as a knife.
+  - id: bayonet-fixed
+    name: Bayonet, fixed
+    aliases: [fixed bayonet]
+    kind: weapon
+    weaponType: melee
+    spec: fighting/pole-arm
+    damage: Str+d6
+    minStr: d4
+    notes: Parry +1, Reach 1, two hands
+    source: { book: SWADE, page: 72 }
+    provenance: SWADE
+    summary: A bayonet on the end of a rifle, used as a spear.
+  - id: machete
+    name: Machete
+    aliases: [machetes]
+    kind: weapon
+    weaponType: melee
+    spec: fighting/long-blade
+    damage: Str+d6
+    minStr: d6
+    weight: 2
+    notes: As a short sword
+    source: { book: SWADE, page: 72 }
+    provenance: SWADE
+    summary: A machete, on SWADE's short sword profile.
+  - id: saber
+    name: Saber
+    aliases: [cavalry saber, short sword]
+    kind: weapon
+    weaponType: melee
+    spec: fighting/long-blade
+    damage: Str+d6
+    minStr: d6
+    weight: 2
+    source: { book: SWADE, page: 72 }
+    provenance: SWADE
+    summary: A saber or short sword.
+  - id: long-sword
+    name: Long sword
+    aliases: [sword]
+    kind: weapon
+    weaponType: melee
+    spec: fighting/long-blade
+    damage: Str+d8
+    minStr: d8
+    weight: 3
+    source: { book: SWADE, page: 72 }
+    provenance: SWADE
+    summary: A long sword.
+  - id: axe
+    name: Axe
+    aliases: [hand axe, hatchet, tomahawk]
+    kind: weapon
+    weaponType: melee
+    spec: fighting/axe-club
+    damage: Str+d6
+    minStr: d6
+    weight: 2
+    source: { book: SWADE, page: 72 }
+    provenance: SWADE
+    summary: A hand axe, hatchet or tomahawk.
+  - id: club
+    name: Club
+    aliases: [cudgel, baton]
+    kind: weapon
+    weaponType: melee
+    spec: fighting/axe-club
+    damage: Str+d4
+    minStr: d4
+    weight: 2
+    source: { book: SWADE, page: 72 }
+    provenance: SWADE
+    summary: A light club.
+
+  # Bows
+  - id: bow
+    name: Bow
+    aliases: [hunting bow]
+    kind: weapon
+    weaponType: ranged
+    spec: shooting/bow
+    range: 12/24/48
+    damage: 2d6
+    rof: '1'
+    minStr: d6
+    weight: 3
+    velocity: LV
+    source: { book: SWADE, page: 73 }
+    provenance: SWADE
+    summary: A bow; quiet, and its arrows can often be recovered.
+  - id: long-bow
+    name: Longbow
+    aliases: [long bow]
+    kind: weapon
+    weaponType: ranged
+    spec: shooting/bow
+    range: 15/30/60
+    damage: 2d6
+    ap: 1
+    rof: '1'
+    minStr: d8
+    weight: 3
+    velocity: LV
+    source: { book: SWADE, page: 73 }
+    provenance: SWADE
+    summary: A longbow.
+  - id: crossbow
+    name: Crossbow
+    kind: weapon
+    weaponType: ranged
+    spec: shooting/bow
+    range: 15/30/60
+    damage: 2d6
+    ap: 2
+    rof: '1'
+    minStr: d6
+    weight: 7
+    velocity: LV
+    source: { book: SWADE, page: 73 }
+    provenance: SWADE
+    summary: A modern crossbow.
+
+  # Black powder
+  - id: rifle-musket
+    name: Rifle-musket
+    aliases: [black-powder rifle, black-powder carbine]
+    kind: weapon
+    weaponType: ranged
+    spec: shooting/long-gun/muzzle-loading
+    range: 15/30/60
+    damage: 2d8
+    rof: '1'
+    shots: '1'
+    minStr: d6
+    weight: 11
+    velocity: LV
+    notes: Reload 3
+    source: { book: SWADE, page: 73 }
+    provenance: SWADE
+    summary: A Springfield 1861 or the like; muzzle-loading.
+
+  # Firearms
+  - id: revolver
+    name: Revolver
+    aliases: [.38 revolver, police revolver]
+    kind: weapon
+    weaponType: ranged
+    spec: shooting/pistol/manual
+    range: 10/20/40
+    damage: 2d6
+    rof: '1'
+    shots: '6'
+    minStr: d4
+    weight: 2
+    velocity: LV
+    source: { book: SWADE, page: 74 }
+    provenance: SWADE
+    summary: A .38 cartridge revolver.
+  - id: lever-action
+    name: Lever-action rifle
+    aliases: [lever-action carbine, lever-action, "Winchester '73", Winchester]
+    kind: weapon
+    weaponType: ranged
+    spec: shooting/long-gun/manual
+    range: 24/48/96
+    damage: 2d8−1
+    ap: 2
+    rof: '1'
+    shots: '15'
+    minStr: d6
+    weight: 10
+    velocity: LV
+    source: { book: SWADE, page: 75 }
+    provenance: SWADE
+    summary: A Winchester '73 or similar in a black-powder cartridge.
+  - id: spencer-carbine
+    name: Spencer carbine
+    aliases: [Spencer]
+    kind: weapon
+    weaponType: ranged
+    spec: shooting/long-gun/manual
+    range: 20/40/80
+    damage: 2d8
+    ap: 2
+    rof: '1'
+    shots: '7'
+    minStr: d4
+    weight: 8
+    velocity: LV
+    source: { book: SWADE, page: 75 }
+    provenance: SWADE
+    summary: A Spencer repeating carbine.
+  - id: hunting-rifle
+    name: Hunting rifle
+    aliases: [bolt-action hunting rifle, bolt-action rifle, deer rifle]
+    kind: weapon
+    weaponType: ranged
+    spec: shooting/long-gun/manual
+    range: 24/48/96
+    damage: 2d8
+    ap: 2
+    rof: '1'
+    shots: '5'
+    minStr: d6
+    weight: 8
+    velocity: HV
+    notes: Snapfire
+    source: { book: SWADE, page: 75 }
+    provenance: SWADE
+    summary: A .308 or similar; the countryside's commonest serious rifle.
+  - id: double-barrel-shotgun
+    name: Double-barreled shotgun
+    aliases: [double-barrel shotgun, double-barrel, double-barreled]
+    kind: weapon
+    weaponType: ranged
+    spec: shooting/long-gun/manual
+    range: 12/24/48
+    damage: 1–3d6
+    rof: '1'
+    shots: '2'
+    minStr: d6
+    weight: 11
+    velocity: LV
+    source: { book: SWADE, page: 74 }
+    provenance: SWADE
+    summary: A double-barreled shotgun; slugs are high-velocity at Short Range.
+  - id: pump-shotgun
+    name: Pump shotgun
+    aliases: [pump-action shotgun]
+    kind: weapon
+    weaponType: ranged
+    spec: shooting/long-gun/manual
+    range: 12/24/48
+    damage: 1–3d6
+    rof: '1'
+    shots: '6'
+    minStr: d4
+    weight: 8
+    velocity: LV
+    source: { book: SWADE, page: 74 }
+    provenance: SWADE
+    summary: A pump-action shotgun; slugs are high-velocity at Short Range.
+  - id: sawed-off-shotgun
+    name: Sawed-off shotgun
+    aliases: [sawed-off]
+    kind: weapon
+    weaponType: ranged
+    spec: shooting/long-gun/manual
+    range: 5/10/20
+    damage: 1–3d6
+    rof: '1'
+    shots: '2'
+    minStr: d4
+    weight: 6
+    velocity: LV
+    source: { book: SWADE, page: 74 }
+    provenance: SWADE
+    summary: A sawed-off double-barreled shotgun.
+  - id: frag-grenade
+    name: Frag grenade
+    aliases: [frag grenades, hand grenades, hand grenade, grenades]
+    kind: weapon
+    weaponType: thrown
+    spec: athletics
+    range: 5/10/20
+    damage: 3d6 MBT
+    weight: 1
+    heavyWeapon: true
+    notes: May be Evaded
+    source: { book: SWADE, page: 78 }
+    provenance: SWADE
+    summary: A Mk67 or similar fragmentation grenade.
