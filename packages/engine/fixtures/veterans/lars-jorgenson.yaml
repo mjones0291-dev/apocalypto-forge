@@ -76,3 +76,16 @@ expect:
     hindrancePoints: { total: 4, attributes: 1, edges: 0, skills: 2 }
     advances: { attribute: 4, edge: 6, skill: 3, hindrance: 0 }
     skillPoints: 23
+
+# Section 16's entry, line for line, as the stat-block renderer must print it. Lines marked
+# "wording" are in the renderer's fixed form; Section 16's own text is in the comment.
+statblock:
+  # Wording: "(18 Advances: 13 set here from what the draft records, 5 of the player's choice)"
+  rank: "**Legendary** (18 Advances: 13 set here, 5 of the player's choice). Wild Card."
+  attributes: '**Attributes:** Agility d10, Smarts d6, Spirit d12, Strength d6, Vigor d6.'
+  skills: '**Skills:** Athletics d6, Faith d12, Fighting (Short Blade) d8, Healing d6, Notice d6, Persuasion d10, Riding d4, Shooting (Long Gun, Self-loading; Long Gun, Manual; Pistol, Self-loading) d10, Stealth d8, Survival d6.'
+  combat: '**Pace** 6; **Parry** 6; **Toughness** 7 (2) in a Kevlar vest.'
+  hindrances: "**Hindrances:** Bad Eyes (Major), Can't Swim (Minor), Mild Mannered (Minor)."
+  edges: '**Edges:** Arcane Background (Shaman), Crack Shot, Hard to Kill, Luck, Marksman, New Powers ×2.'
+  powers: '**Powers:** Arcane Background (Shaman), Faith, **15 Power Points**. *Boost/lower Trait*, *deflection*, *empathy*, *relief*, *shape change*, *wilderness walk*.'
+  build: '**Build:** Hindrance points 4 (1 attribute step, 2 skill points); Advances: 4 attribute, 6 Edge, 3 skill; 23 skill points in all, at 15 from creation.'

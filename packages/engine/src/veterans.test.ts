@@ -8,7 +8,15 @@ import { fileURLToPath } from 'node:url';
 import type { CompiledRuleset } from '@sw-char/data';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
-import { CharacterDoc, evaluate, formatTrait, Rules, type Evaluation } from './index.ts';
+import {
+	CharacterDoc,
+	evaluate,
+	formatToughness,
+	formatTrait,
+	Rules,
+	statBlock,
+	type Evaluation
+} from './index.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const FIXTURES = path.join(here, '..', 'fixtures', 'veterans');
@@ -44,8 +52,9 @@ function load(file: string) {
 	const raw = parse(readFileSync(path.join(FIXTURES, file), 'utf8')) as {
 		character: unknown;
 		expect: Expect;
+		statblock?: Record<string, string>;
 	};
-	return { doc: CharacterDoc.parse(raw.character), expect: raw.expect };
+	return { doc: CharacterDoc.parse(raw.character), expect: raw.expect, statblock: raw.statblock };
 }
 
 /** The sheet as Section 16 writes it, for a readable diff. */
@@ -61,7 +70,7 @@ function sheet(ev: Evaluation) {
 		runningDie: formatTrait(d.runningDie),
 		parry: d.parry,
 		...(d.parryWithShield !== undefined ? { parryWithShield: d.parryWithShield } : {}),
-		toughness: `${d.toughness} (${d.armor})`,
+		toughness: formatToughness(d),
 		...(d.arcane ? { powerPoints: d.arcane.powerPoints, powers: d.arcane.powersAllowed } : {}),
 		strain: { total: d.strain.total, limit: d.strain.limit, max: d.strain.max },
 		implantPenalty: d.implantPenalty,
@@ -86,7 +95,7 @@ describe('Section 16 veterans', () => {
 
 	for (const file of files.filter((f) => f !== 'hoppon.yaml')) {
 		describe(file.replace('.yaml', ''), () => {
-			const { doc, expect: want } = load(file);
+			const { doc, expect: want, statblock: wantLines } = load(file);
 			const ev = evaluate(doc, rules);
 
 			it('is legal, with every GM ruling recorded', () => {
@@ -99,6 +108,11 @@ describe('Section 16 veterans', () => {
 
 			it('reproduces the Section 16 sheet and Build line', () => {
 				expect(sheet(ev)).toEqual(want);
+			});
+
+			it('prints the Section 16 entry, line for line', () => {
+				const lines = statBlock(doc, ev, rules).lines;
+				expect(Object.fromEntries(lines.map((l) => [l.key, l.text]))).toEqual(wantLines);
 			});
 
 			it('spends exactly its points', () => {

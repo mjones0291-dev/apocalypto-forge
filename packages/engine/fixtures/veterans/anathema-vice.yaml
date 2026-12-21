@@ -58,6 +58,10 @@ character:
       reason: Section 16 sets Been to the Crossroads in her build.
     - ref: power:scrying
       reason: Section 16 sets scrying (HC) among her powers; Section 6 allows HC powers by New Powers with the GM's agreement.
+  powerNotes:
+    fury-of-the-petro-loa: 'her Marinette strike: Str+d6, AP 2'
+    havoc: a swirl of tiny skeletal poltergeists
+    scrying: HC
 
 expect:
   rank: legendary
@@ -89,3 +93,18 @@ expect:
     hindrancePoints: { total: 4, attributes: 0, edges: 1, skills: 2 }
     advances: { attribute: 4, edge: 7, skill: 5, hindrance: 0 }
     skillPoints: 27
+
+# Section 16's entry, line for line, as the stat-block renderer must print it. Lines marked
+# "wording" are in the renderer's fixed form; Section 16's own text is in the comment.
+statblock:
+  rank: "**Legendary** (18 Advances: 16 set here, 2 of the player's choice). Wild Card."
+  attributes: '**Attributes:** Agility d8, Smarts d6, Spirit d12, Strength d6, Vigor d6.'
+  skills: '**Skills:** Athletics d4, Driving d4, Faith d12, Fighting (Unarmed; Short Blade) d10, Healing d4, Language (the player names it) d6, Notice d8, Occult d6, Performance d4, Persuasion d8, Repair (Weapons) d4, Shooting (Long Gun, Manual; Pistol, Self-loading; Long Gun, Self-loading) d6, Stealth d6, Thievery d6.'
+  # Wording: "**Toughness** 6 (1)."; Section 16 names the jacket only under Gear.
+  combat: '**Pace** 6; **Parry** 7; **Toughness** 6 (1) in a leather jacket.'
+  hindrances: '**Hindrances:** Heroic (Major), Talisman (Minor: her gris-gris bag), Wanted (Minor).'
+  edges: '**Edges:** Arcane Background (Voodooist), Attractive, Been to the Crossroads, Dodge, Holy Warrior, New Powers ×2, Power Points, Rapid Recharge.'
+  powers: '**Powers:** Arcane Background (Voodooist), Faith, **20 Power Points**. *Detect/conceal arcana*, *fury of the petro loa* (her Marinette strike: Str+d6, AP 2), *havoc* (a swirl of tiny skeletal poltergeists), *puppet*, *scrying* (HC), *zombie*.'
+  # Wording: "A cyber eye, as Enhanced Vision (1 Strain). Strain 1 of a limit of 3 (maximum 6); not enough to penalize her magic."
+  augmentations: '**Augmentations:** Enhanced Vision (1 Strain); cyber. Strain 1 of a limit of 3 (maximum 6).'
+  build: '**Build:** Hindrance points 4 (an Edge, 2 skill points); Advances: 4 attribute, 7 Edge, 5 skill; 27 skill points in all, at 15 from creation.'

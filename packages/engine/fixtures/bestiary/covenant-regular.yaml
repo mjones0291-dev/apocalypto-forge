@@ -1,0 +1,32 @@
+# Section 24, Covenant regular (Extra), as an NPC sheet. The compact line must match Section 24's
+# up to its Gear, which the renderer does not print. Combat Reflexes is a Seasoned Edge, so the
+# sheet gives 4 Advances. Section 24's flak jacket (+2) and steel helmet (+3) are not in the
+# ruleset's armor tables, so they are entered as worn.
+character:
+  schema: 1
+  ruleset: apocalypto-2046-v2
+  name: Covenant regular
+  kind: npc
+  wildCard: false
+  build:
+    mode: sheet
+    advances: 4
+    attributes: { agility: 6, smarts: 6, spirit: 8, strength: 6, vigor: 8 }
+    skills:
+      - { id: athletics, die: 6 }
+      - { id: fighting, die: 8 }
+      - { id: notice, die: 8 }
+      - { id: shooting, die: 8 }
+      - { id: stealth, die: 6 }
+      - { id: survival, die: 6 }
+    hindrances:
+      - { id: loyal }
+      - { id: vow, major: true }
+    edges:
+      - { id: combat-reflexes }
+  worn:
+    armor:
+      - { name: Flak jacket, armor: 2, covers: [torso] }
+      - { name: Steel helmet, armor: 3, covers: [head] }
+
+compact: '**Covenant regular (Extra).** d6/d6/d8/d6/d8. Athletics d6, Fighting d8, Notice d8, Shooting d8, Stealth d6, Survival d6. Pace 6; Parry 6; Toughness 8 (2). Edges: Combat Reflexes. Hindrances: Loyal, Vow (Major).'

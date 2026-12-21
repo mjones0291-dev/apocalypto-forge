@@ -83,3 +83,17 @@ expect:
     hindrancePoints: { total: 4, attributes: 1, edges: 0, skills: 2 }
     advances: { attribute: 4, edge: 7, skill: 5, hindrance: 0 }
     skillPoints: 27
+
+# Section 16's entry, line for line, as the stat-block renderer must print it. Lines marked
+# "wording" are in the renderer's fixed form; Section 16's own text is in the comment.
+statblock:
+  rank: "**Legendary** (18 Advances: 16 set here, 2 of the player's choice). Wild Card."
+  attributes: '**Attributes:** Agility d8, Smarts d6, Spirit d8, Strength d10, Vigor d8.'
+  skills: '**Skills:** Athletics d8, Battle d8, Driving d4, Fighting (Unarmed; Short Blade) d10, Intimidation d8, Language (Spanish) d4, Notice d6, Persuasion d6, Shooting (Long Gun, Self-loading; Pistol, Self-loading; Support Weapons) d12, Stealth d6, Survival d6.'
+  # Erratum and wording: "**Toughness** 15 (6) in Republic armor (9 base: Vigor, Brawny, and two Toughness implants)."
+  combat: '**Pace** 6; **Parry** 7; **Toughness** 16 (6) in Republic concealable armor.'
+  hindrances: '**Hindrances:** Vow (Major: Radio Hill and its law), Vengeful (Minor), Secret (Minor).'
+  edges: '**Edges:** Brawler, Brawny, Combat Reflexes, Command, Command Presence, Crack Shot, Inspire, Marksman.'
+  # Wording: "Toughness ×2 (2 Strain) and Adrenal Surge (2), biotech. Strain 4 of a limit of 4 (maximum 8)."
+  augmentations: '**Augmentations:** Toughness ×2 (2 Strain), Adrenal Surge (2 Strain); all biotech. Strain 4 of a limit of 4 (maximum 8).'
+  build: '**Build:** Hindrance points 4 (1 attribute step, 2 skill points); Advances: 4 attribute, 7 Edge, 5 skill; 27 skill points in all, at 15 from creation.'

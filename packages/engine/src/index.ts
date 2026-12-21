@@ -13,3 +13,13 @@ export {
 	type Issue,
 	type Severity
 } from './evaluate.ts';
+export {
+	ATTRIBUTE_ORDER,
+	compactStatBlock,
+	formatToughness,
+	statBlock,
+	toMarkdown,
+	toText,
+	type StatBlock,
+	type StatLineKey
+} from './statblock.ts';

@@ -53,6 +53,9 @@ character:
     - { id: skill-bonus, choice: shooting, type: cyber }
     - { id: data-jack, type: cyber }
   worn: { armor: [ceramic-inserts], shield: large-shield }
+  powerNotes:
+    holy-symbol: a Corax raven of Mithras and the bull-slaying
+    smite: a faint blue glow
 
 expect:
   rank: legendary
@@ -81,3 +84,21 @@ expect:
     hindrancePoints: { total: 4, attributes: 1, edges: 0, skills: 2 }
     advances: { attribute: 4, edge: 6, skill: 6, hindrance: 0 }
     skillPoints: 29
+
+# Section 16's entry, line for line, as the stat-block renderer must print it. Lines marked
+# "wording" are in the renderer's fixed form; Section 16's own text is in the comment.
+statblock:
+  rank: "**Legendary** (18 Advances: 16 set here, 2 of the player's choice). Wild Card."
+  # Wording: "(Agility d12 with his implant.)"
+  attributes: '**Attributes:** Agility d10, Smarts d6, Spirit d8, Strength d8, Vigor d8. (With implants: Agility d12.)'
+  skills: '**Skills:** Athletics d8, Faith d10, Fighting (Long Blade; Unarmed) d10, Notice d6, Persuasion d4, Riding d4, Shooting (Long Gun, Self-loading; Pistol, Self-loading; Support Weapons) d12+1 (implant), Stealth d12, Survival d6, Thievery d10.'
+  # Wording: "**Parry** 7, 10 with his shield; **Toughness** 10 (4) in a Kevlar vest with ceramic inserts."
+  combat: '**Pace** 6; **Parry** 7, 10 with shield; **Toughness** 10 (4) in ceramic inserts.'
+  hindrances: '**Hindrances:** Code of Honor (Major), Loyal (Minor), Vengeful (Minor).'
+  edges: '**Edges:** Arcane Background (Blessed), Champion, Combat Reflexes, Crack Shot, Double Tap, Holy Warrior, Marksman.'
+  powers: '**Powers:** Arcane Background (Blessed), Faith, **15 Power Points**. *Holy symbol* (a Corax raven of Mithras and the bull-slaying), *protection*, *smite* (a faint blue glow).'
+  # Wording: "Attribute Increase, Agility d10 to d12 (2 Strain); Skill Bonus, Shooting +1 (1); Data Jack (1),
+  # for his cyberjack. All cyber. Strain 4 of a limit of 4 (maximum 8). His natural Agility is d10; the
+  # implant makes it d12, and his Shooting d12+1. At 4 cyber Strain he takes −1 on Faith rolls (Section 6)."
+  augmentations: '**Augmentations:** Attribute Increase: Agility (2 Strain), Skill Bonus: Shooting (1 Strain), Data Jack (1 Strain); all cyber. Strain 4 of a limit of 4 (maximum 8). −1 on Faith rolls at 4 cyber Strain (Section 6).'
+  build: '**Build:** Hindrance points 4 (1 attribute step, 2 skill points); Advances: 4 attribute, 6 Edge, 6 skill; 29 skill points in all, at 15 from creation.'

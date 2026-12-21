@@ -97,8 +97,9 @@ ops:
   # (DLWW pp. 55, 71; DLWC p. 17); Miracles itself is not used, so the Edge names them instead.
   - op: patch
     id: holy-unholy-warrior
-    reason: Section 6. The Deadlands Faith backgrounds stand in for Miracles.
+    reason: Section 6. The Deadlands Faith backgrounds stand in for Miracles; Section 16 calls the Edge Holy Warrior.
     set:
+      name: Holy Warrior
       requirements: [rank>=seasoned, 'ab:blessed | ab:shaman | ab:voodooist', skill:faith>=d6]
   - op: ban
     id: soul-drain

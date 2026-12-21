@@ -34,6 +34,8 @@ character:
       - { skills: [healing, survival] }
       - { edge: new-powers, powers: [healing] } # 4, Seasoned: one power left to the player
   worn: { armor: [] }
+  powerNotes:
+    healing: 'with Greater Healing from Veteran Rank; Section 6'
 
 expect:
   rank: seasoned
@@ -51,7 +53,7 @@ expect:
   pace: 6
   runningDie: d6
   parry: 2
-  toughness: 4 (0)
+  toughness: '4'
   powerPoints: 15
   powers: 5
   strain: { total: 0, limit: 2, max: 4 }
@@ -60,3 +62,18 @@ expect:
     hindrancePoints: { total: 4, attributes: 2, edges: 0, skills: 0 }
     advances: { attribute: 0, edge: 3, skill: 1, hindrance: 0 }
     skillPoints: 17
+
+# Section 16's entry, line for line, as the stat-block renderer must print it. Lines marked
+# "wording" are in the renderer's fixed form; Section 16's own text is in the comment.
+statblock:
+  # Wording: "(18 Advances: 4 set here from what the draft records, 14 of the player's choice)"
+  rank: "**Legendary** (18 Advances: 4 set here, 14 of the player's choice). Wild Card."
+  attributes: '**Attributes:** Agility d4, Smarts d10, Spirit d12, Strength d4, Vigor d4.'
+  skills: '**Skills:** Athletics d4, Faith d12, Healing d10, Notice d4, Persuasion d4, Riding d4, Science (Biology) d10, Stealth d4, Survival d10.'
+  # Wording: "**Toughness** 4, before the open Advances."
+  combat: '**Pace** 6; **Parry** 2; **Toughness** 4.'
+  hindrances: '**Hindrances:** Clueless (Major), Driven (Minor), Loyal (Minor).'
+  edges: '**Edges:** Arcane Background (Blessed), Brave, Healer, New Powers.'
+  # Wording: the power is detect/conceal arcana; Section 16 writes "*detect arcana*".
+  powers: "**Powers:** Arcane Background (Blessed), Faith, **15 Power Points**. *Boost/lower Trait*, *detect/conceal arcana*, *healing* (with Greater Healing from Veteran Rank; Section 6), *holy symbol*, and one power of the player's choice from the Blessed list."
+  build: '**Build:** Hindrance points 4 (2 attribute steps); Advances: 0 attribute, 3 Edge, 1 skill; 17 skill points in all, at 15 from creation.'

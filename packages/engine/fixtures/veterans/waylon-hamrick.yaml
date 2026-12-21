@@ -75,3 +75,15 @@ expect:
     hindrancePoints: { total: 4, attributes: 1, edges: 0, skills: 2 }
     advances: { attribute: 4, edge: 3, skill: 9, hindrance: 0 }
     skillPoints: 35
+
+# Section 16's entry, line for line, as the stat-block renderer must print it. Lines marked
+# "wording" are in the renderer's fixed form; Section 16's own text is in the comment.
+statblock:
+  rank: "**Legendary** (18 Advances: 16 set here, 2 of the player's choice). Wild Card."
+  attributes: '**Attributes:** Agility d12, Smarts d8, Spirit d6, Strength d6, Vigor d8.'
+  skills: '**Skills:** Athletics d10, Driving d10, Fighting (Short Blade) d8, Hacking d8, Notice d8, Persuasion d4, Piloting (Rotary; Drones) d10, Repair (Engines; Weapons) d10, Shooting (Long Gun, Self-loading; Pistol, Self-loading; Support Weapons) d12, Stealth d10, Survival d4, Thievery d8.'
+  # Wording: "**Toughness** 8 (2) in his riding jacket."
+  combat: '**Pace** 8 (running die d8); **Parry** 6; **Toughness** 8 (2) in a Kevlar riding jacket.'
+  hindrances: '**Hindrances:** Impulsive (Major), Mean (Minor), Loyal (Minor).'
+  edges: '**Edges:** Ace, Combat Reflexes, Dodge, Fleet-Footed.'
+  build: '**Build:** Hindrance points 4 (1 attribute step, 2 skill points); Advances: 4 attribute, 3 Edge, 9 skill; 35 skill points in all, at 15 from creation.'

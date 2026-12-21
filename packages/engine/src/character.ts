@@ -158,6 +158,11 @@ export const CharacterDoc = z.strictObject({
 		.default({ armor: [] }),
 	approvals: z.array(Approval).default([]),
 	overrides: z.array(Override).default([]),
+	/**
+	 * A note printed after a power's name in the stat block, by power id: its trapping ("a faint
+	 * blue glow"), or a remark such as "HC" for the Horror Companion's version.
+	 */
+	powerNotes: z.record(z.string(), z.string()).optional(),
 	notes: z.string().optional()
 });
 

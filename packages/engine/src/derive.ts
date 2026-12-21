@@ -98,13 +98,19 @@ export function armorPiece(ref: ArmorRef, rules: Rules): ArmorPiece | undefined 
 	return a && { name: a.name, armor: a.armor, covers: a.covers, parry: a.parry };
 }
 
+/** The torso layers that count, best first: the best piece and one more (SWADE p. 92). */
+export function torsoLayers(pieces: ArmorPiece[]): { piece: ArmorPiece; adds: number }[] {
+	return pieces
+		.filter((p) => p.covers.includes('torso'))
+		.sort((a, b) => b.armor - a.armor)
+		.slice(0, 2)
+		.map((piece, i) => ({ piece, adds: i === 0 ? piece.armor : Math.floor(piece.armor / 2) }))
+		.filter((l) => l.adds > 0);
+}
+
 /** Torso armor: the best piece, plus half of one more layer (SWADE p. 92). */
 export function torsoArmor(pieces: ArmorPiece[]): number {
-	const v = pieces
-		.filter((p) => p.covers.includes('torso'))
-		.map((p) => p.armor)
-		.sort((a, b) => b - a);
-	return (v[0] ?? 0) + Math.floor((v[1] ?? 0) / 2);
+	return torsoLayers(pieces).reduce((n, l) => n + l.adds, 0);
 }
 
 export function derive(
