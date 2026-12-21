@@ -12,6 +12,7 @@
 	const groups = $derived([...new Set(data.archetypes.map((a) => a.group))]);
 	const printed = $derived(!r.person && r.advances === r.least && r.wildCard === r.usual);
 
+	let thinking = $state(false);
 	let settings: HTMLFormElement;
 	let level: HTMLInputElement;
 	let wild: HTMLSelectElement | undefined = $state();
@@ -55,6 +56,29 @@
 	{#if gm}For a whole band at once, <a href={resolve('/generate/squad')}>make a squad</a>.{/if}
 </p>
 {#if form?.message}<p class="error" role="alert">{form.message}</p>{/if}
+
+{#if data.ai}
+	<form method="POST" action="?/idea" class="card" onsubmit={() => (thinking = true)}>
+		<label for="idea">Describe someone</label>
+		<p class="muted idea">
+			Claude picks the archetype and what to look for; the generator makes several dozen by the
+			rules and shows the closest.
+		</p>
+		<div class="ask">
+			<input
+				id="idea"
+				name="idea"
+				maxlength="300"
+				required
+				autocomplete="off"
+				placeholder="A deserter from the Fort who hears the dead"
+				value={data.idea}
+			/>
+			<input type="hidden" name="kind" value={r.kind} />
+			<button type="submit" disabled={thinking}>{thinking ? 'Looking…' : 'Find them'}</button>
+		</div>
+	</form>
+{/if}
 
 <form method="GET" class="card" bind:this={settings}>
 	<div class="fields">
@@ -118,6 +142,7 @@
 
 	<LevelButtons advances={r.advances} min={r.least} campaign={r.person} onset={setLevel} />
 	<input type="hidden" name="advances" value={r.advances} bind:this={level} />
+	{#if data.idea}<input type="hidden" name="idea" value={data.idea} />{/if}
 	{#if printed}
 		<p class="muted">
 			With no more Advances than this it is just as the bestiary has it. Give it one or more to make
@@ -152,6 +177,7 @@
 
 <section class="card sheet" aria-live="polite">
 	<h2>{data.name}</h2>
+	{#if data.idea}<p>{data.idea}</p>{/if}
 	{#if data.background || data.concept}
 		<p class="muted">
 			{data.concept}
@@ -175,6 +201,21 @@
 <style>
 	.card {
 		margin-bottom: 1rem;
+	}
+	.idea {
+		margin: 0.2rem 0 0.5rem;
+	}
+	.ask {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+	}
+	.ask input {
+		flex: 1 1 260px;
+		width: auto;
+	}
+	.ask button {
+		margin: 0;
 	}
 	.fields {
 		display: grid;

@@ -1,5 +1,6 @@
 import { compactStatBlock, evaluate, statBlock, toMarkdown, toText } from '@sw-char/engine';
 import { resolve } from '$app/paths';
+import { aiOffered } from '#lib/server/ai.ts';
 import { getDb, requireUser } from '#lib/server/app.ts';
 import { listUsers, type SessionUser } from '#lib/server/auth.ts';
 import {
@@ -20,6 +21,7 @@ import {
 	withdrawCharacter
 } from '#lib/server/characters.ts';
 import type { Db } from '#lib/server/db.ts';
+import { saveWords } from '#lib/server/flavor.ts';
 import { listGroups, setMember } from '#lib/server/groups.ts';
 import { act, orError } from '#lib/server/respond.ts';
 import { rules } from '#lib/server/ruleset.ts';
@@ -49,7 +51,8 @@ export const load: PageServerLoad = ({ locals, params }) => {
 					ties: c.doc.ties,
 					notes: c.doc.notes,
 					issues: ev.issues,
-					versions: listVersions(db, user, c.id)
+					versions: listVersions(db, user, c.id),
+					ai: aiOffered(db, user)
 				}
 			: {}),
 		// The party, factions and encounters: the GM's.
@@ -90,6 +93,14 @@ export const actions: Actions = {
 	),
 	group: action((db, user, id, f) =>
 		setMember(db, user, field(f, 'group'), id, Number(field(f, 'count') || NaN))
+	),
+	words: action((db, user, id, f) =>
+		saveWords(db, user, id, Number(field(f, 'base')), {
+			name: field(f, 'name'),
+			concept: field(f, 'concept'),
+			ties: field(f, 'ties'),
+			notes: field(f, 'notes')
+		})
 	),
 	assign: action((db, user, id, f) => assignOwner(db, user, id, field(f, 'owner'))),
 	restore: action((db, user, id, f) => {

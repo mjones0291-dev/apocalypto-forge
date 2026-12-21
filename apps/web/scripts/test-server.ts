@@ -1,7 +1,8 @@
 /**
  * A dev server for trying things out: a fresh database in the temp folder and two made-up
  * accounts, so testing never touches the development data or the real GM login. The accounts
- * exist only in that database, which each start replaces.
+ * exist only in that database, which each start replaces. Claude is a stand-in too, so nothing
+ * here is billed or leaves this computer.
  */
 import { spawn } from 'node:child_process';
 import { mkdirSync, rmSync } from 'node:fs';
@@ -9,6 +10,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { createUser } from '../src/lib/server/auth.ts';
 import { openDb } from '../src/lib/server/db.ts';
+import { fakeClaude } from './fake-claude.ts';
 
 export const ACCOUNTS = [
 	{ username: 'test-gm', displayName: 'Test GM', password: 'forge-test-gm', role: 'gm' },
@@ -31,6 +33,8 @@ spawn(process.execPath, [vite, 'dev', '--port', port, '--strictPort'], {
 		...process.env,
 		DATA_DIR: dir,
 		GM_BOOTSTRAP_USERNAME: 'test-gm',
-		GM_BOOTSTRAP_PASSWORD: 'forge-test-gm'
+		GM_BOOTSTRAP_PASSWORD: 'forge-test-gm',
+		ANTHROPIC_API_KEY: 'not-a-key',
+		ANTHROPIC_BASE_URL: await fakeClaude()
 	}
 }).on('exit', (code) => process.exit(code ?? 0));

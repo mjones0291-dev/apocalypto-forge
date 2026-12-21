@@ -75,7 +75,23 @@ const migrations: (string | ((db: DatabaseSync) => void))[] = [
 	);
 	CREATE INDEX group_members_character ON group_members(character_id);`,
 	// 5: saved veterans without the free specializations, each as a new version
-	correctVeterans
+	correctVeterans,
+	// 6: the GM's settings and setting notes for AI writing, and what each request cost
+	`CREATE TABLE settings (
+		key TEXT PRIMARY KEY,
+		value TEXT NOT NULL
+	);
+	CREATE TABLE ai_calls (
+		id INTEGER PRIMARY KEY,
+		user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+		purpose TEXT NOT NULL,
+		at INTEGER NOT NULL,
+		outcome TEXT NOT NULL,
+		input_tokens INTEGER NOT NULL DEFAULT 0,
+		output_tokens INTEGER NOT NULL DEFAULT 0,
+		cost INTEGER NOT NULL
+	);
+	CREATE INDEX ai_calls_at ON ai_calls(at);`
 ];
 
 function correctVeterans(db: DatabaseSync): void {

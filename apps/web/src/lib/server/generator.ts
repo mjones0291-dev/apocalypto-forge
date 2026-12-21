@@ -14,6 +14,7 @@ import {
 	type Generated,
 	type GenerateOptions,
 	type GeneratorData,
+	type Pool,
 	type SeedPart,
 	type Sex,
 	type Squad,
@@ -55,6 +56,10 @@ export function archetypesFor(role: Role): Archetype[] {
 		(a) => role === 'gm' || (!a.gm && isPerson(a))
 	);
 }
+
+/** The weights an archetype draws on besides its own. */
+export const poolsOf = (a: Archetype): Pool[] =>
+	a.pools.flatMap((id) => data.archetypes.pools[id] ?? []);
 
 export const squads: Squad[] = data.archetypes.squads;
 

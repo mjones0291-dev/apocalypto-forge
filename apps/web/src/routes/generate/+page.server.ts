@@ -1,13 +1,19 @@
 import { evaluate, isPerson, statBlock } from '@sw-char/engine';
 import { error, redirect } from '@sveltejs/kit';
 import { resolve } from '$app/paths';
+import { aiOffered } from '#lib/server/ai.ts';
 import { getDb, requireUser } from '#lib/server/app.ts';
 import { listUsers } from '#lib/server/auth.ts';
 import { createCharacter } from '#lib/server/characters.ts';
 import { archetypesFor, make, nextSeed, readRequest } from '#lib/server/generator.ts';
+import { fromIdea, MAX_IDEA } from '#lib/server/idea.ts';
 import { act, orError } from '#lib/server/respond.ts';
 import { rules } from '#lib/server/ruleset.ts';
 import type { Actions, PageServerLoad } from './$types';
+
+/** The sentence the character was made from, if one was. */
+const ideaIn = (query: URLSearchParams) =>
+	(query.get('idea') ?? '').replace(/\s+/g, ' ').trim().slice(0, MAX_IDEA);
 
 /** The address says it all: the archetype, what was asked for, and the seed. */
 export const load: PageServerLoad = ({ locals, url }) => {
@@ -37,6 +43,8 @@ export const load: PageServerLoad = ({ locals, url }) => {
 			person: isPerson(archetype),
 			named: !!archetype.names
 		},
+		ai: aiOffered(getDb(), user),
+		idea: ideaIn(query),
 		name: doc.name,
 		concept: doc.concept,
 		block: statBlock(doc, evaluate(doc, rules), rules),
@@ -50,6 +58,16 @@ export const load: PageServerLoad = ({ locals, url }) => {
 };
 
 export const actions: Actions = {
+	/** A sentence into choices for the generator, and the closest of the characters it rolls. */
+	idea: async ({ locals, request }) => {
+		const user = requireUser(locals.user);
+		const form = await request.formData();
+		const field = (name: string) => String(form.get(name) ?? '');
+		return act(async () => {
+			const query = await fromIdea(getDb(), user, field('idea'), { kind: field('kind') });
+			return `${resolve('/generate')}?${query}`;
+		});
+	},
 	/** Make the character again from its seed, and put it on the roster. */
 	save: async ({ locals, url, request }) => {
 		const user = requireUser(locals.user);
@@ -57,6 +75,8 @@ export const actions: Actions = {
 		const owner = String((await request.formData()).get('owner') ?? '');
 		return act(() => {
 			const { doc } = make(readRequest(url.searchParams, user.role));
+			const idea = ideaIn(url.searchParams);
+			if (idea) doc.concept = [idea, doc.concept].filter(Boolean).join('\n');
 			const id = createCharacter(getDb(), user, doc, owner ? { ownerId: owner } : {});
 			return resolve('/characters/[id]', { id });
 		});

@@ -42,6 +42,21 @@ is `packages/engine/src/roll20.ts`; its tests check every field name against
 `packages/engine/fixtures/roll20-fields.json`, a list read from the sheet's public source
 (v1.00.33). If Roll20 changes the sheet, refresh that list first.
 
+## AI writing
+
+With an Anthropic API key, Claude can write a character's looks, history and hooks, and can turn
+a sentence into choices for the generator. It supplies words and choices only: every number comes
+from the engine. All calls go through `apps/web/src/lib/server/ai.ts`, which checks who may ask,
+keeps to the monthly limit and logs the cost of each request.
+
+- Without `ANTHROPIC_API_KEY` nothing is offered. On fly.io it is a secret.
+- The GM's **AI** page has the switch, the monthly limit, what has been spent, and the setting
+  notes Claude is given. The notes live in the database, not here.
+- The GM's own notes are sent only for NPCs and monsters, never for a player character, whoever
+  asks (`systemFor` in `flavor.ts`).
+- The `forge-test` server uses a stand-in for Claude (`apps/web/scripts/fake-claude.ts`), so
+  trying things out needs no key and costs nothing.
+
 ## Deploy to fly.io
 
 One-time setup (pick your own app name and update `app` and `ORIGIN` in `fly.toml`):

@@ -13,5 +13,7 @@ export const config = {
 		username: process.env.GM_BOOTSTRAP_USERNAME ?? '',
 		password: process.env.GM_BOOTSTRAP_PASSWORD ?? ''
 	},
+	/** Set as a fly secret by the GM. Without it the AI writing is not offered. */
+	anthropicKey: process.env.ANTHROPIC_API_KEY?.trim() ?? '',
 	secureCookies: process.env.NODE_ENV === 'production'
 };

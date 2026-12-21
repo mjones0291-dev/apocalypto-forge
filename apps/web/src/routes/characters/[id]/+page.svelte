@@ -2,6 +2,7 @@
 	import { resolve } from '$app/paths';
 	import Issues from '#lib/builder/Issues.svelte';
 	import { kindName, STATUS_NAMES } from '#lib/format.ts';
+	import Flavor from '#lib/Flavor.svelte';
 	import Rich from '#lib/Rich.svelte';
 	import Roll20Copy from '#lib/Roll20Copy.svelte';
 	import type { PageProps } from './$types';
@@ -83,6 +84,15 @@
 		{#if data.ties}<p class="pre"><strong>Ties:</strong> {data.ties}</p>{/if}
 		{#if data.notes}<p class="pre"><strong>Notes:</strong> {data.notes}</p>{/if}
 	</section>
+{/if}
+
+{#if data.ai}
+	<Flavor
+		from={resolve('/characters/[id]/flavor', { id: c.id })}
+		name={c.name}
+		renames={gm || c.status !== 'approved'}
+		pc={c.kind === 'pc'}
+	/>
 {/if}
 
 {#if data.canEdit}

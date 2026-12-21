@@ -15,10 +15,10 @@ export function orError<T>(work: () => T): T {
  * Run a form action, then go to the page it returns, so a reload does not send the form again.
  * A refusal goes back to the form with its message.
  */
-export function act(work: () => string) {
+export async function act(work: () => string | Promise<string>) {
 	let to: string;
 	try {
-		to = work();
+		to = await work();
 	} catch (err) {
 		if (err instanceof CharacterError) return fail(err.status, { message: err.message });
 		throw err;

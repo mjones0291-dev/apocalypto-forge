@@ -18,3 +18,6 @@ tools/extract/out/
 
 # Local note of the fly.io GM password (move it to a password manager, then delete)
 fly-gm-credentials.txt
+
+# Drafts for the GM to paste into the app: setting prose stays out of the repo
+/local/
