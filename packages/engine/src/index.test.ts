@@ -3,13 +3,13 @@ import { formatTrait, halfDie, rankForAdvances } from './index.ts';
 
 describe('ranks (SWADE p. 54)', () => {
 	it.each([
-		[0, 'Novice'],
-		[3, 'Novice'],
-		[4, 'Seasoned'],
-		[8, 'Veteran'],
-		[12, 'Heroic'],
-		[16, 'Legendary'],
-		[18, 'Legendary']
+		[0, 'novice'],
+		[3, 'novice'],
+		[4, 'seasoned'],
+		[8, 'veteran'],
+		[12, 'heroic'],
+		[16, 'legendary'],
+		[18, 'legendary']
 	])('%i Advances is %s', (n, rank) => {
 		expect(rankForAdvances(n)).toBe(rank);
 	});

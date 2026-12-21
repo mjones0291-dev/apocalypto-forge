@@ -1,0 +1,77 @@
+# Section 16, Waylon Hamrick. Advance order reconstructed from Section 16's totals.
+character:
+  schema: 1
+  ruleset: apocalypto-2046-v2
+  name: Waylon Hamrick
+  kind: pc
+  wildCard: true
+  targetAdvances: 18
+  options: { veteranSpecializations: true }
+  build:
+    mode: ledger
+    note: Advance order reconstructed from Section 16's totals.
+    creation:
+      attributes: { agility: 10, smarts: 8, spirit: 6, strength: 4, vigor: 4 }
+      coreSkill: driving
+      skills:
+        - { id: athletics, die: 8 }
+        - { id: driving, die: 8 }
+        - { id: notice, die: 6 }
+        - { id: piloting, die: 10, specializations: [Rotary, Drones] }
+        - { id: repair, die: 6, specializations: [Engines, Weapons] }
+        - id: shooting
+          die: 10
+          specializations: ['Long Gun, Self-loading', 'Pistol, Self-loading', Support Weapons]
+        - { id: stealth, die: 8 }
+      hindrances:
+        - { id: impulsive }
+        - { id: mean }
+        - { id: loyal }
+      hindrancePoints: { attributes: 1, skills: 2 }
+      edges:
+        - { id: ace }
+    advances:
+      - { attribute: agility } # 1, Novice
+      - { skills: [{ id: fighting, specialization: Short Blade }, hacking] }
+      - { edge: fleet-footed }
+      - { attribute: vigor } # 4, Seasoned
+      - { edge: combat-reflexes }
+      - { edge: dodge }
+      - { skills: [fighting, hacking] }
+      - { attribute: vigor } # 8, Veteran
+      - { skills: [fighting, hacking] }
+      - { skills: [thievery, survival] }
+      - { skills: [thievery, notice] }
+      - { attribute: strength } # 12, Heroic
+      - { skills: [thievery, repair] }
+      - { skills: [athletics, driving] }
+      - { skills: [stealth, shooting] }
+      - { skills: [repair] } # 16, Legendary
+  worn: { armor: [kevlar-riding-jacket] }
+
+expect:
+  rank: legendary
+  attributes: { agility: d12, smarts: d8, spirit: d6, strength: d6, vigor: d8 }
+  skills:
+    athletics: d10
+    driving: d10
+    fighting: d8
+    hacking: d8
+    notice: d8
+    persuasion: d4
+    piloting: d10
+    repair: d10
+    shooting: d12
+    stealth: d10
+    survival: d4
+    thievery: d8
+  pace: 8
+  runningDie: d8
+  parry: 6
+  toughness: 8 (2)
+  strain: { total: 0, limit: 3, max: 6 }
+  implantPenalty: 0
+  build:
+    hindrancePoints: { total: 4, attributes: 1, edges: 0, skills: 2 }
+    advances: { attribute: 4, edge: 3, skill: 9, hindrance: 0 }
+    skillPoints: 35

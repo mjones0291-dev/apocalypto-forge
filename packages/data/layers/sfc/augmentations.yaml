@@ -23,6 +23,7 @@ items:
     strain: 2
     maxRanks: 99
     takes: attribute
+    effects: ['step:@ +1']
     source: { book: SFC, page: 114 }
     provenance: SFC
     summary: Raises the chosen attribute one die type; each step past the normal maximum costs 2 extra Strain.
@@ -154,8 +155,9 @@ items:
     name: Skill Bonus
     kind: augmentation
     strain: 1
-    maxRanks: 99
+    maxRanks: 2
     takes: skill
+    effects: ['bonus:@ +1']
     source: { book: SFC, page: 115 }
     provenance: SFC
     summary: +1 to the chosen skill; a second for the same skill makes it +2, the most any skill can get.

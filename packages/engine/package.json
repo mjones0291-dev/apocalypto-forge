@@ -12,6 +12,11 @@
 		"lint": "prettier --check ."
 	},
 	"dependencies": {
-		"@sw-char/data": "workspace:*"
+		"@sw-char/data": "workspace:*",
+		"zod": "^4.6.7"
+	},
+	"devDependencies": {
+		"yaml": "^2.9.1",
+		"@types/node": "^26.6.12"
 	}
 }

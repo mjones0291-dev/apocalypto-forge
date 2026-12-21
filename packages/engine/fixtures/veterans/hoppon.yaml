@@ -1,0 +1,63 @@
+# Section 16, Jennyrabbit "Hoppon" Aponi: an NPC Wild Card entered as her Roll20 sheet stands.
+# Section 16's "To settle": her 25 Power Points are 20 by the rules, and Spellcasting d12+1 has
+# nothing behind it. As an NPC those are warnings; as a player character they are errors.
+# GM ruling (December 2026): Spirit d8, which the witch background needs, and no Ace, which
+# needs Agility d8.
+character:
+  schema: 1
+  ruleset: apocalypto-2046-v2
+  name: Jennyrabbit "Hoppon" Aponi
+  kind: npc
+  wildCard: true
+  build:
+    mode: sheet
+    advances: 10
+    attributes: { agility: 6, smarts: 12, spirit: 8, strength: 6, vigor: 12 }
+    skills:
+      - { id: notice, die: 12 }
+      - { id: occult, die: 8 }
+      - { id: repair, die: 12, specializations: [Weapons, Engines] }
+      - id: shooting
+        die: 10
+        specializations: ['Long Gun, Self-loading', 'Pistol, Self-loading']
+      - { id: spellcasting, die: 12, bonus: 1 }
+      - { id: survival, die: 6 }
+    hindrances:
+      - { id: elderly }
+      - { id: obligation, major: false }
+    edges:
+      - id: arcane-background
+        choice: witch
+        powers: [boost-lower-trait, shape-change, sloth-speed]
+      - { id: new-powers, powers: [teleport, warriors-gift] }
+      - { id: artificer }
+      - { id: familiar }
+      - { id: jack-of-all-trades }
+      - { id: power-points }
+      - { id: power-points }
+      - { id: shadow-roads }
+  augmentations:
+    - { id: enhanced-vision, type: biotech }
+    - { id: enhanced-hearing, type: biotech }
+  worn: { armor: [republic-concealable-armor] }
+  overrides:
+    - { stat: pp, value: 25, reason: her Roll20 sheet }
+
+expect:
+  rank: veteran
+  attributes: { agility: d6, smarts: d12, spirit: d8, strength: d6, vigor: d12 }
+  skills:
+    notice: d12
+    occult: d8
+    repair: d12
+    shooting: d10
+    spellcasting: d12+1
+    survival: d6
+  pace: 5
+  runningDie: d6
+  parry: 2
+  toughness: 14 (6)
+  powerPoints: 20
+  powers: 5
+  strain: { total: 2, limit: 4, max: 8 }
+  implantPenalty: 0

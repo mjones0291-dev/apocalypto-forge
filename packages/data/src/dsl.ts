@@ -22,6 +22,8 @@
  *   minstrstep +1 (Strength one die higher for Minimum Strength and Encumbrance)
  *   step:agility +1               raise an attribute or skill one die type
  *   bonus:shooting +1             add a flat bonus to the trait's total (d12+1)
+ *   step:@ +1   bonus:@ +1        the same, to the trait chosen when the item is taken
+ *                                 (an item with `takes: attribute`, `skill` or `trait`)
  */
 
 export const RANK_IDS = ['novice', 'seasoned', 'veteran', 'heroic', 'legendary'] as const;
@@ -133,7 +135,7 @@ export function parseEffect(source: string): Effect {
 		if (!EFFECT_STATS.includes(stat)) throw new DslError(`unknown stat "${m[1]}" in "${source}"`);
 		return { type: 'stat', stat, value: Number(m[2]) };
 	}
-	if ((m = s.match(new RegExp(`^(step|bonus):(${ID}) ([+-]\\d+)$`)))) {
+	if ((m = s.match(new RegExp(`^(step|bonus):(${ID}|@) ([+-]\\d+)$`)))) {
 		return { type: m[1] as 'step' | 'bonus', trait: m[2]!, value: Number(m[3]) };
 	}
 	throw new DslError(`cannot parse effect "${source}"`);
@@ -154,7 +156,7 @@ export function requirementRefs(r: Requirement): { kind: string; id: string }[] 
 
 /** Ids an effect refers to: a step or bonus names an attribute or a skill. */
 export function effectRefs(e: Effect): { kind: string; id: string }[] {
-	if (e.type === 'stat') return [];
+	if (e.type === 'stat' || e.trait === '@') return [];
 	return [
 		{
 			kind: (ATTRIBUTE_IDS as readonly string[]).includes(e.trait) ? 'attribute' : 'skill',

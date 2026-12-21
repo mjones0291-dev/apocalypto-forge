@@ -270,6 +270,12 @@ export function compileRuleset(
 		checkReqs(it.requirements, where);
 		checkEffects(it.effects, where);
 		if (it.kind === 'hindrance' && it.effectsMajor) checkEffects(it.effectsMajor, where);
+		const takes = 'takes' in it ? it.takes : undefined;
+		if (
+			it.effects.some((e) => /:@ /.test(e)) &&
+			!['attribute', 'skill', 'trait'].includes(takes ?? '')
+		)
+			errors.push(`${where}: a step:@ or bonus:@ effect needs takes: attribute, skill or trait`);
 		if (it.kind === 'power')
 			for (const m of it.modifiers) checkReqs(m.requirements, `${where} (${m.id})`);
 		if (it.kind === 'edge') {

@@ -1,0 +1,761 @@
+/**
+ * Evaluate a character: rebuild its state (replaying a ledger Advance by Advance), derive the
+ * sheet, and report every rule it breaks. Citations are to SWADE and the Apocalypto reference.
+ */
+import { ATTRIBUTE_IDS, type ItemKind, type RankId } from '@sw-char/data';
+import type { CharacterDoc, EdgeEntry, HindranceEntry, SkillEntry } from './character.ts';
+import {
+	formatTrait,
+	rankForAdvances,
+	rankIndex,
+	RANK_NAMES,
+	RANKS,
+	stepsAboveD4,
+	type Die
+} from './dice.ts';
+import { coreSkills, derive, paidSpecializations, skillPoints, type Derived } from './derive.ts';
+import type { Rules } from './rules.ts';
+import {
+	arcaneBackground,
+	checkRequirement,
+	collectMods,
+	type EdgeState,
+	type State
+} from './state.ts';
+
+/**
+ * error: breaks a rule. warning: legal but probably unintended, or a rule break on an NPC.
+ * approval: legal only with the GM's agreement (resolved by the document's approvals).
+ * info: a note, such as open choices.
+ */
+export type Severity = 'error' | 'warning' | 'approval' | 'info';
+
+export interface Issue {
+	severity: Severity;
+	code: string;
+	message: string;
+	/** The item concerned, as `kind:id`; an approval names it. */
+	ref?: string;
+	/** Where in the build: "creation", "Advance 7". */
+	at?: string;
+}
+
+/** How the Hindrance points and Advances were spent: Section 16's Build line. */
+export interface BuildSummary {
+	hindrancePoints: { total: number; attributes: number; edges: number; skills: number };
+	advances: { attribute: number; edge: number; skill: number; hindrance: number };
+	creationSkillPoints: number;
+	/** Skill points from creation, Hindrances and Advances: 15 + Hindrance points + 2 per skill Advance. */
+	skillPointsSpent: number;
+}
+
+export interface Evaluation {
+	state: State;
+	derived: Derived;
+	build?: BuildSummary;
+	issues: Issue[];
+	/** No errors and nothing waiting on the GM. */
+	ok: boolean;
+}
+
+class Report {
+	readonly issues: Issue[] = [];
+	add(severity: Severity, code: string, message: string, extra: Partial<Issue> = {}) {
+		this.issues.push({ severity, code, message, ...extra });
+	}
+}
+
+const HINDRANCE_POINTS = { minor: 1, major: 2 } as const;
+
+function blankState(doc: CharacterDoc): State {
+	return {
+		wildCard: doc.wildCard,
+		advances: 0,
+		rank: 'novice',
+		attributes: { agility: 4, smarts: 4, spirit: 4, strength: 4, vigor: 4 },
+		skills: new Map(),
+		hindrances: [],
+		edges: [],
+		augmentations: doc.augmentations
+	};
+}
+
+function addSkills(state: State, skills: SkillEntry[]) {
+	for (const s of skills) {
+		state.skills.set(s.id, {
+			id: s.id,
+			die: s.die,
+			bonus: s.bonus ?? 0,
+			specializations: [...s.specializations],
+			...(s.text ? { text: s.text } : {})
+		});
+	}
+}
+
+class Checker {
+	constructor(
+		readonly rules: Rules,
+		readonly report: Report,
+		readonly veteran: boolean
+	) {}
+
+	/** An item exists, is not banned, and has GM approval if it needs it. */
+	known(kind: ItemKind, id: string, at?: string): boolean {
+		const where = at ? { at } : {};
+		const item = this.rules.get(kind, id);
+		if (item) {
+			if (item.access === 'gm')
+				this.report.add(
+					'approval',
+					'gm-access',
+					`${item.name} is taken only with the GM's agreement.`,
+					{
+						ref: `${kind}:${id}`,
+						...where
+					}
+				);
+			return true;
+		}
+		const ban = this.rules.banned(kind, id);
+		this.report.add(
+			'error',
+			ban ? 'banned' : 'unknown',
+			ban ? `${ban.name} is not used: ${ban.reason}` : `No ${kind} "${id}" in this ruleset.`,
+			{ ref: `${kind}:${id}`, ...where }
+		);
+		return false;
+	}
+
+	requirements(
+		kind: ItemKind,
+		id: string,
+		list: readonly string[],
+		state: State,
+		rank: RankId,
+		at: string
+	) {
+		const mods = collectMods(state, this.rules);
+		const name = this.rules.name(kind, id);
+		for (const src of list) {
+			const r = checkRequirement(src, state, this.rules, mods, rank);
+			if (r === 'unmet')
+				this.report.add('error', 'requirement', `${name} needs ${src}.`, {
+					ref: `${kind}:${id}`,
+					at
+				});
+			else if (r === 'gm')
+				this.report.add('approval', 'gm-requirement', `${name}: ${src.slice(3).trim()}.`, {
+					ref: `${kind}:${id}`,
+					at
+				});
+		}
+	}
+
+	/**
+	 * Taking an Edge at a given Rank. In a ledger `state` is the character before taking it; on a
+	 * sheet (`at` is "sheet") it is the finished character, which already holds the Edge.
+	 */
+	edge(entry: EdgeEntry, state: State, rank: RankId, at: string, creation: boolean) {
+		const { rules, report } = this;
+		if (!this.known('edge', entry.id, at)) return;
+		const item = rules.get('edge', entry.id)!;
+		const ref = `edge:${entry.id}`;
+		const sheet = at === 'sheet';
+		const held = (pred: (e: EdgeState) => boolean) =>
+			state.edges.filter(pred).length - (sheet ? 1 : 0);
+		if (item.creationOnly && !creation)
+			report.add('error', 'creation-only', `${item.name} can be taken only at creation.`, {
+				ref,
+				at
+			});
+		if (!item.repeatable && held((e) => e.id === entry.id) > 0)
+			report.add('error', 'duplicate', `${item.name} can be taken only once.`, { ref, at });
+		if (entry.choice) {
+			const choice = entry.choice;
+			const label = rules.name('skill', choice);
+			// A repeatable Edge that names a Trait (Professional) is taken once per Trait.
+			if (
+				item.repeatable &&
+				item.takes &&
+				held((e) => e.id === entry.id && e.choice === choice) > 0
+			)
+				report.add('error', 'same-choice', `${item.name} is taken once per ${item.takes}.`, {
+					ref,
+					at
+				});
+			// Expert and Master build on the Edge they improve, in the same Trait (SWADE p. 53).
+			if (
+				item.improves &&
+				item.takes &&
+				!state.edges.some((e) => e.id === item.improves && e.choice === choice)
+			)
+				report.add(
+					'error',
+					'improves',
+					`${item.name} (${label}) needs ${rules.name('edge', item.improves)} (${label}).`,
+					{ ref, at }
+				);
+			// Professional: the Trait must be at its maximum die type (SWADE p. 53).
+			if (entry.id === 'professional') {
+				const die =
+					choice in state.attributes
+						? state.attributes[choice as keyof State['attributes']]
+						: state.skills.get(choice)?.die;
+				if (die !== 12)
+					report.add('error', 'not-at-maximum', `Professional (${label}) needs ${label} at d12.`, {
+						ref,
+						at
+					});
+			}
+		}
+		if (item.takes && !entry.choice)
+			report.add('warning', 'no-choice', `${item.name} names a ${item.takes}; none is given.`, {
+				ref,
+				at
+			});
+		// SWADE p. 41: Power Points no more than once per Rank (until Legendary).
+		if (
+			entry.id === 'power-points' &&
+			rank !== 'legendary' &&
+			at !== 'sheet' &&
+			state.edges.some((e) => e.id === 'power-points' && e.rank === rank)
+		)
+			report.add('error', 'once-per-rank', `Power Points can be taken once per Rank.`, { ref, at });
+		this.requirements('edge', entry.id, item.requirements, state, rank, at);
+
+		let abId: string | undefined;
+		if (item.takes === 'arcane-background' || item.grants) {
+			abId = item.grants ?? entry.choice;
+			const backgrounds = state.edges.filter((e) => {
+				const x = rules.get('edge', e.id);
+				return !!x && (x.takes === 'arcane-background' || !!x.grants);
+			}).length;
+			if (backgrounds - (sheet ? 1 : 0) > 0)
+				report.add('error', 'one-background', `Only one Arcane Background (Section 6).`, {
+					ref,
+					at
+				});
+			if (abId && this.known('arcane-background', abId, at)) {
+				const ab = rules.get('arcane-background', abId)!;
+				this.requirements('arcane-background', abId, ab.requirements, state, rank, at);
+			}
+		}
+		const powers = entry.powers ?? [];
+		if (powers.length) {
+			const ab = abId ?? arcaneBackground(state, rules);
+			const starting = abId ? (rules.get('arcane-background', abId)?.startingPowers ?? 0) : 0;
+			const fromEffects = item.effects
+				.map((e) => rules.effect(e))
+				.reduce((n, e) => n + (e.type === 'stat' && e.stat === 'powers' ? e.value : 0), 0);
+			if (powers.length > starting + fromEffects)
+				report.add(
+					'error',
+					'too-many-powers',
+					`${item.name} brings ${starting + fromEffects} powers; ${powers.length} are listed.`,
+					{ ref, at }
+				);
+			const probe: State = sheet
+				? state
+				: { ...state, edges: [...state.edges, { ...edgeState(entry, at, rank) }] };
+			for (const p of powers) this.power(p, ab, probe, rank, at);
+		}
+	}
+
+	/** Learning a power: on the background's list, within Rank, its own requirements met. */
+	power(id: string, abId: string | undefined, state: State, rank: RankId, at: string) {
+		const { rules, report } = this;
+		if (!this.known('power', id, at)) return;
+		const p = rules.get('power', id)!;
+		const ref = `power:${id}`;
+		const ab = abId ? rules.get('arcane-background', abId) : undefined;
+		if (!ab)
+			report.add('error', 'no-background', `${p.name} needs an Arcane Background.`, { ref, at });
+		else if (ab.powerList !== 'any' && !ab.powerList.includes(id)) {
+			if (p.access === 'gm')
+				report.add('approval', 'off-list', `${p.name} is not on the ${ab.name} list.`, { ref, at });
+			else report.add('error', 'off-list', `${p.name} is not on the ${ab.name} list.`, { ref, at });
+		}
+		if (rankIndex(p.rank) > rankIndex(rank))
+			report.add('error', 'power-rank', `${p.name} is a ${RANK_NAMES[p.rank]} power.`, { ref, at });
+		this.requirements('power', id, p.requirements, state, rank, at);
+	}
+
+	hindrances(list: HindranceEntry[], at: string): number {
+		let points = 0;
+		for (const h of list) {
+			if (!this.known('hindrance', h.id, at)) continue;
+			const item = this.rules.get('hindrance', h.id)!;
+			let severity: 'minor' | 'major' = item.severity === 'major' ? 'major' : 'minor';
+			if (item.severity === 'minor-or-major') {
+				if (h.major === undefined)
+					this.report.add('warning', 'severity', `Say whether ${item.name} is Minor or Major.`, {
+						ref: `hindrance:${h.id}`,
+						at
+					});
+				severity = h.major ? 'major' : 'minor';
+			} else if (h.major !== undefined && h.major !== (item.severity === 'major'))
+				this.report.add('error', 'severity', `${item.name} is ${item.severity}.`, {
+					ref: `hindrance:${h.id}`,
+					at
+				});
+			points += HINDRANCE_POINTS[severity];
+		}
+		return points;
+	}
+}
+
+function edgeState(e: EdgeEntry, at: string, rank: RankId): EdgeState {
+	return {
+		id: e.id,
+		...(e.choice ? { choice: e.choice } : {}),
+		powers: e.powers ?? [],
+		at,
+		rank
+	};
+}
+
+function hindranceStates(list: HindranceEntry[], rules: Rules) {
+	return list.map((h) => ({
+		id: h.id,
+		major: h.major ?? rules.get('hindrance', h.id)?.severity === 'major',
+		...(h.text ? { text: h.text } : {})
+	}));
+}
+
+/** Rebuild a ledger character: creation, then each Advance at the Rank it is taken. */
+function replay(
+	doc: CharacterDoc,
+	build: Extract<CharacterDoc['build'], { mode: 'ledger' }>,
+	rules: Rules,
+	check: Checker
+): { state: State; summary: BuildSummary } {
+	const { report } = check;
+	const c = build.creation;
+	const at = 'creation';
+	const state = blankState(doc);
+	state.attributes = { ...c.attributes };
+	state.coreSkill = c.coreSkill;
+	addSkills(state, c.skills);
+	state.hindrances = hindranceStates(c.hindrances, rules);
+
+	const choices = rules.setting('coreSkillChoice', '').split('|').filter(Boolean);
+	if (choices.length && !choices.includes(c.coreSkill))
+		report.add(
+			'error',
+			'core-skill',
+			`The fifth core skill is one of ${choices.join(', ')} (Section 4).`,
+			{
+				at
+			}
+		);
+	for (const id of coreSkills(state, rules)) {
+		if (!state.skills.has(id)) addSkills(state, [{ id, die: 4, specializations: [] }]);
+	}
+	for (const s of state.skills.values()) {
+		if (!check.known('skill', s.id, at)) continue;
+		const item = rules.get('skill', s.id)!;
+		if (item.specialized && s.specializations.length === 0)
+			report.add('warning', 'specialization', `${item.name} names no specialization (Section 4).`, {
+				ref: `skill:${s.id}`,
+				at
+			});
+	}
+
+	// Hindrance points (SWADE p. 22): up to 4; 2 buy an attribute step or an Edge, 1 a skill point.
+	const hpTotal = check.hindrances(c.hindrances, at);
+	const hpMax = rules.setting('maxHindrancePoints', 4);
+	const hp = c.hindrancePoints;
+	const hpSpent = 2 * hp.attributes + 2 * hp.edges + hp.skills;
+	if (hpSpent > Math.min(hpTotal, hpMax))
+		report.add(
+			'error',
+			'hindrance-points',
+			`${hpSpent} Hindrance points spent; the Hindrances give ${Math.min(hpTotal, hpMax)}.`,
+			{ at }
+		);
+
+	const steps = ATTRIBUTE_IDS.reduce((n, a) => n + stepsAboveD4(c.attributes[a]), 0);
+	const allowedSteps = rules.setting('attributePoints', 5) + hp.attributes;
+	if (steps !== allowedSteps)
+		report.add(
+			steps > allowedSteps ? 'error' : 'warning',
+			'attribute-points',
+			`Creation attributes use ${steps} points of ${allowedSteps}.`,
+			{ at }
+		);
+
+	const creationSkillPoints = skillPoints(state, rules, c.attributes, check.veteran);
+	const allowedPoints = rules.setting('skillPoints', 15) + hp.skills;
+	if (creationSkillPoints !== allowedPoints)
+		report.add(
+			creationSkillPoints > allowedPoints ? 'error' : 'warning',
+			'skill-points',
+			`Creation skills use ${creationSkillPoints} points of ${allowedPoints}.`,
+			{ at }
+		);
+
+	const allowedEdges = (rules.setting('humanFreeEdge', true) ? 1 : 0) + hp.edges;
+	if (c.edges.length !== allowedEdges)
+		report.add(
+			c.edges.length > allowedEdges ? 'error' : 'warning',
+			'creation-edges',
+			`${c.edges.length} Edges at creation; the free human Edge and Hindrance points allow ${allowedEdges}.`,
+			{ at }
+		);
+	// Implants count toward requirements only from when they went in.
+	const installedBefore = (n: number) =>
+		doc.augmentations.filter((a) => a.installed !== undefined && a.installed < n);
+	for (const a of doc.augmentations)
+		if (a.installed !== undefined && a.installed > build.advances.length)
+			report.add(
+				'error',
+				'installed',
+				`${rules.name('augmentation', a.id)} is installed after Advance ${a.installed}, past the last.`,
+				{ ref: `augmentation:${a.id}` }
+			);
+	state.augmentations = installedBefore(1);
+	for (const e of c.edges) {
+		check.edge(e, state, 'novice', at, true);
+		state.edges.push(edgeState(e, at, 'novice'));
+	}
+
+	const summary: BuildSummary = {
+		hindrancePoints: { total: Math.min(hpTotal, hpMax), ...hp },
+		advances: { attribute: 0, edge: 0, skill: 0, hindrance: 0 },
+		creationSkillPoints,
+		skillPointsSpent: allowedPoints
+	};
+
+	const attributeRanks = new Set<RankId>();
+	let lastAttribute = -1;
+	build.advances.forEach((adv, i) => {
+		const n = i + 1;
+		const rank = rankForAdvances(n);
+		const at = `Advance ${n}`;
+		state.advances = n;
+		state.rank = rank;
+		state.augmentations = installedBefore(n);
+		if ('edge' in adv) {
+			summary.advances.edge++;
+			const { edge, ...rest } = adv;
+			const entry = { id: edge, ...rest };
+			check.edge(entry, state, rank, at, false);
+			state.edges.push(edgeState(entry, at, rank));
+		} else if ('attribute' in adv) {
+			summary.advances.attribute++;
+			const a = adv.attribute;
+			// SWADE p. 55: once per Rank; at Legendary, every other Advance.
+			if (rank !== 'legendary') {
+				if (attributeRanks.has(rank))
+					report.add('error', 'attribute-once-per-rank', `An attribute rises once per Rank.`, {
+						at
+					});
+				attributeRanks.add(rank);
+			} else if (lastAttribute === n - 1 && rankForAdvances(n - 1) === 'legendary')
+				report.add(
+					'error',
+					'attribute-every-other',
+					`At Legendary, attributes rise every other Advance.`,
+					{
+						at
+					}
+				);
+			lastAttribute = n;
+			if (state.attributes[a] === 12)
+				report.add('error', 'above-d12', `${cap(a)} is already d12.`, { at });
+			else state.attributes[a] = (state.attributes[a] + 2) as Die;
+		} else if ('skills' in adv) {
+			summary.advances.skill++;
+			summary.skillPointsSpent += 2;
+			skillAdvance(adv.skills, state, rules, check, at);
+		} else {
+			summary.advances.hindrance++;
+			const h = state.hindrances.find((x) => x.id === adv.hindrance);
+			if (!h)
+				report.add('error', 'no-hindrance', `No ${adv.hindrance} to buy off.`, {
+					ref: `hindrance:${adv.hindrance}`,
+					at
+				});
+			else if (adv.to === 'minor') {
+				if (!h.major)
+					report.add('error', 'severity', `${rules.name('hindrance', h.id)} is already Minor.`, {
+						at
+					});
+				h.major = false;
+			} else {
+				if (h.major)
+					report.add(
+						'approval',
+						'buy-off-major',
+						`Removing a Major Hindrance takes two Advances.`,
+						{
+							ref: `hindrance:${h.id}`,
+							at
+						}
+					);
+				state.hindrances = state.hindrances.filter((x) => x !== h);
+			}
+		}
+	});
+
+	state.augmentations = doc.augmentations;
+	return { state, summary };
+}
+
+/** One skill Advance: one raise at or above the linked attribute, or two below (SWADE p. 55). */
+function skillAdvance(
+	raises: (string | { id: string; specialization?: string; text?: string })[],
+	state: State,
+	rules: Rules,
+	check: Checker,
+	at: string
+) {
+	const { report } = check;
+	const ids = raises.map((r) => (typeof r === 'string' ? r : r.id));
+	if (new Set(ids).size !== ids.length)
+		report.add('error', 'same-skill-twice', `A skill Advance raises two different skills.`, { at });
+	let points = 0;
+	for (const r of raises) {
+		const id = typeof r === 'string' ? r : r.id;
+		if (!check.known('skill', id, at)) continue;
+		const item = rules.get('skill', id)!;
+		const s = state.skills.get(id);
+		const attribute = state.attributes[item.attribute];
+		const spec = typeof r === 'string' ? undefined : r.specialization;
+		if (spec !== undefined && s) {
+			// A further specialization: a point, or free for a veteran within the allowance.
+			const before = paidSpecializations(id, s.specializations.length, check.veteran);
+			s.specializations.push(spec);
+			points += paidSpecializations(id, s.specializations.length, check.veteran) - before;
+			continue;
+		}
+		if (!s) {
+			points += 1;
+			const text = typeof r === 'string' ? undefined : r.text;
+			addSkills(state, [
+				{ id, die: 4, specializations: spec ? [spec] : [], ...(text ? { text } : {}) }
+			]);
+			continue;
+		}
+		if (s.die === 12) {
+			report.add('error', 'above-d12', `${item.name} is already d12.`, { ref: `skill:${id}`, at });
+			continue;
+		}
+		points += s.die < attribute ? 1 : 2;
+		s.die = (s.die + 2) as Die;
+	}
+	if (points > 2)
+		report.add(
+			'error',
+			'skill-advance',
+			`A skill Advance is worth two lower raises or one higher; this spends ${points}.`,
+			{
+				at
+			}
+		);
+	else if (points < 2)
+		report.add('warning', 'skill-advance', `This skill Advance uses ${points} of its 2 points.`, {
+			at
+		});
+}
+
+function sheetState(
+	doc: CharacterDoc,
+	build: Extract<CharacterDoc['build'], { mode: 'sheet' }>,
+	rules: Rules
+): State {
+	const state = blankState(doc);
+	state.advances = build.advances;
+	state.rank = rankForAdvances(build.advances);
+	state.attributes = { ...build.attributes };
+	if (build.coreSkill) state.coreSkill = build.coreSkill;
+	addSkills(state, build.skills);
+	state.hindrances = hindranceStates(build.hindrances, rules);
+	// A sheet has no order: count Power Points as taken one per Rank first (SWADE p. 47).
+	let pp = 0;
+	state.edges = build.edges.map((e) =>
+		edgeState(
+			e,
+			'sheet',
+			e.id === 'power-points' ? RANKS[Math.min(pp++, rankIndex(state.rank))]! : state.rank
+		)
+	);
+	return state;
+}
+
+const cap = (s: string) => s[0]!.toUpperCase() + s.slice(1);
+
+/** Checks on the finished character, whichever way it was built. */
+function finalChecks(
+	doc: CharacterDoc,
+	state: State,
+	derived: Derived,
+	rules: Rules,
+	check: Checker,
+	sheet: boolean
+) {
+	const { report } = check;
+	if (sheet) {
+		check.hindrances(
+			state.hindrances.map((h) => ({ id: h.id, major: h.major })),
+			'sheet'
+		);
+		// A sheet records no order, so every Edge is checked against the finished character.
+		for (const e of state.edges) {
+			check.edge(
+				{
+					id: e.id,
+					...(e.choice ? { choice: e.choice } : {}),
+					...(e.powers.length ? { powers: e.powers } : {})
+				},
+				state,
+				state.rank,
+				'sheet',
+				true
+			);
+		}
+		for (const s of state.skills.values()) check.known('skill', s.id, 'sheet');
+	}
+
+	// Nothing above d12 but by Professional, Expert or an implant (Section 16). Those apply their
+	// own step, so a stated +N on a sheet is never backed: enter d12 and the Edge instead.
+	for (const s of state.skills.values()) {
+		if (!s.bonus) continue;
+		report.add(
+			'error',
+			'above-d12',
+			`${rules.name('skill', s.id)} ${formatTrait({ die: s.die, bonus: s.bonus })}: nothing raises it past d12 (Professional, Expert or an implant).`,
+			{ ref: `skill:${s.id}` }
+		);
+	}
+
+	const ab = derived.arcane;
+	if (ab) {
+		const item = rules.get('arcane-background', ab.background);
+		for (const p of item?.requiredPowers ?? [])
+			if (!ab.powers.includes(p))
+				report.add(
+					'error',
+					'required-power',
+					`${item!.name} must know ${rules.name('power', p)}.`,
+					{
+						ref: `power:${p}`
+					}
+				);
+		if (ab.powers.length > ab.powersAllowed)
+			report.add(
+				'error',
+				'too-many-powers',
+				`${ab.powers.length} powers known; ${ab.powersAllowed} allowed.`
+			);
+		else if (ab.powers.length < ab.powersAllowed)
+			report.add(
+				'info',
+				'open-powers',
+				`${ab.powersAllowed - ab.powers.length} power choices open.`
+			);
+	}
+
+	const counts = new Map<string, number>();
+	for (const a of state.augmentations) {
+		if (!check.known('augmentation', a.id)) continue;
+		const item = rules.get('augmentation', a.id)!;
+		const key = `${a.id}:${a.choice ?? ''}`;
+		counts.set(key, (counts.get(key) ?? 0) + 1);
+		if (counts.get(key)! > item.maxRanks)
+			report.add('error', 'max-ranks', `${item.name} can be installed ${item.maxRanks} times.`, {
+				ref: `augmentation:${a.id}`
+			});
+		if (item.takes && !a.choice)
+			report.add('error', 'no-choice', `${item.name} needs a ${item.takes}.`, {
+				ref: `augmentation:${a.id}`
+			});
+	}
+	const st = derived.strain;
+	if (st.total > st.max)
+		report.add(
+			'error',
+			'strain',
+			`Strain ${st.total} is past the absolute maximum of ${st.max} (SFC p. 111).`
+		);
+	else if (st.total > st.limit)
+		report.add(
+			'warning',
+			'strain',
+			`Strain ${st.total} is past the Strain Limit of ${st.limit}: each implant past it brings a Cyberware Side Effect (SFC p. 111).`
+		);
+
+	for (const r of doc.worn.armor) if (typeof r === 'string') check.known('armor', r);
+	if (doc.worn.shield) check.known('armor', doc.worn.shield);
+
+	const value: Record<CharacterDoc['overrides'][number]['stat'], number | undefined> = {
+		pp: derived.arcane?.powerPoints,
+		powers: derived.arcane?.powersAllowed,
+		parry: derived.parry,
+		toughness: derived.toughness,
+		pace: derived.pace
+	};
+	for (const o of doc.overrides) {
+		const rule = value[o.stat];
+		if (rule !== o.value)
+			report.add(
+				'error',
+				'override',
+				`${o.stat} ${o.value} where the rules give ${rule ?? 'nothing'}: ${o.reason}`,
+				{
+					ref: `stat:${o.stat}`
+				}
+			);
+	}
+
+	if (doc.targetAdvances !== undefined && state.advances < doc.targetAdvances)
+		report.add('info', 'open-advances', `${doc.targetAdvances - state.advances} Advances open.`);
+}
+
+export function evaluate(doc: CharacterDoc, rules: Rules): Evaluation {
+	const report = new Report();
+	const veteran = doc.options.veteranSpecializations;
+	const check = new Checker(rules, report, veteran);
+	let state: State;
+	let build: BuildSummary | undefined;
+	if (doc.build.mode === 'ledger') {
+		({ state, summary: build } = replay(doc, doc.build, rules, check));
+	} else {
+		state = sheetState(doc, doc.build, rules);
+		if (doc.kind === 'pc')
+			report.add(
+				'error',
+				'pc-sheet',
+				`A player character is built from creation and Advances, not a sheet.`
+			);
+	}
+	const derived = derive(state, rules, doc.worn, veteran);
+	finalChecks(doc, state, derived, rules, check, doc.build.mode === 'sheet');
+
+	// NPCs and monsters may break the rules; the break is still shown.
+	const lenient = doc.kind !== 'pc';
+	const approved = new Map(doc.approvals.map((a) => [a.ref, a.reason]));
+	const issues = dedupe(report.issues).map((i): Issue => {
+		if (i.severity === 'approval' && i.ref && approved.has(i.ref))
+			return { ...i, severity: 'info', message: `${i.message} Approved: ${approved.get(i.ref)}` };
+		if (i.severity === 'error' && lenient) return { ...i, severity: 'warning' };
+		return i;
+	});
+	return {
+		state,
+		derived,
+		...(build ? { build } : {}),
+		issues,
+		ok: !issues.some((i) => i.severity === 'error' || i.severity === 'approval')
+	};
+}
+
+function dedupe(list: Issue[]): Issue[] {
+	const seen = new Set<string>();
+	return list.filter((i) => {
+		const k = `${i.severity}|${i.code}|${i.message}|${i.at ?? ''}`;
+		if (seen.has(k)) return false;
+		seen.add(k);
+		return true;
+	});
+}

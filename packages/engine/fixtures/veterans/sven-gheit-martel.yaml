@@ -1,0 +1,83 @@
+# Section 16, Sven-Gheit Martel. Advance order reconstructed from Section 16's totals.
+character:
+  schema: 1
+  ruleset: apocalypto-2046-v2
+  name: Sven-Gheit Martel
+  kind: pc
+  wildCard: true
+  targetAdvances: 18
+  options: { veteranSpecializations: true }
+  build:
+    mode: ledger
+    note: Advance order reconstructed from Section 16's totals.
+    creation:
+      attributes: { agility: 10, smarts: 6, spirit: 8, strength: 4, vigor: 4 }
+      coreSkill: riding
+      skills:
+        - { id: athletics, die: 6 }
+        - { id: faith, die: 8 }
+        - { id: fighting, die: 8, specializations: [Long Blade, Unarmed] }
+        - { id: notice, die: 6 }
+        - id: shooting
+          die: 10
+          specializations: ['Long Gun, Self-loading', 'Pistol, Self-loading', Support Weapons]
+        - { id: stealth, die: 10 }
+        - { id: survival, die: 4 }
+        - { id: thievery, die: 4 }
+      hindrances:
+        - { id: code-of-honor }
+        - { id: loyal }
+        - { id: vengeful, major: false }
+      hindrancePoints: { attributes: 1, skills: 2 }
+      edges:
+        - { id: arcane-background, choice: blessed, powers: [holy-symbol, protection, smite] }
+    advances:
+      - { edge: champion } # 1, Novice
+      - { attribute: strength }
+      - { skills: [shooting] }
+      - { attribute: vigor } # 4, Seasoned
+      - { edge: marksman }
+      - { edge: combat-reflexes }
+      - { skills: [faith] }
+      - { attribute: strength } # 8, Veteran
+      - { edge: crack-shot }
+      - { edge: holy-unholy-warrior }
+      - { edge: double-tap }
+      - { attribute: vigor } # 12, Heroic
+      - { skills: [stealth] }
+      - { skills: [fighting, thievery] }
+      - { skills: [athletics, thievery] }
+      - { skills: [survival, thievery] } # 16, Legendary
+  augmentations:
+    - { id: attribute-increase, choice: agility, type: cyber }
+    - { id: skill-bonus, choice: shooting, type: cyber }
+    - { id: data-jack, type: cyber }
+  worn: { armor: [ceramic-inserts], shield: large-shield }
+
+expect:
+  rank: legendary
+  attributes: { agility: d12, smarts: d6, spirit: d8, strength: d8, vigor: d8 }
+  skills:
+    athletics: d8
+    faith: d10
+    fighting: d10
+    notice: d6
+    persuasion: d4
+    riding: d4
+    shooting: d12+1
+    stealth: d12
+    survival: d6
+    thievery: d10
+  pace: 6
+  runningDie: d6
+  parry: 7
+  parryWithShield: 10
+  toughness: 10 (4)
+  powerPoints: 15
+  powers: 3
+  strain: { total: 4, limit: 4, max: 8 }
+  implantPenalty: -1
+  build:
+    hindrancePoints: { total: 4, attributes: 1, edges: 0, skills: 2 }
+    advances: { attribute: 4, edge: 6, skill: 6, hindrance: 0 }
+    skillPoints: 29

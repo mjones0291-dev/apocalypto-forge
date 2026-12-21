@@ -1,0 +1,62 @@
+# Section 16, the blessed field healer (draft): 4 Advances set, 14 the player's.
+# Advance order reconstructed from Section 16's totals.
+character:
+  schema: 1
+  ruleset: apocalypto-2046-v2
+  name: The blessed field healer
+  kind: pc
+  wildCard: true
+  targetAdvances: 18
+  options: { veteranSpecializations: true }
+  build:
+    mode: ledger
+    note: Advance order reconstructed from Section 16's totals.
+    creation:
+      attributes: { agility: 4, smarts: 10, spirit: 12, strength: 4, vigor: 4 }
+      coreSkill: riding
+      skills:
+        - { id: faith, die: 12 }
+        - { id: healing, die: 8 }
+        - { id: science, die: 10, specializations: [Biology] }
+        - { id: survival, die: 8 }
+      hindrances:
+        - { id: clueless }
+        - { id: driven, major: false }
+        - { id: loyal }
+      hindrancePoints: { attributes: 2 }
+      edges:
+        - id: arcane-background
+          choice: blessed
+          powers: [holy-symbol, boost-lower-trait, detect-conceal-arcana]
+    advances:
+      - { edge: brave } # 1, Novice
+      - { edge: healer }
+      - { skills: [healing, survival] }
+      - { edge: new-powers, powers: [healing] } # 4, Seasoned: one power left to the player
+  worn: { armor: [] }
+
+expect:
+  rank: seasoned
+  attributes: { agility: d4, smarts: d10, spirit: d12, strength: d4, vigor: d4 }
+  skills:
+    athletics: d4
+    faith: d12
+    healing: d10
+    notice: d4
+    persuasion: d4
+    riding: d4
+    science: d10
+    stealth: d4
+    survival: d10
+  pace: 6
+  runningDie: d6
+  parry: 2
+  toughness: 4 (0)
+  powerPoints: 15
+  powers: 5
+  strain: { total: 0, limit: 2, max: 4 }
+  implantPenalty: 0
+  build:
+    hindrancePoints: { total: 4, attributes: 2, edges: 0, skills: 0 }
+    advances: { attribute: 0, edge: 3, skill: 1, hindrance: 0 }
+    skillPoints: 17

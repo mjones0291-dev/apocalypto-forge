@@ -142,14 +142,9 @@ items:
     repeatable: true
     source: { book: SWADE, page: 47 }
     provenance: SWADE
-    requirements:
-      [
-        rank>=novice,
-        ab:any,
-        'gm:once per Rank; any number of times at Legendary, each then worth only 2 PP'
-      ]
+    # Once per Rank, and any number of times at Legendary for 2 PP each: the engine applies both.
+    requirements: [rank>=novice, ab:any]
     effects: [pp +5]
-    needsReview: true
     summary: +5 Power Points. One pick per Rank; at Legendary it may be taken freely but each gives just +2.
   - id: power-surge
     name: Power Surge
@@ -502,7 +497,9 @@ items:
     takes: trait
     source: { book: SWADE, page: 53 }
     provenance: SWADE
-    requirements: [rank>=legendary, 'gm:the chosen Trait is at its maximum die type']
+    # The engine checks that the Trait is at its maximum die and that no Trait is chosen twice.
+    requirements: [rank>=legendary]
+    effects: ['step:@ +1']
     summary: Raises a chosen Trait and its maximum by one step (d12+1 to d12+2); once per Trait.
   - id: expert
     name: Expert
@@ -513,7 +510,9 @@ items:
     takes: trait
     source: { book: SWADE, page: 53 }
     provenance: SWADE
-    requirements: [rank>=legendary, edge:professional, 'gm:Professional in the same Trait']
+    # The engine checks that Professional was taken in the same Trait.
+    requirements: [rank>=legendary, edge:professional]
+    effects: ['step:@ +1']
     summary: Raises a Professional Trait and its maximum one further step.
   - id: master
     name: Master
@@ -524,7 +523,8 @@ items:
     takes: trait
     source: { book: SWADE, page: 53 }
     provenance: SWADE
-    requirements: [wildcard, rank>=legendary, edge:expert, 'gm:Expert in the same Trait']
+    # The engine checks that Expert was taken in the same Trait.
+    requirements: [wildcard, rank>=legendary, edge:expert]
     summary: The Wild Die becomes a d10 for the chosen Expert Trait.
   - id: sidekick
     name: Sidekick

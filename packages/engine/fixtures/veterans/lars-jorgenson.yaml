@@ -1,0 +1,78 @@
+# Section 16, Lars Jorgenson (draft): 13 Advances set, 5 the player's.
+# Advance order reconstructed from Section 16's totals.
+character:
+  schema: 1
+  ruleset: apocalypto-2046-v2
+  name: Lars Jorgenson
+  kind: pc
+  wildCard: true
+  targetAdvances: 18
+  options: { veteranSpecializations: true }
+  build:
+    mode: ledger
+    note: Advance order reconstructed from Section 16's totals.
+    creation:
+      attributes: { agility: 10, smarts: 6, spirit: 8, strength: 4, vigor: 4 }
+      coreSkill: riding
+      skills:
+        - { id: athletics, die: 6 }
+        - { id: faith, die: 8 }
+        - { id: fighting, die: 8, specializations: [Short Blade] }
+        - { id: healing, die: 4 }
+        - { id: notice, die: 6 }
+        - { id: persuasion, die: 8 }
+        - id: shooting
+          die: 10
+          specializations: ['Long Gun, Self-loading', 'Long Gun, Manual', 'Pistol, Self-loading']
+        - { id: stealth, die: 8 }
+      hindrances:
+        - { id: bad-eyes, major: true }
+        - { id: cant-swim }
+        - { id: mild-mannered }
+      hindrancePoints: { attributes: 1, skills: 2 }
+      edges:
+        - id: arcane-background
+          choice: shaman
+          powers: [boost-lower-trait, wilderness-walk]
+    advances:
+      - { attribute: spirit } # 1, Novice
+      - { skills: [faith, persuasion] }
+      - { edge: luck }
+      - { attribute: spirit } # 4, Seasoned
+      - { skills: [faith, survival] }
+      - { edge: marksman }
+      - { edge: new-powers, powers: [deflection, empathy] }
+      - { attribute: strength } # 8, Veteran
+      - { edge: crack-shot }
+      - { edge: new-powers, powers: [relief, shape-change] }
+      - { skills: [healing, survival] }
+      - { attribute: vigor } # 12, Heroic
+      - { edge: hard-to-kill }
+  worn: { armor: [kevlar-vest] }
+
+expect:
+  rank: heroic
+  attributes: { agility: d10, smarts: d6, spirit: d12, strength: d6, vigor: d6 }
+  skills:
+    athletics: d6
+    faith: d12
+    fighting: d8
+    healing: d6
+    notice: d6
+    persuasion: d10
+    riding: d4
+    shooting: d10
+    stealth: d8
+    survival: d6
+  pace: 6
+  runningDie: d6
+  parry: 6
+  toughness: 7 (2)
+  powerPoints: 15
+  powers: 6
+  strain: { total: 0, limit: 3, max: 6 }
+  implantPenalty: 0
+  build:
+    hindrancePoints: { total: 4, attributes: 1, edges: 0, skills: 2 }
+    advances: { attribute: 4, edge: 6, skill: 3, hindrance: 0 }
+    skillPoints: 23

@@ -1,0 +1,85 @@
+# Section 16, Don Wulf. Section 16 gives the finished character and the Build line's totals;
+# the order of the Advances below is a reconstruction that satisfies every rule.
+# Errata: Section 16 prints Toughness 15 (6), "9 base"; Brawler's +1 makes it 10 base, 16 (6).
+character:
+  schema: 1
+  ruleset: apocalypto-2046-v2
+  name: Don Wulf
+  kind: pc
+  wildCard: true
+  targetAdvances: 18
+  options: { veteranSpecializations: true }
+  build:
+    mode: ledger
+    note: Advance order reconstructed from Section 16's totals.
+    creation:
+      attributes: { agility: 8, smarts: 6, spirit: 6, strength: 8, vigor: 4 }
+      coreSkill: driving
+      skills:
+        - { id: athletics, die: 8 }
+        - { id: battle, die: 6 }
+        - { id: driving, die: 4 }
+        - { id: fighting, die: 8, specializations: [Unarmed, Short Blade] }
+        - { id: intimidation, die: 6 }
+        - { id: notice, die: 6 }
+        - { id: persuasion, die: 6 }
+        - id: shooting
+          die: 8
+          specializations: ['Long Gun, Self-loading', 'Pistol, Self-loading', Support Weapons]
+        - { id: stealth, die: 6 }
+        - { id: survival, die: 6 }
+      hindrances:
+        - { id: vow, major: true, text: Radio Hill and its law }
+        - { id: vengeful, major: false }
+        - { id: secret, major: false }
+      hindrancePoints: { attributes: 1, skills: 2 }
+      edges:
+        - { id: command }
+    advances:
+      - { attribute: vigor } # 1, Novice
+      - { edge: brawny }
+      - { skills: [shooting] }
+      - { attribute: spirit } # 4, Seasoned
+      - { edge: marksman }
+      - { edge: combat-reflexes }
+      - { skills: [intimidation, { id: language, text: Spanish }] }
+      - { attribute: vigor } # 8, Veteran
+      - { edge: crack-shot }
+      - { edge: command-presence }
+      - { skills: [shooting] }
+      - { attribute: strength } # 12, Heroic
+      - { edge: brawler }
+      - { edge: inspire }
+      - { skills: [fighting] }
+      - { skills: [battle] } # 16, Legendary
+  augmentations:
+    - { id: toughness, type: biotech }
+    - { id: toughness, type: biotech }
+    - { id: adrenal-surge, type: biotech }
+  worn: { armor: [republic-concealable-armor] }
+
+expect:
+  rank: legendary
+  attributes: { agility: d8, smarts: d6, spirit: d8, strength: d10, vigor: d8 }
+  skills:
+    athletics: d8
+    battle: d8
+    driving: d4
+    fighting: d10
+    intimidation: d8
+    language: d4
+    notice: d6
+    persuasion: d6
+    shooting: d12
+    stealth: d6
+    survival: d6
+  pace: 6
+  runningDie: d6
+  parry: 7
+  toughness: 16 (6)
+  strain: { total: 4, limit: 4, max: 8 }
+  implantPenalty: 0
+  build:
+    hindrancePoints: { total: 4, attributes: 1, edges: 0, skills: 2 }
+    advances: { attribute: 4, edge: 7, skill: 5, hindrance: 0 }
+    skillPoints: 27

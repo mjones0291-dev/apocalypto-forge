@@ -1,0 +1,91 @@
+# Section 16, Anathema Vice. Advance order reconstructed from Section 16's totals.
+character:
+  schema: 1
+  ruleset: apocalypto-2046-v2
+  name: Anathema Vice
+  kind: pc
+  wildCard: true
+  targetAdvances: 18
+  options: { veteranSpecializations: true }
+  build:
+    mode: ledger
+    note: Advance order reconstructed from Section 16's totals.
+    creation:
+      attributes: { agility: 8, smarts: 6, spirit: 8, strength: 4, vigor: 4 }
+      coreSkill: driving
+      skills:
+        - { id: faith, die: 8 }
+        - { id: fighting, die: 8, specializations: [Unarmed, Short Blade] }
+        - { id: language, die: 4, text: the player names it }
+        - { id: notice, die: 6 }
+        - { id: occult, die: 6 }
+        - { id: persuasion, die: 8 }
+        - id: shooting
+          die: 6
+          specializations: ['Long Gun, Manual', 'Pistol, Self-loading', 'Long Gun, Self-loading']
+        - { id: stealth, die: 6 }
+        - { id: thievery, die: 6 }
+      hindrances:
+        - { id: heroic }
+        - { id: talisman, major: false, text: her gris-gris bag }
+        - { id: wanted, major: false }
+      hindrancePoints: { edges: 1, skills: 2 }
+      edges:
+        - { id: arcane-background, choice: voodooist, powers: [fury-of-the-petro-loa, havoc] }
+        - { id: power-points }
+    advances:
+      - { attribute: spirit } # 1, Novice
+      - { skills: [faith, healing] }
+      - { edge: been-to-the-crossroads }
+      - { attribute: spirit } # 4, Seasoned
+      - { skills: [faith, performance] }
+      - { edge: new-powers, powers: [detect-conceal-arcana, scrying] }
+      - { edge: dodge }
+      - { attribute: vigor } # 8, Veteran
+      - { edge: new-powers, powers: [puppet, zombie] }
+      - { edge: holy-unholy-warrior }
+      - { edge: attractive }
+      - { attribute: strength } # 12, Heroic
+      - { edge: rapid-recharge }
+      - { skills: [fighting] }
+      - { skills: [notice] }
+      - { skills: [language, { id: repair, specialization: Weapons }] } # 16, Legendary
+  augmentations:
+    - { id: enhanced-vision, type: cyber }
+  worn: { armor: [leather-jacket] }
+  approvals:
+    - ref: edge:been-to-the-crossroads
+      reason: Section 16 sets Been to the Crossroads in her build.
+    - ref: power:scrying
+      reason: Section 16 sets scrying (HC) among her powers; Section 6 allows HC powers by New Powers with the GM's agreement.
+
+expect:
+  rank: legendary
+  attributes: { agility: d8, smarts: d6, spirit: d12, strength: d6, vigor: d6 }
+  skills:
+    athletics: d4
+    driving: d4
+    faith: d12
+    fighting: d10
+    healing: d4
+    language: d6
+    notice: d8
+    occult: d6
+    performance: d4
+    persuasion: d8
+    repair: d4
+    shooting: d6
+    stealth: d6
+    thievery: d6
+  pace: 6
+  runningDie: d6
+  parry: 7
+  toughness: 6 (1)
+  powerPoints: 20
+  powers: 6
+  strain: { total: 1, limit: 3, max: 6 }
+  implantPenalty: 0
+  build:
+    hindrancePoints: { total: 4, attributes: 0, edges: 1, skills: 2 }
+    advances: { attribute: 4, edge: 7, skill: 5, hindrance: 0 }
+    skillPoints: 27

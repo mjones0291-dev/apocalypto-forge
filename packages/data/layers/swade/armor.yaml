@@ -1,0 +1,15 @@
+layer: swade
+items:
+  # Only the SWADE armor the campaign uses that the Apocalypto tables do not list.
+  - id: leather-jacket
+    name: Leather jacket
+    kind: armor
+    armor: 1
+    covers: [torso, arms]
+    ballistic: none
+    minStr: d4
+    weight: 5
+    cost: 100
+    source: { book: SWADE, page: 70 }
+    provenance: SWADE
+    summary: A thick coat or leather jacket; +1 to torso and arms.

@@ -523,6 +523,33 @@
 			"layer": "apoc-2046-v2.0"
 		},
 		{
+			"id": "leather-jacket",
+			"name": "Leather jacket",
+			"source": {
+				"book": "SWADE",
+				"page": 70
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "A thick coat or leather jacket; +1 to torso and arms.",
+			"needsReview": false,
+			"kind": "armor",
+			"armor": 1,
+			"covers": [
+				"torso",
+				"arms"
+			],
+			"ballistic": "none",
+			"minStr": "d4",
+			"weight": 5,
+			"cost": 100,
+			"layer": "swade"
+		},
+		{
 			"id": "medium-shield",
 			"name": "Medium shield",
 			"source": {
@@ -1189,7 +1216,9 @@
 			"access": "open",
 			"creationOnly": false,
 			"requirements": [],
-			"effects": [],
+			"effects": [
+				"step:@ +1"
+			],
 			"summary": "Raises the chosen attribute one die type; each step past the normal maximum costs 2 extra Strain.",
 			"needsReview": false,
 			"kind": "augmentation",
@@ -1818,12 +1847,14 @@
 			"access": "open",
 			"creationOnly": false,
 			"requirements": [],
-			"effects": [],
+			"effects": [
+				"bonus:@ +1"
+			],
 			"summary": "+1 to the chosen skill; a second for the same skill makes it +2, the most any skill can get.",
 			"needsReview": false,
 			"kind": "augmentation",
 			"strain": 1,
-			"maxRanks": 99,
+			"maxRanks": 2,
 			"takes": "skill",
 			"layer": "sfc"
 		},
@@ -3734,10 +3765,11 @@
 			"creationOnly": false,
 			"requirements": [
 				"rank>=legendary",
-				"edge:professional",
-				"gm:Professional in the same Trait"
+				"edge:professional"
 			],
-			"effects": [],
+			"effects": [
+				"step:@ +1"
+			],
 			"summary": "Raises a Professional Trait and its maximum one further step.",
 			"needsReview": false,
 			"kind": "edge",
@@ -5429,8 +5461,7 @@
 			"requirements": [
 				"wildcard",
 				"rank>=legendary",
-				"edge:expert",
-				"gm:Expert in the same Trait"
+				"edge:expert"
 			],
 			"effects": [],
 			"summary": "The Wild Die becomes a d10 for the chosen Expert Trait.",
@@ -5763,14 +5794,13 @@
 			"creationOnly": false,
 			"requirements": [
 				"rank>=novice",
-				"ab:any",
-				"gm:once per Rank; any number of times at Legendary, each then worth only 2 PP"
+				"ab:any"
 			],
 			"effects": [
 				"pp +5"
 			],
 			"summary": "+5 Power Points. One pick per Rank; at Legendary it may be taken freely but each gives just +2.",
-			"needsReview": true,
+			"needsReview": false,
 			"kind": "edge",
 			"category": "power",
 			"repeatable": true,
@@ -5813,10 +5843,11 @@
 			"access": "open",
 			"creationOnly": false,
 			"requirements": [
-				"rank>=legendary",
-				"gm:the chosen Trait is at its maximum die type"
+				"rank>=legendary"
 			],
-			"effects": [],
+			"effects": [
+				"step:@ +1"
+			],
 			"summary": "Raises a chosen Trait and its maximum by one step (d12+1 to d12+2); once per Trait.",
 			"needsReview": false,
 			"kind": "edge",
