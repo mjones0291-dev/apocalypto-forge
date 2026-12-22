@@ -23,6 +23,7 @@ export const init: ServerInit = async () => {
 const PUBLIC = [
 	/^\/login\/?$/,
 	/^\/invite\/[^/]+\/?$/,
+	/^\/reset\/[^/]+\/?$/,
 	/^\/healthz\/?$/,
 	/^\/(favicon\.ico|robots\.txt)$/
 ];

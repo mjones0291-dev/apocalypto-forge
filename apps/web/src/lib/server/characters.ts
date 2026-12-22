@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { CharacterDoc, evaluate, formatToughness, RANK_NAMES } from '@sw-char/engine';
 import type { SessionUser } from './auth.ts';
-import type { Db } from './db.ts';
+import { transaction, type Db } from './db.ts';
 import { keepsSettled, playerEdit, PolicyError, type Status } from './policy.ts';
 import { rules, RULESET_ID } from './ruleset.ts';
 
@@ -70,18 +70,6 @@ function toCharacter(r: Row): Character {
 }
 
 export const isGm = (u: SessionUser) => u.role === 'gm';
-
-function transaction<T>(db: Db, work: () => T): T {
-	db.exec('BEGIN IMMEDIATE');
-	try {
-		const out = work();
-		db.exec('COMMIT');
-		return out;
-	} catch (err) {
-		db.exec('ROLLBACK');
-		throw err;
-	}
-}
 
 // ---- reading ----------------------------------------------------------------
 
@@ -220,9 +208,9 @@ function insertVersion(
 
 /** An account to own a character. An NPC or monster is the GM's: its sheet is not for players. */
 function requireOwner(db: Db, id: string, kind: CharacterDoc['kind']): void {
-	const u = db.prepare('SELECT role FROM users WHERE id = ?').get(id) as
-		{ role: string } | undefined;
-	if (!u) throw new CharacterError(400, 'No such account.');
+	const u = db.prepare('SELECT * FROM users WHERE id = ?').get(id) as
+		{ role: string; removed_at?: number | null } | undefined;
+	if (!u || u.removed_at) throw new CharacterError(400, 'No such account.');
 	if (kind !== 'pc' && u.role !== 'gm')
 		throw new CharacterError(400, 'An NPC or monster stays with the GM.');
 }

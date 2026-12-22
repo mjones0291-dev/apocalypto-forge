@@ -29,7 +29,10 @@ pnpm check                               # lint, typecheck, tests
 
 On first start the app creates the GM account from `GM_BOOTSTRAP_USERNAME` and
 `GM_BOOTSTRAP_PASSWORD` (only if no GM exists yet). The GM invites players from **Players**:
-each invitation is a one-time link that expires after seven days.
+an invitation is either a one-time link that expires after seven days or one link for a whole
+group, which works until the GM turns it off. Accounts do not expire. The GM can remove one; its
+characters pass to that GM.
+For a forgotten password the GM makes a one-time reset link on the same page.
 
 SQLite uses Node's built-in `node:sqlite`, so there is no native build step. The database is
 `$DATA_DIR/forge.db` (default `apps/web/data/`).

@@ -91,7 +91,20 @@ const migrations: (string | ((db: DatabaseSync) => void))[] = [
 		output_tokens INTEGER NOT NULL DEFAULT 0,
 		cost INTEGER NOT NULL
 	);
-	CREATE INDEX ai_calls_at ON ai_calls(at);`
+	CREATE INDEX ai_calls_at ON ai_calls(at);`,
+	// 7: links for choosing a new password, at most one for each account
+	`CREATE TABLE password_resets (
+		user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+		id TEXT NOT NULL UNIQUE,
+		expires_at INTEGER NOT NULL
+	);`,
+	// 8: invitations for a whole group, open until the GM closes them; and removed accounts, which
+	// keep their row because the history of characters names them
+	`ALTER TABLE invites ADD COLUMN many INTEGER NOT NULL DEFAULT 0;
+	ALTER TABLE invites ADD COLUMN closed_at INTEGER;
+	ALTER TABLE users ADD COLUMN invite_id TEXT REFERENCES invites(id);
+	ALTER TABLE users ADD COLUMN removed_at INTEGER;
+	UPDATE users SET invite_id = (SELECT i.id FROM invites i WHERE i.used_by = users.id);`
 ];
 
 function correctVeterans(db: DatabaseSync): void {
@@ -158,3 +171,16 @@ export function migrate(db: Db, upTo = migrations.length): void {
 }
 
 export const schemaVersion = migrations.length;
+
+/** All of it or none of it. */
+export function transaction<T>(db: Db, work: () => T): T {
+	db.exec('BEGIN IMMEDIATE');
+	try {
+		const out = work();
+		db.exec('COMMIT');
+		return out;
+	} catch (err) {
+		db.exec('ROLLBACK');
+		throw err;
+	}
+}

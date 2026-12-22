@@ -8,9 +8,7 @@
 <div class="narrow card">
 	<h1>Join the Character Forge</h1>
 	{#if !data.valid}
-		<p class="error">
-			This invitation has expired or has already been used. Ask the GM for a new link.
-		</p>
+		<p class="error">This invitation has expired or no longer works. Ask the GM for a new link.</p>
 		<a href={resolve('/login')}>Sign in instead</a>
 	{:else}
 		<p class="muted">

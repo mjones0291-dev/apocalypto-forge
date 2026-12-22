@@ -21,4 +21,5 @@
 		{#if form?.message}<p class="error" role="alert">{form.message}</p>{/if}
 		<button type="submit">Sign in</button>
 	</form>
+	<p class="muted">Forgotten your password? The GM can send you a link to choose a new one.</p>
 </div>
