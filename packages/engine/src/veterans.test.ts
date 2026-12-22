@@ -1,6 +1,7 @@
 /**
- * Golden tests: the Section 16 veterans, rebuilt from creation through their Advances, must
- * reproduce the sheet and the Build line that Section 16 prints (with confirmed errata).
+ * Golden tests. The veterans, built from creation through their Advances, must reproduce the
+ * sheets the GM approved in December 2026, which follow the players' own on Roll20; and the same
+ * six as Section 16 has them, the sheet and Build line it prints (with confirmed errata).
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -19,7 +20,7 @@ import {
 } from './index.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const FIXTURES = path.join(here, '..', 'fixtures', 'veterans');
+const FIXTURES = path.join(here, '..', 'fixtures');
 const compiled = JSON.parse(
 	readFileSync(
 		path.join(here, '..', '..', 'data', 'compiled', 'apocalypto-2046-v2.gm.json'),
@@ -48,8 +49,8 @@ interface Expect {
 	};
 }
 
-function load(file: string) {
-	const raw = parse(readFileSync(path.join(FIXTURES, file), 'utf8')) as {
+function load(dir: string, file: string) {
+	const raw = parse(readFileSync(path.join(FIXTURES, dir, file), 'utf8')) as {
 		character: unknown;
 		expect: Expect;
 		statblock?: Record<string, string>;
@@ -57,7 +58,7 @@ function load(file: string) {
 	return { doc: CharacterDoc.parse(raw.character), expect: raw.expect, statblock: raw.statblock };
 }
 
-/** The sheet as Section 16 writes it, for a readable diff. */
+/** The sheet as the fixtures write it, for a readable diff. */
 function sheet(ev: Evaluation) {
 	const d = ev.derived;
 	return {
@@ -86,16 +87,19 @@ function sheet(ev: Evaluation) {
 	};
 }
 
-const files = readdirSync(FIXTURES).filter((f) => f.endsWith('.yaml'));
+const files = (dir: string) =>
+	readdirSync(path.join(FIXTURES, dir)).filter((f) => f.endsWith('.yaml'));
+const built = files('section-16');
 
-describe('Section 16 veterans', () => {
-	it('has the six built characters and Hoppon', () => {
-		expect(files).toHaveLength(7);
-	});
+it('has the six built characters both ways, and Hoppon', () => {
+	expect(built).toHaveLength(6);
+	expect(files('veterans')).toEqual([...built, 'hoppon.yaml'].sort());
+});
 
-	for (const file of files.filter((f) => f !== 'hoppon.yaml')) {
+describe.each(['veterans', 'section-16'])('%s', (dir) => {
+	for (const file of built) {
 		describe(file.replace('.yaml', ''), () => {
-			const { doc, expect: want, statblock: wantLines } = load(file);
+			const { doc, expect: want, statblock: wantLines } = load(dir, file);
 			const ev = evaluate(doc, rules);
 
 			it('is legal, with every GM ruling recorded', () => {
@@ -106,18 +110,19 @@ describe('Section 16 veterans', () => {
 				expect(ev.ok).toBe(true);
 			});
 
-			it('reproduces the Section 16 sheet and Build line', () => {
+			it('reproduces the sheet and Build line', () => {
 				expect(sheet(ev)).toEqual(want);
 			});
 
-			it('prints the Section 16 entry, line for line', () => {
+			it('prints the entry, line for line', () => {
 				const lines = statBlock(doc, ev, rules).lines;
 				expect(Object.fromEntries(lines.map((l) => [l.key, l.text]))).toEqual(wantLines);
 			});
 
-			it('has at most two specializations beyond the first of each skill', () => {
+			it("buys another specialization at some point, but in Section 16's draft of the healer", () => {
 				const further = ev.derived.skills.map((s) => Math.max(0, s.specializations.length - 1));
-				expect(further.reduce((a, b) => a + b, 0)).toBe(file === 'blessed-healer.yaml' ? 0 : 2);
+				const draft = dir === 'section-16' && file === 'blessed-healer.yaml';
+				expect(further.reduce((a, b) => a + b, 0) > 0).toBe(!draft);
 			});
 
 			it('spends exactly its points', () => {
@@ -125,15 +130,21 @@ describe('Section 16 veterans', () => {
 					['attribute-points', 'skill-points', 'creation-edges', 'skill-advance'].includes(i.code)
 				);
 				expect(spent).toEqual([]);
-				// Section 16's "N skill points in all": creation, Hindrance points and 2 per skill Advance.
+				// "N skill points in all": creation, Hindrance points and 2 per skill Advance.
 				expect(ev.derived.skillPoints).toBe(ev.build!.skillPointsSpent);
 			});
+
+			if (dir === 'veterans')
+				it('raises two skills with every skill Advance, never one past its attribute', () => {
+					if (doc.build.mode !== 'ledger') throw new Error('not a ledger');
+					for (const a of doc.build.advances) if ('skills' in a) expect(a.skills).toHaveLength(2);
+				});
 		});
 	}
 });
 
 describe('Hoppon, as her sheet stands', () => {
-	const { doc, expect: want } = load('hoppon.yaml');
+	const { doc, expect: want } = load('veterans', 'hoppon.yaml');
 
 	it('reproduces her sheet, with Power Points at 20 by the rules', () => {
 		expect(sheet(evaluate(doc, rules))).toEqual(want);

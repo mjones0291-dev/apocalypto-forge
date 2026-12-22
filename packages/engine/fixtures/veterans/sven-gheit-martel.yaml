@@ -1,7 +1,7 @@
-# Section 16, Sven-Gheit Martel. Advance order reconstructed from Section 16's totals.
-# GM ruling (December 2026): Section 16's free specializations do not stand. Beyond the first of
-# each skill there are two, paid for with the Advance that raised Survival to d6 and Thievery to
-# d10. Unarmed is gone.
+# Sven-Gheit Martel, from his Roll20 sheet. It lists the Edges and raises but numbers no Advance;
+# the order follows the dates of the entries as far as the rules allow, and is a reconstruction.
+# GM ruling (22 December 2026): Rock and Roll! and Double Tap give way to the higher dice.
+# Soldier counts his Strength d6 as d8 for the ceramic inserts, the shield and the sword.
 character:
   schema: 1
   ruleset: apocalypto-2046-v2
@@ -9,57 +9,52 @@ character:
   kind: pc
   wildCard: true
   targetAdvances: 18
-  setAdvances: 16
   build:
     mode: ledger
-    note: Advance order reconstructed from Section 16's totals.
+    note: 'From his Roll20 sheet, which does not number the Advances; the order is a reconstruction.'
     creation:
-      attributes: { agility: 10, smarts: 6, spirit: 8, strength: 4, vigor: 4 }
+      attributes: { agility: 8, smarts: 6, spirit: 8, strength: 6, vigor: 4 }
       coreSkill: riding
       skills:
         - { id: athletics, die: 6 }
-        - { id: faith, die: 8 }
+        - { id: faith, die: 4 }
         - { id: fighting, die: 8, specializations: [Long Blade] }
         - { id: notice, die: 6 }
-        - { id: shooting, die: 10, specializations: ['Long Gun, Self-loading'] }
-        - { id: stealth, die: 10 }
-        - { id: survival, die: 4 }
-        - { id: thievery, die: 4 }
+        - { id: shooting, die: 8, specializations: ['Long Gun, Self-loading'] }
+        - { id: stealth, die: 8 }
+        - { id: survival, die: 6 }
+        - { id: thievery, die: 6 }
       hindrances:
         - { id: code-of-honor }
         - { id: loyal }
         - { id: vengeful, major: false }
-      hindrancePoints: { attributes: 1, skills: 2 }
+      hindrancePoints: { attributes: 1, edges: 1 }
       edges:
-        - { id: arcane-background, choice: blessed, powers: [holy-symbol, protection, smite] }
+        - { id: brave }
+        - { id: ambidextrous }
     advances:
       - { edge: champion } # 1, Novice
-      - { attribute: strength }
-      - { skills: [shooting] }
-      - { attribute: vigor } # 4, Seasoned
-      - { edge: marksman }
+      - { edge: quick }
+      - { attribute: vigor }
+      - { attribute: agility } # 4, Seasoned
       - { edge: combat-reflexes }
-      - { skills: [faith] }
-      - { attribute: strength } # 8, Veteran
-      - { edge: crack-shot }
+      - { edge: marksman }
+      - { edge: dodge }
+      - { edge: arcane-background, choice: blessed, powers: [holy-symbol, protection, smite] } # 8, Veteran
+      - { edge: soldier }
+      - { edge: thief }
+      - { skills: [faith, athletics] }
+      - { attribute: agility } # 12, Heroic
       - { edge: holy-unholy-warrior }
-      - { edge: double-tap }
-      - { attribute: vigor } # 12, Heroic
-      - { skills: [stealth] }
-      - { skills: [fighting, thievery] }
-      - { skills: [athletics, thievery] }
-      # 16, Legendary
-      - {
-          skills:
-            [
-              { id: shooting, specialization: 'Pistol, Self-loading' },
-              { id: shooting, specialization: Support Weapons }
-            ]
-        }
+      - { skills: [shooting, stealth] }
+      - { skills: [faith, thievery] }
+      - { skills: [thievery, { id: shooting, specialization: 'Pistol, Self-loading' }] } # 16, Legendary
+      - { skills: [shooting, stealth] }
+      - { edge: crack-shot }
   augmentations:
-    - { id: attribute-increase, choice: agility, type: cyber }
+    - { id: attribute-increase, choice: vigor, type: cyber }
     - { id: skill-bonus, choice: shooting, type: cyber }
-    - { id: data-jack, type: cyber }
+    - { id: skill-bonus, choice: shooting, type: cyber }
   worn: { armor: [ceramic-inserts], shield: large-shield }
   powerNotes:
     holy-symbol: a Corax raven of Mithras and the bull-slaying
@@ -76,61 +71,49 @@ character:
     - Kevlar riding jeans
     - stealth suit
 
-# Section 16's "what the quiet years took": natural picks for the open Advances.
+# Natural picks once an Advance is open. The two Edges of his sheet that 18 Advances leave no room for.
 suggested:
-  - { edge: ambidextrous }
-  - { edge: brave }
-  - { edge: dodge }
-  - { edge: quick }
   - { edge: rock-and-roll }
-  - { edge: soldier }
-  - { edge: thief }
-  - { attribute: agility }
+  - { edge: double-tap }
   - { attribute: vigor }
 
 expect:
   rank: legendary
-  attributes: { agility: d12, smarts: d6, spirit: d8, strength: d8, vigor: d8 }
+  attributes: { agility: d12, smarts: d6, spirit: d8, strength: d6, vigor: d8 }
   skills:
     athletics: d8
-    faith: d10
-    fighting: d10
+    faith: d8
+    fighting: d8
     notice: d6
     persuasion: d4
     riding: d4
-    shooting: d12+1
+    shooting: d12+2
     stealth: d12
-    survival: d4
-    thievery: d8
+    survival: d6
+    thievery: d10
   pace: 6
   runningDie: d6
-  parry: 7
-  parryWithShield: 10
+  parry: 6
+  parryWithShield: 9
   toughness: 10 (4)
   powerPoints: 15
   powers: 3
   strain: { total: 4, limit: 4, max: 8 }
   implantPenalty: -1
   build:
-    hindrancePoints: { total: 4, attributes: 1, edges: 0, skills: 2 }
-    advances: { attribute: 4, edge: 6, skill: 6, hindrance: 0 }
-    skillPoints: 29
+    hindrancePoints: { total: 4, attributes: 1, edges: 1, skills: 0 }
+    advances: { attribute: 3, edge: 10, skill: 5, hindrance: 0 }
+    skillPoints: 25
 
-# Section 16's entry, line for line, as the stat-block renderer must print it. Lines marked
-# "wording" are in the renderer's fixed form; Section 16's own text is in the comment.
+# The entry as the stat-block renderer must print it, as the GM approved it on 22 December 2026.
 statblock:
-  rank: "**Legendary** (18 Advances: 16 set here, 2 of the player's choice). Wild Card."
-  # Wording: "(Agility d12 with his implant.)"
-  attributes: '**Attributes:** Agility d10, Smarts d6, Spirit d8, Strength d8, Vigor d8. (With implants: Agility d12.)'
-  skills: '**Skills:** Athletics d8, Faith d10, Fighting (Long Blade) d10, Notice d6, Persuasion d4, Riding d4, Shooting (Long Gun, Self-loading; Pistol, Self-loading; Support Weapons) d12+1 (implant), Stealth d12, Survival d4, Thievery d8.'
-  # Wording: "**Parry** 7, 10 with his shield; **Toughness** 10 (4) in a Kevlar vest with ceramic inserts."
-  combat: '**Pace** 6; **Parry** 7, 10 with shield; **Toughness** 10 (4) in ceramic inserts.'
+  rank: '**Legendary** (18 Advances). Wild Card.'
+  attributes: '**Attributes:** Agility d12, Smarts d6, Spirit d8, Strength d6, Vigor d6. (With implants: Vigor d8.)'
+  skills: '**Skills:** Athletics d8, Faith d8, Fighting (Long Blade) d8, Notice d6, Persuasion d4, Riding d4, Shooting (Long Gun, Self-loading; Pistol, Self-loading) d12+2 (implant), Stealth d12, Survival d6, Thievery d10.'
+  combat: '**Pace** 6; **Parry** 6, 9 with shield; **Toughness** 10 (4) in ceramic inserts.'
   hindrances: '**Hindrances:** Code of Honor (Major), Loyal (Minor), Vengeful (Minor).'
-  edges: '**Edges:** Arcane Background (Blessed), Champion, Combat Reflexes, Crack Shot, Double Tap, Holy Warrior, Marksman.'
+  edges: '**Edges:** Ambidextrous, Arcane Background (Blessed), Brave, Champion, Combat Reflexes, Crack Shot, Dodge, Holy Warrior, Marksman, Quick, Soldier, Thief.'
   powers: '**Powers:** Arcane Background (Blessed), Faith, **15 Power Points**. *Holy symbol* (a Corax raven of Mithras and the bull-slaying), *protection*, *smite* (a faint blue glow).'
-  # Wording: "Attribute Increase, Agility d10 to d12 (2 Strain); Skill Bonus, Shooting +1 (1); Data Jack (1),
-  # for his cyberjack. All cyber. Strain 4 of a limit of 4 (maximum 8). His natural Agility is d10; the
-  # implant makes it d12, and his Shooting d12+1. At 4 cyber Strain he takes −1 on Faith rolls (Section 6)."
-  augmentations: '**Augmentations:** Attribute Increase: Agility (2 Strain), Skill Bonus: Shooting (1 Strain), Data Jack (1 Strain); all cyber. Strain 4 of a limit of 4 (maximum 8). −1 on Faith rolls at 4 cyber Strain (Section 6).'
+  augmentations: '**Augmentations:** Attribute Increase: Vigor (2 Strain), Skill Bonus: Shooting ×2 (2 Strain); all cyber. Strain 4 of a limit of 4 (maximum 8). −1 on Faith rolls at 4 cyber Strain (Section 6).'
   gear: "**Gear:** Mick Fraser's Crusader sword (Str+d8, AP 3; performs as silver); large polymer shield; M2022 battle rifle with GL; M2022 handgun; HK MP5A5; ASR 2022 sniper rifle; Republic battle rifle; Kevlar helmet; Kevlar riding jeans; stealth suit."
-  build: '**Build:** Hindrance points 4 (1 attribute step, 2 skill points); Advances: 4 attribute, 6 Edge, 6 skill; 29 skill points in all, at 15 from creation.'
+  build: '**Build:** Hindrance points 4 (1 attribute step, an Edge); Advances: 3 attribute, 10 Edge, 5 skill; 25 skill points in all, at 15 from creation.'

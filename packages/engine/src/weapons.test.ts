@@ -105,13 +105,14 @@ describe('weapon lines', () => {
 		expect(netDice(line('Anathema', 'Republic battle rifle'))).toBe('d6');
 		expect(netDice(line('Anathema', 'Republic battle rifle, GL, infantry'))).toBe('d6−2');
 		expect(line('Anathema', 'Bowie knife').dice).toBe('d6+d4+1');
-		expect(netDice(line('Lars', 'ASR 2022'))).toBe('d12+2');
+		expect(netDice(line('Lars', 'ASR 2022'))).toBe('d10+2');
 	});
 
 	it('fixes a bayonet to the rifle, as a Pole Arm', () => {
 		const fixed = line('Don Wulf', 'Bayonet, fixed to the rifle');
 		expect(fixed.notes).toMatch(/^silver; /);
-		expect(netDice(fixed)).toBe('d10−2');
+		// Fighting d10+1 with his implant, and −2 for Pole Arm.
+		expect(netDice(fixed)).toBe('d10−1');
 		expect(fixed.dice).toBe('d10+d6');
 		// Waylon has Short Blade: his penalty is only for the bayonet on the rifle.
 		expect(line('Waylon', 'Bayonet, in the hand').penalties).toEqual([]);

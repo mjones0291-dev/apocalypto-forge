@@ -121,8 +121,8 @@
 	{:else}
 		{#if natural.length}
 			<div class="natural">
-				<strong>What the quiet years took</strong>
-				<span class="muted">Section 16's natural picks</span>
+				<strong>Natural picks</strong>
+				<span class="muted">what this character's own sheet points to</span>
 				<div class="picks">
 					{#each natural as p (p.i)}
 						<button

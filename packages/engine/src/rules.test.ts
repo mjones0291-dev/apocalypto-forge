@@ -1,4 +1,4 @@
-/** Each validator catches the break it is for, starting from Don Wulf's legal build. */
+/** Each validator catches the break it is for, starting from Don Wulf's legal build in Section 16. */
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -20,7 +20,16 @@ const fixture = (name: string) =>
 	CharacterDoc.parse(
 		(
 			parse(
-				readFileSync(path.join(here, '..', 'fixtures', 'veterans', `${name}.yaml`), 'utf8')
+				readFileSync(
+					path.join(
+						here,
+						'..',
+						'fixtures',
+						name === 'hoppon' ? 'veterans' : 'section-16',
+						`${name}.yaml`
+					),
+					'utf8'
+				)
 			) as {
 				character: unknown;
 			}

@@ -2,10 +2,11 @@ import { Advance, CharacterDoc } from '@sw-char/engine';
 import { parse } from 'yaml';
 
 /**
- * Section 16's characters, ready to put on the roster. Section 16 sets most of their Advances; the
- * GM ruled (December 2026) that those are where a player starts, not what the player must keep, so
- * nothing about them is settled until the GM approves the character. They are the engine's golden fixtures,
- * bundled into the server build as text (nothing is read from disk at run time).
+ * The veterans, ready to put on the roster, built as their players' own sheets on Roll20 have them
+ * and corrected where those break a rule. The GM ruled (December 2026) that this is where a player
+ * starts, not what the player must keep, so nothing about them is settled until the GM approves
+ * the character. They are the engine's golden fixtures, bundled into the server build as text
+ * (nothing is read from disk at run time).
  */
 const files = import.meta.glob<string>('../../../../../packages/engine/fixtures/veterans/*.yaml', {
 	query: '?raw',
@@ -16,7 +17,7 @@ const files = import.meta.glob<string>('../../../../../packages/engine/fixtures/
 export interface Veteran {
 	id: string;
 	doc: CharacterDoc;
-	/** Section 16's natural picks for the open Advances. */
+	/** Natural picks for an open Advance. */
 	suggested: Advance[];
 }
 

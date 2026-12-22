@@ -16,7 +16,7 @@ import {
 } from './index.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const FIXTURES = path.join(here, '..', 'fixtures', 'veterans');
+const FIXTURES = path.join(here, '..', 'fixtures');
 const rules = new Rules(
 	JSON.parse(
 		readFileSync(
@@ -25,8 +25,9 @@ const rules = new Rules(
 		)
 	) as CompiledRuleset
 );
-const load = (name: string) => {
-	const raw = parse(readFileSync(path.join(FIXTURES, `${name}.yaml`), 'utf8')) as {
+/** By default a veteran as Section 16 built it, most of them with two Advances open. */
+const load = (name: string, dir = 'section-16') => {
+	const raw = parse(readFileSync(path.join(FIXTURES, dir, `${name}.yaml`), 'utf8')) as {
 		character: unknown;
 		suggested?: unknown[];
 	};
@@ -35,9 +36,12 @@ const load = (name: string) => {
 		suggested: (raw.suggested ?? []).map((a) => Advance.parse(a))
 	};
 };
-const names = readdirSync(FIXTURES)
-	.map((f) => f.replace('.yaml', ''))
-	.filter((n) => n !== 'hoppon');
+const all = ['section-16', 'veterans'].flatMap((dir) =>
+	readdirSync(path.join(FIXTURES, dir))
+		.map((f) => f.replace('.yaml', ''))
+		.filter((n) => n !== 'hoppon')
+		.map((name) => ({ dir, name }))
+);
 
 /** The status the evaluator gives an Advance appended to the character. */
 function verdict(doc: CharacterDoc, adv: Advance): OptionStatus {
@@ -57,9 +61,9 @@ function verdict(doc: CharacterDoc, adv: Advance): OptionStatus {
 }
 
 describe('options agree with the evaluator', () => {
-	for (const name of names)
-		it(name, () => {
-			const { doc } = load(name);
+	for (const { dir, name } of all)
+		it(`${name} (${dir})`, () => {
+			const { doc } = load(name, dir);
 			const next = stepOptions(doc, rules).at(-1)!;
 			for (const o of next.edges())
 				expect([o.id, o.status]).toEqual([o.id, verdict(doc, { edge: o.id })]);
@@ -133,8 +137,8 @@ describe('option details', () => {
 
 describe('the natural picks', () => {
 	it('are all real choices, and each veteran with open Advances has a legal one', () => {
-		for (const name of names) {
-			const { doc, suggested } = load(name);
+		for (const { dir, name } of all) {
+			const { doc, suggested } = load(name, dir);
 			if (!suggested.length) continue;
 			const next = stepOptions(doc, rules).at(-1)!;
 			const status = suggested.map((a) => next.advance(a).status);
@@ -184,8 +188,8 @@ describe('what a Hindrance rules out', () => {
 
 describe('the suggested picks', () => {
 	it('bring only powers the veteran may learn, with or without asking the GM', () => {
-		for (const name of names) {
-			const { doc, suggested } = load(name);
+		for (const { dir, name } of all) {
+			const { doc, suggested } = load(name, dir);
 			const next = stepOptions(doc, rules).at(-1)!;
 			for (const a of suggested)
 				if ('edge' in a && a.powers?.length)

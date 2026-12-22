@@ -1,0 +1,123 @@
+# Lars Jorgenson as The Veterans v2.1 (20 December 2026) has him, which replaces Section 16's
+# draft: 18 Advances, all the player's own (13 from the 2022 draft, 5 from the December sheet).
+# v2.1 gives the finished character; the order of the Advances is a reconstruction. It notes one
+# skill point unspent (Advance 18) and one shaman power still to choose (Advance 10).
+# GM ruling (December 2026): Section 16's free specializations do not stand. Beyond the first of
+# each skill there are two, paid for with the Advance that raised Athletics to d8.
+character:
+  schema: 1
+  ruleset: apocalypto-2046-v2
+  name: Lars Jorgenson
+  kind: pc
+  wildCard: true
+  targetAdvances: 18
+  setAdvances: 0
+  build:
+    mode: ledger
+    note: Advance order reconstructed from The Veterans v2.1.
+    creation:
+      attributes: { agility: 10, smarts: 6, spirit: 8, strength: 4, vigor: 4 }
+      coreSkill: riding
+      skills:
+        - { id: athletics, die: 6 }
+        - { id: faith, die: 8 }
+        - { id: fighting, die: 8, specializations: [Short Blade] }
+        - { id: healing, die: 4 }
+        - { id: notice, die: 6 }
+        - { id: persuasion, die: 8 }
+        - { id: shooting, die: 10, specializations: ['Long Gun, Self-loading'] }
+        - { id: stealth, die: 8 }
+      hindrances:
+        - { id: bad-eyes, major: true }
+        - { id: cant-swim }
+        - { id: mild-mannered }
+      hindrancePoints: { attributes: 1, skills: 2 }
+      edges:
+        - id: arcane-background
+          choice: shaman
+          powers: [boost-lower-trait, wilderness-walk]
+    advances:
+      - { attribute: spirit } # 1, Novice
+      - { skills: [faith, persuasion] }
+      - { edge: luck }
+      - { attribute: spirit } # 4, Seasoned
+      - { skills: [faith, survival] }
+      - { edge: marksman }
+      - { edge: new-powers, powers: [empathy, shape-change] }
+      - { attribute: strength } # 8, Veteran
+      - { edge: crack-shot }
+      - { edge: new-powers, powers: [banish] } # and one more of the player's choice
+      - { skills: [healing, survival] }
+      - { attribute: vigor } # 12, Heroic
+      - { edge: hard-to-kill }
+      - { edge: assassin }
+      - { edge: double-tap }
+      - { attribute: agility } # 16, Legendary
+      - { skills: [shooting, stealth] }
+      - {
+          skills:
+            [
+              { id: shooting, specialization: 'Long Gun, Manual' },
+              { id: shooting, specialization: 'Pistol, Self-loading' }
+            ]
+        }
+  augmentations:
+    - { id: attribute-increase, choice: vigor, type: biotech }
+    - { id: skill-bonus, choice: shooting, type: cyber }
+    - { id: skill-bonus, choice: shooting, type: cyber }
+  worn: { armor: [kevlar-vest] }
+  gear:
+    - ASR 2022 suppressed sniper rifle with thermal scope
+    - six magazines of ordinary rounds and six of silver
+    - M2022 handgun with a red dot
+    - a knife
+    - Kevlar helmet
+    - load-bearing harness
+    - thermal monocular
+    - medic kit
+
+expect:
+  rank: legendary
+  attributes: { agility: d12, smarts: d6, spirit: d12, strength: d6, vigor: d8 }
+  skills:
+    athletics: d6
+    faith: d12
+    fighting: d8
+    healing: d6
+    notice: d6
+    persuasion: d10
+    riding: d4
+    shooting: d12+2
+    stealth: d10
+    survival: d6
+  pace: 6
+  runningDie: d6
+  parry: 6
+  toughness: 8 (2)
+  powerPoints: 15
+  powers: 6
+  strain: { total: 4, limit: 4, max: 8 }
+  implantPenalty: 0
+  build:
+    hindrancePoints: { total: 4, attributes: 1, edges: 0, skills: 2 }
+    advances: { attribute: 5, edge: 8, skill: 5, hindrance: 0 }
+    skillPoints: 27
+
+# The v2.1 entry, line for line, as the stat-block renderer must print it. Lines marked
+# "wording" are in the renderer's fixed form; the entry's own text is in the comment.
+statblock:
+  # Wording: "(18 Advances, all of the player's choice: 13 from the 2022 draft and 5 from the December 2026 sheet)"
+  rank: '**Legendary** (18 Advances). Wild Card.'
+  # Wording: "(Vigor d8 with his implant.)"
+  attributes: '**Attributes:** Agility d12, Smarts d6, Spirit d12, Strength d6, Vigor d6. (With implants: Vigor d8.)'
+  skills: '**Skills:** Athletics d6, Faith d12, Fighting (Short Blade) d8, Healing d6, Notice d6, Persuasion d10, Riding d4, Shooting (Long Gun, Self-loading; Long Gun, Manual; Pistol, Self-loading) d12+2 (implant), Stealth d10, Survival d6.'
+  combat: '**Pace** 6; **Parry** 6; **Toughness** 8 (2) in a Kevlar vest.'
+  hindrances: "**Hindrances:** Bad Eyes (Major), Can't Swim (Minor), Mild Mannered (Minor)."
+  edges: '**Edges:** Arcane Background (Shaman), Assassin, Crack Shot, Double Tap, Hard to Kill, Luck, Marksman, New Powers ×2.'
+  # Wording: "and one more from the shaman's list (DLWW pp. 71–72) in place of the sheet's *invisibility*"
+  powers: "**Powers:** Arcane Background (Shaman), Faith, **15 Power Points**. *Banish*, *boost/lower Trait*, *empathy*, *shape change*, *wilderness walk*, and one power of the player's choice from the Shaman list."
+  # Wording: "Attribute Increase, Vigor d6 to d8 (2 Strain), biotech; Skill Bonus, Shooting +2 (2), cyber. Strain 4 of a limit of 4 (maximum 8), the limit set by his implanted Vigor d8."
+  augmentations: '**Augmentations:** Attribute Increase: Vigor (2 Strain, biotech), Skill Bonus: Shooting ×2 (2 Strain, cyber). Strain 4 of a limit of 4 (maximum 8).'
+  gear: '**Gear:** ASR 2022 suppressed sniper rifle with thermal scope; six magazines of ordinary rounds and six of silver; M2022 handgun with a red dot; a knife; Kevlar helmet; load-bearing harness; thermal monocular; medic kit.'
+  # v2.1 has no Build line; this is the reconstruction's.
+  build: '**Build:** Hindrance points 4 (1 attribute step, 2 skill points); Advances: 5 attribute, 8 Edge, 5 skill; 27 skill points in all, at 15 from creation.'

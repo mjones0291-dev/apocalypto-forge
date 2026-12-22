@@ -1,5 +1,5 @@
-# Section 16, the blessed field healer (draft): 4 Advances set, 14 the player's.
-# Advance order reconstructed from Section 16's totals.
+# The blessed field healer, from the 2022 handout. It gives finished traits and no Advances; they
+# cost exactly 12, in an order that is a reconstruction. Advances 13 to 18 are the player's.
 character:
   schema: 1
   ruleset: apocalypto-2046-v2
@@ -7,79 +7,89 @@ character:
   kind: pc
   wildCard: true
   targetAdvances: 18
-  setAdvances: 4
   build:
     mode: ledger
-    note: Advance order reconstructed from Section 16's totals.
+    note: "From the player's 2022 handout, which lists no Advances; the order is a reconstruction. Six are open."
     creation:
-      attributes: { agility: 4, smarts: 10, spirit: 12, strength: 4, vigor: 4 }
-      coreSkill: riding
+      attributes: { agility: 4, smarts: 8, spirit: 10, strength: 6, vigor: 6 }
+      coreSkill: driving
       skills:
-        - { id: faith, die: 12 }
+        - { id: faith, die: 10 }
         - { id: healing, die: 8 }
-        - { id: science, die: 10, specializations: [Biology] }
+        - { id: science, die: 8, specializations: [Biology] }
         - { id: survival, die: 8 }
+        - { id: notice, die: 6 }
+        - { id: persuasion, die: 6 }
       hindrances:
         - { id: clueless }
         - { id: driven, major: false }
         - { id: loyal }
       hindrancePoints: { attributes: 2 }
       edges:
-        - id: arcane-background
-          choice: blessed
-          powers: [holy-symbol, boost-lower-trait, detect-conceal-arcana]
+        - {
+            id: arcane-background,
+            choice: blessed,
+            powers: [holy-symbol, boost-lower-trait, detect-conceal-arcana]
+          }
     advances:
-      - { edge: brave } # 1, Novice
+      - { attribute: spirit } # 1, Novice
+      - { edge: brave }
       - { edge: healer }
-      - { skills: [healing, survival] }
-      - { edge: new-powers, powers: [healing] } # 4, Seasoned: one power left to the player
-  worn: { armor: [] }
+      - { attribute: smarts } # 4, Seasoned
+      - { edge: new-powers, powers: [healing, dispel] }
+      - { skills: [faith, healing] }
+      - { skills: [science, survival] }
+      - { attribute: agility } # 8, Veteran
+      - { skills: [athletics, { id: shooting, specialization: 'Long Gun, Manual' }] }
+      - { skills: [shooting, stealth] }
+      - { skills: [persuasion, { id: shooting, specialization: 'Pistol, Self-loading' }] }
+      - { attribute: vigor } # 12, Heroic
+  worn: { armor: [kevlar-vest, kevlar-riding-jacket] }
   powerNotes:
     healing: 'with Greater Healing from Veteran Rank; Section 6'
   gear:
+    - pump-action shotgun
+    - M2022 handgun
     - medic kit
     - surgical kit
     - a holy symbol
-    - a light pistol
+    - leather riding chaps
 
 expect:
-  rank: seasoned
-  attributes: { agility: d4, smarts: d10, spirit: d12, strength: d4, vigor: d4 }
+  rank: heroic
+  attributes: { agility: d6, smarts: d10, spirit: d12, strength: d6, vigor: d8 }
   skills:
-    athletics: d4
+    athletics: d6
+    driving: d4
     faith: d12
     healing: d10
-    notice: d4
-    persuasion: d4
-    riding: d4
+    notice: d6
+    persuasion: d8
     science: d10
-    stealth: d4
+    shooting: d6
+    stealth: d6
     survival: d10
   pace: 6
   runningDie: d6
   parry: 2
-  toughness: '4'
+  toughness: 9 (3)
   powerPoints: 15
   powers: 5
-  strain: { total: 0, limit: 2, max: 4 }
+  strain: { total: 0, limit: 4, max: 8 }
   implantPenalty: 0
   build:
     hindrancePoints: { total: 4, attributes: 2, edges: 0, skills: 0 }
-    advances: { attribute: 0, edge: 3, skill: 1, hindrance: 0 }
-    skillPoints: 17
+    advances: { attribute: 4, edge: 3, skill: 5, hindrance: 0 }
+    skillPoints: 25
 
-# Section 16's entry, line for line, as the stat-block renderer must print it. Lines marked
-# "wording" are in the renderer's fixed form; Section 16's own text is in the comment.
+# The entry as the stat-block renderer must print it, as the GM approved it on 22 December 2026.
 statblock:
-  # Wording: "(18 Advances: 4 set here from what the draft records, 14 of the player's choice)"
-  rank: "**Legendary** (18 Advances: 4 set here, 14 of the player's choice). Wild Card."
-  attributes: '**Attributes:** Agility d4, Smarts d10, Spirit d12, Strength d4, Vigor d4.'
-  skills: '**Skills:** Athletics d4, Faith d12, Healing d10, Notice d4, Persuasion d4, Riding d4, Science (Biology) d10, Stealth d4, Survival d10.'
-  # Wording: "**Toughness** 4, before the open Advances."
-  combat: '**Pace** 6; **Parry** 2; **Toughness** 4.'
+  rank: '**Heroic** (12 of 18 Advances taken). Wild Card.'
+  attributes: '**Attributes:** Agility d6, Smarts d10, Spirit d12, Strength d6, Vigor d8.'
+  skills: '**Skills:** Athletics d6, Driving d4, Faith d12, Healing d10, Notice d6, Persuasion d8, Science (Biology) d10, Shooting (Long Gun, Manual; Pistol, Self-loading) d6, Stealth d6, Survival d10.'
+  combat: '**Pace** 6; **Parry** 2; **Toughness** 9 (3) in a Kevlar vest and a Kevlar riding jacket.'
   hindrances: '**Hindrances:** Clueless (Major), Driven (Minor), Loyal (Minor).'
   edges: '**Edges:** Arcane Background (Blessed), Brave, Healer, New Powers.'
-  # Wording: the power is detect/conceal arcana; Section 16 writes "*detect arcana*".
-  powers: "**Powers:** Arcane Background (Blessed), Faith, **15 Power Points**. *Boost/lower Trait*, *detect/conceal arcana*, *healing* (with Greater Healing from Veteran Rank; Section 6), *holy symbol*, and one power of the player's choice from the Blessed list."
-  gear: '**Gear:** medic kit; surgical kit; a holy symbol; a light pistol.'
-  build: '**Build:** Hindrance points 4 (2 attribute steps); Advances: 0 attribute, 3 Edge, 1 skill; 17 skill points in all, at 15 from creation.'
+  powers: '**Powers:** Arcane Background (Blessed), Faith, **15 Power Points**. *Boost/lower Trait*, *detect/conceal arcana*, *dispel*, *healing* (with Greater Healing from Veteran Rank; Section 6), *holy symbol*.'
+  gear: '**Gear:** pump-action shotgun; M2022 handgun; medic kit; surgical kit; a holy symbol; leather riding chaps.'
+  build: '**Build:** Hindrance points 4 (2 attribute steps); Advances: 4 attribute, 3 Edge, 5 skill; 25 skill points in all, at 15 from creation.'

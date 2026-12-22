@@ -73,8 +73,8 @@ describe('the Roll20 export', () => {
 		const c = exported('Sven');
 		expect(c.attributes).toMatchObject({
 			agility_rank: '1d12!',
-			shooting_rank: '1d12!+1[trait]',
-			shooting_display: 'd12+1',
+			shooting_rank: '1d12!+2[trait]',
+			shooting_display: 'd12+2',
 			stealth_rank: '1d12!'
 		});
 		const dice = (name: string) => {
@@ -187,7 +187,7 @@ describe('the import script', () => {
 		r.say(text);
 		const [who] = r.find({ _type: 'character' });
 		expect(who!.props).toMatchObject({ name: 'Don Wulf', bio: wulf.bio, gmnotes: wulf.gmnotes });
-		expect(r.attributes(who!)).toMatchObject({ shooting_rank: '1d12!' });
+		expect(r.attributes(who!)).toMatchObject({ shooting_rank: '1d10!+1[trait]' });
 		who!.set('bio', 'mine');
 		r.say(text);
 		expect(who!.props.bio).toBe('mine');
@@ -246,7 +246,7 @@ describe('the import script', () => {
 		expect(who()).toHaveLength(1);
 		expect(who()[0]!.props).toMatchObject({ name: 'Don Wulf', bio: wulf.bio });
 		const a = r.attributes(who()[0]!);
-		expect(a).toMatchObject({ shooting: '12', staticshooting: 'on', wounds: '0', wounds_max: '3' });
+		expect(a).toMatchObject({ shooting: '10', staticshooting: 'on', wounds: '0', wounds_max: '3' });
 		const values = Object.values(a);
 		for (const row of wulf.rows)
 			for (const v of Object.values(row.values)) if (v) expect(values).toContain(v);

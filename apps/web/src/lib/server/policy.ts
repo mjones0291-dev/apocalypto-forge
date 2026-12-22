@@ -17,7 +17,7 @@ const PLAY_FIELDS = ['concept', 'ties', 'gear', 'worn', 'powerNotes', 'notes'] a
 /**
  * `settled` is the version the lock dates from (the character as it was approved, or as the GM
  * set it): what it left open can be changed until the GM approves the character. `issued` is one
- * of Section 16's veterans, whose level is not the player's to change though the build is.
+ * of the veterans, whose level is not the player's to change though the build is.
  */
 export function playerEdit(
 	stored: CharacterDoc,

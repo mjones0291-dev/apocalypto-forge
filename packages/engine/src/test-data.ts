@@ -33,9 +33,19 @@ export function testData(): GeneratorData {
 	};
 }
 
-/** Section 16's characters, as the golden tests have them. */
+/** The veterans as the app offers them, and Hoppon. */
 export function testVeterans(): CharacterDoc[] {
 	return read('../fixtures/veterans/').map((v) =>
 		CharacterDoc.parse((v as { character: unknown }).character)
 	);
+}
+
+/**
+ * A veteran as Section 16 built it, which the app offered until 22 December 2026. The tests of the
+ * rules start from these: legal characters, most with two Advances still open.
+ */
+export function testSection16(id: string): CharacterDoc {
+	const url = new URL(`../fixtures/section-16/${id}.yaml`, import.meta.url);
+	const raw = parse(readFileSync(url, 'utf8')) as { character: unknown };
+	return CharacterDoc.parse(raw.character);
 }

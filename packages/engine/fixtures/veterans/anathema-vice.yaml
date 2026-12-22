@@ -1,7 +1,6 @@
-# Section 16, Anathema Vice. Advance order reconstructed from Section 16's totals.
-# GM ruling (December 2026): Section 16's free specializations do not stand. Beyond the first of
-# each skill there are two, paid for with the Advance that raised Language to d6 and bought
-# Repair (Weapons) d4. Unarmed is gone.
+# Anathema Vice, from the player's sheet of 21 December 2026, which numbers all 18 Advances.
+# Three changed places: the sheet raises two attributes at Heroic, so Spirit d12 waits for Advance 16.
+# Performance d4 made way for the Pistol specialization. The powers of New Powers are Section 16's.
 character:
   schema: 1
   ruleset: apocalypto-2046-v2
@@ -9,61 +8,59 @@ character:
   kind: pc
   wildCard: true
   targetAdvances: 18
-  setAdvances: 16
   build:
     mode: ledger
-    note: Advance order reconstructed from Section 16's totals.
+    note: "From the player's December 2026 sheet, Advance by Advance."
     creation:
-      attributes: { agility: 8, smarts: 6, spirit: 8, strength: 4, vigor: 4 }
+      attributes: { agility: 6, smarts: 6, spirit: 8, strength: 6, vigor: 6 }
       coreSkill: driving
       skills:
-        - { id: faith, die: 8 }
-        - { id: fighting, die: 8, specializations: [Short Blade] }
-        - { id: language, die: 4, text: the player names it }
+        - { id: faith, die: 6 }
+        - { id: fighting, die: 6, specializations: [Short Blade] }
+        - { id: healing, die: 4 }
         - { id: notice, die: 6 }
         - { id: occult, die: 6 }
-        - { id: persuasion, die: 8 }
-        - { id: shooting, die: 6, specializations: ['Long Gun, Self-loading'] }
+        - { id: repair, die: 4, specializations: [Weapons] }
+        - {
+            id: shooting,
+            die: 6,
+            specializations: ['Long Gun, Self-loading', 'Pistol, Self-loading']
+          }
         - { id: stealth, die: 6 }
         - { id: thievery, die: 6 }
       hindrances:
         - { id: heroic }
         - { id: talisman, major: false, text: her gris-gris bag }
         - { id: wanted, major: false }
-      hindrancePoints: { edges: 1, skills: 2 }
+      hindrancePoints: { attributes: 1, edges: 1 }
       edges:
         - { id: arcane-background, choice: voodooist, powers: [fury-of-the-petro-loa, havoc] }
-        - { id: power-points }
+        - { id: alertness }
     advances:
-      - { attribute: spirit } # 1, Novice
-      - { skills: [faith, healing] }
-      - { edge: been-to-the-crossroads }
-      - { attribute: spirit } # 4, Seasoned
-      - { skills: [faith, performance] }
-      - { edge: new-powers, powers: [detect-conceal-arcana, scrying] }
-      - { edge: dodge }
-      - { attribute: vigor } # 8, Veteran
-      - { edge: new-powers, powers: [puppet, zombie] }
-      - { edge: holy-unholy-warrior }
+      - { attribute: agility } # 1, Novice
+      - { skills: [faith, repair] }
       - { edge: attractive }
-      - { attribute: strength } # 12, Heroic
+      - { attribute: spirit } # 4, Seasoned
+      - { skills: [faith, fighting] }
+      - { edge: new-powers, powers: [detect-conceal-arcana, scrying] }
+      - { edge: holy-unholy-warrior }
+      - { attribute: agility } # 8, Veteran
+      - { skills: [fighting, persuasion] }
+      - { edge: new-powers, powers: [puppet, zombie] }
       - { edge: rapid-recharge }
-      - { skills: [fighting] }
-      - { skills: [notice] }
-      # 16, Legendary
-      - {
-          skills:
-            [
-              { id: shooting, specialization: 'Pistol, Self-loading' },
-              { id: shooting, specialization: 'Long Gun, Manual' }
-            ]
-        }
+      - { attribute: smarts } # 12, Heroic
+      - { edge: dodge }
+      - { edge: power-points }
+      - { edge: level-headed }
+      - { attribute: spirit } # 16, Legendary
+      - { skills: [faith, notice] }
+      - { edge: been-to-the-crossroads }
   augmentations:
     - { id: enhanced-vision, type: cyber }
   worn: { armor: [leather-jacket] }
   approvals:
     - ref: edge:been-to-the-crossroads
-      reason: Section 16 sets Been to the Crossroads in her build.
+      reason: Been to the Crossroads is Advance 18 on her own sheet, and Section 16 has it.
     - ref: power:scrying
       reason: Section 16 sets scrying (HC) among her powers; Section 6 allows HC powers by New Powers with the GM's agreement.
   powerNotes:
@@ -81,30 +78,26 @@ character:
     - a shrine rug
     - NVGs
 
-# Section 16's "what the quiet years took": natural picks for the open Advances.
+# Natural picks once an Advance is open. The older sheet has Vigor d8 and a third New Powers; the rest are Section 16's.
 suggested:
-  - { edge: alertness }
-  - { edge: level-headed }
+  - { attribute: vigor }
   - { edge: new-powers, powers: [warriors-gift, speak-language] }
   - { edge: new-powers, powers: [seance, warriors-gift] } # seance with the GM's agreement (Section 6)
-  - { edge: power-points }
   - { edge: professional, choice: faith }
-  - { attribute: agility }
 
 expect:
   rank: legendary
-  attributes: { agility: d8, smarts: d6, spirit: d12, strength: d6, vigor: d6 }
+  attributes: { agility: d10, smarts: d8, spirit: d12, strength: d6, vigor: d6 }
   skills:
     athletics: d4
     driving: d4
     faith: d12
     fighting: d10
     healing: d4
-    language: d4
     notice: d8
     occult: d6
-    performance: d4
-    persuasion: d8
+    persuasion: d6
+    repair: d6
     shooting: d6
     stealth: d6
     thievery: d6
@@ -117,22 +110,19 @@ expect:
   strain: { total: 1, limit: 3, max: 6 }
   implantPenalty: 0
   build:
-    hindrancePoints: { total: 4, attributes: 0, edges: 1, skills: 2 }
-    advances: { attribute: 4, edge: 7, skill: 5, hindrance: 0 }
-    skillPoints: 27
+    hindrancePoints: { total: 4, attributes: 1, edges: 1, skills: 0 }
+    advances: { attribute: 5, edge: 9, skill: 4, hindrance: 0 }
+    skillPoints: 23
 
-# Section 16's entry, line for line, as the stat-block renderer must print it. Lines marked
-# "wording" are in the renderer's fixed form; Section 16's own text is in the comment.
+# The entry as the stat-block renderer must print it, as the GM approved it on 22 December 2026.
 statblock:
-  rank: "**Legendary** (18 Advances: 16 set here, 2 of the player's choice). Wild Card."
-  attributes: '**Attributes:** Agility d8, Smarts d6, Spirit d12, Strength d6, Vigor d6.'
-  skills: '**Skills:** Athletics d4, Driving d4, Faith d12, Fighting (Short Blade) d10, Healing d4, Language (the player names it) d4, Notice d8, Occult d6, Performance d4, Persuasion d8, Shooting (Long Gun, Self-loading; Pistol, Self-loading; Long Gun, Manual) d6, Stealth d6, Thievery d6.'
-  # Wording: "**Toughness** 6 (1)."; Section 16 names the jacket only under Gear.
+  rank: '**Legendary** (18 Advances). Wild Card.'
+  attributes: '**Attributes:** Agility d10, Smarts d8, Spirit d12, Strength d6, Vigor d6.'
+  skills: '**Skills:** Athletics d4, Driving d4, Faith d12, Fighting (Short Blade) d10, Healing d4, Notice d8, Occult d6, Persuasion d6, Repair (Weapons) d6, Shooting (Long Gun, Self-loading; Pistol, Self-loading) d6, Stealth d6, Thievery d6.'
   combat: '**Pace** 6; **Parry** 7; **Toughness** 6 (1) in a leather jacket.'
   hindrances: '**Hindrances:** Heroic (Major), Talisman (Minor: her gris-gris bag), Wanted (Minor).'
-  edges: '**Edges:** Arcane Background (Voodooist), Attractive, Been to the Crossroads, Dodge, Holy Warrior, New Powers ×2, Power Points, Rapid Recharge.'
+  edges: '**Edges:** Alertness, Arcane Background (Voodooist), Attractive, Been to the Crossroads, Dodge, Holy Warrior, Level Headed, New Powers ×2, Power Points, Rapid Recharge.'
   powers: '**Powers:** Arcane Background (Voodooist), Faith, **20 Power Points**. *Detect/conceal arcana*, *fury of the petro loa* (her Marinette strike: Str+d6, AP 2), *havoc* (a swirl of tiny skeletal poltergeists), *puppet*, *scrying* (HC), *zombie*.'
-  # Wording: "A cyber eye, as Enhanced Vision (1 Strain). Strain 1 of a limit of 3 (maximum 6); not enough to penalize her magic."
   augmentations: '**Augmentations:** Enhanced Vision (1 Strain); cyber. Strain 1 of a limit of 3 (maximum 6).'
   gear: '**Gear:** Bowie knife; sawed-off shotgun; Glock 9mm; pepper spray; Republic battle rifle with GL; gris-gris conjure bag; thirteen candles; a shrine rug; NVGs.'
-  build: '**Build:** Hindrance points 4 (an Edge, 2 skill points); Advances: 4 attribute, 7 Edge, 5 skill; 27 skill points in all, at 15 from creation.'
+  build: '**Build:** Hindrance points 4 (1 attribute step, an Edge); Advances: 5 attribute, 9 Edge, 4 skill; 23 skill points in all, at 15 from creation.'

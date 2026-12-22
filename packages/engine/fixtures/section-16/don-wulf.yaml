@@ -1,0 +1,140 @@
+# Section 16, Don Wulf. Section 16 gives the finished character and the Build line's totals;
+# the order of the Advances below is a reconstruction that satisfies every rule.
+# Errata: Section 16 prints Toughness 15 (6), "9 base"; Brawler's +1 makes it 10 base, 16 (6).
+# GM ruling (December 2026): Section 16's free specializations do not stand. Beyond the first of
+# each skill there are two, paid for with the Advance that raised Battle to d8. Short Blade is
+# gone.
+character:
+  schema: 1
+  ruleset: apocalypto-2046-v2
+  name: Don Wulf
+  kind: pc
+  wildCard: true
+  targetAdvances: 18
+  setAdvances: 16
+  build:
+    mode: ledger
+    note: Advance order reconstructed from Section 16's totals.
+    creation:
+      attributes: { agility: 8, smarts: 6, spirit: 6, strength: 8, vigor: 4 }
+      coreSkill: driving
+      skills:
+        - { id: athletics, die: 8 }
+        - { id: battle, die: 6 }
+        - { id: driving, die: 4 }
+        - { id: fighting, die: 8, specializations: [Unarmed] }
+        - { id: intimidation, die: 6 }
+        - { id: notice, die: 6 }
+        - { id: persuasion, die: 6 }
+        - { id: shooting, die: 8, specializations: ['Long Gun, Self-loading'] }
+        - { id: stealth, die: 6 }
+        - { id: survival, die: 6 }
+      hindrances:
+        - { id: vow, major: true, text: Radio Hill and its law }
+        - { id: vengeful, major: false }
+        - { id: secret, major: false }
+      hindrancePoints: { attributes: 1, skills: 2 }
+      edges:
+        - { id: command }
+    advances:
+      - { attribute: vigor } # 1, Novice
+      - { edge: brawny }
+      - { skills: [shooting] }
+      - { attribute: spirit } # 4, Seasoned
+      - { edge: marksman }
+      - { edge: combat-reflexes }
+      - { skills: [intimidation, { id: language, text: Spanish }] }
+      - { attribute: vigor } # 8, Veteran
+      - { edge: crack-shot }
+      - { edge: command-presence }
+      - { skills: [shooting] }
+      - { attribute: strength } # 12, Heroic
+      - { edge: brawler }
+      - { edge: inspire }
+      - { skills: [fighting] }
+      # 16, Legendary
+      - {
+          skills:
+            [
+              { id: shooting, specialization: 'Pistol, Self-loading' },
+              { id: shooting, specialization: Support Weapons }
+            ]
+        }
+  augmentations:
+    - { id: toughness, type: biotech }
+    - { id: toughness, type: biotech }
+    - { id: adrenal-surge, type: biotech }
+  worn: { armor: [republic-concealable-armor] }
+  approvals:
+    - { ref: armor:republic-concealable-armor, reason: Section 16 issues it to him. }
+  gear:
+    - Republic battle rifle with underbarrel GL
+    - Republic AA-12 with hardened-silver flechettes, disguised as a standard AA-12
+    - Republic auto shotgun disguised as a 12-gauge pump
+    - Republic handgun
+    - Republic subcompact
+    - silvered bayonet
+    - TALOS suit
+    - Kevlar vest, plates, and helmet
+    - sheriff's badge
+    - cowboy hat and duster
+    - six bird drones
+    - ring against scrying
+    - wolfshead necklace
+    - silver ammunition and a pound of scrap silver
+
+# Section 16's "what the quiet years took": natural picks for the open Advances.
+suggested:
+  - { edge: natural-leader }
+  - { edge: hold-the-line }
+  - { edge: soldier }
+  - { edge: bruiser }
+  - { edge: sidekick }
+  - { edge: professional, choice: shooting }
+  - { attribute: agility }
+  - { attribute: smarts }
+  - { attribute: spirit }
+  - { attribute: vigor }
+  - { skills: [fighting] }
+  - { skills: [battle] }
+
+expect:
+  rank: legendary
+  attributes: { agility: d8, smarts: d6, spirit: d8, strength: d10, vigor: d8 }
+  skills:
+    athletics: d8
+    battle: d6
+    driving: d4
+    fighting: d10
+    intimidation: d8
+    language: d4
+    notice: d6
+    persuasion: d6
+    shooting: d12
+    stealth: d6
+    survival: d6
+  pace: 6
+  runningDie: d6
+  parry: 7
+  toughness: 16 (6)
+  strain: { total: 4, limit: 4, max: 8 }
+  implantPenalty: 0
+  build:
+    hindrancePoints: { total: 4, attributes: 1, edges: 0, skills: 2 }
+    advances: { attribute: 4, edge: 7, skill: 5, hindrance: 0 }
+    skillPoints: 27
+
+# Section 16's entry, line for line, as the stat-block renderer must print it. Lines marked
+# "wording" are in the renderer's fixed form; Section 16's own text is in the comment.
+statblock:
+  rank: "**Legendary** (18 Advances: 16 set here, 2 of the player's choice). Wild Card."
+  attributes: '**Attributes:** Agility d8, Smarts d6, Spirit d8, Strength d10, Vigor d8.'
+  skills: '**Skills:** Athletics d8, Battle d6, Driving d4, Fighting (Unarmed) d10, Intimidation d8, Language (Spanish) d4, Notice d6, Persuasion d6, Shooting (Long Gun, Self-loading; Pistol, Self-loading; Support Weapons) d12, Stealth d6, Survival d6.'
+  # Erratum and wording: "**Toughness** 15 (6) in Republic armor (9 base: Vigor, Brawny, and two Toughness implants)."
+  combat: '**Pace** 6; **Parry** 7; **Toughness** 16 (6) in Republic concealable armor.'
+  hindrances: '**Hindrances:** Vow (Major: Radio Hill and its law), Vengeful (Minor), Secret (Minor).'
+  edges: '**Edges:** Brawler, Brawny, Combat Reflexes, Command, Command Presence, Crack Shot, Inspire, Marksman.'
+  # Wording: "Toughness ×2 (2 Strain) and Adrenal Surge (2), biotech. Strain 4 of a limit of 4 (maximum 8)."
+  augmentations: '**Augmentations:** Toughness ×2 (2 Strain), Adrenal Surge (2 Strain); all biotech. Strain 4 of a limit of 4 (maximum 8).'
+  gear: "**Gear:** Republic battle rifle with underbarrel GL; Republic AA-12 with hardened-silver flechettes, disguised as a standard AA-12; Republic auto shotgun disguised as a 12-gauge pump; Republic handgun; Republic subcompact; silvered bayonet; TALOS suit; Kevlar vest, plates, and helmet; sheriff's badge; cowboy hat and duster; six bird drones; ring against scrying; wolfshead necklace; silver ammunition and a pound of scrap silver."
+  build: '**Build:** Hindrance points 4 (1 attribute step, 2 skill points); Advances: 4 attribute, 7 Edge, 5 skill; 27 skill points in all, at 15 from creation.'

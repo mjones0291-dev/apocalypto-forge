@@ -1,7 +1,5 @@
-# Section 16, Waylon Hamrick. Advance order reconstructed from Section 16's totals.
-# GM ruling (December 2026): Section 16's free specializations do not stand. Beyond the first of
-# each skill there are two, paid for with the Advance that raised Repair to d10. Piloting
-# (Drones) and Repair (Weapons) are gone.
+# Waylon Hamrick, from the first 18 of the 22 Advances numbered on his Roll20 sheet, unchanged.
+# Fighting starts one step higher than the record implies, with a skill point left over.
 character:
   schema: 1
   ruleset: apocalypto-2046-v2
@@ -9,52 +7,51 @@ character:
   kind: pc
   wildCard: true
   targetAdvances: 18
-  setAdvances: 16
   build:
     mode: ledger
-    note: Advance order reconstructed from Section 16's totals.
+    note: 'The first 18 Advances of his Roll20 sheet, in order.'
     creation:
-      attributes: { agility: 10, smarts: 8, spirit: 6, strength: 4, vigor: 4 }
+      attributes: { agility: 10, smarts: 6, spirit: 6, strength: 6, vigor: 4 }
       coreSkill: driving
       skills:
         - { id: athletics, die: 8 }
-        - { id: driving, die: 8 }
+        - { id: fighting, die: 8, specializations: [Short Blade] }
         - { id: notice, die: 6 }
-        - { id: piloting, die: 10, specializations: [Rotary] }
         - { id: repair, die: 6, specializations: [Engines] }
-        - { id: shooting, die: 10, specializations: ['Long Gun, Self-loading'] }
-        - { id: stealth, die: 8 }
+        - {
+            id: shooting,
+            die: 10,
+            specializations: ['Long Gun, Self-loading', 'Pistol, Self-loading', Support Weapons]
+          }
+        - { id: stealth, die: 6 }
+        - { id: survival, die: 4 }
+        - { id: thievery, die: 4 }
       hindrances:
         - { id: impulsive }
         - { id: mean }
         - { id: loyal }
       hindrancePoints: { attributes: 1, skills: 2 }
       edges:
-        - { id: ace }
+        - { id: fleet-footed }
     advances:
-      - { attribute: agility } # 1, Novice
-      - { skills: [{ id: fighting, specialization: Short Blade }, hacking] }
-      - { edge: fleet-footed }
-      - { attribute: vigor } # 4, Seasoned
-      - { edge: combat-reflexes }
+      - { attribute: smarts } # 1, Novice
+      - { skills: [hacking, driving] }
+      - { skills: [hacking, stealth] }
+      - { attribute: smarts } # 4, Seasoned
+      - { skills: [{ id: piloting, specialization: Rotary }, repair] }
       - { edge: dodge }
-      - { skills: [fighting, hacking] }
-      - { attribute: vigor } # 8, Veteran
-      - { skills: [fighting, hacking] }
-      - { skills: [thievery, survival] }
-      - { skills: [thievery, notice] }
-      - { attribute: strength } # 12, Heroic
-      - { skills: [thievery, repair] }
-      - { skills: [athletics, driving] }
-      - { skills: [stealth, shooting] }
-      # 16, Legendary
-      - {
-          skills:
-            [
-              { id: shooting, specialization: 'Pistol, Self-loading' },
-              { id: shooting, specialization: Support Weapons }
-            ]
-        }
+      - { edge: combat-reflexes }
+      - { attribute: agility } # 8, Veteran
+      - { skills: [repair, athletics] }
+      - { skills: [driving, piloting] }
+      - { edge: ace }
+      - { attribute: spirit } # 12, Heroic
+      - { skills: [shooting, piloting] }
+      - { skills: [survival, thievery] }
+      - { skills: [survival, thievery] }
+      - { attribute: vigor } # 16, Legendary
+      - { skills: [piloting, driving] }
+      - { attribute: vigor }
   worn: { armor: [kevlar-riding-jacket] }
   gear:
     - M2022 battle rifle with GL (Wear 1)
@@ -66,50 +63,47 @@ character:
     - winter gear
     - rifle and pistol magazines loaded with silver
 
-# Section 16's "what the quiet years took": natural picks for the open Advances.
+# Natural picks once an Advance is open. Advances 19 to 22 as recorded, and the Edge his Shooting d12+1 needs.
 suggested:
+  - { skills: [stealth, fighting] }
   - { attribute: vigor }
-  - { attribute: smarts }
-  - { skills: [repair] }
-  - { skills: [piloting, survival] }
+  - { skills: [hacking, notice] }
   - { edge: professional, choice: shooting }
 
 expect:
   rank: legendary
-  attributes: { agility: d12, smarts: d8, spirit: d6, strength: d6, vigor: d8 }
+  attributes: { agility: d12, smarts: d10, spirit: d8, strength: d6, vigor: d8 }
   skills:
     athletics: d10
     driving: d10
     fighting: d8
-    hacking: d8
-    notice: d8
+    hacking: d6
+    notice: d6
     persuasion: d4
     piloting: d10
-    repair: d8
+    repair: d10
     shooting: d12
-    stealth: d10
-    survival: d4
+    stealth: d8
+    survival: d8
     thievery: d8
   pace: 8
   runningDie: d8
   parry: 6
   toughness: 8 (2)
-  strain: { total: 0, limit: 3, max: 6 }
+  strain: { total: 0, limit: 4, max: 8 }
   implantPenalty: 0
   build:
     hindrancePoints: { total: 4, attributes: 1, edges: 0, skills: 2 }
-    advances: { attribute: 4, edge: 3, skill: 9, hindrance: 0 }
+    advances: { attribute: 6, edge: 3, skill: 9, hindrance: 0 }
     skillPoints: 35
 
-# Section 16's entry, line for line, as the stat-block renderer must print it. Lines marked
-# "wording" are in the renderer's fixed form; Section 16's own text is in the comment.
+# The entry as the stat-block renderer must print it, as the GM approved it on 22 December 2026.
 statblock:
-  rank: "**Legendary** (18 Advances: 16 set here, 2 of the player's choice). Wild Card."
-  attributes: '**Attributes:** Agility d12, Smarts d8, Spirit d6, Strength d6, Vigor d8.'
-  skills: '**Skills:** Athletics d10, Driving d10, Fighting (Short Blade) d8, Hacking d8, Notice d8, Persuasion d4, Piloting (Rotary) d10, Repair (Engines) d8, Shooting (Long Gun, Self-loading; Pistol, Self-loading; Support Weapons) d12, Stealth d10, Survival d4, Thievery d8.'
-  # Wording: "**Toughness** 8 (2) in his riding jacket."
+  rank: '**Legendary** (18 Advances). Wild Card.'
+  attributes: '**Attributes:** Agility d12, Smarts d10, Spirit d8, Strength d6, Vigor d8.'
+  skills: '**Skills:** Athletics d10, Driving d10, Fighting (Short Blade) d8, Hacking d6, Notice d6, Persuasion d4, Piloting (Rotary) d10, Repair (Engines) d10, Shooting (Long Gun, Self-loading; Pistol, Self-loading; Support Weapons) d12, Stealth d8, Survival d8, Thievery d8.'
   combat: '**Pace** 8 (running die d8); **Parry** 6; **Toughness** 8 (2) in a Kevlar riding jacket.'
   hindrances: '**Hindrances:** Impulsive (Major), Mean (Minor), Loyal (Minor).'
   edges: '**Edges:** Ace, Combat Reflexes, Dodge, Fleet-Footed.'
   gear: '**Gear:** M2022 battle rifle with GL (Wear 1); M2022 handgun; compact concealable handgun; silver bayonet; grenades; lockpicks; winter gear; rifle and pistol magazines loaded with silver.'
-  build: '**Build:** Hindrance points 4 (1 attribute step, 2 skill points); Advances: 4 attribute, 3 Edge, 9 skill; 35 skill points in all, at 15 from creation.'
+  build: '**Build:** Hindrance points 4 (1 attribute step, 2 skill points); Advances: 6 attribute, 3 Edge, 9 skill; 35 skill points in all, at 15 from creation.'

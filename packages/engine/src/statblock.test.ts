@@ -36,7 +36,7 @@ describe('output', () => {
 	it('prints Markdown with the name as a heading', () => {
 		const md = toMarkdown(block);
 		expect(md.startsWith('### Sven-Gheit Martel\n\n**Legendary**')).toBe(true);
-		expect(md).toContain('\n\n**Edges:** Arcane Background (Blessed)');
+		expect(md).toContain('\n\n**Edges:** Ambidextrous, Arcane Background (Blessed)');
 	});
 
 	it('prints plain text without the Markdown marks', () => {
@@ -72,7 +72,7 @@ describe('output', () => {
 });
 
 describe('worn armor on the Toughness line', () => {
-	const don = CharacterDoc.parse(load('veterans', 'don-wulf.yaml').character);
+	const don = CharacterDoc.parse(load('section-16', 'don-wulf.yaml').character);
 	const toughness = (armor: CharacterDoc['worn']['armor']) => {
 		const doc: CharacterDoc = { ...don, worn: { armor } };
 		const combat = statBlock(doc, evaluate(doc, rules), rules).lines.find(
@@ -123,7 +123,7 @@ describe('overrides', () => {
 
 describe('the Rank line of an unfinished character', () => {
 	it('gives the Rank reached, not the one it is built to', () => {
-		const doc = CharacterDoc.parse(load('veterans', 'don-wulf.yaml').character);
+		const doc = CharacterDoc.parse(load('section-16', 'don-wulf.yaml').character);
 		if (doc.build.mode !== 'ledger') return;
 		doc.build.advances = doc.build.advances.slice(0, 3);
 		delete doc.setAdvances;

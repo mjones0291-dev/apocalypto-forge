@@ -26,6 +26,7 @@ import {
 } from './characters.ts';
 import { openDb, type Db } from './db.ts';
 import { rules } from './ruleset.ts';
+import { section16 } from './section-16.test-data.ts';
 import { veteran, veterans } from './veterans.ts';
 
 let db: Db;
@@ -58,8 +59,9 @@ const status = (work: () => unknown): number | undefined => {
 	}
 	return undefined;
 };
+/** A veteran with Advances still open, as those saved before 22 December 2026 are. */
 const add = (id: string, owner = will) =>
-	createCharacter(db, owner, veteran(id)!.doc, { veteran: id });
+	createCharacter(db, owner, section16(id), { veteran: id });
 /** The stored character with a change made to a deep copy. */
 const changed = (id: string, change: (d: CharacterDoc) => void) => {
 	const c = getCharacter(db, gm, id);
@@ -84,22 +86,27 @@ describe('a veteran in play', () => {
 	const errors = (d: CharacterDoc) =>
 		evaluate(d, rules).issues.filter((i) => i.severity === 'error');
 
-	it("starts as Section 16 has it, and all of it is the player's to change", () => {
+	it("starts as the player's own sheet has it, and all of it is the player's to change", () => {
 		for (const v of veterans.filter((v) => v.doc.kind === 'pc')) {
-			const id = add(v.id);
+			const id = createCharacter(db, will, v.doc, { veteran: v.id });
 			const c = getCharacter(db, will, id);
 			expect(c.doc.build).toEqual(v.doc.build);
 			expect([c.doc.setAdvances, c.doc.targetAdvances]).toEqual([undefined, 18]);
+			expect(ledger(c.doc).advances).toHaveLength(v.id === 'blessed-healer' ? 12 : 18);
+			expect(errors(c.doc)).toEqual([]);
+			submitCharacter(db, will, id);
 		}
-		const id = add('don-wulf');
-		const at = ledger(veteran('don-wulf')!.doc).advances.findIndex((a) => 'skills' in a);
-		// Another legal choice early on, and one at creation.
+		const id = createCharacter(db, will, veteran('don-wulf')!.doc, { veteran: 'don-wulf' });
+		// Other legal choices for a skill Advance the record leaves unnamed, for the last Advance,
+		// and at creation.
 		const doc = save(will, id, (d) => {
-			ledger(d).advances[at] = { skills: ['driving', 'survival'] };
+			ledger(d).advances[10] = { skills: ['driving', 'stealth'] };
+			ledger(d).advances[17] = { edge: 'brawler' };
 			ledger(d).creation.coreSkill = 'riding';
 		}).doc;
-		expect(ledger(doc).advances).toHaveLength(16);
-		expect(ledger(doc).advances[at]).toEqual({ skills: ['driving', 'survival'] });
+		expect(ledger(doc).advances).toHaveLength(18);
+		expect(ledger(doc).advances[10]).toEqual({ skills: ['driving', 'stealth'] });
+		expect(ledger(doc).advances[17]).toMatchObject({ edge: 'brawler' });
 		expect(ledger(doc).creation.coreSkill).toBe('riding');
 	});
 
@@ -125,7 +132,7 @@ describe('a veteran in play', () => {
 			ledger(d).creation.attributes.spirit = 4;
 			ledger(d).advances = [];
 		}).doc;
-		expect(doc.augmentations).toEqual(veteran('don-wulf')!.doc.augmentations);
+		expect(doc.augmentations).toEqual(section16('don-wulf').augmentations);
 		expect(errors(doc).length).toBeGreaterThan(0);
 		expect(status(() => submitCharacter(db, will, id))).toBe(400);
 	});
@@ -196,7 +203,7 @@ describe("a new character's level", () => {
 	});
 
 	it('is settled once the GM approves the character', () => {
-		const id = createCharacter(db, will, { ...veteran('don-wulf')!.doc, setAdvances: undefined });
+		const id = createCharacter(db, will, { ...section16('don-wulf'), setAdvances: undefined });
 		save(will, id, (d) => (d.targetAdvances = ledger(d).advances.length));
 		submitCharacter(db, will, id);
 		approveCharacter(db, gm, id);
@@ -252,7 +259,7 @@ describe('what a player may not change', () => {
 		expect(language(named.doc).text).toBe('Haitian Creole');
 
 		// Lars's v2.1 sheet leaves one power of New Powers open.
-		const lars = createCharacter(db, will, { ...veteran('lars-jorgenson')!.doc, setAdvances: 18 });
+		const lars = createCharacter(db, will, { ...section16('lars-jorgenson'), setAdvances: 18 });
 		const powers = (d: CharacterDoc) => {
 			const a = ledger(d).advances.findLast((x) => 'edge' in x && x.edge === 'new-powers')!;
 			if (!('edge' in a)) throw new Error('not an Edge');

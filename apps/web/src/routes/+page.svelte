@@ -138,8 +138,8 @@
 	<section class="card">
 		<h2>Add a veteran</h2>
 		<p class="muted">
-			Loads the character as Section 16 and The Veterans v2.1 have them. That is a starting point:
-			the player can change any of it, within the rules, until the GM approves the character.
+			Loads the character as built on Roll20, with any rules errors corrected. That is a starting
+			point: the player can change any of it, within the rules, until the GM approves the character.
 		</p>
 		<form method="POST" action="?/veteran">
 			<label for="veteran">Veteran</label>

@@ -27,6 +27,7 @@ import {
 	updateGroup
 } from './groups.ts';
 import { rules, rulesetFor } from './ruleset.ts';
+import { section16 } from './section-16.test-data.ts';
 import { correctSpecializations } from './specializations.ts';
 import { veteran } from './veterans.ts';
 
@@ -152,7 +153,7 @@ describe('groups', () => {
 describe('veterans saved with free specializations', () => {
 	/** Don Wulf as he was issued: Section 16's lists at creation, and Battle for Advance 16. */
 	function asIssued(): CharacterDoc {
-		const doc = structuredClone(veteran('don-wulf')!.doc);
+		const doc = structuredClone(section16('don-wulf'));
 		if (doc.build.mode !== 'ledger') throw new Error('not a ledger');
 		const skill = (id: string) => ledgerSkills(doc).find((s) => s.id === id)!;
 		skill('fighting').specializations = ['Unarmed', 'Short Blade'];
@@ -194,7 +195,7 @@ describe('veterans saved with free specializations', () => {
 			expect(c.version).toBe(3);
 			expect(c.settledVersion).toBe(3);
 			expect(evaluate(c.doc, rules).issues.filter((i) => i.severity === 'error')).toEqual([]);
-			const want = structuredClone(veteran('don-wulf')!.doc.build);
+			const want = structuredClone(section16('don-wulf').build);
 			if (want.mode === 'ledger' && c.doc.build.mode === 'ledger') {
 				expect(c.doc.build.creation).toEqual(want.creation);
 				expect(c.doc.build.advances.slice(0, 16)).toEqual(want.advances);
@@ -220,7 +221,7 @@ describe('veterans saved with free specializations', () => {
 		}
 	});
 
-	it('come out as the veterans now are, all five of them', () => {
+	it('come out as the veterans were next offered, all five of them', () => {
 		const issued: Record<string, [Record<string, string[]>, number, string[]]> = {
 			'anathema-vice': [
 				{
@@ -262,7 +263,7 @@ describe('veterans saved with free specializations', () => {
 			]
 		};
 		for (const [id, [specs, at, raised]] of Object.entries(issued)) {
-			const now = veteran(id)!.doc;
+			const now = section16(id);
 			const was = structuredClone(now);
 			for (const [s, list] of Object.entries(specs))
 				ledgerSkills(was).find((x) => x.id === s)!.specializations = list;
@@ -278,7 +279,7 @@ describe('veterans saved with their Advances set', () => {
 	it('are opened to their players, but for what the GM has settled since', () => {
 		const old = withUsers(openDb(':memory:', 8));
 		const issued = (set = 16, target = 18): CharacterDoc => ({
-			...structuredClone(veteran('don-wulf')!.doc),
+			...structuredClone(section16('don-wulf')),
 			setAdvances: set,
 			targetAdvances: target
 		});

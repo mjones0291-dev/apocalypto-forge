@@ -37,7 +37,7 @@ export interface BuilderData extends SessionData {
 	/** The document as it stood when its settled part was settled. */
 	settled: CharacterDoc;
 	suggested: Advance[];
-	/** One of Section 16's veterans: the build is the player's, the level the GM's. */
+	/** One of the veterans: the build is the player's, the level the GM's. */
 	veteran: boolean;
 }
 
