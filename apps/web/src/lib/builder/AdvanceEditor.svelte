@@ -29,7 +29,9 @@
 	const edge = $derived(adv && 'edge' in adv ? adv : undefined);
 
 	// ---- skills: up to two raises, worth 2 points ---------------------------------
-	const raises = $derived(adv && 'skills' in adv ? adv.skills : []);
+	/** The last raise is being replaced: the Advance keeps it, and its place, until then. */
+	let replacing = $state(false);
+	const raises = $derived(adv && 'skills' in adv && !replacing ? adv.skills : []);
 	const skillOptions = $derived(kind === 'skills' ? step.skills(raises) : []);
 	const keyOf = (o: SkillOption) =>
 		typeof o.raise === 'string' ? o.id : `${o.id}|${o.specialization ?? ''}`;
@@ -60,11 +62,14 @@
 	);
 	function addRaise(key: string) {
 		const o = skillOptions.find((x) => keyOf(x) === key);
-		if (o) set({ skills: [...raises, o.raise] });
+		if (!o) return;
+		set({ skills: [...raises, o.raise] });
+		replacing = false;
 	}
 	function dropRaise(i: number) {
 		const rest = raises.filter((_, j) => j !== i);
 		if (rest.length) set({ skills: rest });
+		else if (n < b.build.advances.length) replacing = true;
 		else b.dropAdvance(n);
 	}
 	/** A new specialized skill, or a further specialization in the player's words, needs a name. */
@@ -247,6 +252,12 @@
 					<button class="link" type="button" onclick={() => dropRaise(i)}>Remove</button>
 				</div>
 			{/each}
+			{#if replacing && adv}
+				<p>
+					Choose what to take instead of {describeAdvance(adv, step.state, b.rules)}.
+					<button class="link" type="button" onclick={() => (replacing = false)}>Keep it</button>
+				</p>
+			{/if}
 			{#if raises.length < 2}
 				<OptionList choices={skillChoices} onpick={addRaise} label="skills" />
 			{/if}

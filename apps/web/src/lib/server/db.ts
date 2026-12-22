@@ -104,8 +104,40 @@ const migrations: (string | ((db: DatabaseSync) => void))[] = [
 	ALTER TABLE invites ADD COLUMN closed_at INTEGER;
 	ALTER TABLE users ADD COLUMN invite_id TEXT REFERENCES invites(id);
 	ALTER TABLE users ADD COLUMN removed_at INTEGER;
-	UPDATE users SET invite_id = (SELECT i.id FROM invites i WHERE i.used_by = users.id);`
+	UPDATE users SET invite_id = (SELECT i.id FROM invites i WHERE i.used_by = users.id);`,
+	// 9: saved veterans are their players' to change, as new ones now are
+	openVeterans
 ];
+
+/** How many Advances each veteran was issued with as settled, and the level they were built to. */
+const ISSUED_SET: Record<string, number> = {
+	'anathema-vice': 16,
+	'blessed-healer': 4,
+	'don-wulf': 16,
+	'lars-jorgenson': 0,
+	'sven-gheit-martel': 16,
+	'waylon-hamrick': 16
+};
+const ISSUED_LEVEL = 18;
+
+/**
+ * Take off the lock a veteran was issued with, in every version so that bringing back an old one
+ * does not bring back the lock. One the GM has settled since, by setting another number or by
+ * granting an approved character an Advance, stays as the GM has it.
+ */
+function openVeterans(db: DatabaseSync): void {
+	const open = db.prepare(
+		`UPDATE character_versions SET document = json_remove(document, '$.setAdvances')
+		 WHERE json_extract(document, '$.setAdvances') = :n AND character_id IN (
+			SELECT c.id FROM characters c
+			JOIN character_versions s ON s.character_id = c.id AND s.version = c.settled_version
+			WHERE c.veteran = :veteran
+				AND json_extract(s.document, '$.setAdvances') = :n
+				AND json_extract(s.document, '$.targetAdvances') = :level)`
+	);
+	for (const [veteran, n] of Object.entries(ISSUED_SET))
+		open.run({ veteran, n, level: ISSUED_LEVEL });
+}
 
 function correctVeterans(db: DatabaseSync): void {
 	const rows = db

@@ -6,16 +6,18 @@ import { describe, expect, it } from 'vitest';
 import type { SessionUser } from './auth.ts';
 import { bestiary, bestiaryEntry } from './bestiary.ts';
 import {
+	approveCharacter,
 	blankCharacter,
 	CharacterError,
 	createCharacter,
 	getCharacter,
+	grantAdvance,
 	removeCharacter,
 	restoreVersion,
 	saveCharacter,
 	unremoveCharacter
 } from './characters.ts';
-import { openDb, schemaVersion, type Db } from './db.ts';
+import { migrate, openDb, schemaVersion, type Db } from './db.ts';
 import {
 	createGroup,
 	deleteGroup,
@@ -269,6 +271,48 @@ describe('veterans saved with free specializations', () => {
 			// Done once, it does not match again.
 			expect(correctSpecializations(id, now), id).toBeUndefined();
 		}
+	});
+});
+
+describe('veterans saved with their Advances set', () => {
+	it('are opened to their players, but for what the GM has settled since', () => {
+		const old = withUsers(openDb(':memory:', 8));
+		const issued = (set = 16, target = 18): CharacterDoc => ({
+			...structuredClone(veteran('don-wulf')!.doc),
+			setAdvances: set,
+			targetAdvances: target
+		});
+		const opts = { ownerId: will.id, veteran: 'don-wulf' };
+		const a = createCharacter(old, gm, issued(), opts);
+		saveCharacter(old, will, a, 1, { ...issued(), concept: 'Sheriff' });
+		const approved = createCharacter(old, gm, issued(), opts);
+		approveCharacter(old, gm, approved);
+		const granted = createCharacter(old, gm, issued(), opts);
+		approveCharacter(old, gm, granted);
+		grantAdvance(old, gm, granted);
+		const chosen = createCharacter(old, gm, issued(12), opts);
+		const plain = createCharacter(old, gm, issued(), { ownerId: will.id });
+		migrate(old);
+
+		const set = (id: string) => getCharacter(old, gm, id).doc.setAdvances;
+		expect([a, approved, granted, chosen, plain].map(set)).toEqual([
+			undefined,
+			undefined,
+			16,
+			12,
+			16
+		]);
+		// Nothing else about it changed, and its player can now change what was set.
+		const c = getCharacter(old, will, a);
+		expect(c).toMatchObject({ version: 2, doc: { concept: 'Sheriff', targetAdvances: 18 } });
+		expect(c.doc.build).toEqual(issued().build);
+		const other = structuredClone(c.doc);
+		if (other.build.mode === 'ledger') other.build.advances[4] = { edge: 'luck' };
+		expect(saveCharacter(old, will, a, 2, other).version).toBe(3);
+		expect(() => saveCharacter(old, will, granted, 2, other)).toThrow('are set');
+		// Approval still locks the whole of it, and an old version does not bring the lock back.
+		expect(() => saveCharacter(old, will, approved, 1, other)).toThrow('approved');
+		expect(restoreVersion(old, gm, a, 1).doc.setAdvances).toBeUndefined();
 	});
 });
 

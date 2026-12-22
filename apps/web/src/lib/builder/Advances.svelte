@@ -63,6 +63,8 @@
 	</strong>
 	{#if !b.gm && b.doc.setAdvances}
 		The first {b.doc.setAdvances} are set{b.buildLocked ? '' : '; the rest are yours'}.
+	{:else if b.veteran && !b.creationLocked}
+		They start as Section 16 has them. Change any of them, or creation, within the rules.
 	{/if}
 	{#if b.build.note}<span class="muted">{b.build.note}</span>{/if}
 </p>

@@ -80,6 +80,63 @@ describe('veterans', () => {
 	});
 });
 
+describe('a veteran in play', () => {
+	const errors = (d: CharacterDoc) =>
+		evaluate(d, rules).issues.filter((i) => i.severity === 'error');
+
+	it("starts as Section 16 has it, and all of it is the player's to change", () => {
+		for (const v of veterans.filter((v) => v.doc.kind === 'pc')) {
+			const id = add(v.id);
+			const c = getCharacter(db, will, id);
+			expect(c.doc.build).toEqual(v.doc.build);
+			expect([c.doc.setAdvances, c.doc.targetAdvances]).toEqual([undefined, 18]);
+		}
+		const id = add('don-wulf');
+		const at = ledger(veteran('don-wulf')!.doc).advances.findIndex((a) => 'skills' in a);
+		// Another legal choice early on, and one at creation.
+		const doc = save(will, id, (d) => {
+			ledger(d).advances[at] = { skills: ['driving', 'survival'] };
+			ledger(d).creation.coreSkill = 'riding';
+		}).doc;
+		expect(ledger(doc).advances).toHaveLength(16);
+		expect(ledger(doc).advances[at]).toEqual({ skills: ['driving', 'survival'] });
+		expect(ledger(doc).creation.coreSkill).toBe('riding');
+	});
+
+	it('is held to the rules: a change that costs a later Edge its requirement is not submitted', () => {
+		const id = add('don-wulf');
+		const before = getCharacter(db, will, id).doc;
+		expect(errors(before)).toEqual([]);
+		const { advances } = ledger(before);
+		const marksman = advances.findIndex((a) => 'edge' in a && a.edge === 'marksman');
+		expect(marksman).toBe(4);
+		const doc = save(will, id, (d) => (ledger(d).advances[marksman] = { edge: 'alertness' })).doc;
+		// Crack Shot, four Advances later, needs Marksman.
+		expect(errors(doc).map((i) => [i.at, i.ref])).toEqual([['Advance 9', 'edge:crack-shot']]);
+		expect(status(() => submitCharacter(db, will, id))).toBe(400);
+		save(will, id, (d) => (ledger(d).advances[marksman] = advances[marksman]!));
+		submitCharacter(db, will, id);
+	});
+
+	it('keeps its implants and their Strain Limit, whatever the player does', () => {
+		const id = add('don-wulf');
+		const doc = save(will, id, (d) => {
+			d.augmentations = [];
+			ledger(d).creation.attributes.spirit = 4;
+			ledger(d).advances = [];
+		}).doc;
+		expect(doc.augmentations).toEqual(veteran('don-wulf')!.doc.augmentations);
+		expect(errors(doc).length).toBeGreaterThan(0);
+		expect(status(() => submitCharacter(db, will, id))).toBe(400);
+	});
+
+	it('has 18 Advances until the GM says otherwise', () => {
+		const id = add('don-wulf');
+		expect(save(will, id, (d) => (d.targetAdvances = 40)).doc.targetAdvances).toBe(18);
+		expect(save(gm, id, (d) => (d.targetAdvances = 20)).doc.targetAdvances).toBe(20);
+	});
+});
+
 describe('who sees what', () => {
 	it('shows a player only their own and what the party shares', () => {
 		const id = add('waylon-hamrick');
@@ -170,8 +227,9 @@ describe('what a player may not change', () => {
 		expect(after).toEqual({ ...before, concept: 'Mambo' });
 	});
 
-	it('refuses to change creation or a set Advance', () => {
+	it('refuses to change creation or an Advance the GM has set', () => {
 		const id = add('don-wulf');
+		save(gm, id, (d) => (d.setAdvances = 16));
 		const refuse = (change: (d: CharacterDoc) => void) =>
 			expect(status(() => save(will, id, change))).toBe(403);
 		refuse((d) => (ledger(d).creation.attributes.vigor = 12));
@@ -179,7 +237,7 @@ describe('what a player may not change', () => {
 		refuse((d) => (ledger(d).advances[4] = { edge: 'luck' }));
 		refuse((d) => ledger(d).advances.shift());
 		refuse((d) => (ledger(d).advances.length = 3));
-		expect(getCharacter(db, gm, id).version).toBe(1);
+		expect(getCharacter(db, gm, id).version).toBe(2);
 	});
 
 	it('lets the player take open Advances and fill what the set ones leave open', () => {
@@ -193,7 +251,7 @@ describe('what a player may not change', () => {
 		const named = save(will, anathema, (d) => (language(d).text = 'Haitian Creole'));
 		expect(language(named.doc).text).toBe('Haitian Creole');
 
-		// Lars's v2.1 sheet leaves one power of New Powers open, but none of his Advances are set.
+		// Lars's v2.1 sheet leaves one power of New Powers open.
 		const lars = createCharacter(db, will, { ...veteran('lars-jorgenson')!.doc, setAdvances: 18 });
 		const powers = (d: CharacterDoc) => {
 			const a = ledger(d).advances.findLast((x) => 'edge' in x && x.edge === 'new-powers')!;
@@ -246,7 +304,7 @@ describe('the GM and the status', () => {
 		expect(summarize(c).openAdvances).toBe(1);
 	});
 
-	it("reopens to the veteran's set Advances", () => {
+	it('reopens with everything open that was open before', () => {
 		const id = add('waylon-hamrick');
 		save(will, id, (d) => ledger(d).advances.push({ attribute: 'vigor' }));
 		approveCharacter(db, gm, id);
@@ -254,7 +312,7 @@ describe('the GM and the status', () => {
 		expect(status(() => reopenCharacter(db, will, id))).toBe(403);
 		reopenCharacter(db, gm, id);
 		expect(ledger(save(will, id, (d) => ledger(d).advances.pop()).doc).advances).toHaveLength(16);
-		expect(status(() => save(will, id, (d) => ledger(d).advances.pop()))).toBe(403);
+		expect(ledger(save(will, id, (d) => ledger(d).advances.pop()).doc).advances).toHaveLength(15);
 	});
 
 	it('takes a submitted character back when the player changes it', () => {

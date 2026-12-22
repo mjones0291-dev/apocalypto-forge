@@ -37,6 +37,8 @@ export interface BuilderData extends SessionData {
 	/** The document as it stood when its settled part was settled. */
 	settled: CharacterDoc;
 	suggested: Advance[];
+	/** One of Section 16's veterans: the build is the player's, the level the GM's. */
+	veteran: boolean;
 }
 
 /**
@@ -45,6 +47,7 @@ export interface BuilderData extends SessionData {
  */
 export class Builder extends EditSession {
 	readonly suggested: Advance[];
+	readonly veteran: boolean;
 	private readonly settled: Ledger;
 
 	step: StepId = $state('concept');
@@ -56,8 +59,9 @@ export class Builder extends EditSession {
 	constructor(data: BuilderData) {
 		super(data);
 		this.suggested = data.suggested;
+		this.veteran = data.veteran;
 		this.settled = data.settled.build as Ledger;
-		if (this.creationLocked) this.step = 'advances';
+		if (this.creationLocked || this.veteran) this.step = 'advances';
 	}
 
 	get build(): Ledger {
@@ -80,7 +84,7 @@ export class Builder extends EditSession {
 	}
 	/** A player sets the level of a character of their own making, until any of it is settled. */
 	get levelFree(): boolean {
-		return this.gm || !this.creationLocked;
+		return this.gm || !(this.creationLocked || this.veteran);
 	}
 	advanceLocked(n: number): boolean {
 		return this.buildLocked || (!this.gm && n <= (this.doc.setAdvances ?? 0));

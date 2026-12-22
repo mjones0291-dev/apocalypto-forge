@@ -19,6 +19,7 @@ export const load: PageServerLoad = ({ locals, params }) => {
 		doc: c.doc,
 		settled: settledDoc(db, c),
 		suggested: veteran(c.veteran)?.suggested ?? [],
+		veteran: c.veteran !== null,
 		gm: user.role === 'gm'
 	};
 };

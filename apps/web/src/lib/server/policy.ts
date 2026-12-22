@@ -15,14 +15,16 @@ export type Status = 'draft' | 'submitted' | 'approved';
 const PLAY_FIELDS = ['concept', 'ties', 'gear', 'worn', 'powerNotes', 'notes'] as const;
 
 /**
- * `settled` is the version the lock dates from (the veteran as issued, or the character as it
- * was approved): what it left open can be changed until the GM approves the character.
+ * `settled` is the version the lock dates from (the character as it was approved, or as the GM
+ * set it): what it left open can be changed until the GM approves the character. `issued` is one
+ * of Section 16's veterans, whose level is not the player's to change though the build is.
  */
 export function playerEdit(
 	stored: CharacterDoc,
 	next: CharacterDoc,
 	status: Status,
-	settled: CharacterDoc
+	settled: CharacterDoc,
+	issued = false
 ): CharacterDoc {
 	if (status === 'approved') {
 		if (!isDeepStrictEqual(next.build, stored.build) || next.name !== stored.name)
@@ -60,10 +62,10 @@ export function playerEdit(
 		overrides: stored.overrides,
 		abilities: stored.abilities,
 		source: stored.source,
-		// How far a new character is built is the player's choice; once something is settled (a
-		// veteran as issued, a character approved), further Advances are the GM's to grant.
+		// How far a new character is built is the player's choice. A veteran's level, or any once
+		// something is settled, is the GM's to raise.
 		targetAdvances:
-			stored.setAdvances === undefined
+			stored.setAdvances === undefined && !issued
 				? (next.targetAdvances ?? stored.targetAdvances)
 				: stored.targetAdvances,
 		setAdvances: stored.setAdvances

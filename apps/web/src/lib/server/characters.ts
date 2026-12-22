@@ -291,7 +291,7 @@ export function saveCharacter(
 		let doc = next;
 		if (!isGm(user)) {
 			try {
-				doc = playerEdit(c.doc, next, c.status, settled);
+				doc = playerEdit(c.doc, next, c.status, settled, c.veteran !== null);
 			} catch (err) {
 				if (err instanceof PolicyError) throw new CharacterError(403, err.message);
 				throw err;

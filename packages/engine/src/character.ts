@@ -179,8 +179,8 @@ export const CharacterDoc = z.strictObject({
 	/** Advances the character will have once the open ones are chosen (18 for a veteran). */
 	targetAdvances: z.number().int().nonnegative().max(100).optional(),
 	/**
-	 * Creation and this many Advances are settled: a veteran's set Advances, or an approved
-	 * character's. The GM may change them; the player chooses only what comes after.
+	 * Creation and this many Advances are settled: an approved character's, or those Section 16
+	 * sets for a veteran. The GM may change them; the player chooses only what comes after.
 	 */
 	setAdvances: z.number().int().nonnegative().optional(),
 	/** Held the veterans' free specializations, which are gone. Saved versions still have it. */
