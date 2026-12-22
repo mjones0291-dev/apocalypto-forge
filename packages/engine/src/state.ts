@@ -79,6 +79,18 @@ export interface Mods {
 
 const add = (m: Map<string, number>, k: string, v: number) => m.set(k, (m.get(k) ?? 0) + v);
 
+export function hindranceEffects(h: HindranceState, rules: Rules): readonly string[] {
+	const item = rules.get('hindrance', h.id);
+	return (h.major && item?.effectsMajor) || (item?.effects ?? []);
+}
+
+/** Hindrances that come with a Major one, such as Very Young's Small, and are not listed too. */
+export function includedHindrances(list: HindranceState[], rules: Rules): string[] {
+	return list
+		.flatMap((h) => (h.major && rules.get('hindrance', h.id)?.majorIncludes) || [])
+		.filter((id) => !list.some((h) => h.id === id));
+}
+
 export function collectMods(state: State, rules: Rules): Mods {
 	const mods: Mods = {
 		stat: Object.fromEntries(EFFECT_STATS.map((s) => [s, 0])) as Record<EffectStat, number>,
@@ -100,10 +112,9 @@ export function collectMods(state: State, rules: Rules): Mods {
 		const item = rules.get('edge', e.id);
 		if (item) apply(item.effects, e.choice);
 	}
-	for (const h of state.hindrances) {
-		const item = rules.get('hindrance', h.id);
-		if (item) apply(h.major && item.effectsMajor ? item.effectsMajor : item.effects);
-	}
+	for (const h of state.hindrances) apply(hindranceEffects(h, rules));
+	for (const id of includedHindrances(state.hindrances, rules))
+		apply(rules.get('hindrance', id)?.effects ?? []);
 	for (const a of state.augmentations) {
 		const item = rules.get('augmentation', a.id);
 		if (item) apply(item.effects, a.choice);

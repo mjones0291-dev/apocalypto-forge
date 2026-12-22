@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { creationBudget } from '@sw-char/engine';
 	import { choiceName, cite } from '#lib/format.ts';
 	import type { Builder } from './builder.svelte.ts';
 	import EdgeFields from './EdgeFields.svelte';
@@ -7,9 +8,8 @@
 	let { b }: { b: Builder } = $props();
 
 	const c = $derived(b.build.creation);
-	const allowed = $derived(
-		(b.rules.setting('humanFreeEdge', true) ? 1 : 0) + c.hindrancePoints.edges
-	);
+	const budget = $derived(creationBudget(c, b.rules));
+	const allowed = $derived(budget.edges);
 </script>
 
 <h2>Edges at creation</h2>
@@ -17,8 +17,10 @@
 	<strong class={{ over: c.edges.length > allowed }}>
 		{c.edges.length} of {allowed} Edges taken.
 	</strong>
-	Every human has one free; Hindrance points buy more at 2 each. An Arcane Background is an Edge, and
-	brings its powers. Take one if you want magic: there is only ever one.
+	Every human has one free; Hindrance points buy more at 2 each.
+	{#if budget.because.edges.length}{budget.because.edges.join(' and ')} gives another free.{/if}
+	An Arcane Background is an Edge, and brings its powers. Take one if you want magic: there is only ever
+	one.
 </p>
 
 {#each c.edges as e, i (i)}

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { priceSkill, type Die } from '@sw-char/engine';
+	import { creationBudget, priceSkill, type Die } from '@sw-char/engine';
 	import { ATTRIBUTE_NAMES } from '#lib/format.ts';
 	import type { Builder } from './builder.svelte.ts';
 
@@ -10,7 +10,11 @@
 	const coreChoices = $derived(b.rules.setting('coreSkillChoice', '').split('|').filter(Boolean));
 	const isCore = (id: string) => !!b.rules.get('skill', id)?.core || id === c.coreSkill;
 	const used = $derived(b.ev.build?.creationSkillPoints ?? 0);
-	const allowed = $derived(b.rules.setting('skillPoints', 15) + c.hindrancePoints.skills);
+	const budget = $derived(creationBudget(c, b.rules));
+	const allowed = $derived(budget.skills + budget.smartsSkills);
+	/** Points in skills not linked to Smarts, which Elderly's further points cannot buy. */
+	const elsewhere = $derived(used - (b.ev.build?.creationSmartsPoints ?? 0));
+	const over = $derived(used > allowed || elsewhere > budget.skills);
 
 	const entry = (id: string) => c.skills.find((s) => s.id === id);
 	const dieOf = (id: string): number => entry(id)?.die ?? (isCore(id) ? 4 : 0);
@@ -37,6 +41,9 @@
 		const at = (d: number) => (d ? priceSkill(d as Die, attribute, isCore(id)) : 0);
 		return at(die ? die + 2 : 4) - at(die);
 	}
+	const affords = (id: string, cost: number) =>
+		used + cost <= allowed &&
+		(b.rules.get('skill', id)!.attribute === 'smarts' || elsewhere + cost <= budget.skills);
 	function toggleSpec(id: string, spec: string, on: boolean) {
 		const s = own(id);
 		s.specializations = on
@@ -58,8 +65,15 @@
 
 <h2>Skills at creation</h2>
 <p>
-	<strong class={{ over: used > allowed }}>{used} of {allowed} points used.</strong>
+	<strong class={{ over }}>{used} of {allowed} points used.</strong>
 	A step costs 1 up to the linked attribute and 2 past it.
+	{#if budget.smartsSkills}
+		{budget.because.smartsSkills.join(' and ')} gives {budget.smartsSkills} of them for skills linked
+		to Smarts only: {elsewhere} of {budget.skills} are in other skills.
+	{/if}
+	{#if budget.because.skills.length}
+		<span class="muted">{budget.because.skills.join(' and ')} lowers what you start with.</span>
+	{/if}
 </p>
 <label for="core">Fifth core skill (Section 4)</label>
 <select id="core" bind:value={b.build.creation.coreSkill} disabled={b.creationLocked}>
@@ -95,7 +109,7 @@
 						type="button"
 						aria-label="Raise {s.name}"
 						title={die === 12 ? '' : `Costs ${cost}`}
-						disabled={b.creationLocked || die === 12 || (used + cost > allowed && !b.loose)}
+						disabled={b.creationLocked || die === 12 || (!affords(s.id, cost) && !b.loose)}
 						onclick={() => raise(s.id)}
 					>
 						+

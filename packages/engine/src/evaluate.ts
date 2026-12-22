@@ -13,6 +13,7 @@ import {
 	stepsAboveD4,
 	type Die
 } from './dice.ts';
+import { creationBudget, hindranceStates } from './creation.ts';
 import { coreSkills, derive, paidSpecializations, skillPoints, type Derived } from './derive.ts';
 import type { Rules } from './rules.ts';
 import {
@@ -47,6 +48,8 @@ export interface BuildSummary {
 	hindrancePoints: { total: number; attributes: number; edges: number; skills: number };
 	advances: { attribute: number; edge: number; skill: number; hindrance: number };
 	creationSkillPoints: number;
+	/** Those of them in skills linked to Smarts. */
+	creationSmartsPoints: number;
 	/** Skill points from creation, Hindrances and Advances: 15 + Hindrance points + 2 per skill Advance. */
 	skillPointsSpent: number;
 }
@@ -337,14 +340,6 @@ export function edgeState(e: EdgeEntry, at: string, rank: RankId): EdgeState {
 	};
 }
 
-function hindranceStates(list: HindranceEntry[], rules: Rules) {
-	return list.map((h) => ({
-		id: h.id,
-		major: h.major ?? rules.get('hindrance', h.id)?.severity === 'major',
-		...(h.text ? { text: h.text } : {})
-	}));
-}
-
 /** What the attribute rule needs to remember between Advances. */
 export interface Tracker {
 	attributeRanks: Set<RankId>;
@@ -490,8 +485,19 @@ export function replay(
 			{ at }
 		);
 
+	const budget = creationBudget(c, rules);
+	for (const h of state.hindrances)
+		for (const id of (h.major && rules.get('hindrance', h.id)?.majorIncludes) || [])
+			if (state.hindrances.some((x) => x.id === id))
+				report.add(
+					'error',
+					'included-hindrance',
+					`${rules.name('hindrance', h.id)} (Major) already brings ${rules.name('hindrance', id)}.`,
+					{ ref: `hindrance:${id}`, at }
+				);
+
 	const steps = ATTRIBUTE_IDS.reduce((n, a) => n + stepsAboveD4(c.attributes[a]), 0);
-	const allowedSteps = rules.setting('attributePoints', 5) + hp.attributes;
+	const allowedSteps = budget.attributes;
 	if (steps !== allowedSteps)
 		report.add(
 			steps > allowedSteps ? 'error' : 'warning',
@@ -501,7 +507,9 @@ export function replay(
 		);
 
 	const creationSkillPoints = skillPoints(state, rules, c.attributes);
-	const allowedPoints = rules.setting('skillPoints', 15) + hp.skills;
+	const creationSmartsPoints = skillPoints(state, rules, c.attributes, 'smarts');
+	const allowedPoints = budget.skills + budget.smartsSkills;
+	const elsewhere = creationSkillPoints - creationSmartsPoints;
 	if (creationSkillPoints !== allowedPoints)
 		report.add(
 			creationSkillPoints > allowedPoints ? 'error' : 'warning',
@@ -509,13 +517,20 @@ export function replay(
 			`Creation skills use ${creationSkillPoints} points of ${allowedPoints}.`,
 			{ at }
 		);
+	if (creationSkillPoints <= allowedPoints && elsewhere > budget.skills)
+		report.add(
+			'error',
+			'skill-points',
+			`${elsewhere} points are in skills not linked to Smarts, which may have ${budget.skills}: ${budget.smartsSkills} from ${budget.because.smartsSkills.join(' and ')} are for Smarts skills.`,
+			{ at }
+		);
 
-	const allowedEdges = (rules.setting('humanFreeEdge', true) ? 1 : 0) + hp.edges;
+	const allowedEdges = budget.edges;
 	if (c.edges.length !== allowedEdges)
 		report.add(
 			c.edges.length > allowedEdges ? 'error' : 'warning',
 			'creation-edges',
-			`${c.edges.length} Edges at creation; the free human Edge and Hindrance points allow ${allowedEdges}.`,
+			`${c.edges.length} Edges at creation; the free human Edge${budget.because.edges.map((x) => `, ${x}`).join('')} and Hindrance points allow ${allowedEdges}.`,
 			{ at }
 		);
 	// Implants count toward requirements only from when they went in.
@@ -537,6 +552,7 @@ export function replay(
 		hindrancePoints: { total: Math.min(hpTotal, hpMax), ...hp },
 		advances: { attribute: 0, edge: 0, skill: 0, hindrance: 0 },
 		creationSkillPoints,
+		creationSmartsPoints,
 		skillPointsSpent: allowedPoints
 	};
 

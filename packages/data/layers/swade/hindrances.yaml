@@ -50,6 +50,7 @@ items:
     severity: major
     source: { book: SWADE, page: 23 }
     provenance: SWADE
+    effects: [edges +1]
     summary: −6 on physical tasks that need sight; gains one free Edge of the player's choice.
   - id: bloodthirsty
     name: Bloodthirsty
@@ -136,9 +137,8 @@ items:
     severity: major
     source: { book: SWADE, page: 24 }
     provenance: SWADE
-    effects: [pace -1]
+    effects: [pace -1, smartsskillpoints +5]
     summary: Pace −1, −1 on running rolls (minimum 1), −1 on Agility, Strength and Vigor rolls; +5 skill points for Smarts skills.
-    needsReview: true
   - id: enemy
     name: Enemy
     kind: hindrance
@@ -421,7 +421,8 @@ items:
     severity: minor-or-major
     source: { book: SWADE, page: 28 }
     provenance: SWADE
-    effects: [bennies +1]
-    effectsMajor: [bennies +2]
-    summary: Minor, 4 attribute and 10 skill points, +1 Benny. Major (Very Young), 3 and 10, +2 Bennies, and has Small.
-    needsReview: true
+    # SWADE gives 10 skill points in place of 12, so 2 fewer whatever the setting starts from.
+    effects: [bennies +1, attributepoints -1, skillpoints -2]
+    effectsMajor: [bennies +2, attributepoints -2, skillpoints -2]
+    majorIncludes: [small]
+    summary: Minor, 1 fewer attribute point, 2 fewer skill points, +1 Benny. Major (Very Young), 2 fewer of each, +2 Bennies, and has Small.

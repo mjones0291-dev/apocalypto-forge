@@ -20,6 +20,9 @@
  *   parry +1   toughness +1   size +1   pace +2   runningdie +1   pp +5   powers +2
  *   armor +2   bennies +1     strainlimit +2 (Strain Limit and maximum, SFC p. 113)
  *   minstrstep +1 (Strength one die higher for Minimum Strength and Encumbrance)
+ *   attributepoints -1   skillpoints -2   edges +1   smartsskillpoints +5
+ *                                 what a Hindrance changes at creation; the last is for skills
+ *                                 linked to Smarts only
  *   step:agility +1               raise an attribute or skill one die type
  *   bonus:shooting +1             add a flat bonus to the trait's total (d12+1)
  *   step:@ +1   bonus:@ +1        the same, to the trait chosen when the item is taken
@@ -39,7 +42,11 @@ export const EFFECT_STATS = [
 	'armor',
 	'bennies',
 	'minstrstep',
-	'strainlimit'
+	'strainlimit',
+	'attributepoints',
+	'skillpoints',
+	'smartsskillpoints',
+	'edges'
 ] as const;
 
 type RankId = (typeof RANK_IDS)[number];

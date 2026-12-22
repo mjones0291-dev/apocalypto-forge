@@ -73,17 +73,21 @@ export function coreSkills(state: State, rules: Rules): Set<string> {
 	return core;
 }
 
-/** Skill points the current skills are worth, priced against the given attributes. */
+/**
+ * Skill points the current skills are worth, priced against the given attributes; or only those
+ * in skills linked to one attribute.
+ */
 export function skillPoints(
 	state: State,
 	rules: Rules,
-	attributes: Record<AttributeId, Die>
+	attributes: Record<AttributeId, Die>,
+	linked?: AttributeId
 ): number {
 	const core = coreSkills(state, rules);
 	let total = 0;
 	for (const s of state.skills.values()) {
 		const item = rules.get('skill', s.id);
-		if (!item) continue;
+		if (!item || (linked && item.attribute !== linked)) continue;
 		total += priceSkill(s.die, attributes[item.attribute], core.has(s.id));
 		if (item.specialized) total += paidSpecializations(s.specializations.length);
 	}

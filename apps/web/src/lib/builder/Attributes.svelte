@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { ATTRIBUTE_ORDER, stepsAboveD4, type Die } from '@sw-char/engine';
+	import { ATTRIBUTE_ORDER, creationBudget, stepsAboveD4, type Die } from '@sw-char/engine';
 	import { ATTRIBUTE_NAMES } from '#lib/format.ts';
 	import type { Builder } from './builder.svelte.ts';
 
@@ -7,7 +7,8 @@
 
 	const c = $derived(b.build.creation);
 	const used = $derived(ATTRIBUTE_ORDER.reduce((n, a) => n + stepsAboveD4(c.attributes[a]), 0));
-	const allowed = $derived(b.rules.setting('attributePoints', 5) + c.hindrancePoints.attributes);
+	const budget = $derived(creationBudget(c, b.rules));
+	const allowed = $derived(budget.attributes);
 	const change = (a: (typeof ATTRIBUTE_ORDER)[number], by: 2 | -2) =>
 		(b.build.creation.attributes[a] = (c.attributes[a] + by) as Die);
 </script>
@@ -18,6 +19,9 @@
 	Each starts at d4; a point raises it one die type.
 	{#if c.hindrancePoints.attributes}
 		<span class="muted">{c.hindrancePoints.attributes} from Hindrance points.</span>
+	{/if}
+	{#if budget.because.attributes.length}
+		<span class="muted">{budget.because.attributes.join(' and ')} lowers what you start with.</span>
 	{/if}
 </p>
 <table>

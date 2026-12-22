@@ -7,6 +7,7 @@ export * from './character.ts';
 export * from './profile.ts';
 export { Rules, type ItemOf } from './rules.ts';
 export { derive, paidSpecializations, priceSkill, torsoArmor, type Derived } from './derive.ts';
+export { creationBudget, type CreationBudget } from './creation.ts';
 export {
 	evaluate,
 	type BuildSummary,

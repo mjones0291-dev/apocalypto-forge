@@ -25,6 +25,7 @@ import {
 	type HindranceEntry,
 	type SkillEntry
 } from './character.ts';
+import { creationBudget } from './creation.ts';
 import { coreSkills } from './derive.ts';
 import { rankForAdvances, rankIndex, stepsAboveD4, type Die } from './dice.ts';
 import {
@@ -543,7 +544,12 @@ function hindrances(a: PersonArchetype, seed: string, data: GeneratorData): Hind
 	return out;
 }
 
-function attributes(a: PersonArchetype, seed: string, data: GeneratorData) {
+function attributes(
+	a: PersonArchetype,
+	seed: string,
+	flaws: HindranceEntry[],
+	data: GeneratorData
+) {
 	const chance = new Chance(`attributes ${a.id} ${seed}`);
 	const pool = merged(a, data).attributes;
 	const spend = chance.weighted(SPENDS)!;
@@ -554,7 +560,8 @@ function attributes(a: PersonArchetype, seed: string, data: GeneratorData) {
 		strength: 4,
 		vigor: 4
 	};
-	let points = data.rules.setting('attributePoints', 5) + spend.attributes;
+	const budget = creationBudget({ hindrances: flaws, hindrancePoints: spend }, data.rules);
+	let points = budget.attributes;
 	for (const [id, die] of Object.entries(a.minimum) as [AttributeId, Die][]) {
 		points -= stepsAboveD4(die) - stepsAboveD4(dice[id]);
 		dice[id] = die;
@@ -571,7 +578,7 @@ function attributes(a: PersonArchetype, seed: string, data: GeneratorData) {
 		dice[id] = (dice[id] + 2) as Die;
 		points--;
 	}
-	return { dice, spend };
+	return { dice, spend, budget };
 }
 
 /** What $250 buys (Section 5): armor and a second weapon, and the rest kept. */
@@ -620,7 +627,7 @@ function makePerson(
 	const n = opts.advances ?? 0;
 	const who = person(a, seed.person, opts, data);
 	const flaws = hindrances(a, seed.hindrances, data);
-	const { dice, spend } = attributes(a, seed.attributes, data);
+	const { dice, spend, budget } = attributes(a, seed.attributes, flaws, data);
 	const chance = new Chance(`rest ${a.id} ${formatSeed({ ...seed, person: '' })}`);
 
 	const loadout = chance.weighted(
@@ -666,7 +673,8 @@ function makePerson(
 	// Whoever owns a weapon has at least the skill to use it.
 	const armed = Object.keys(loadout.specializations).map((id) => [id, a.train[id] ?? 4] as const);
 	const train = { ...a.train, ...Object.fromEntries(armed) };
-	maker.buySkills(rules.setting('skillPoints', 15) + spend.skills, train);
+	// No archetype is Elderly, whose further points are for Smarts skills only.
+	maker.buySkills(budget.skills, train);
 	creation.skills = [...maker.state.skills.values()]
 		.filter(
 			(s) => s.die > 4 || s.specializations.length || s.text || !isCore(maker.state, rules, s.id)
@@ -678,7 +686,6 @@ function makePerson(
 			...(s.text ? { text: s.text } : {})
 		}));
 
-	const allowed = (rules.setting('humanFreeEdge', true) ? 1 : 0) + spend.edges;
 	const take = (id: string): boolean => {
 		const e = maker.creationEdge(id);
 		if (!e) return false;
@@ -689,10 +696,10 @@ function makePerson(
 	if (a.arcane && !take('arcane-background'))
 		throw new Error(`${a.id}: cannot take Arcane Background (${a.arcane}).`);
 	for (const id of [...maker.wanted]) {
-		if (creation.edges.length >= allowed) break;
+		if (creation.edges.length >= budget.edges) break;
 		take(id);
 	}
-	if (creation.edges.length < allowed)
+	if (creation.edges.length < budget.edges)
 		throw new Error(`${a.id}: no Edge left to take at creation.`);
 
 	// What the silver buys is settled before any Advance, so that it is the same at every level.

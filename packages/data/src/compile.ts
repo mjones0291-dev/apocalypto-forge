@@ -269,7 +269,10 @@ export function compileRuleset(
 		const where = `[${it.layer}] ${it.kind} ${it.id}`;
 		checkReqs(it.requirements, where);
 		checkEffects(it.effects, where);
-		if (it.kind === 'hindrance' && it.effectsMajor) checkEffects(it.effectsMajor, where);
+		if (it.kind === 'hindrance') {
+			checkEffects(it.effectsMajor ?? [], where);
+			for (const id of it.majorIncludes ?? []) resolve({ kind: 'hindrance', id }, where);
+		}
 		const takes = 'takes' in it ? it.takes : undefined;
 		if (
 			it.effects.some((e) => /:@ /.test(e)) &&

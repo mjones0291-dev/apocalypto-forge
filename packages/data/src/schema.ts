@@ -156,6 +156,8 @@ export const Hindrance = z.strictObject({
 	severity: z.enum(['minor', 'major', 'minor-or-major']),
 	/** Effects when taken as Major, for a minor-or-major Hindrance; `effects` are the Minor's. */
 	effectsMajor: z.array(z.string()).optional(),
+	/** Hindrances that come with it when taken as Major (Very Young brings Small). */
+	majorIncludes: z.array(Id).optional(),
 	takes: z.literal('text').optional()
 });
 

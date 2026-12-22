@@ -57,6 +57,11 @@ describe('effects DSL', () => {
 	it('parses stats, steps and bonuses', () => {
 		expect(parseEffect('parry +1')).toEqual({ type: 'stat', stat: 'parry', value: 1 });
 		expect(parseEffect('pace -1')).toEqual({ type: 'stat', stat: 'pace', value: -1 });
+		expect(parseEffect('smartsskillpoints +5')).toEqual({
+			type: 'stat',
+			stat: 'smartsskillpoints',
+			value: 5
+		});
 		expect(parseEffect('step:agility +1')).toEqual({ type: 'step', trait: 'agility', value: 1 });
 		expect(parseEffect('bonus:shooting +1')).toEqual({
 			type: 'bonus',

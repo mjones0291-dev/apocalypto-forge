@@ -8109,7 +8109,9 @@
 			"access": "open",
 			"creationOnly": false,
 			"requirements": [],
-			"effects": [],
+			"effects": [
+				"edges +1"
+			],
 			"summary": "−6 on physical tasks that need sight; gains one free Edge of the player's choice.",
 			"needsReview": false,
 			"kind": "hindrance",
@@ -8555,10 +8557,11 @@
 			"creationOnly": false,
 			"requirements": [],
 			"effects": [
-				"pace -1"
+				"pace -1",
+				"smartsskillpoints +5"
 			],
 			"summary": "Pace −1, −1 on running rolls (minimum 1), −1 on Agility, Strength and Vigor rolls; +5 skill points for Smarts skills.",
-			"needsReview": true,
+			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "major",
 			"layer": "swade"
@@ -9601,14 +9604,21 @@
 			"creationOnly": false,
 			"requirements": [],
 			"effects": [
-				"bennies +1"
+				"bennies +1",
+				"attributepoints -1",
+				"skillpoints -2"
 			],
-			"summary": "Minor, 4 attribute and 10 skill points, +1 Benny. Major (Very Young), 3 and 10, +2 Bennies, and has Small.",
-			"needsReview": true,
+			"summary": "Minor, 1 fewer attribute point, 2 fewer skill points, +1 Benny. Major (Very Young), 2 fewer of each, +2 Bennies, and has Small.",
+			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "minor-or-major",
 			"effectsMajor": [
-				"bennies +2"
+				"bennies +2",
+				"attributepoints -2",
+				"skillpoints -2"
+			],
+			"majorIncludes": [
+				"small"
 			],
 			"layer": "swade"
 		},
