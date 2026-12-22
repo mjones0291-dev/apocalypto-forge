@@ -1,6 +1,7 @@
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
+import { rebuildVeteran } from './rebuilt-veterans.ts';
 import { correctSpecializations } from './specializations.ts';
 
 /**
@@ -106,7 +107,9 @@ const migrations: (string | ((db: DatabaseSync) => void))[] = [
 	ALTER TABLE users ADD COLUMN removed_at INTEGER;
 	UPDATE users SET invite_id = (SELECT i.id FROM invites i WHERE i.used_by = users.id);`,
 	// 9: saved veterans are their players' to change, as new ones now are
-	openVeterans
+	openVeterans,
+	// 10: untouched veterans as rebuilt from their players' own sheets, each as a new version
+	rebuildVeterans
 ];
 
 /** How many Advances each veteran was issued with as settled, and the level they were built to. */
@@ -140,24 +143,47 @@ function openVeterans(db: DatabaseSync): void {
 }
 
 function correctVeterans(db: DatabaseSync): void {
+	replaceVeterans(db, 'Specializations', (r) => correctSpecializations(r.veteran, r.doc));
+}
+
+/** Drafts on the roster only: one submitted or approved is as its player or the GM settled it. */
+function rebuildVeterans(db: DatabaseSync): void {
+	replaceVeterans(db, 'Rebuild', (r) =>
+		r.status === 'draft' && r.deleted_at === null ? rebuildVeteran(r.veteran, r.doc) : undefined
+	);
+}
+
+interface SavedVeteran {
+	id: string;
+	name: string;
+	veteran: string;
+	status: string;
+	deleted_at: number | null;
+	version: number;
+	document: string;
+	created_by: string;
+}
+
+/** Save what `change` makes of each veteran's newest version as a new one, if it makes anything. */
+function replaceVeterans(
+	db: DatabaseSync,
+	label: string,
+	change: (r: SavedVeteran & { doc: unknown }) => unknown
+): void {
 	const rows = db
 		.prepare(
-			`SELECT c.id, c.name, c.veteran, v.version, v.document, v.created_by FROM characters c
+			`SELECT c.id, c.name, c.veteran, c.status, c.deleted_at, v.version, v.document, v.created_by
+			 FROM characters c
 			 JOIN character_versions v ON v.character_id = c.id
 				AND v.version = (SELECT MAX(version) FROM character_versions WHERE character_id = c.id)
 			 WHERE c.veteran IS NOT NULL`
 		)
-		.all() as {
-		id: string;
-		name: string;
-		veteran: string;
-		version: number;
-		document: string;
-		created_by: string;
-	}[];
+		.all() as unknown as SavedVeteran[];
 	for (const r of rows) {
-		const doc = correctSpecializations(r.veteran, JSON.parse(r.document));
-		console.log(`Specializations: ${r.name} ${doc ? 'corrected' : 'left as saved'} (${r.id})`);
+		const doc = change({ ...r, doc: JSON.parse(r.document) });
+		console.log(
+			`${label}: ${r.name} ${doc ? 'corrected' : `left as saved, ${r.status}`} (${r.id})`
+		);
 		if (!doc) continue;
 		const now = Date.now();
 		db.prepare(

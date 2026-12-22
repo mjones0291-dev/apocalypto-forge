@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { evaluate, type CharacterDoc } from '@sw-char/engine';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { SessionUser } from './auth.ts';
 import { bestiary, bestiaryEntry } from './bestiary.ts';
 import {
@@ -15,6 +15,7 @@ import {
 	removeCharacter,
 	restoreVersion,
 	saveCharacter,
+	submitCharacter,
 	unremoveCharacter
 } from './characters.ts';
 import { migrate, openDb, schemaVersion, type Db } from './db.ts';
@@ -26,6 +27,7 @@ import {
 	setMember,
 	updateGroup
 } from './groups.ts';
+import { rebuildVeteran } from './rebuilt-veterans.ts';
 import { rules, rulesetFor } from './ruleset.ts';
 import { section16 } from './section-16.test-data.ts';
 import { correctSpecializations } from './specializations.ts';
@@ -293,7 +295,7 @@ describe('veterans saved with their Advances set', () => {
 		grantAdvance(old, gm, granted);
 		const chosen = createCharacter(old, gm, issued(12), opts);
 		const plain = createCharacter(old, gm, issued(), { ownerId: will.id });
-		migrate(old);
+		migrate(old, 9);
 
 		const set = (id: string) => getCharacter(old, gm, id).doc.setAdvances;
 		expect([a, approved, granted, chosen, plain].map(set)).toEqual([
@@ -314,6 +316,96 @@ describe('veterans saved with their Advances set', () => {
 		// Approval still locks the whole of it, and an old version does not bring the lock back.
 		expect(() => saveCharacter(old, will, approved, 1, other)).toThrow('approved');
 		expect(restoreVersion(old, gm, a, 1).doc.setAdvances).toBeUndefined();
+	});
+});
+
+describe('veterans saved before they were rebuilt', () => {
+	const ids = [
+		'anathema-vice',
+		'blessed-healer',
+		'don-wulf',
+		'lars-jorgenson',
+		'sven-gheit-martel',
+		'waylon-hamrick'
+	];
+	const quiet = () => vi.spyOn(console, 'log').mockImplementation(() => {});
+
+	it('are rebuilt where nobody has edited them, and stay legal', () => {
+		quiet();
+		const db = withUsers(openDb(':memory:', 9));
+		const saved = ids.map((id) => [id, createCharacter(db, will, section16(id), { veteran: id })]);
+		migrate(db);
+		for (const [veteranId, id] of saved) {
+			const c = getCharacter(db, will, id!);
+			// Exactly what adding the veteran afresh gives.
+			expect(c.doc, veteranId).toEqual(veteran(veteranId)!.doc);
+			expect([c.version, c.settledVersion, c.status]).toEqual([2, 2, 'draft']);
+			expect(evaluate(c.doc, rules).ok).toBe(true);
+			// Its player can go on, or go back.
+			saveCharacter(db, will, c.id, 2, { ...c.doc, concept: 'Mine' });
+			const { build } = restoreVersion(db, will, c.id, 1).doc;
+			// The note on where a build came from is not the player's to change.
+			const { note } = c.doc.build as { note?: string };
+			expect(build).toEqual({ ...section16(veteranId!).build, note });
+		}
+	});
+
+	it("keep the player's own words and gear", () => {
+		quiet();
+		const db = withUsers(openDb(':memory:', 9));
+		const mine = { name: 'Sister Ruth', concept: 'A healer', ties: 'Jess', notes: 'Owes $5' };
+		const gear = [...section16('blessed-healer').gear, 'a tin cup'];
+		const opts = { veteran: 'blessed-healer' };
+		const id = createCharacter(db, will, section16('blessed-healer'), opts);
+		saveCharacter(db, will, id, 1, { ...section16('blessed-healer'), ...mine, gear });
+		migrate(db);
+		const { doc, version } = getCharacter(db, will, id);
+		expect(version).toBe(3);
+		expect(doc).toEqual({ ...veteran('blessed-healer')!.doc, ...mine, gear });
+	});
+
+	it('are left alone if anyone has changed the build, or it is past a draft', () => {
+		quiet();
+		const db = withUsers(openDb(':memory:', 9));
+		const opts = { ownerId: will.id, veteran: 'don-wulf' };
+		const add = (change: (d: CharacterDoc) => void = () => {}) => {
+			const doc = section16('don-wulf');
+			change(doc);
+			return createCharacter(db, gm, doc, opts);
+		};
+		const ledger = (d: CharacterDoc) => {
+			if (d.build.mode !== 'ledger') throw new Error('not a ledger');
+			return d.build;
+		};
+		const kept = [
+			add((d) => ledger(d).advances.push({ edge: 'soldier' })),
+			add((d) => (ledger(d).creation.coreSkill = 'riding')),
+			add((d) => d.augmentations.pop()),
+			add((d) => (d.targetAdvances = 20)),
+			add((d) => (d.setAdvances = 16))
+		];
+		const approved = add();
+		approveCharacter(db, gm, approved);
+		const submitted = add();
+		submitCharacter(db, will, submitted);
+		const removed = add();
+		removeCharacter(db, will, removed);
+		// Not marked as a veteran: somebody's own character that happens to match.
+		const plain = createCharacter(db, will, section16('don-wulf'));
+		const before = [...kept, approved, submitted, plain].map((id) => getCharacter(db, gm, id));
+		migrate(db);
+		expect(before.map((c) => getCharacter(db, gm, c.id))).toEqual(before);
+		unremoveCharacter(db, gm, removed);
+		expect(getCharacter(db, gm, removed).version).toBe(1);
+	});
+
+	it('are not touched twice, nor is a veteran added since', () => {
+		for (const id of ids) {
+			const now = JSON.parse(JSON.stringify(veteran(id)!.doc)) as CharacterDoc;
+			expect(rebuildVeteran(id, now)).toBeUndefined();
+			const was = JSON.parse(JSON.stringify(section16(id))) as CharacterDoc;
+			expect(rebuildVeteran(id, rebuildVeteran(id, was))).toBeUndefined();
+		}
 	});
 });
 
