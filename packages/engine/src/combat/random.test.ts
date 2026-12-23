@@ -1,0 +1,417 @@
+/** Any fight at all, attacks and rolls included: replayed and undone, and never out of bounds. */
+import { readFileSync, readdirSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { evaluate } from '../evaluate.ts';
+import { Chance } from '../random.ts';
+import { testData, testVeterans } from '../test-data.ts';
+import type { CharacterDoc } from '../character.ts';
+import { DECK } from './cards.ts';
+import { held } from './hands.ts';
+import { AUTOMATED, fighter, isAutomated, SKILLS } from './fighter.ts';
+import { apply, plan, replay, type Ask, type Chances, type Joiner, type Step } from './fight.ts';
+import {
+	CALLED,
+	PURPOSES,
+	RANGES,
+	readRollAsk,
+	unsettled,
+	type Purpose,
+	type RollInput
+} from './matter.ts';
+import { playProfile } from './state.ts';
+import { emptyFight, FightError, fighterOf, type Combatant, type Fight } from './table.ts';
+
+const { rules, profiles } = testData();
+const veterans = testVeterans();
+const joiner = (doc: CharacterDoc, more: Partial<Joiner> = {}): Joiner => {
+	const ev = evaluate(doc, rules);
+	const profile = playProfile(doc, ev, rules);
+	return {
+		characterId: profile.name,
+		version: 1,
+		profile,
+		fighter: fighter(doc, ev, rules),
+		side: profile.kind === 'pc' ? 'heroes' : 'foes',
+		count: 1,
+		keep: false,
+		...more
+	};
+};
+const pc = (name: string) => joiner(veterans.find((v) => v.name.includes(name))!);
+const creature = (id: string, more: Partial<Joiner> = {}) =>
+	joiner(profiles.find((p) => p.id === id)!.doc, more);
+
+/** What it might roll for, as it stands. */
+function needs(f: Fight, o: Combatant): Exclude<Purpose, 'cast'>[] {
+	const s = o.state;
+	if (s.dead) return [];
+	return [
+		...(s.shaken ? (['unshake'] as const) : []),
+		...(s.stunned ? (['unstun'] as const) : []),
+		...(s.bleedingOut ? (['bleeding'] as const) : []),
+		...new Set(o.owes.map((x) => x.roll)),
+		...(s.bound || s.entangled ? (['free'] as const) : []),
+		...(s.bound ? (['crush'] as const) : []),
+		...(s.wounds && fighterOf(f, o).traits.some((t) => t.id.startsWith('regeneration'))
+			? (['regenerate'] as const)
+			: []),
+		...(Object.values(s.faults).includes('jammed') ? (['unjam'] as const) : []),
+		...(Object.values(o.gained).some(Boolean) ? (['patch'] as const) : [])
+	];
+}
+const holder = (f: Fight, or: Combatant) => f.combatants.find((o) => o.state.bound) ?? or;
+
+/** What the GM would most likely do next with what is on the table. */
+function usual(f: Fight): RollInput | undefined {
+	const m = f.matter;
+	if (!m || !unsettled(m)) return undefined;
+	if (m.kind === 'check') return { type: 'accept' };
+	if (m.mishaps[0]) return { type: 'mishap', by: m.mishaps[0] };
+	const live = m.shots.flatMap((s, i) => (s.done || s.raises < 0 ? [] : [i]));
+	const ready = live.filter((i) => m.shots[i]!.damage);
+	if (ready.length) return { type: 'take', shots: ready };
+	if (live.length) return { type: 'damage', shots: live };
+	return { type: 'catch', who: f.combatants.slice(0, 3).map((x) => x.id) };
+}
+
+function rolls(c: Chance, f: Fight): Ask {
+	const who = c.pick(f.combatants);
+	const foe = c.pick(f.combatants);
+	const some = (n: number) =>
+		c.order(f.combatants.map((x) => [x.id, 1] as const)).slice(0, c.between(1, n));
+	const payer = (x: Combatant) => c.pick([x.id, x.id, 'pool', 'free']);
+	const yes = (p: number) => c.next() < p;
+	const m = f.matter;
+	const next = usual(f);
+	if (next && yes(0.6)) return readRollAsk(next)!;
+	const input = c.pick<() => RollInput>(
+		m && yes(unsettled(m) ? 0.95 : 0.1)
+			? m.kind === 'attack'
+				? [
+						() => {
+							const hits = m.shots.flatMap((s, i) =>
+								s.damage || s.done || s.raises < 0 ? [] : [i]
+							);
+							return {
+								type: 'damage',
+								shots: hits.length ? hits : [0],
+								behind: yes(0.2),
+								...(yes(0.1) ? { armor: c.between(0, 8) } : {}),
+								flip: yes(0.1) ? ['doubled', 'halved', 'vital'] : []
+							};
+						},
+						() => ({
+							type: 'take',
+							shots: m.shots.flatMap((s, i) => (s.damage && !s.done ? [i] : [])).slice(0, 5)
+						}),
+						() => ({
+							type: 'soak',
+							shot: c.between(0, Math.max(0, m.shots.length - 1)),
+							paidBy: payer(who)
+						}),
+						() => ({ type: 'waive', shots: [c.between(0, Math.max(0, m.shots.length - 1))] }),
+						() => ({ type: 'catch', who: some(5), evade: yes(0.5) }),
+						() => ({ type: 'mishap', by: m.mishaps[0] ?? who.id }),
+						() => ({ type: 'mishap', by: m.mishaps[0] ?? who.id }),
+						() => ({ type: 'reroll', roll: 0, paidBy: payer(who) }),
+						() => ({
+							type: 'redamage',
+							shot: c.between(0, Math.max(0, m.shots.length - 1)),
+							paidBy: payer(who)
+						}),
+						() => ({ type: 'conviction', ...(yes(0.5) ? { roll: 0 } : { shot: 0 }) }),
+						() => ({ type: 'swap', shot: 0, to: foe.id }),
+						() => ({ type: 'close' })
+					]
+				: [
+						() => ({ type: 'accept' }),
+						() => ({ type: 'accept' }),
+						() => ({
+							type: 'reroll',
+							roll: 0,
+							paidBy: payer(who),
+							against: Boolean(m.against) && yes(0.4)
+						}),
+						() => ({ type: 'conviction', roll: 0 })
+					]
+			: [
+					...[1, 2, 3, 4].map(() => (): RollInput => {
+						const x = fighterOf(f, who);
+						const arm = c.pick(x.arms);
+						const by = yes(0.2)
+							? f.combatants.filter((o) => o.characterId === who.characterId).map((o) => o.id)
+							: [who.id];
+						const rof = yes(0.4) ? c.between(1, arm.rof) : 1;
+						return {
+							type: 'attack',
+							by,
+							arm: arm.key,
+							at: [
+								{
+									id: foe.id,
+									dice: arm.skill === 'fighting' ? 1 : rof,
+									range: c.pick(RANGES),
+									cover: c.pick([0, 0, -2, -4]),
+									...(yes(0.4) ? { called: c.pick([...CALLED, 'hand', 'weapon', 'weapon']) } : {}),
+									item: held(fighterOf(f, foe), foe)[0]?.gear ?? 'M4',
+									drop: yes(0.1)
+								}
+							],
+							options: {
+								rof,
+								suppress: yes(0.1),
+								burst: yes(0.1),
+								wild: arm.skill === 'fighting' && yes(0.3),
+								frenzy: yes(0.1),
+								sweep: yes(0.05),
+								aim: yes(0.2),
+								light: c.pick([0, 0, -2, -4, -6]),
+								actions: c.between(1, 3),
+								gang: c.between(0, 5)
+							}
+						};
+					}),
+					...[1, 2, 3].map(() => (): RollInput => {
+						// Mostly what somebody in the fight is in need of just now.
+						const wants = f.combatants.flatMap((o) => needs(f, o).map((p) => [o, p] as const));
+						const [someone, need] = wants.length && yes(0.7) ? c.pick(wants) : [who, undefined];
+						const as = need ?? c.pick(PURPOSES.filter((p) => p !== 'cast'));
+						const gear = as === 'unjam' ? someone.state.faults : someone.gained;
+						return {
+							type: 'check',
+							who: !need && yes(0.2) ? some(4) : [someone.id],
+							as,
+							group: !need && yes(0.2),
+							trait:
+								as === 'push'
+									? c.pick(['strength', 'athletics'])
+									: c.pick([...Object.keys(SKILLS), 'spirit', 'strength']),
+							ran: yes(0.3),
+							...(yes(0.8) ? { to: as === 'crush' ? holder(f, foe).id : foe.id } : {}),
+							for: some(3),
+							...(yes(0.5) ? { forTrait: 'shooting' } : {}),
+							gear:
+								(as === 'grip' ? held(fighterOf(f, someone), someone)[0]?.gear : undefined) ??
+								Object.keys(gear).at(-1) ??
+								'M4'
+						};
+					}),
+					() => {
+						const mage = f.combatants.find((o) => fighterOf(f, o).caster) ?? who;
+						return {
+							type: 'cast',
+							by: mage.id,
+							power: c.pick(fighterOf(f, mage).caster?.powers.map((p) => p.id) ?? ['none']),
+							cost: c.between(1, 6),
+							short: yes(0.2) ? c.between(1, 4) : 0,
+							...(yes(0.5)
+								? { at: [{ id: foe.id }], damage: c.pick(['2d6', '3d6', '2d6 MBT']) }
+								: { on: some(3), ...(yes(0.5) ? { resist: 'spirit', turns: 5 } : {}) })
+						};
+					},
+					() => ({
+						type: 'check',
+						who: [who.id],
+						as: 'push',
+						to: foe.id
+					}),
+					() => ({
+						type: 'finish',
+						by: who.id,
+						to: (f.combatants.find((o) => o.state.incapacitated && !o.state.dead) ?? foe).id,
+						arm: c.pick(fighterOf(f, who).arms).key
+					}),
+					() => ({
+						type: 'forgo',
+						id: (f.combatants.find((o) => o.owes.length) ?? who).id,
+						owed: 0
+					}),
+					() => ({ type: 'posture', id: who.id, posture: c.pick(['aim', 'defend']) }),
+					() => ({ type: 'unshake', id: who.id, paidBy: payer(who) })
+				]
+	)();
+	return readRollAsk(input) ?? { type: 'pool', n: 3 };
+}
+
+const given = (j: Joiner, id: string): Joiner => ({
+	...j,
+	fighter: { ...j.fighter!, traits: [...j.fighter!.traits, { id, name: id, at: [] }] }
+});
+
+function ask(c: Chance, f: Fight): Ask {
+	const who = c.pick(f.combatants);
+	const unit = c.pick(f.units).id;
+	return c.pick<() => Ask>([
+		...Array.from({ length: 14 }, () => () => rolls(c, f)),
+		() => ({ type: 'deal' }),
+		() => ({ type: 'next' }),
+		() => ({ type: 'next' }),
+		() => ({ type: 'next' }),
+		() => ({ type: 'hold', unit }),
+		() => ({ type: 'go', unit }),
+		() => ({ type: 'card', unit, paidBy: who.id }),
+		() => ({ type: 'forewarn', by: f.combatants[0]!.id, unit }),
+		() => ({ type: 'pool', n: c.between(1, 5) }),
+		() => ({
+			type: 'change',
+			id: who.id,
+			patch: {
+				conviction: 1,
+				stunned: true,
+				faults: { [fighterOf(f, who).arms.find((a) => a.gun)?.gun ?? 'M4']: 'jammed' }
+			}
+		}),
+		() => ({
+			type: 'change',
+			id: who.id,
+			patch: { wounds: 0, incapacitated: false, bennies: 3, faults: {} }
+		}),
+		() => ({
+			type: 'change',
+			id: who.id,
+			patch: {
+				wounds: 1,
+				bound: c.next() < 0.3,
+				...(who.profile.wildCard ? { bleedingOut: c.next() < 0.5 } : {})
+			}
+		}),
+		() => (c.next() < 0.3 ? { type: 'leave', ids: [who.id] } : { type: 'deal' })
+	])();
+}
+
+/** What must be true of anyone in any fight, whatever has been rolled. */
+function problems(f: Fight): string[] {
+	const out: string[] = [];
+	const must = (ok: boolean, what: string) => {
+		if (!ok) out.push(what);
+	};
+	must(f.pool >= 0, 'pool below zero');
+	for (const { name, state: s, profile: p, boosts, gained } of f.combatants) {
+		must(s.bennies >= 0, `${name}: Bennies below zero`);
+		must(s.conviction >= 0, `${name}: Conviction below zero`);
+		must(s.wounds >= 0 && s.wounds <= p.maxWounds, `${name}: Wounds`);
+		must(!Object.keys(s.faults).includes('undefined'), `${name}: a weapon that is none`);
+		must(s.fatigue >= 0 && s.fatigue <= 3, `${name}: Fatigue`);
+		must(s.powerPoints >= 0 && s.powerPoints <= p.powerPoints, `${name}: Power Points`);
+		must(
+			Object.values(s.guns).every((g) => g.loaded >= 0),
+			`${name}: rounds below zero`
+		);
+		must(
+			Object.values(s.wear).every((n) => n >= 0 && n <= 10),
+			`${name}: Wear`
+		);
+		must(
+			Object.values(gained).every((n) => n >= 0),
+			`${name}: Wear gained`
+		);
+		must(
+			boosts.filter((b) => b.trait === 'shooting').reduce((n, b) => n + b.value, 0) <= 4,
+			'Support'
+		);
+	}
+	const m = f.matter;
+	if (m) {
+		const numbers =
+			m.kind === 'attack'
+				? m.shots.flatMap((s) => [
+						s.total,
+						s.tn,
+						...(s.damage ? [s.damage.total, s.damage.toughness] : [])
+					])
+				: [...m.rolls, ...(m.against ?? [])].map((r) => r.total);
+		must(numbers.every(Number.isFinite), 'a total that is no number');
+	}
+	return out;
+}
+
+describe('any fight at all, with everything rolled', () => {
+	const cast = [
+		// Nobody in the campaign's data has these two, so they are given here.
+		given(pc('Don'), 'forewarning'),
+		pc('Waylon'),
+		pc('Anathema'),
+		pc('Sven'),
+		creature('covenant-sergeant'),
+		creature('covenant-regular', { count: 4 }),
+		given(creature('werewolf', { side: 'others' }), 'regeneration-fast')
+	];
+	it('replays and undoes exactly, and never breaks the count of anything', () => {
+		const wrong: string[] = [];
+		const seen: Record<string, number> = {};
+		for (let seed = 0; seed < 800; seed++) {
+			const c = new Chance(`rolls ${seed}`);
+			let n = 0;
+			const chance: Chances = {
+				deck: () => c.order(DECK.map((x) => [x, 1] as const)),
+				id: () => `x${++n}`,
+				die: (sides) => c.between(1, sides)
+			};
+			const done: Step[] = [plan(emptyFight(), { type: 'join', who: cast }, chance)];
+			const stood: Fight[] = [emptyFight(), apply(emptyFight(), done[0]!)];
+			for (let i = 0; i < 45 && stood.at(-1)!.combatants.length; i++) {
+				const f = stood.at(-1)!;
+				const was = JSON.stringify(f);
+				const a = ask(c, f);
+				let step: Step;
+				try {
+					step = JSON.parse(JSON.stringify(plan(f, a, chance)));
+				} catch (err) {
+					if (err instanceof FightError) continue;
+					throw new Error(`seed ${seed}, step ${i}, ${JSON.stringify(a)}`, { cause: err });
+				}
+				// Planning looks at the fight and leaves it as it was.
+				if (JSON.stringify(f) !== was) wrong.push(`seed ${seed}, step ${i}: ${a.type} changed it`);
+				const next = apply(f, step);
+				done.push(step);
+				stood.push(next);
+				const kind = a.type === 'check' ? `check ${a.as}` : a.type;
+				seen[kind] = (seen[kind] ?? 0) + 1;
+				if (!step.text) wrong.push(`seed ${seed}, step ${i}: ${kind} says nothing`);
+				for (const x of problems(next)) wrong.push(`seed ${seed}, step ${i}: ${kind}, ${x}`);
+			}
+			for (const cut of [done.length, done.length - 1, c.between(0, done.length)])
+				expect(replay(done.slice(0, cut))).toEqual(stood[cut]);
+		}
+		expect(wrong.slice(0, 20)).toEqual([]);
+		// Everything that can be asked was asked, and answered, many times over.
+		const kinds = [
+			...PURPOSES.filter((p) => p !== 'cast').map((p) => `check ${p}`),
+			...['attack', 'damage', 'soak', 'take', 'waive', 'catch', 'mishap', 'reroll', 'redamage'],
+			...['conviction', 'swap', 'close', 'accept', 'cast', 'posture', 'unshake', 'forewarn'],
+			...['finish', 'forgo']
+		];
+		expect(kinds.filter((k) => !((seen[k] ?? 0) >= 5)).map((k) => `${k} ${seen[k]}`)).toEqual([]);
+	}, 60_000);
+});
+
+describe('Edges, Hindrances and abilities in a fight', () => {
+	const KINDS = ['edge', 'hindrance', 'ability', 'augmentation'] as const;
+	it('says of every one in the ruleset whether it matters in a fight', () => {
+		const silent = KINDS.flatMap((k) =>
+			rules
+				.all(k)
+				.filter((x) => !x.combat)
+				.map((x) => `${k} ${x.id}`)
+		);
+		expect(silent).toEqual([]);
+	});
+	it('works out, or reminds the GM of, each that matters', () => {
+		for (const k of KINDS)
+			for (const x of rules.all(k))
+				if (x.combat?.length && !isAutomated(x.id)) expect(x.summary, x.id).toBeTruthy();
+	});
+	it('reads every one it claims to', () => {
+		const here = new URL('.', import.meta.url);
+		const code = readdirSync(here)
+			.filter((n) => n.endsWith('.ts') && !n.endsWith('.test.ts'))
+			.map((n) => readFileSync(new URL(n, here), 'utf8'))
+			.join('\n')
+			.replace(/export const AUTOMATED[\s\S]*?\] as const/, '');
+		// Size and fast regeneration are read by what they do rather than by name.
+		const known = ['size', 'regeneration-fast'];
+		expect(AUTOMATED.filter((id) => !known.includes(id) && !code.includes(`'${id}'`))).toEqual([]);
+		const listed = new Set(KINDS.flatMap((k) => rules.all(k).map((x) => x.id)));
+		expect(AUTOMATED.filter((id) => !listed.has(id))).toEqual([]);
+	});
+});

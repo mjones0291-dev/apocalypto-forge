@@ -7,6 +7,7 @@ import {
 	FightError,
 	planStep,
 	replayFight,
+	RollAsks,
 	type Ask,
 	type Card,
 	type Fight,
@@ -20,8 +21,8 @@ import { CharacterError, getCharacter, gmOnly, listCharacters } from './characte
 import { transaction, type Db } from './db.ts';
 import { getGroup } from './groups.ts';
 import {
+	broughtBy,
 	openFightOf,
-	profileOf,
 	readPatch,
 	resetBennies,
 	savedState,
@@ -82,6 +83,12 @@ const FightRequest = z.discriminatedUnion('type', [
 		typed: CardId.optional(),
 		paidBy: Id.optional()
 	}),
+	z.strictObject({
+		type: z.literal('forewarn'),
+		by: Id,
+		unit: Id,
+		typed: CardId.optional()
+	}),
 	z.strictObject({ type: z.literal('give'), from: Id, card: CardId, unit: Id.optional() }),
 	z.strictObject({ type: z.literal('next') }),
 	z.strictObject({ type: z.literal('hold'), unit: Id }),
@@ -90,7 +97,8 @@ const FightRequest = z.discriminatedUnion('type', [
 	z.strictObject({ type: z.literal('pool'), n: z.number().int().min(0).max(99) }),
 	z.strictObject({ type: z.literal('note'), text: z.string() }),
 	z.strictObject({ type: z.literal('end') }),
-	z.strictObject({ type: z.literal('undo') })
+	z.strictObject({ type: z.literal('undo') }),
+	...RollAsks
 ]);
 export type FightRequest = z.input<typeof FightRequest>;
 
@@ -212,12 +220,16 @@ export function shuffledDeck(): Card[] {
 	}
 	return deck;
 }
-const chance = { deck: shuffledDeck, id: randomUUID };
+const chance = {
+	deck: shuffledDeck,
+	id: randomUUID,
+	die: (sides: number) => randomInt(1, sides + 1)
+};
 
 function joiners(db: Db, user: SessionUser, who: z.output<typeof Who>[]): Joiner[] {
 	return who.map((w) => {
 		const c = getCharacter(db, user, w.characterId);
-		const profile = profileOf(c.doc);
+		const { profile, fighter } = broughtBy(c.doc);
 		const pc = c.doc.kind === 'pc';
 		if (pc && w.count > 1) throw new CharacterError(400, `There is only one ${c.doc.name}.`);
 		const keep = pc || (w.keep && w.count === 1);
@@ -225,6 +237,7 @@ function joiners(db: Db, user: SessionUser, who: z.output<typeof Who>[]): Joiner
 			characterId: c.id,
 			version: c.version,
 			profile,
+			fighter,
 			side: w.side,
 			count: w.count,
 			keep,
@@ -314,7 +327,7 @@ export function actInFight(
 		else if (ask.type === 'change') take(db, user, id, { ...ask, patch: readPatch(ask.patch) });
 		else if (ask.type === 'sheet') {
 			const c = getCharacter(db, user, ask.characterId);
-			take(db, user, id, { ...ask, version: c.version, profile: profileOf(c.doc) });
+			take(db, user, id, { ...ask, version: c.version, ...broughtBy(c.doc) });
 		} else take(db, user, id, ask);
 	});
 	return getFight(db, user, id);

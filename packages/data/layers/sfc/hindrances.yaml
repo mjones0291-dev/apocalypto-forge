@@ -3,6 +3,7 @@ items:
   - id: cyber-resistant
     name: Cyber Resistant
     kind: hindrance
+    combat: []
     severity: minor
     source: { book: SFC, page: 113 }
     provenance: SFC
@@ -13,6 +14,7 @@ items:
   - id: cyber-sensitive
     name: Cyber Sensitive
     kind: hindrance
+    combat: []
     severity: minor
     source: { book: SFC, page: 113 }
     provenance: SFC

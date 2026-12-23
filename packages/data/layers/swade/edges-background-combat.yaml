@@ -4,6 +4,7 @@ items:
   - id: alertness
     name: Alertness
     kind: edge
+    combat: [roll]
     category: background
     source: { book: SWADE, page: 37 }
     provenance: SWADE
@@ -12,6 +13,7 @@ items:
   - id: ambidextrous
     name: Ambidextrous
     kind: edge
+    combat: [attack]
     category: background
     source: { book: SWADE, page: 37 }
     provenance: SWADE
@@ -20,6 +22,7 @@ items:
   - id: arcane-background
     name: Arcane Background
     kind: edge
+    combat: []
     category: background
     source: { book: SWADE, page: 37 }
     provenance: SWADE
@@ -29,6 +32,7 @@ items:
   - id: arcane-resistance
     name: Arcane Resistance
     kind: edge
+    combat: [attacked, hurt, tested]
     category: background
     source: { book: SWADE, page: 37 }
     provenance: SWADE
@@ -37,6 +41,7 @@ items:
   - id: improved-arcane-resistance
     name: Improved Arcane Resistance
     kind: edge
+    combat: [attacked, hurt, tested]
     category: background
     source: { book: SWADE, page: 37 }
     provenance: SWADE
@@ -46,6 +51,7 @@ items:
   - id: aristocrat
     name: Aristocrat
     kind: edge
+    combat: []
     category: background
     source: { book: SWADE, page: 37 }
     provenance: SWADE
@@ -54,6 +60,7 @@ items:
   - id: attractive
     name: Attractive
     kind: edge
+    combat: [test]
     category: background
     source: { book: SWADE, page: 38 }
     provenance: SWADE
@@ -62,6 +69,7 @@ items:
   - id: very-attractive
     name: Very Attractive
     kind: edge
+    combat: [test]
     category: background
     source: { book: SWADE, page: 38 }
     provenance: SWADE
@@ -71,6 +79,7 @@ items:
   - id: berserk
     name: Berserk
     kind: edge
+    combat: [attack, hurt, turn]
     category: background
     source: { book: SWADE, page: 38 }
     provenance: SWADE
@@ -79,6 +88,7 @@ items:
   - id: brave
     name: Brave
     kind: edge
+    combat: [fear]
     category: background
     source: { book: SWADE, page: 38 }
     provenance: SWADE
@@ -87,6 +97,7 @@ items:
   - id: brawny
     name: Brawny
     kind: edge
+    combat: []
     category: background
     source: { book: SWADE, page: 38 }
     provenance: SWADE
@@ -96,6 +107,7 @@ items:
   - id: brute
     name: Brute
     kind: edge
+    combat: [attack, test]
     category: background
     source: { book: SWADE, page: 38 }
     provenance: SWADE
@@ -104,6 +116,7 @@ items:
   - id: charismatic
     name: Charismatic
     kind: edge
+    combat: [roll]
     category: background
     source: { book: SWADE, page: 38 }
     provenance: SWADE
@@ -112,6 +125,7 @@ items:
   - id: elan
     name: Elan
     kind: edge
+    combat: [attack, roll]
     category: background
     source: { book: SWADE, page: 39 }
     provenance: SWADE
@@ -120,6 +134,7 @@ items:
   - id: fame
     name: Fame
     kind: edge
+    combat: [roll]
     category: background
     source: { book: SWADE, page: 39 }
     provenance: SWADE
@@ -128,6 +143,7 @@ items:
   - id: famous
     name: Famous
     kind: edge
+    combat: [roll]
     category: background
     source: { book: SWADE, page: 39 }
     provenance: SWADE
@@ -137,6 +153,7 @@ items:
   - id: fast-healer
     name: Fast Healer
     kind: edge
+    combat: [heal]
     category: background
     source: { book: SWADE, page: 39 }
     provenance: SWADE
@@ -145,6 +162,7 @@ items:
   - id: fleet-footed
     name: Fleet-Footed
     kind: edge
+    combat: [turn]
     category: background
     source: { book: SWADE, page: 39 }
     provenance: SWADE
@@ -154,6 +172,7 @@ items:
   - id: linguist
     name: Linguist
     kind: edge
+    combat: []
     category: background
     source: { book: SWADE, page: 40 }
     provenance: SWADE
@@ -162,6 +181,7 @@ items:
   - id: luck
     name: Luck
     kind: edge
+    combat: []
     category: background
     source: { book: SWADE, page: 40 }
     provenance: SWADE
@@ -171,6 +191,7 @@ items:
   - id: great-luck
     name: Great Luck
     kind: edge
+    combat: []
     category: background
     source: { book: SWADE, page: 40 }
     provenance: SWADE
@@ -181,6 +202,7 @@ items:
   - id: quick
     name: Quick
     kind: edge
+    combat: [turn]
     category: background
     source: { book: SWADE, page: 40 }
     provenance: SWADE
@@ -208,6 +230,7 @@ items:
   - id: block
     name: Block
     kind: edge
+    combat: [attacked]
     category: combat
     source: { book: SWADE, page: 40 }
     provenance: SWADE
@@ -217,6 +240,7 @@ items:
   - id: improved-block
     name: Improved Block
     kind: edge
+    combat: [attacked]
     category: combat
     source: { book: SWADE, page: 40 }
     provenance: SWADE
@@ -227,6 +251,7 @@ items:
   - id: brawler
     name: Brawler
     kind: edge
+    combat: [damage]
     category: combat
     source: { book: SWADE, page: 41 }
     provenance: SWADE
@@ -236,6 +261,7 @@ items:
   - id: bruiser
     name: Bruiser
     kind: edge
+    combat: [damage]
     category: combat
     source: { book: SWADE, page: 41 }
     provenance: SWADE
@@ -246,6 +272,7 @@ items:
   - id: calculating
     name: Calculating
     kind: edge
+    combat: [turn]
     category: combat
     source: { book: SWADE, page: 41 }
     provenance: SWADE
@@ -254,6 +281,7 @@ items:
   - id: combat-reflexes
     name: Combat Reflexes
     kind: edge
+    combat: [recover]
     category: combat
     source: { book: SWADE, page: 41 }
     provenance: SWADE
@@ -262,6 +290,7 @@ items:
   - id: counterattack
     name: Counterattack
     kind: edge
+    combat: [attacked]
     category: combat
     source: { book: SWADE, page: 41 }
     provenance: SWADE
@@ -270,6 +299,7 @@ items:
   - id: improved-counterattack
     name: Improved Counterattack
     kind: edge
+    combat: [attacked]
     category: combat
     source: { book: SWADE, page: 41 }
     provenance: SWADE
@@ -279,6 +309,7 @@ items:
   - id: dead-shot
     name: Dead Shot
     kind: edge
+    combat: [attack]
     category: combat
     source: { book: SWADE, page: 41 }
     provenance: SWADE
@@ -287,6 +318,7 @@ items:
   - id: dodge
     name: Dodge
     kind: edge
+    combat: [attacked]
     category: combat
     source: { book: SWADE, page: 41 }
     provenance: SWADE
@@ -295,6 +327,7 @@ items:
   - id: improved-dodge
     name: Improved Dodge
     kind: edge
+    combat: [attacked, hurt]
     category: combat
     source: { book: SWADE, page: 41 }
     provenance: SWADE
@@ -304,6 +337,7 @@ items:
   - id: double-tap
     name: Double Tap
     kind: edge
+    combat: [attack]
     category: combat
     source: { book: SWADE, page: 41 }
     provenance: SWADE
@@ -312,6 +346,7 @@ items:
   - id: extraction
     name: Extraction
     kind: edge
+    combat: [turn]
     category: combat
     source: { book: SWADE, page: 41 }
     provenance: SWADE
@@ -320,6 +355,7 @@ items:
   - id: improved-extraction
     name: Improved Extraction
     kind: edge
+    combat: [turn]
     category: combat
     source: { book: SWADE, page: 42 }
     provenance: SWADE
@@ -329,6 +365,7 @@ items:
   - id: feint
     name: Feint
     kind: edge
+    combat: [test]
     category: combat
     source: { book: SWADE, page: 42 }
     provenance: SWADE
@@ -337,6 +374,7 @@ items:
   - id: first-strike
     name: First Strike
     kind: edge
+    combat: [attacked]
     category: combat
     source: { book: SWADE, page: 42 }
     provenance: SWADE
@@ -345,6 +383,7 @@ items:
   - id: improved-first-strike
     name: Improved First Strike
     kind: edge
+    combat: [attacked]
     category: combat
     source: { book: SWADE, page: 42 }
     provenance: SWADE
@@ -354,6 +393,7 @@ items:
   - id: free-runner
     name: Free Runner
     kind: edge
+    combat: [turn]
     category: combat
     source: { book: SWADE, page: 42 }
     provenance: SWADE
@@ -362,6 +402,7 @@ items:
   - id: frenzy
     name: Frenzy
     kind: edge
+    combat: [attack]
     category: combat
     source: { book: SWADE, page: 42 }
     provenance: SWADE
@@ -370,6 +411,7 @@ items:
   - id: improved-frenzy
     name: Improved Frenzy
     kind: edge
+    combat: [attack]
     category: combat
     source: { book: SWADE, page: 42 }
     provenance: SWADE
@@ -379,6 +421,7 @@ items:
   - id: giant-killer
     name: Giant Killer
     kind: edge
+    combat: [damage]
     category: combat
     source: { book: SWADE, page: 42 }
     provenance: SWADE
@@ -387,6 +430,7 @@ items:
   - id: hard-to-kill
     name: Hard to Kill
     kind: edge
+    combat: [down]
     category: combat
     source: { book: SWADE, page: 42 }
     provenance: SWADE
@@ -395,6 +439,7 @@ items:
   - id: harder-to-kill
     name: Harder to Kill
     kind: edge
+    combat: [down]
     category: combat
     source: { book: SWADE, page: 42 }
     provenance: SWADE
@@ -404,6 +449,7 @@ items:
   - id: improvisational-fighter
     name: Improvisational Fighter
     kind: edge
+    combat: [attack]
     category: combat
     source: { book: SWADE, page: 42 }
     provenance: SWADE
@@ -412,6 +458,7 @@ items:
   - id: iron-jaw
     name: Iron Jaw
     kind: edge
+    combat: [soak]
     category: combat
     source: { book: SWADE, page: 42 }
     provenance: SWADE
@@ -420,6 +467,7 @@ items:
   - id: killer-instinct
     name: Killer Instinct
     kind: edge
+    combat: [test]
     category: combat
     source: { book: SWADE, page: 43 }
     provenance: SWADE
@@ -428,6 +476,7 @@ items:
   - id: level-headed
     name: Level Headed
     kind: edge
+    combat: [turn]
     category: combat
     source: { book: SWADE, page: 43 }
     provenance: SWADE
@@ -436,6 +485,7 @@ items:
   - id: improved-level-headed
     name: Improved Level Headed
     kind: edge
+    combat: [turn]
     category: combat
     source: { book: SWADE, page: 43 }
     provenance: SWADE
@@ -445,6 +495,7 @@ items:
   - id: marksman
     name: Marksman
     kind: edge
+    combat: [attack]
     category: combat
     source: { book: SWADE, page: 43 }
     provenance: SWADE
@@ -453,6 +504,7 @@ items:
   - id: martial-artist
     name: Martial Artist
     kind: edge
+    combat: [attack, damage]
     category: combat
     source: { book: SWADE, page: 43 }
     provenance: SWADE
@@ -461,6 +513,7 @@ items:
   - id: martial-warrior
     name: Martial Warrior
     kind: edge
+    combat: [attack, damage]
     category: combat
     source: { book: SWADE, page: 43 }
     provenance: SWADE
@@ -470,6 +523,7 @@ items:
   - id: mighty-blow
     name: Mighty Blow
     kind: edge
+    combat: [attack, damage]
     category: combat
     source: { book: SWADE, page: 43 }
     provenance: SWADE
@@ -478,6 +532,7 @@ items:
   - id: nerves-of-steel
     name: Nerves of Steel
     kind: edge
+    combat: [roll]
     category: combat
     source: { book: SWADE, page: 43 }
     provenance: SWADE
@@ -486,6 +541,7 @@ items:
   - id: improved-nerves-of-steel
     name: Improved Nerves of Steel
     kind: edge
+    combat: [roll]
     category: combat
     source: { book: SWADE, page: 43 }
     provenance: SWADE
@@ -495,6 +551,7 @@ items:
   - id: no-mercy
     name: No Mercy
     kind: edge
+    combat: [damage]
     category: combat
     source: { book: SWADE, page: 43 }
     provenance: SWADE
@@ -503,6 +560,7 @@ items:
   - id: rapid-fire
     name: Rapid Fire
     kind: edge
+    combat: [attack]
     category: combat
     source: { book: SWADE, page: 43 }
     provenance: SWADE
@@ -511,6 +569,7 @@ items:
   - id: improved-rapid-fire
     name: Improved Rapid Fire
     kind: edge
+    combat: [attack]
     category: combat
     source: { book: SWADE, page: 43 }
     provenance: SWADE
@@ -520,6 +579,7 @@ items:
   - id: rock-and-roll
     name: Rock and Roll!
     kind: edge
+    combat: [attack]
     category: combat
     source: { book: SWADE, page: 44 }
     provenance: SWADE
@@ -528,6 +588,7 @@ items:
   - id: steady-hands
     name: Steady Hands
     kind: edge
+    combat: [attack]
     category: combat
     source: { book: SWADE, page: 44 }
     provenance: SWADE
@@ -536,6 +597,7 @@ items:
   - id: sweep
     name: Sweep
     kind: edge
+    combat: [attack]
     category: combat
     source: { book: SWADE, page: 44 }
     provenance: SWADE
@@ -544,6 +606,7 @@ items:
   - id: improved-sweep
     name: Improved Sweep
     kind: edge
+    combat: [attack]
     category: combat
     source: { book: SWADE, page: 44 }
     provenance: SWADE
@@ -553,6 +616,7 @@ items:
   - id: trademark-weapon
     name: Trademark Weapon
     kind: edge
+    combat: [attack, damage]
     category: combat
     source: { book: SWADE, page: 44 }
     provenance: SWADE
@@ -566,6 +630,7 @@ items:
   - id: improved-trademark-weapon
     name: Improved Trademark Weapon
     kind: edge
+    combat: [attack, damage]
     category: combat
     source: { book: SWADE, page: 44 }
     provenance: SWADE
@@ -576,6 +641,7 @@ items:
   - id: two-fisted
     name: Two-Fisted
     kind: edge
+    combat: [attack]
     category: combat
     source: { book: SWADE, page: 44 }
     provenance: SWADE
@@ -584,6 +650,7 @@ items:
   - id: two-gun-kid
     name: Two-Gun Kid
     kind: edge
+    combat: [attack]
     category: combat
     source: { book: SWADE, page: 44 }
     provenance: SWADE

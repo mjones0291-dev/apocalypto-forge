@@ -4,6 +4,7 @@ items:
   - id: amphibious
     name: Amphibious
     kind: augmentation
+    combat: []
     strain: 2
     maxRanks: 1
     source: { book: SFC, page: 114 }
@@ -12,6 +13,7 @@ items:
   - id: attractive-sfc
     name: Attractive
     kind: augmentation
+    combat: []
     strain: 2
     maxRanks: 2
     source: { book: SFC, page: 114 }
@@ -20,6 +22,7 @@ items:
   - id: attribute-increase
     name: Attribute Increase
     kind: augmentation
+    combat: []
     strain: 2
     maxRanks: 99
     takes: attribute
@@ -30,6 +33,7 @@ items:
   - id: comms
     name: Comms
     kind: augmentation
+    combat: []
     strain: 0
     maxRanks: 1
     source: { book: SFC, page: 114 }
@@ -38,6 +42,7 @@ items:
   - id: cosmetic-upgrades
     name: Cosmetic Upgrades
     kind: augmentation
+    combat: []
     strain: 1
     maxRanks: 99
     source: { book: SFC, page: 114 }
@@ -46,6 +51,7 @@ items:
   - id: data-jack
     name: Data Jack
     kind: augmentation
+    combat: [roll]
     strain: 1
     maxRanks: 1
     source: { book: SFC, page: 114 }
@@ -54,6 +60,7 @@ items:
   - id: detachable-eye
     name: Detachable Eye
     kind: augmentation
+    combat: []
     strain: 1
     maxRanks: 1
     source: { book: SFC, page: 114 }
@@ -62,6 +69,7 @@ items:
   - id: enhanced-hearing
     name: Enhanced Hearing
     kind: augmentation
+    combat: [roll]
     strain: 1
     maxRanks: 1
     source: { book: SFC, page: 114 }
@@ -70,6 +78,7 @@ items:
   - id: enhanced-vision
     name: Enhanced Vision
     kind: augmentation
+    combat: [attack]
     strain: 1
     maxRanks: 1
     source: { book: SFC, page: 114 }
@@ -78,6 +87,7 @@ items:
   - id: extra-limbs
     name: Extra Limbs
     kind: augmentation
+    combat: [attack, test]
     strain: 2
     maxRanks: 2
     source: { book: SFC, page: 114 }
@@ -86,6 +96,7 @@ items:
   - id: face-changer
     name: Face Changer
     kind: augmentation
+    combat: []
     strain: 3
     maxRanks: 1
     source: { book: SFC, page: 114 }
@@ -94,6 +105,7 @@ items:
   - id: hidden-compartment
     name: Hidden Compartment
     kind: augmentation
+    combat: []
     strain: 1
     maxRanks: 99
     source: { book: SFC, page: 114 }
@@ -102,6 +114,7 @@ items:
   - id: mule
     name: Mule
     kind: augmentation
+    combat: []
     strain: 1
     maxRanks: 1
     source: { book: SFC, page: 115 }
@@ -112,6 +125,7 @@ items:
   - id: replacement-limb
     name: Replacement Limb
     kind: augmentation
+    combat: []
     strain: 1
     maxRanks: 99
     source: { book: SFC, page: 115 }
@@ -120,6 +134,7 @@ items:
   - id: replacement-limb-cloned
     name: Replacement Limb, Cloned
     kind: augmentation
+    combat: []
     strain: 0
     maxRanks: 99
     source: { book: SFC, page: 115 }
@@ -128,6 +143,7 @@ items:
   - id: replacement-organs
     name: Replacement Organs
     kind: augmentation
+    combat: []
     strain: 1
     maxRanks: 99
     source: { book: SFC, page: 115 }
@@ -136,6 +152,7 @@ items:
   - id: scanner
     name: Scanner
     kind: augmentation
+    combat: []
     strain: 1
     maxRanks: 1
     source: { book: SFC, page: 115 }
@@ -144,6 +161,7 @@ items:
   - id: size
     name: Size
     kind: augmentation
+    combat: []
     strain: 1
     maxRanks: 3
     source: { book: SFC, page: 115 }
@@ -154,6 +172,7 @@ items:
   - id: skill-bonus
     name: Skill Bonus
     kind: augmentation
+    combat: []
     strain: 1
     maxRanks: 2
     takes: skill
@@ -164,6 +183,7 @@ items:
   - id: skill-chip
     name: Skill Chip
     kind: augmentation
+    combat: [turn]
     strain: 2
     maxRanks: 1
     takes: skill
@@ -175,6 +195,7 @@ items:
   - id: adrenal-surge
     name: Adrenal Surge
     kind: augmentation
+    combat: [recover]
     strain: 2
     maxRanks: 1
     source: { book: SFC, page: 115 }
@@ -183,6 +204,7 @@ items:
   - id: armor
     name: Armor
     kind: augmentation
+    combat: []
     strain: 1
     maxRanks: 3
     source: { book: SFC, page: 115 }
@@ -193,6 +215,7 @@ items:
   - id: autodoc
     name: Autodoc
     kind: augmentation
+    combat: [down]
     strain: 2
     maxRanks: 1
     source: { book: SFC, page: 115 }
@@ -201,6 +224,7 @@ items:
   - id: combat-vision
     name: Combat Vision
     kind: augmentation
+    combat: [attacked]
     strain: 1
     maxRanks: 2
     source: { book: SFC, page: 115 }
@@ -209,6 +233,7 @@ items:
   - id: emp-shielding
     name: EMP Shielding
     kind: augmentation
+    combat: []
     strain: 0
     maxRanks: 1
     source: { book: SFC, page: 115 }
@@ -217,6 +242,7 @@ items:
   - id: hardened-senses
     name: Hardened Senses
     kind: augmentation
+    combat: [recover]
     strain: 1
     maxRanks: 1
     source: { book: SFC, page: 116 }
@@ -225,6 +251,7 @@ items:
   - id: hardy
     name: Hardy
     kind: augmentation
+    combat: [hurt]
     strain: 2
     maxRanks: 1
     source: { book: SFC, page: 116 }
@@ -233,6 +260,7 @@ items:
   - id: pain-editor
     name: Pain Editor
     kind: augmentation
+    combat: [roll]
     strain: 2
     maxRanks: 3
     source: { book: SFC, page: 116 }
@@ -241,6 +269,7 @@ items:
   - id: redundant-organs
     name: Redundant Organs
     kind: augmentation
+    combat: [hurt]
     strain: 1
     maxRanks: 1
     source: { book: SFC, page: 116 }
@@ -249,6 +278,7 @@ items:
   - id: threat-analyzer
     name: Threat Analyzer
     kind: augmentation
+    combat: [turn]
     strain: 2
     maxRanks: 1
     source: { book: SFC, page: 116 }
@@ -257,6 +287,7 @@ items:
   - id: toughness
     name: Toughness
     kind: augmentation
+    combat: []
     strain: 1
     maxRanks: 3
     source: { book: SFC, page: 116 }
@@ -267,6 +298,7 @@ items:
   - id: toxin-filters
     name: Toxin Filters
     kind: augmentation
+    combat: [roll]
     strain: 1
     maxRanks: 1
     source: { book: SFC, page: 116 }
@@ -277,6 +309,7 @@ items:
   - id: additional-action
     name: Additional Action
     kind: augmentation
+    combat: [attack, turn]
     strain: 5
     maxRanks: 1
     source: { book: SFC, page: 116 }
@@ -285,6 +318,7 @@ items:
   - id: claws-sfc
     name: Claws
     kind: augmentation
+    combat: [damage]
     strain: 2
     maxRanks: 2
     source: { book: SFC, page: 116 }
@@ -293,6 +327,7 @@ items:
   - id: combat-edge
     name: Combat Edge
     kind: augmentation
+    combat: [turn]
     strain: 2
     maxRanks: 99
     takes: text
@@ -302,6 +337,7 @@ items:
   - id: hardpoint
     name: Hardpoint
     kind: augmentation
+    combat: [turn]
     strain: 2
     maxRanks: 1
     source: { book: SFC, page: 116 }
@@ -310,6 +346,7 @@ items:
   - id: integrated-gear
     name: Integrated Gear
     kind: augmentation
+    combat: [turn]
     strain: 1
     maxRanks: 99
     source: { book: SFC, page: 116 }
@@ -318,6 +355,7 @@ items:
   - id: power-punch
     name: Power Punch
     kind: augmentation
+    combat: [damage]
     strain: 2
     maxRanks: 1
     source: { book: SFC, page: 116 }
@@ -326,6 +364,7 @@ items:
   - id: reach
     name: Reach
     kind: augmentation
+    combat: [turn]
     strain: 1
     maxRanks: 3
     source: { book: SFC, page: 116 }
@@ -334,6 +373,7 @@ items:
   - id: targeting-system
     name: Targeting System
     kind: augmentation
+    combat: [attack]
     strain: 1
     maxRanks: 1
     source: { book: SFC, page: 116 }
@@ -344,6 +384,7 @@ items:
   - id: leaper
     name: Leaper
     kind: augmentation
+    combat: [damage]
     strain: 2
     maxRanks: 1
     source: { book: SFC, page: 117 }
@@ -352,6 +393,7 @@ items:
   - id: leg-enhancement
     name: Leg Enhancement
     kind: augmentation
+    combat: [turn]
     strain: 2
     maxRanks: 99
     source: { book: SFC, page: 117 }
@@ -363,6 +405,7 @@ items:
   - id: wall-walker-sfc
     name: Wall Walker
     kind: augmentation
+    combat: [turn]
     strain: 2
     maxRanks: 1
     source: { book: SFC, page: 117 }

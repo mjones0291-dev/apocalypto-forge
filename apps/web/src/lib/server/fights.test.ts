@@ -386,3 +386,74 @@ describe('migration 12', () => {
 		expect(conditionOf(db, will, don)!.state.wounds).toBe(0);
 	});
 });
+
+describe('attacks and rolls in a fight', () => {
+	it('rolls an attack, spends its rounds on the character, and undoes it exactly', () => {
+		const { db, don, sergeant, hero, foe, start, act, inFight, state } = table();
+		const id = start(hero(don), foe(sergeant));
+		const { fight } = getFight(db, gm, id);
+		const him = inFight(id, don);
+		const arms = fight.fighters[`${don}@1`]!.arms;
+		const gun = arms.find((a) => a.gun && a.rof >= 2)!;
+		const before = getFight(db, gm, id);
+		const view = act(id, {
+			type: 'attack',
+			by: [him.id],
+			arm: gun.key,
+			at: [{ id: inFight(id, sergeant).id, dice: 2 }],
+			options: { rof: 2 },
+			typed: [{ dice: [9, 11], wild: 5 }]
+		});
+		expect(view.fight.matter).toMatchObject({ kind: 'attack' });
+		const loaded = (n: number) => state(don).guns[gun.gun!]?.loaded === n;
+		const capacity = him.profile.gear.guns.find((g) => g.key === gun.gun)!.capacity;
+		expect(loaded(capacity - 5)).toBe(true);
+		act(id, { type: 'damage', shots: [0, 1], typed: [20, 20] });
+		act(id, { type: 'take', shots: [0, 1] });
+		expect(inFight(id, sergeant).state.wounds).toBeGreaterThan(0);
+		for (let i = 0; i < 3; i++) act(id, { type: 'undo' });
+		expect(getFight(db, gm, id).fight).toEqual(before.fight);
+		expect(state(don).guns[gun.gun!]?.loaded ?? capacity).toBe(capacity);
+	});
+	it('refuses what is not an ask, and says why one cannot be done', () => {
+		const { don, sergeant, hero, foe, start, act, inFight } = table();
+		const id = start(hero(don), foe(sergeant));
+		expect(status(() => act(id, { type: 'attack', by: [], arm: 'x', at: [] }))).toBe(400);
+		expect(() =>
+			act(id, {
+				type: 'attack',
+				by: [inFight(id, don).id],
+				arm: 'no such thing',
+				at: [{ id: inFight(id, sergeant).id }]
+			})
+		).toThrow(/no longer on the sheet/);
+	});
+	it('opens a fight begun before the app rolled attacks, and takes the sheets again', () => {
+		const { db, don, sergeant, hero, foe, start, act, inFight } = table();
+		const id = start(hero(don), foe(sergeant));
+		const rows = db
+			.prepare('SELECT seq, step FROM fight_steps WHERE fight_id = ?')
+			.all(id) as unknown as { seq: number; step: string }[];
+		for (const r of rows) {
+			const step = JSON.parse(r.step);
+			delete step.fighters;
+			for (const c of step.combatants ?? [])
+				for (const k of ['used', 'posture', 'boosts', 'owes', 'gained']) delete c[k];
+			db.prepare('UPDATE fight_steps SET step = ? WHERE fight_id = ? AND seq = ?').run(
+				JSON.stringify(step),
+				id,
+				r.seq
+			);
+		}
+		act(id, { type: 'deal' });
+		const fear: FightRequest = {
+			type: 'check',
+			who: [inFight(id, don).id],
+			as: 'fear',
+			fear: 0
+		};
+		expect(() => act(id, fear)).toThrow(/sheet again/);
+		act(id, { type: 'sheet', characterId: don });
+		expect(act(id, fear).fight.matter).toMatchObject({ kind: 'check', as: 'fear' });
+	});
+});

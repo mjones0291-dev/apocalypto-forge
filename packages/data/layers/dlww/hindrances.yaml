@@ -3,6 +3,7 @@ items:
   - id: ailin
     name: Ailin'
     kind: hindrance
+    combat: [roll]
     severity: minor-or-major
     source: { book: DLWW, page: 15 }
     provenance: DL
@@ -11,6 +12,7 @@ items:
   - id: cursed
     name: Cursed
     kind: hindrance
+    combat: []
     severity: major
     source: { book: DLWW, page: 15 }
     provenance: DL
@@ -19,6 +21,7 @@ items:
   - id: grim-servant-o-death
     name: Grim Servant o' Death
     kind: hindrance
+    combat: [attack, damage]
     severity: major
     source: { book: DLWW, page: 15 }
     provenance: DL
@@ -28,6 +31,7 @@ items:
   - id: heavy-sleeper
     name: Heavy Sleeper
     kind: hindrance
+    combat: []
     severity: minor
     source: { book: DLWW, page: 16 }
     provenance: DL
@@ -36,6 +40,7 @@ items:
   - id: lyin-eyes
     name: Lyin' Eyes
     kind: hindrance
+    combat: [roll]
     severity: minor
     source: { book: DLWW, page: 16 }
     provenance: DL
@@ -44,6 +49,7 @@ items:
   - id: night-terrors
     name: Night Terrors
     kind: hindrance
+    combat: [roll]
     severity: major
     source: { book: DLWW, page: 16 }
     provenance: DL
@@ -52,6 +58,7 @@ items:
   - id: old-ways-oath
     name: Old Ways Oath
     kind: hindrance
+    combat: [roll]
     severity: minor
     source: { book: DLWW, page: 16 }
     provenance: DL
@@ -60,6 +67,7 @@ items:
   - id: talisman
     name: Talisman
     kind: hindrance
+    combat: [cast]
     severity: minor-or-major
     source: { book: DLWW, page: 16 }
     provenance: DL
@@ -71,6 +79,7 @@ items:
   - id: tenderfoot
     name: Tenderfoot
     kind: hindrance
+    combat: [roll]
     severity: major
     source: { book: DLWW, page: 16 }
     provenance: DL
@@ -80,6 +89,7 @@ items:
   - id: trouble-magnet
     name: Trouble Magnet
     kind: hindrance
+    combat: [roll]
     severity: minor-or-major
     source: { book: DLWW, page: 17 }
     provenance: DL

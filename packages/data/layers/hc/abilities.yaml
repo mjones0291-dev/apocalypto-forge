@@ -4,42 +4,49 @@ items:
   - id: demon
     name: Demon
     kind: ability
+    combat: [hurt, recover]
     source: { book: HC, page: 118 }
     provenance: HC
     summary: +2 to recover from Shaken, no poison or disease, half damage from anything nonmagical but cold iron.
   - id: enslave
     name: Enslave
     kind: ability
+    combat: [turn]
     source: { book: HC, page: 144 }
     provenance: HC
     summary: Works as puppet rolled with Persuasion, with no end until she dies or takes another; one thrall at a time.
   - id: life-drain
     name: Life Drain
     kind: ability
+    combat: []
     source: { book: HC, page: 144 }
     provenance: HC
     summary: Each week in thrall, the victim makes a Spirit roll or loses a die of Vigor; below d4 he dies.
   - id: unearthly-beauty
     name: Unearthly Beauty
     kind: ability
+    combat: [turn]
     source: { book: HC, page: 144 }
     provenance: HC
     summary: Limited free action; one onlooker within 6" makes a Spirit roll or is Stunned, once per encounter.
   - id: possession
     name: Possession
     kind: ability
+    combat: [turn]
     source: { book: HC, page: 123 }
     provenance: HC
     summary: Uses puppet at will, rolled with Spirit, on one victim at a time; resisted at −2, and it lasts 24 hours.
   - id: retaliate
     name: Retaliate
     kind: ability
+    combat: [cast]
     source: { book: HC, page: 123 }
     provenance: HC
     summary: Each time it resists being banished or exorcised, the caster takes Fatigue that can kill.
   - id: shadow-magic
     name: Shadow Magic
     kind: ability
+    combat: [cast]
     source: { book: HC, page: 121 }
     provenance: HC
     summary: Its powers work only where there is an Illumination penalty.

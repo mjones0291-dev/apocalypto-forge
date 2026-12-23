@@ -74,6 +74,34 @@ export const Availability = z.enum(['C', 'U', 'S', 'R', 'VR']);
 
 const Id = z.string().regex(/^[a-z0-9][a-z0-9-]*$/, 'ids are kebab-case');
 
+/** When in a fight a trait may matter: what the page puts it beside. */
+export const Moment = z.enum([
+	/** Its own attack, or one against it. */
+	'attack',
+	'attacked',
+	/** The damage it does, and the damage done to it. */
+	'damage',
+	'hurt',
+	'soak',
+	/** Shaking off Shaken and Stunned. */
+	'recover',
+	'fear',
+	/** Its own Test, or one against it. */
+	'test',
+	'tested',
+	'cast',
+	'heal',
+	/** Brought down: Incapacitation and Bleeding Out. */
+	'down',
+	/** Its turn: the cards, movement, how many actions. */
+	'turn',
+	/** Any other Trait roll. */
+	'roll'
+]);
+export type Moment = z.infer<typeof Moment>;
+/** Empty when it has been looked at and has no bearing on a fight. */
+const combat = z.array(Moment).optional();
+
 /**
  * Fields every record has, without defaults. Patches are checked against the partial of
  * this shape, so a patch that sets one field can never reset another to its default.
@@ -147,7 +175,8 @@ export const Edge = z.strictObject({
 	/** The Edge names a choice: Arcane Background (which), Professional (which skill). */
 	takes: z.enum(['arcane-background', 'skill', 'trait', 'power', 'text']).optional(),
 	/** For an Arcane Background Edge, the background it grants. */
-	grants: Id.optional()
+	grants: Id.optional(),
+	combat
 });
 
 export const Hindrance = z.strictObject({
@@ -158,7 +187,8 @@ export const Hindrance = z.strictObject({
 	effectsMajor: z.array(z.string()).optional(),
 	/** Hindrances that come with it when taken as Major (Very Young brings Small). */
 	majorIncludes: z.array(Id).optional(),
-	takes: z.literal('text').optional()
+	takes: z.literal('text').optional(),
+	combat
 });
 
 export const PowerModifier = z.strictObject({
@@ -254,6 +284,8 @@ export const Armor = z.strictObject({
 	covers: z.array(z.enum(['head', 'torso', 'arms', 'legs'])),
 	/** soft: −4 against low-velocity hits only; plate: flat Armor (Section 7). */
 	ballistic: z.enum(['none', 'soft', 'plate']).default('none'),
+	/** A plate that breaks: a high-velocity round it stops cracks it on this or less on a d6. */
+	breaks: z.number().int().min(1).max(6).optional(),
 	minStr: z.string().optional(),
 	weight: z.number().optional(),
 	cost: z.number().nullable().optional(),
@@ -271,7 +303,8 @@ export const Augmentation = z.strictObject({
 	/** Times it may be installed (Toughness ×2). */
 	maxRanks: z.number().int().positive().default(1),
 	/** The implant names a choice: Attribute Increase (which attribute), Skill Bonus (which skill). */
-	takes: z.enum(['attribute', 'skill', 'text']).optional()
+	takes: z.enum(['attribute', 'skill', 'text']).optional(),
+	combat
 });
 
 export const Gear = z.strictObject({
@@ -302,7 +335,8 @@ export const Ability = z.strictObject({
 	/** It names a number (Size 2, Fear -2) or words (Weakness (Silver)). Effects count per point. */
 	takes: z.enum(['number', 'text']).optional(),
 	/** How it prints once named: `{n}`, `{+n}` with its sign, `{text}`. The name alone otherwise. */
-	label: z.string().optional()
+	label: z.string().optional(),
+	combat
 });
 
 export const Item = z.discriminatedUnion('kind', [

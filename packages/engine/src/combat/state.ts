@@ -78,7 +78,13 @@ export const PlayState = z.object({
 	/** By the gun's key in the gearbox; a gun not listed is full. */
 	guns: z.record(z.string().max(500), GunState).default({}),
 	/** By gear entry; one not listed is as the gear list has it. */
-	wear: z.record(z.string().max(500), z.number().int().min(0).max(10)).default({})
+	wear: z.record(z.string().max(500), z.number().int().min(0).max(10)).default({}),
+	/** Plates that have broken: a piece of armor's key, and that key with "|back" for its other plate. */
+	plates: z.array(z.string().max(500)).max(20).default([]),
+	/** What is wrong with a weapon, by its magazine's key or its gear entry. */
+	faults: z
+		.record(z.string().max(500), z.enum(['jammed', 'stuck', 'broken', 'dropped']))
+		.default({})
 });
 export type PlayState = z.infer<typeof PlayState>;
 
@@ -95,10 +101,25 @@ export const StatePatch = z
 		conditions: z.array(Condition).max(30),
 		ammo: z.record(words, z.number().int().min(0).max(99999).nullable()),
 		guns: z.record(z.string().max(500), GunState.nullable()),
-		wear: z.record(z.string().max(500), z.number().int().min(0).max(10).nullable())
+		wear: z.record(z.string().max(500), z.number().int().min(0).max(10).nullable()),
+		plates: z.array(z.string().max(500)).max(20),
+		faults: z.record(
+			z.string().max(500),
+			z.enum(['jammed', 'stuck', 'broken', 'dropped']).nullable()
+		)
 	})
 	.partial();
-export type StatePatch = Partial<Omit<PlayState, 'ammo' | 'guns' | 'wear'>> & {
+export type Fault = PlayState['faults'][string];
+/** What is wrong with a weapon, in words. A gun that is stuck needs a Repair roll (Section 7). */
+export const FAULT_NAMES: Record<Fault, string> = {
+	jammed: 'jammed',
+	stuck: 'jammed fast, needs a Repair roll',
+	broken: 'broken',
+	dropped: 'dropped'
+};
+
+export type StatePatch = Partial<Omit<PlayState, 'ammo' | 'guns' | 'wear' | 'faults'>> & {
+	faults?: Record<string, Fault | null>;
 	ammo?: Record<string, number | null>;
 	guns?: Record<string, GunState | null>;
 	wear?: Record<string, number | null>;
@@ -143,6 +164,10 @@ export interface PlayProfile {
 	tactician: number;
 	/** Wound penalties ignored: Nerves of Steel (SWADE p. 43). */
 	nerves: number;
+	/** Wound or Fatigue penalties an implant offsets (SFC p. 116). */
+	ease?: number;
+	/** Tenderfoot: a Wound hurts it 1 more (DLWW p. 16). */
+	tender?: boolean;
 	gear: Gearbox;
 }
 
@@ -196,6 +221,9 @@ export function gearbox(doc: CharacterDoc, weapons: readonly WeaponLine[]): Gear
 export function playProfile(doc: CharacterDoc, ev: Evaluation, rules: Rules): PlayProfile {
 	const s = characterSheet(doc, ev, rules);
 	const edge = (id: string) => ev.state.edges.some((e) => e.id === id);
+	const able = (id: string) => ev.state.abilities.some((a) => 'id' in a && a.id === id);
+	const tough = able('construct') || able('undead') || able('elemental') || edge('harrowed');
+	const ease = ev.state.augmentations.filter((a) => a.id === 'pain-editor').length;
 	const box = gearbox(doc, s.weapons);
 	return {
 		name: s.name,
@@ -211,7 +239,10 @@ export function playProfile(doc: CharacterDoc, ev: Evaluation, rules: Rules): Pl
 		quick: edge('quick'),
 		hesitant: ev.state.hindrances.some((h) => h.id === 'hesitant'),
 		tactician: edge('master-tactician') ? 2 : edge('tactician') ? 1 : 0,
-		nerves: edge('improved-nerves-of-steel') ? 2 : edge('nerves-of-steel') ? 1 : 0,
+		nerves:
+			(edge('improved-nerves-of-steel') ? 2 : edge('nerves-of-steel') ? 1 : 0) + (tough ? 1 : 0),
+		...(ease ? { ease } : {}),
+		...(ev.state.hindrances.some((h) => h.id === 'tenderfoot') ? { tender: true } : {}),
 		gear: {
 			...box,
 			wear: [
@@ -244,10 +275,18 @@ export const wearNow = (s: PlayState, w: Gearbox['wear'][number]): number | unde
 export const isDistracted = (s: PlayState) => s.distracted || s.stunned || s.entangled || s.bound;
 export const isVulnerable = (s: PlayState) => s.vulnerable || s.bound;
 
-/** What Wounds, Fatigue and being Distracted take from every Trait roll (SWADE pp. 95, 100). */
+/** What Wounds and Fatigue take from every Trait roll, 0 or less (SWADE pp. 95, 100). */
+export function painOf(s: PlayState, p: PlayProfile): { wounds: number; fatigue: number } {
+	const hurt = s.wounds + (s.wounds && p.tender ? 1 : 0);
+	const wounds = Math.max(0, Math.min(3, hurt) - p.nerves);
+	const eased = Math.min(wounds, p.ease ?? 0);
+	const fatigue = Math.max(0, Math.min(2, s.fatigue) - ((p.ease ?? 0) - eased));
+	return { wounds: 0 - (wounds - eased), fatigue: 0 - fatigue };
+}
+/** What Wounds, Fatigue and being Distracted take from every Trait roll. */
 export function traitPenalty(s: PlayState, p: PlayProfile): number {
-	const wounds = Math.max(0, Math.min(3, s.wounds) - p.nerves);
-	return 0 - wounds - Math.min(2, s.fatigue) - (isDistracted(s) ? 2 : 0);
+	const pain = painOf(s, p);
+	return 0 + pain.wounds + pain.fatigue - (isDistracted(s) ? 2 : 0);
 }
 
 /** Out of the fight: an Extra that is down, or anyone dead. A Wild Card that is down may get up. */
@@ -298,13 +337,14 @@ export function fitState(s: PlayState, p: PlayProfile): PlayState {
 
 /** The state with changes made to it, and what follows from them by the rules. */
 export function changeState(s: PlayState, patch: StatePatch, p: PlayProfile): PlayState {
-	const { ammo, guns, wear, ...plain } = patch;
+	const { ammo, guns, wear, faults, ...plain } = patch;
 	const next: PlayState = {
 		...fitState(s, p),
 		...plain,
 		ammo: mergeInto(s.ammo, ammo),
 		guns: mergeInto(s.guns, guns),
-		wear: mergeInto(s.wear, wear)
+		wear: mergeInto(s.wear, wear),
+		faults: mergeInto(s.faults, faults)
 	};
 	// One Wound more than it can take Incapacitates it instead (SWADE p. 95).
 	if (next.wounds > p.maxWounds) next.incapacitated = true;
@@ -354,12 +394,25 @@ export function calm(s: PlayState): PlayState {
 		prone: false,
 		entangled: false,
 		bound: false,
-		conditions: s.conditions.filter((c) => c.turns === undefined)
+		conditions: s.conditions.filter((c) => c.turns === undefined),
+		// What was dropped is picked up again; a jam and a break stay until someone sees to them.
+		faults: Object.fromEntries(Object.entries(s.faults).filter(([, v]) => v !== 'dropped'))
 	};
 }
 
 const named = (c: Condition) =>
 	c.turns ? `${c.name} (${c.turns} ${c.turns === 1 ? 'turn' : 'turns'})` : c.name;
+
+/** "M4 jammed": a fault or a plate's key as a name. */
+/** What a gear key is called: the weapon or the entry on the gear list. */
+export const gearName = (key: string) =>
+	key
+		.replace(/^worn:/, '')
+		.split('|')
+		.at(-1)!;
+/** Which of a vest's plates this is. */
+export const plateName = (key: string) =>
+	`${gearName(key.replace(/\|back$/, ''))}, ${key.endsWith('|back') ? 'back' : 'front'} plate`;
 
 /** How a character stands, a line for each thing: nothing at all when it is as good as new. */
 export function standing(s: PlayState, p: PlayProfile): string[] {
@@ -377,6 +430,8 @@ export function standing(s: PlayState, p: PlayProfile): string[] {
 				`${g.name}: ${now.loaded} of ${g.capacity} loaded${now.ammo ? `, ${now.ammo}` : ''}`
 			);
 	}
+	for (const [k, v] of Object.entries(s.faults)) out.push(`${gearName(k)}: ${FAULT_NAMES[v]}`);
+	for (const k of s.plates) out.push(`${plateName(k)} ruined`);
 	const spare = Object.entries(s.ammo).map(([k, n]) => `${n} ${k}`);
 	if (spare.length) out.push(`Spare: ${spare.join(', ')}`);
 	for (const w of p.gear.wear)
@@ -430,5 +485,12 @@ export function describeChange(a: PlayState, b: PlayState, p: PlayProfile): stri
 			`${w?.name ?? k.replace(/^worn:/, '')} at Wear ${b.wear[k] ?? w?.start ?? 'as listed'}`
 		);
 	}
+	for (const k of new Set([...Object.keys(a.faults), ...Object.keys(b.faults)]))
+		if (a.faults[k] !== b.faults[k])
+			out.push(
+				b.faults[k] ? `${gearName(k)} ${FAULT_NAMES[b.faults[k]]}` : `${gearName(k)} back in use`
+			);
+	for (const k of b.plates) if (!a.plates.includes(k)) out.push(`${plateName(k)} ruined`);
+	for (const k of a.plates) if (!b.plates.includes(k)) out.push(`${plateName(k)} replaced`);
 	return out.join('; ');
 }

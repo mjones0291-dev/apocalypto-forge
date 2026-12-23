@@ -5,6 +5,9 @@
 		currentUnit,
 		FLAG_NAMES,
 		FLAGS,
+		FAULT_NAMES,
+		fighterKey,
+		hasTrait,
 		isActive,
 		isJoker,
 		isOut,
@@ -12,6 +15,7 @@
 		readCard,
 		roundOver,
 		SIDE_NAMES,
+		unsettled,
 		type Combatant,
 		type Fight,
 		type Unit
@@ -20,6 +24,9 @@
 	import { invalidateAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import type { FightRequest, FightView } from '#lib/server/fights.ts';
+	import Act from '#lib/fight/Act.svelte';
+	import Matter from '#lib/fight/Matter.svelte';
+	import Owed from '#lib/fight/Owed.svelte';
 	import Tracker, { type Change } from '#lib/Tracker.svelte';
 	import type { PageProps } from './$types';
 
@@ -116,6 +123,13 @@
 		});
 	};
 
+	/** Rolls that what was done to them calls for. */
+	const owing = $derived(
+		f.combatants
+			.filter((c) => !c.state.dead && f.fighters[fighterKey(c)])
+			.flatMap((c) => c.owes.map((_, nth) => ({ c, nth })))
+	);
+
 	const signs = (c: Combatant) => {
 		const s = c.state;
 		return [
@@ -129,6 +143,8 @@
 			...FLAGS.filter((x) => s[x] && x !== 'dead' && x !== 'incapacitated').map(
 				(x) => FLAG_NAMES[x]
 			),
+			...Object.values(s.faults).map((x) => `weapon ${FAULT_NAMES[x]}`),
+			...c.posture.map((x) => (x === 'aim' ? 'Aiming' : 'Defending')),
 			...s.conditions.map((x) => (x.turns ? `${x.name} (${x.turns})` : x.name))
 		];
 	};
@@ -176,6 +192,32 @@
 				: [])
 		];
 	});
+
+	/** Whoever could make this turn's foes draw again with Forewarning (HC p. 61). */
+	const seers = $derived.by(() => {
+		if (!unit?.card || unit.done || f.ended || isJoker(unit.card)) return [];
+		const sides = membersOf(f, unit.id).map((c) => c.side);
+		return f.combatants.filter((c) => {
+			const x = f.fighters[fighterKey(c)];
+			return (
+				x &&
+				hasTrait(x, 'forewarning') &&
+				c.state.bennies > 0 &&
+				!isOut(c.state, c.profile) &&
+				!sides.includes(c.side)
+			);
+		});
+	});
+	const ready = $derived(shown && Boolean(f.fighters[fighterKey(shown)]));
+
+	/** The roll on the table is above the turn order: bring it into view when one is made. */
+	let table = $state<HTMLElement>();
+	async function act(what: FightRequest) {
+		ask(what);
+		await queue;
+		await tick();
+		if (f.matter && table && table.getBoundingClientRect().top < 0) table.scrollIntoView();
+	}
 
 	// ---- joining, notes ---------------------------------------------------------------
 
@@ -313,6 +355,19 @@
 			</button>
 		</div>
 	{/each}
+
+	{#if f.matter}
+		<div class="table" bind:this={table}>
+			{#key f.matter.title}
+				<Matter {f} m={f.matter} ask={act} busy={waiting > 0} />
+			{/key}
+		</div>
+	{/if}
+	{#if !unsettled(f.matter)}
+		{#each owing as { c, nth } (`${c.id}:${nth}:${c.owes.length}`)}
+			<Owed {f} {c} {nth} ask={act} busy={waiting > 0} />
+		{/each}
+	{/if}
 
 	<div class="columns">
 		<section class="card order">
@@ -469,6 +524,15 @@
 								New card for a Benny from {p.name} ({p.has})
 							</button>
 						{/each}
+						{#each seers as c (c.id)}
+							<button
+								type="button"
+								class="secondary"
+								onclick={() => ask({ type: 'forewarn', by: c.id, unit: unit.id })}
+							>
+								Forewarning: {c.name} makes it draw again for a Benny ({c.state.bennies})
+							</button>
+						{/each}
 						{#if !unit.card && !unit.hold && isActive(f, unit.id)}
 							<button
 								type="button"
@@ -482,6 +546,25 @@
 					{#if unit.hold && unit.id !== now?.id && now}
 						<p class="muted">
 							To interrupt, both roll Athletics; the lower acts after (SWADE p. 102).
+						</p>
+					{/if}
+				{/if}
+
+				{#if !f.ended}
+					{#if ready}
+						{#key `${shown.id}@${shown.version}`}
+							<Act {f} c={shown} ask={act} busy={waiting > 0} />
+						{/key}
+					{:else}
+						<p>
+							To have attacks and rolls worked out here,
+							<button
+								type="button"
+								class="link"
+								onclick={() => ask({ type: 'sheet', characterId: shown.characterId })}
+							>
+								take {shown.profile.name}'s sheet again
+							</button>.
 						</p>
 					{/if}
 				{/if}
@@ -687,8 +770,11 @@
 		gap: 0.5rem;
 		align-items: center;
 	}
+	.table {
+		scroll-margin-top: 10.5rem;
+	}
 	.panel {
-		scroll-margin-top: 9rem;
+		scroll-margin-top: 10.5rem;
 	}
 	.panel > .buttons {
 		margin-bottom: 0.75rem;

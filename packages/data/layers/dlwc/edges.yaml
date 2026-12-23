@@ -4,6 +4,7 @@ items:
   - id: burrow-dlwc
     name: Burrow
     kind: edge
+    combat: [turn]
     category: harrowed
     source: { book: DLWC, page: 6 }
     provenance: DL
@@ -12,6 +13,7 @@ items:
   - id: charnel-breath
     name: Charnel Breath
     kind: edge
+    combat: [turn]
     category: harrowed
     source: { book: DLWC, page: 6 }
     provenance: DL
@@ -20,6 +22,7 @@ items:
   - id: contortion
     name: Contortion
     kind: edge
+    combat: [turn, roll]
     category: harrowed
     source: { book: DLWC, page: 6 }
     provenance: DL
@@ -28,6 +31,7 @@ items:
   - id: dead-mans-hand
     name: Dead Man's Hand
     kind: edge
+    combat: []
     category: harrowed
     source: { book: DLWC, page: 7 }
     provenance: DL
@@ -36,6 +40,7 @@ items:
   - id: dead-reckoning
     name: Dead Reckoning
     kind: edge
+    combat: []
     category: harrowed
     source: { book: DLWC, page: 7 }
     provenance: DL
@@ -44,6 +49,7 @@ items:
   - id: death-mask
     name: Death Mask
     kind: edge
+    combat: [turn]
     category: harrowed
     source: { book: DLWC, page: 7 }
     provenance: DL
@@ -60,6 +66,7 @@ items:
   - id: fast-as-death
     name: Fast as Death
     kind: edge
+    combat: [turn]
     category: harrowed
     source: { book: DLWC, page: 7 }
     provenance: DL
@@ -69,6 +76,7 @@ items:
   - id: hell-steed
     name: Hell Steed
     kind: edge
+    combat: [turn]
     category: harrowed
     source: { book: DLWC, page: 8 }
     provenance: DL
@@ -78,6 +86,7 @@ items:
   - id: mimic
     name: Mimic
     kind: edge
+    combat: [cast]
     category: harrowed
     source: { book: DLWC, page: 9 }
     provenance: DL
@@ -86,6 +95,7 @@ items:
   - id: nightmares
     name: Nightmares
     kind: edge
+    combat: []
     category: harrowed
     source: { book: DLWC, page: 9 }
     provenance: DL
@@ -94,6 +104,7 @@ items:
   - id: possession
     name: Possession
     kind: edge
+    combat: [turn]
     category: harrowed
     source: { book: DLWC, page: 9 }
     provenance: DL
@@ -102,6 +113,7 @@ items:
   - id: rigor-mortis
     name: Rigor Mortis
     kind: edge
+    combat: [turn]
     category: harrowed
     source: { book: DLWC, page: 9 }
     provenance: DL
@@ -110,6 +122,7 @@ items:
   - id: silent-as-a-corpse
     name: Silent as a Corpse
     kind: edge
+    combat: [roll]
     category: harrowed
     source: { book: DLWC, page: 10 }
     provenance: DL
@@ -118,6 +131,7 @@ items:
   - id: sleep-o-the-dead
     name: Sleep o' the Dead
     kind: edge
+    combat: [turn]
     category: harrowed
     source: { book: DLWC, page: 10 }
     provenance: DL
@@ -126,6 +140,7 @@ items:
   - id: speak-with-the-dead
     name: Speak with the Dead
     kind: edge
+    combat: []
     category: harrowed
     source: { book: DLWC, page: 10 }
     provenance: DL
@@ -134,6 +149,7 @@ items:
   - id: spider
     name: Spider
     kind: edge
+    combat: [turn]
     category: harrowed
     source: { book: DLWC, page: 11 }
     provenance: DL
@@ -142,6 +158,7 @@ items:
   - id: spirit-sight
     name: Spirit Sight
     kind: edge
+    combat: [turn]
     category: harrowed
     source: { book: DLWC, page: 11 }
     provenance: DL
@@ -150,6 +167,7 @@ items:
   - id: spiritual-barbwire
     name: Spiritual Barbwire
     kind: edge
+    combat: [turn]
     category: harrowed
     source: { book: DLWC, page: 11 }
     provenance: DL
@@ -158,6 +176,7 @@ items:
   - id: trackin-teeth
     name: Trackin' Teeth
     kind: edge
+    combat: []
     category: harrowed
     source: { book: DLWC, page: 11 }
     provenance: DL
@@ -166,6 +185,7 @@ items:
   - id: improved-trackin-teeth
     name: Improved Trackin' Teeth
     kind: edge
+    combat: []
     category: harrowed
     source: { book: DLWC, page: 12 }
     provenance: DL
@@ -175,6 +195,7 @@ items:
   - id: unholy-host
     name: Unholy Host
     kind: edge
+    combat: [turn]
     category: harrowed
     source: { book: DLWC, page: 12 }
     provenance: DL
@@ -212,6 +233,7 @@ items:
   - id: been-to-the-crossroads
     name: Been to the Crossroads
     kind: edge
+    combat: [cast]
     category: power
     source: { book: DLWC, page: 18 }
     provenance: DL
@@ -225,6 +247,7 @@ items:
   - id: favored
     name: Favored
     kind: edge
+    combat: [cast]
     category: power
     source: { book: DLWC, page: 18 }
     provenance: DL
@@ -236,6 +259,7 @@ items:
   - id: familiar
     name: Familiar
     kind: edge
+    combat: [turn]
     category: power
     source: { book: DLWC, page: 23 }
     provenance: DL

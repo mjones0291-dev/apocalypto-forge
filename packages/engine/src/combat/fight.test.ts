@@ -3,20 +3,8 @@ import { evaluate } from '../evaluate.ts';
 import { Chance } from '../random.ts';
 import { testData, testVeterans } from '../test-data.ts';
 import { cardValue, DECK, Draw, drawCard, isJoker, rankOf, readCard, type Card } from './cards.ts';
-import {
-	apply,
-	currentUnit,
-	emptyFight,
-	FightError,
-	plan,
-	replay,
-	roundOver,
-	type Ask,
-	type Chances,
-	type Fight,
-	type Joiner,
-	type Step
-} from './fight.ts';
+import { apply, plan, replay, type Ask, type Chances, type Joiner, type Step } from './fight.ts';
+import { currentUnit, emptyFight, FightError, roundOver, type Fight } from './table.ts';
 import {
 	changeState,
 	describeChange,
@@ -89,7 +77,11 @@ class Table {
 		return replay(this.steps);
 	}
 	do(ask: Ask): Fight {
-		const chance: Chances = { deck: () => this.deck, id: () => `id${++this.n}` };
+		const chance: Chances = {
+			deck: () => this.deck,
+			id: () => `id${++this.n}`,
+			die: () => 1
+		};
 		this.steps.push(plan(this.fight, ask, chance));
 		return this.fight;
 	}
@@ -635,7 +627,11 @@ describe('any fight at all', () => {
 			const c = new Chance(`fight ${seed}`);
 			const shuffled = () => c.order(DECK.map((x) => [x, 1] as const));
 			let n = 0;
-			const chance: Chances = { deck: shuffled, id: () => `x${++n}` };
+			const chance: Chances = {
+				deck: shuffled,
+				id: () => `x${++n}`,
+				die: (sides) => c.between(1, sides)
+			};
 			const done: Step[] = [plan(emptyFight(), { type: 'join', who: cast }, chance)];
 			const stood: Fight[] = [emptyFight(), apply(emptyFight(), done[0]!)];
 			for (let i = 0; i < 40 && stood.at(-1)!.combatants.length; i++) {

@@ -14,6 +14,7 @@ items:
   - id: relentless
     name: Relentless
     kind: edge
+    combat: [turn]
     category: background
     source: { book: HC, page: 8 }
     provenance: HC
@@ -37,6 +38,7 @@ items:
   - id: courage
     name: Courage
     kind: edge
+    combat: [fear]
     category: leadership
     source: { book: HC, page: 9 }
     provenance: HC
@@ -50,6 +52,7 @@ items:
   - id: favored-power
     name: Favored Power
     kind: edge
+    combat: [cast]
     category: power
     takes: power
     source: { book: HC, page: 9 }
@@ -63,6 +66,7 @@ items:
   - id: silent-caster
     name: Silent Caster
     kind: edge
+    combat: [cast]
     category: power
     source: { book: HC, page: 9 }
     provenance: HC
@@ -76,6 +80,7 @@ items:
   - id: monster-hunter
     name: Monster Hunter
     kind: edge
+    combat: [fear]
     category: professional
     repeatable: true
     takes: text
@@ -111,6 +116,7 @@ items:
   - id: visions
     name: Visions
     kind: edge
+    combat: []
     category: weird
     source: { book: HC, page: 9 }
     provenance: HC
@@ -822,6 +828,7 @@ items:
   - id: hells-wrath
     name: Hell's Wrath
     kind: edge
+    combat: [damage, cast]
     category: power
     source: { book: HC, page: 60 }
     provenance: HC
@@ -833,6 +840,7 @@ items:
   - id: infernal-armor
     name: Infernal Armor
     kind: edge
+    combat: [turn]
     category: power
     source: { book: HC, page: 60 }
     provenance: HC
@@ -844,6 +852,7 @@ items:
   - id: forewarning
     name: Forewarning
     kind: edge
+    combat: [turn]
     category: power
     source: { book: HC, page: 61 }
     provenance: HC
@@ -855,6 +864,7 @@ items:
   - id: sixth-sense
     name: Sixth Sense
     kind: edge
+    combat: [attacked, hurt]
     category: power
     source: { book: HC, page: 61 }
     provenance: HC
@@ -866,6 +876,7 @@ items:
   - id: spirit-friend
     name: Spirit Friend
     kind: edge
+    combat: [turn]
     category: power
     source: { book: HC, page: 62 }
     provenance: HC
@@ -877,6 +888,7 @@ items:
   - id: this-house-is-clean
     name: This House Is Clean
     kind: edge
+    combat: [cast]
     category: power
     source: { book: HC, page: 62 }
     provenance: HC
@@ -910,6 +922,7 @@ items:
   - id: aura-of-courage
     name: Aura of Courage
     kind: edge
+    combat: [fear]
     category: power
     source: { book: HC, page: 64 }
     provenance: HC
@@ -922,6 +935,7 @@ items:
   - id: mercy
     name: Mercy
     kind: edge
+    combat: [turn]
     category: power
     source: { book: HC, page: 64 }
     provenance: HC
@@ -933,6 +947,7 @@ items:
   - id: tower-of-will
     name: Tower of Will
     kind: edge
+    combat: [tested]
     category: power
     source: { book: HC, page: 65 }
     provenance: HC
@@ -983,6 +998,7 @@ items:
   - id: consort
     name: Consort
     kind: edge
+    combat: [cast]
     category: power
     source: { book: HC, page: 69 }
     provenance: HC
@@ -994,6 +1010,7 @@ items:
   - id: the-witching-hour
     name: The Witching Hour
     kind: edge
+    combat: [soak, roll]
     category: power
     source: { book: HC, page: 69 }
     provenance: HC

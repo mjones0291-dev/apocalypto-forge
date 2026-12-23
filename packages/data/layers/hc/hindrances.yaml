@@ -3,6 +3,7 @@ items:
   - id: amorous
     name: Amorous
     kind: hindrance
+    combat: [tested]
     severity: minor
     source: { book: HC, page: 6 }
     provenance: HC
@@ -11,6 +12,7 @@ items:
   - id: bleeder
     name: Bleeder
     kind: hindrance
+    combat: [hurt]
     severity: major
     source: { book: HC, page: 6 }
     provenance: HC
@@ -19,6 +21,7 @@ items:
   - id: bullet-magnet
     name: Bullet Magnet
     kind: hindrance
+    combat: [attacked]
     severity: minor
     source: { book: HC, page: 6 }
     provenance: HC
@@ -27,6 +30,7 @@ items:
   - id: bully
     name: Bully
     kind: hindrance
+    combat: [test, turn]
     severity: minor-or-major
     source: { book: HC, page: 6 }
     provenance: HC
@@ -35,6 +39,7 @@ items:
   - id: corruption
     name: Corruption
     kind: hindrance
+    combat: [cast]
     severity: major
     source: { book: HC, page: 6 }
     provenance: HC
@@ -45,6 +50,7 @@ items:
   - id: cursed-hc
     name: Cursed
     kind: hindrance
+    combat: [cast]
     severity: major
     source: { book: HC, page: 6 }
     provenance: HC
@@ -55,6 +61,7 @@ items:
   - id: doomed
     name: Doomed
     kind: hindrance
+    combat: [soak]
     severity: major
     source: { book: HC, page: 6 }
     provenance: HC
@@ -63,6 +70,7 @@ items:
   - id: dread-hc
     name: Dread
     kind: hindrance
+    combat: [fear]
     severity: minor
     source: { book: HC, page: 6 }
     provenance: HC
@@ -79,6 +87,7 @@ items:
   - id: jumpy
     name: Jumpy
     kind: hindrance
+    combat: [fear]
     severity: minor
     source: { book: HC, page: 7 }
     provenance: HC
@@ -87,6 +96,7 @@ items:
   - id: material-components
     name: Material Components
     kind: hindrance
+    combat: [cast]
     severity: major
     source: { book: HC, page: 7 }
     provenance: HC
@@ -105,6 +115,7 @@ items:
   - id: screamer
     name: Screamer
     kind: hindrance
+    combat: [fear]
     severity: minor-or-major
     source: { book: HC, page: 7 }
     provenance: HC
@@ -113,6 +124,7 @@ items:
   - id: superstitious
     name: Superstitious
     kind: hindrance
+    combat: [roll]
     severity: minor
     source: { book: HC, page: 7 }
     provenance: HC
@@ -122,6 +134,7 @@ items:
   - id: unnatural-appetite
     name: Unnatural Appetite
     kind: hindrance
+    combat: []
     severity: minor
     source: { book: HC, page: 7 }
     provenance: HC
@@ -130,6 +143,7 @@ items:
   - id: victim
     name: Victim
     kind: hindrance
+    combat: [turn]
     severity: major
     source: { book: HC, page: 7 }
     provenance: HC

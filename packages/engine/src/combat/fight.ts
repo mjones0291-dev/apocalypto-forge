@@ -14,6 +14,11 @@ import {
 	type Card,
 	type CardTraits
 } from './cards.ts';
+import { planRoll } from './act.ts';
+import type { ActStep } from './draft.ts';
+import { change, setUnit } from './change.ts';
+import { has, type Fighter } from './fighter.ts';
+import { unsettled, type RollAsk } from './matter.ts';
 import {
 	calm,
 	changeState,
@@ -25,77 +30,42 @@ import {
 	type PlayProfile,
 	type StatePatch
 } from './state.ts';
+import {
+	combatantOf,
+	currentUnit,
+	emptyFight,
+	fighterKey,
+	fighterOf,
+	FightError,
+	isActive,
+	list,
+	membersOf,
+	roundOver,
+	sentence,
+	SIDE_NAMES,
+	unitOf,
+	upIn,
+	upNext,
+	type Combatant,
+	type Fight,
+	type Side
+} from './table.ts';
 
-export type Side = 'heroes' | 'foes' | 'others';
-export const SIDE_NAMES: Record<Side, string> = {
-	heroes: 'Heroes',
-	foes: 'Foes',
-	others: 'Others'
-};
-
-export interface Combatant {
-	id: string;
-	characterId: string;
-	/** The version of the sheet it fights with. */
-	version: number;
-	name: string;
-	side: Side;
-	/** Its state goes back to its character: every player character's, and any other as chosen. */
-	keep: boolean;
-	/** The turn it acts on. */
-	unit: string;
-	profile: PlayProfile;
-	state: PlayState;
-	/** Distracted or Vulnerable since its own turn began, so it lasts through the next one. */
-	fresh: string[];
-}
-
-/** Whoever acts on one Action Card: a Wild Card, or a group of Extras. */
-export interface Unit {
-	id: string;
-	name: string;
-	card: Card | null;
-	hold: boolean;
-	done: boolean;
-}
-
-export interface Fight {
-	round: number;
-	combatants: Combatant[];
-	units: Unit[];
-	/** Cards out of the deck since it was last shuffled. */
-	used: Card[];
-	/** A Joker was dealt this round, so the deck is shuffled before the next. */
-	shuffle: boolean;
-	/** Whose turn it is, last; the ones before were interrupted and take theirs up again. */
-	turns: string[];
-	/** The GM's Bennies. */
-	pool: number;
-	/** A Tactician's cards, to give away or discard. */
-	spare: { from: string; card: Card }[];
-	ended: boolean;
-}
-
-export const emptyFight = (): Fight => ({
-	round: 0,
-	combatants: [],
-	units: [],
-	used: [],
-	shuffle: false,
-	turns: [],
-	pool: 0,
-	spare: [],
-	ended: false
-});
-
-type Jokers = { bennies: string[]; pool: number };
+/** What a Joker brings: Bennies, and with Power Surge the Power Points it comes to (p. 48). */
+type Jokers = { bennies: string[]; pool: number; surge?: Record<string, number> };
+type Fighters = Record<string, Fighter>;
 
 export type StepBody =
-	| { type: 'join'; combatants: Combatant[]; units: { id: string; name: string }[] }
+	| {
+			type: 'join';
+			combatants: Joined[];
+			units: { id: string; name: string }[];
+			fighters?: Fighters;
+	  }
 	| { type: 'leave'; ids: string[] }
 	| { type: 'side'; id: string; side: Side }
 	| { type: 'rename'; id: string; name: string }
-	| { type: 'sheet'; ids: string[]; version: number; profile: PlayProfile }
+	| { type: 'sheet'; ids: string[]; version: number; profile: PlayProfile; fighter?: Fighter }
 	| { type: 'unit'; ids: string[]; unit: { id: string; name: string } }
 	| ({
 			type: 'deal';
@@ -111,50 +81,15 @@ export type StepBody =
 	| { type: 'change'; id: string; patch: StatePatch }
 	| { type: 'pool'; n: number }
 	| { type: 'session'; pool: number }
+	| ActStep
 	| { type: 'note' }
 	| { type: 'end' };
+/** A combatant as a step has it: one saved before fights rolled attacks lacks what is newer. */
+type Newer = 'used' | 'posture' | 'boosts' | 'owes' | 'gained';
+type Joined = Omit<Combatant, Newer> & Partial<Pick<Combatant, Newer>>;
 
 /** A step as saved, with what it did in words. */
 export type Step = StepBody & { text: string };
-
-// ---- reading a fight ----------------------------------------------------------
-
-export class FightError extends Error {}
-
-const unitOf = (f: Fight, id: string): Unit => {
-	const u = f.units.find((x) => x.id === id);
-	if (!u) throw new FightError('That turn is no longer in the fight.');
-	return u;
-};
-export function combatantOf(f: Fight, id: string): Combatant {
-	const c = f.combatants.find((x) => x.id === id);
-	if (!c) throw new FightError('That combatant is no longer in the fight.');
-	return c;
-}
-export const membersOf = (f: Fight, unit: string) => f.combatants.filter((c) => c.unit === unit);
-const upIn = (f: Fight, unit: string) =>
-	membersOf(f, unit).filter((c) => !isOut(c.state, c.profile));
-/** Somebody in it still takes a turn. */
-export const isActive = (f: Fight, unit: string) => upIn(f, unit).length > 0;
-
-export const currentUnit = (f: Fight): Unit | undefined =>
-	f.units.find((u) => u.id === f.turns.at(-1));
-
-/** The countdown: cards from the highest, then whoever is on Hold, then whoever has no card. */
-export function countdown(f: Fight): Unit[] {
-	const at = (u: Unit) => (u.card ? cardValue(u.card) : u.hold ? 0 : -1);
-	return f.units
-		.map((u, i) => ({ u, i }))
-		.sort((a, b) => at(b.u) - at(a.u) || a.i - b.i)
-		.map((x) => x.u);
-}
-
-/** Whose card comes up next, when no one is on Hold or interrupting. */
-const upNext = (f: Fight): Unit | undefined =>
-	countdown(f).find((u) => u.card && !u.done && !u.hold && isActive(f, u.id));
-
-/** Everyone who was going to act has. Someone may still be on Hold. */
-export const roundOver = (f: Fight) => !f.turns.length && !upNext(f);
 
 // ---- applying steps -------------------------------------------------------------
 
@@ -164,13 +99,13 @@ const giveBennies = (f: Fight, j: Jokers): Fight => ({
 	combatants: f.combatants.map((c) => {
 		// Two Jokers in a round name everyone twice.
 		const n = j.bennies.filter((id) => id === c.id).length;
-		return n ? { ...c, state: { ...c.state, bennies: Math.min(99, c.state.bennies + n) } } : c;
+		const powerPoints = j.surge?.[c.id] ?? c.state.powerPoints;
+		if (!n && powerPoints === c.state.powerPoints) return c;
+		return {
+			...c,
+			state: { ...c.state, bennies: Math.min(99, c.state.bennies + n), powerPoints }
+		};
 	})
-});
-
-const setUnit = (f: Fight, id: string, change: Partial<Unit>): Fight => ({
-	...f,
-	units: f.units.map((u) => (u.id === id ? { ...u, ...change } : u))
 });
 
 /** Bring up the next card when it is nobody's turn. */
@@ -178,8 +113,18 @@ function settle(f: Fight): Fight {
 	const turns = f.turns.filter((t) => f.units.some((u) => u.id === t));
 	if (turns.length || !f.round) return { ...f, turns };
 	const next = upNext(f);
-	return { ...f, turns: next ? [next.id] : [] };
+	return next ? begin({ ...f, turns: [next.id] }, next.id) : { ...f, turns: [] };
 }
+
+/** Its turn begins: whoever was Defending no longer is, unless it Defends again (SWADE p. 100). */
+const begin = (f: Fight, unit: string): Fight => ({
+	...f,
+	combatants: f.combatants.map((c) =>
+		c.unit === unit && c.posture.includes('defend')
+			? { ...c, posture: c.posture.filter((p) => p !== 'defend') }
+			: c
+	)
+});
 
 /** Drop turns nobody acts on any more. */
 const prune = (f: Fight): Fight =>
@@ -191,6 +136,7 @@ function endTurn(c: Combatant): Combatant {
 	return {
 		...c,
 		fresh: [],
+		boosts: [],
 		state: {
 			...c.state,
 			distracted: c.state.distracted && lasts('distracted'),
@@ -202,11 +148,20 @@ function endTurn(c: Combatant): Combatant {
 	};
 }
 
+/** Steps that move the fight on, and so clear whatever attack or roll was on the table. */
+const MOVES_ON = ['next', 'hold', 'go', 'deal', 'leave', 'sheet', 'session', 'end'];
+
 export function apply(f: Fight, step: StepBody): Fight {
+	const next = applyStep(f, step);
+	return next.matter && MOVES_ON.includes(step.type) ? { ...next, matter: null } : next;
+}
+
+function applyStep(f: Fight, step: StepBody): Fight {
 	switch (step.type) {
 		case 'join':
 			return {
 				...f,
+				fighters: { ...f.fighters, ...step.fighters },
 				units: [
 					...f.units,
 					...step.units
@@ -216,7 +171,15 @@ export function apply(f: Fight, step: StepBody): Fight {
 				combatants: [
 					...f.combatants,
 					// A state saved before a field was added reads with that field empty.
-					...step.combatants.map((c) => ({ ...c, state: PlayState.parse(c.state) }))
+					...step.combatants.map((c) => ({
+						used: {},
+						posture: [],
+						boosts: [],
+						owes: [],
+						gained: {},
+						...c,
+						state: PlayState.parse(c.state)
+					}))
 				]
 			};
 		case 'leave':
@@ -242,6 +205,16 @@ export function apply(f: Fight, step: StepBody): Fight {
 		case 'sheet':
 			return {
 				...f,
+				fighters: step.fighter
+					? {
+							...f.fighters,
+							...Object.fromEntries(
+								f.combatants
+									.filter((c) => step.ids.includes(c.id))
+									.map((c) => [fighterKey({ ...c, version: step.version }), step.fighter!])
+							)
+						}
+					: f.fighters,
 				combatants: f.combatants.map((c) =>
 					step.ids.includes(c.id)
 						? {
@@ -285,6 +258,8 @@ export function apply(f: Fight, step: StepBody): Fight {
 				shuffle: [...Object.values(step.cards), ...step.spare.map((s) => s.card)].some(isJoker),
 				turns: [],
 				spare: step.spare,
+				// What can be done once a round can be done again.
+				combatants: f.combatants.map((c) => (Object.keys(c.used).length ? { ...c, used: {} } : c)),
 				units: f.units.map((u) => ({
 					...u,
 					card: step.cards[u.id] ?? null,
@@ -336,23 +311,21 @@ export function apply(f: Fight, step: StepBody): Fight {
 				turns: f.turns.filter((t) => t !== step.unit)
 			});
 		case 'go':
-			return {
-				...setUnit(f, step.unit, { hold: false }),
-				turns: [...f.turns.filter((t) => t !== step.unit), step.unit]
-			};
-		case 'change': {
-			const c = combatantOf(f, step.id);
-			const state = changeState(c.state, step.patch, c.profile);
-			const mine = f.turns.includes(c.unit);
-			const fresh = (['distracted', 'vulnerable'] as const).filter(
-				(k) => state[k] && (c.fresh.includes(k) || (mine && !c.state[k]))
+			return begin(
+				{
+					...setUnit(f, step.unit, { hold: false }),
+					turns: [...f.turns.filter((t) => t !== step.unit), step.unit]
+				},
+				step.unit
 			);
-			const next = {
-				...f,
-				combatants: f.combatants.map((x) => (x.id === c.id ? { ...x, state, fresh } : x))
+		case 'change':
+			return change(f, { id: step.id, patch: step.patch });
+		case 'act':
+			return {
+				...step.changes.reduce((g, c) => change(g, c, true), f),
+				matter: step.matter,
+				...(step.pool === undefined ? {} : { pool: step.pool })
 			};
-			return loseHold(next, c.unit);
-		}
 		case 'pool':
 			return { ...f, pool: step.n };
 		case 'session':
@@ -369,7 +342,13 @@ export function apply(f: Fight, step: StepBody): Fight {
 				...f,
 				ended: true,
 				turns: [],
-				combatants: f.combatants.map((c) => ({ ...c, fresh: [], state: calm(c.state) }))
+				combatants: f.combatants.map((c) => ({
+					...c,
+					fresh: [],
+					posture: [],
+					boosts: [],
+					state: calm(c.state)
+				}))
 			};
 		case 'note':
 			return f;
@@ -385,14 +364,6 @@ function reorder(f: Fight): Fight {
 	return settle(started ? f : { ...f, turns: [] });
 }
 
-/** Shaken or Stunned on Hold: the Hold and the turn are lost (SWADE p. 102). */
-function loseHold(f: Fight, unit: string): Fight {
-	const u = f.units.find((x) => x.id === unit);
-	const ready = (s: PlayState) => !s.shaken && !s.stunned && !s.incapacitated;
-	if (!u?.hold || upIn(f, unit).some((c) => ready(c.state))) return f;
-	return setUnit(f, unit, { hold: false, done: true, card: null });
-}
-
 export const replay = (steps: readonly StepBody[]): Fight => steps.reduce(apply, emptyFight());
 
 // ---- planning steps ---------------------------------------------------------------
@@ -401,6 +372,8 @@ export interface Joiner {
 	characterId: string;
 	version: number;
 	profile: PlayProfile;
+	/** What it fights with, for the app to roll its attacks. */
+	fighter?: Fighter;
 	side: Side;
 	count: number;
 	keep: boolean;
@@ -413,13 +386,22 @@ export type Ask =
 	| { type: 'leave'; ids: string[] }
 	| { type: 'side'; id: string; side: Side }
 	| { type: 'rename'; id: string; name: string }
-	| { type: 'sheet'; characterId: string; version: number; profile: PlayProfile }
+	| {
+			type: 'sheet';
+			characterId: string;
+			version: number;
+			profile: PlayProfile;
+			fighter?: Fighter;
+	  }
 	/** Act on another turn's card, or on one of its own. */
 	| { type: 'unit'; ids: string[]; with?: string }
 	/** `typed` holds cards dealt by hand, by turn; the rest come off the deck. */
 	| { type: 'deal'; typed?: Record<string, Card> }
 	/** A new card: bought with a Benny (the best of all is kept), or as the GM says. */
 	| { type: 'card'; unit: string; typed?: Card; paidBy?: string }
+	/** Forewarning: a foe's card is thrown back and another drawn (HC p. 61). */
+	| { type: 'forewarn'; by: string; unit: string; typed?: Card }
+	| RollAsk
 	/** A Tactician's card, to a turn or to the discards. */
 	| { type: 'give'; from: string; card: Card; unit?: string }
 	| { type: 'next' }
@@ -435,14 +417,23 @@ export interface Chances {
 	/** A shuffled deck. */
 	deck: () => Card[];
 	id: () => string;
+	/** One throw of a die with this many sides. */
+	die: (sides: number) => number;
 }
-
-const list = (names: string[]) =>
-	names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
 
 /** Joker's Wild (SWADE p. 89): who gains a Benny when `unit` is dealt one. */
 function jokersWild(f: Fight, unit: string): Jokers {
 	const members = upIn(f, unit);
+	const surge = Object.fromEntries(
+		members.flatMap((c) => {
+			const x = f.fighters[fighterKey(c)];
+			const now = Math.min(c.state.powerPoints + 10, c.profile.powerPoints);
+			return x && has(x, 'power-surge') && now > c.state.powerPoints ? [[c.id, now]] : [];
+		})
+	);
+	return { ...bennies(f, members), ...(Object.keys(surge).length ? { surge } : {}) };
+}
+function bennies(f: Fight, members: Combatant[]): Jokers {
 	const fighters = f.combatants.filter((c) => !c.state.dead);
 	if (members.some((c) => c.profile.kind === 'pc'))
 		return { pool: 0, bennies: fighters.filter((c) => c.profile.kind === 'pc').map((c) => c.id) };
@@ -457,9 +448,16 @@ function jokersWild(f: Fight, unit: string): Jokers {
 }
 
 function jokerText(f: Fight, j: Jokers): string {
-	if (!j.pool && !j.bennies.length) return '';
 	const names = f.combatants.filter((c) => j.bennies.includes(c.id)).map((c) => c.name);
-	return `Joker's Wild: a Benny for ${list([...(j.pool ? ["the GM's pool"] : []), ...names])}.`;
+	const surges = Object.entries(j.surge ?? {}).map(
+		([id, n]) => `Power Surge: ${combatantOf(f, id).name} is back to ${n} Power Points.`
+	);
+	return sentence(
+		j.pool || names.length
+			? `Joker's Wild: a Benny for ${list([...(j.pool ? ["the GM's pool"] : []), ...names])}.`
+			: '',
+		...surges
+	);
 }
 
 /** The Edges that bear on a turn's card: those of anyone in it who is up to using them. */
@@ -472,11 +470,11 @@ function traitsOf(f: Fight, unit: string): CardTraits {
 	};
 }
 
-const sentence = (...parts: string[]) => parts.filter(Boolean).join(' ');
-
 /** Turn what is asked for into a step, or say why it cannot be. */
 export function plan(f: Fight, ask: Ask, chance: Chances): Step {
 	if (f.ended && ask.type !== 'note') throw new FightError('This fight is over.');
+	if (MOVES_ON.includes(ask.type) && unsettled(f.matter))
+		throw new FightError('Finish what is on the table first, or close it.');
 	const body = planBody(f, ask, chance);
 	return { ...body, text: body.text ?? '' };
 }
@@ -510,6 +508,7 @@ function planBody(f: Fight, ask: Ask, chance: Chances): StepBody & { text: strin
 				ids,
 				version: ask.version,
 				profile: ask.profile,
+				...(ask.fighter ? { fighter: ask.fighter } : {}),
 				text: sentence(
 					`${ask.profile.name} now fights with version ${ask.version} of the sheet.`,
 					...lost
@@ -540,6 +539,8 @@ function planBody(f: Fight, ask: Ask, chance: Chances): StepBody & { text: strin
 			return planDeal(f, ask.typed ?? {}, chance);
 		case 'card':
 			return planCard(f, ask, chance);
+		case 'forewarn':
+			return planForewarn(f, ask, chance);
 		case 'give': {
 			if (!f.spare.some((s) => s.from === ask.from && s.card === ask.card))
 				throw new FightError('That card has been used.');
@@ -553,7 +554,7 @@ function planBody(f: Fight, ask: Ask, chance: Chances): StepBody & { text: strin
 				};
 			const unit = unitOf(f, ask.unit);
 			if (unit.done) throw new FightError(`${unit.name} has already acted this round.`);
-			const j = isJoker(ask.card) ? jokersWild(f, ask.unit) : { pool: 0, bennies: [] };
+			const j: Jokers = isJoker(ask.card) ? jokersWild(f, ask.unit) : { pool: 0, bennies: [] };
 			return {
 				...ask,
 				...j,
@@ -618,6 +619,8 @@ function planBody(f: Fight, ask: Ask, chance: Chances): StepBody & { text: strin
 		}
 		case 'end':
 			return { ...ask, text: 'The fight ended.' };
+		default:
+			return planRoll(f, ask, chance.die);
 	}
 }
 
@@ -626,7 +629,9 @@ function planJoin(f: Fight, who: Joiner[], chance: Chances): StepBody & { text: 
 	const combatants: Combatant[] = [];
 	const units: { id: string; name: string }[] = [];
 	const said: string[] = [];
+	const fighters: Fighters = {};
 	for (const j of who) {
+		if (j.fighter) fighters[fighterKey(j)] = j.fighter;
 		const { name, wildCard } = j.profile;
 		if (
 			j.keep &&
@@ -661,12 +666,17 @@ function planJoin(f: Fight, who: Joiner[], chance: Chances): StepBody & { text: 
 				unit,
 				profile: j.profile,
 				state: j.state ?? freshState(j.profile),
-				fresh: []
+				fresh: [],
+				used: {},
+				posture: [],
+				boosts: [],
+				owes: [],
+				gained: {}
 			});
 		}
 		said.push(j.count > 1 ? `${j.count} × ${name}` : name);
 	}
-	return { type: 'join', combatants, units, text: `${list(said)} joined the fight.` };
+	return { type: 'join', combatants, units, fighters, text: `${list(said)} joined the fight.` };
 }
 
 function planDeal(
@@ -686,9 +696,10 @@ function planDeal(
 
 	const cards: Record<string, Card> = {};
 	const said: string[] = [];
-	let bennies: string[] = [];
+	let given: string[] = [];
 	let pool = 0;
 	const wild: string[] = [];
+	const surge: Record<string, number> = {};
 	for (const u of units) {
 		const { card, drawn } = typed[u.id]
 			? { card: typed[u.id]!, drawn: [typed[u.id]!] }
@@ -700,8 +711,9 @@ function planDeal(
 		);
 		if (isJoker(card)) {
 			const j = jokersWild(f, u.id);
-			bennies = [...bennies, ...j.bennies];
+			given = [...given, ...j.bennies];
 			pool += j.pool;
+			Object.assign(surge, j.surge);
 			wild.push(jokerText(f, j));
 		}
 	}
@@ -716,8 +728,9 @@ function planDeal(
 		cards,
 		spare,
 		used: draw.used,
-		bennies,
+		bennies: given,
 		pool,
+		...(Object.keys(surge).length ? { surge } : {}),
 		text: sentence(
 			`Round ${f.round + 1}: ${said.length ? said.join('; ') : 'everyone is on Hold'}.`,
 			...wild
@@ -760,7 +773,7 @@ function planCard(
 			: drawCard(draw, traitsOf(f, unit.id)).card;
 	const kept = ask.paidBy && unit.card && cardValue(unit.card) > cardValue(drawn);
 	const card = kept ? unit.card! : drawn;
-	const j = isJoker(drawn) ? jokersWild(f, unit.id) : { pool: 0, bennies: [] };
+	const j: Jokers = isJoker(drawn) ? jokersWild(f, unit.id) : { pool: 0, bennies: [] };
 	return {
 		type: 'card',
 		unit: unit.id,
@@ -772,6 +785,51 @@ function planCard(
 			payer
 				? `${payer.replace(/^t/, 'T')} spent a Benny on a card for ${unit.name}: ${cardText(drawn)}${kept ? `, and kept the ${cardText(card)}` : ''}.`
 				: `${unit.name} has the ${cardText(card)}.`,
+			jokerText(f, j)
+		)
+	};
+}
+
+/**
+ * Forewarning (HC p. 61): once a foe has its card, with every Edge accounted for, a Benny makes it
+ * discard that card and draw one more, whatever it is. Never a Joker.
+ */
+function planForewarn(
+	f: Fight,
+	ask: Extract<Ask, { type: 'forewarn' }>,
+	chance: Chances
+): StepBody & { text: string } {
+	const by = combatantOf(f, ask.by);
+	const unit = unitOf(f, ask.unit);
+	if (!has(fighterOf(f, by), 'forewarning'))
+		throw new FightError(`${by.name} does not have Forewarning.`);
+	if (by.state.incapacitated || by.state.dead)
+		throw new FightError(`${by.name} is out of the fight.`);
+	if (!by.state.bennies) throw new FightError(`${by.name} has no Bennies left.`);
+	if (!unit.card) throw new FightError(`${unit.name} has no card.`);
+	if (unit.done) throw new FightError(`${unit.name} has already acted this round.`);
+	if (isJoker(unit.card)) throw new FightError('Forewarning never takes a Joker (HC p. 61).');
+	if (membersOf(f, unit.id).some((c) => c.side === by.side))
+		throw new FightError('Forewarning is for foes.');
+	const others = f.units.flatMap((u) => (u.id !== unit.id && u.card ? [u.card] : []));
+	if (ask.typed && (others.includes(ask.typed) || ask.typed === unit.card))
+		throw new FightError(`The ${cardText(ask.typed)} is already out.`);
+	const draw = new Draw(chance.deck(), f.used, [
+		...others,
+		unit.card,
+		...f.spare.map((s) => s.card)
+	]);
+	const card = ask.typed ? draw.take(ask.typed) : draw.next();
+	const j: Jokers = isJoker(card) ? jokersWild(f, unit.id) : { pool: 0, bennies: [] };
+	return {
+		type: 'card',
+		unit: unit.id,
+		card,
+		used: draw.used,
+		paidBy: by.id,
+		...j,
+		text: sentence(
+			`${by.name} spent a Benny on Forewarning: ${unit.name} lost the ${cardText(unit.card)} and drew the ${cardText(card)}.`,
 			jokerText(f, j)
 		)
 	};

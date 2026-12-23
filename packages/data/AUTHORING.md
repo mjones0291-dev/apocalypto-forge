@@ -137,6 +137,28 @@ Size changes Toughness by itself; do not also write `toughness +1` for Brawny (`
 `minstrstep +1` is "treat Strength one die type higher for Minimum Strength and Encumbrance".
 Effects that depend on circumstances (with a shield, while Shaken) are not effects.
 
+## Bearing on a fight
+
+Every Edge, Hindrance, ability and implant in play has a `combat` field: when the fight page
+should bring it to mind. A test fails if one is left out.
+
+```yaml
+combat: [attack, damage]
+```
+
+- `attack`, `attacked`: its own attack, or one against it. `damage`, `hurt`: the damage it
+  does, or takes.
+- `soak`, `recover` (from Shaken or Stunned), `down` (Incapacitation, Bleeding Out), `fear`,
+  `test`, `tested`, `cast`, `heal`, `turn` (cards, movement, actions), `roll` (any other roll).
+- `combat: []` means it has been looked at and has no bearing on a fight.
+
+The rolls change by themselves only for those in `AUTOMATED`, in
+`packages/engine/src/combat/fighter.ts`. The rest are shown beside the roll with their summary,
+for the GM to apply.
+
+Armor with a plate that can crack has `breaks`: a high-velocity round it stops ruins it on this
+or less on a d6.
+
 ## Checking your work
 
 ```

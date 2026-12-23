@@ -63,6 +63,7 @@ ops:
       id: old-ways-oath
       name: Old Ways Oath
       kind: hindrance
+      combat: [roll]
       severity: minor
       source: { book: APOC, section: '5' }
       provenance: APOC

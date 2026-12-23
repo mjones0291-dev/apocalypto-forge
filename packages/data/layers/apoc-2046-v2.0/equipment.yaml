@@ -101,8 +101,16 @@ ops:
   # gives it in play; Section 8: the Republic issues it and never sells it.
   - op: patch
     id: republic-concealable-armor
-    reason: Sections 5 and 8. Republic armor is issued, never bought.
-    set: { access: gm }
+    reason: Sections 5 and 8. Republic armor is issued, never bought; its liner cracks on a 1.
+    set: { access: gm, breaks: 1 }
+  - op: patch
+    id: ceramic-inserts
+    reason: Section 7. A round it stops cracks it on 1 or 2.
+    set: { breaks: 2 }
+  - op: patch
+    id: trauma-plates
+    reason: Section 7. A round it stops cracks it on 1 or 2.
+    set: { breaks: 2 }
   - op: patch
     id: republic-helmet
     reason: Sections 5 and 8. Republic armor is issued, never bought.

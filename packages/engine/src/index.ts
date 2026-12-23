@@ -59,6 +59,9 @@ export {
 	describeChange,
 	fire,
 	fitState,
+	FAULT_NAMES,
+	gearName,
+	plateName,
 	FLAG_NAMES,
 	FLAGS,
 	freshState,
@@ -76,6 +79,7 @@ export {
 	strayGear,
 	traitPenalty,
 	wearNow,
+	type Fault,
 	type Flag,
 	type Gearbox,
 	type Gun,
@@ -93,23 +97,84 @@ export {
 } from './combat/cards.ts';
 export {
 	apply as applyStep,
+	plan as planStep,
+	replay as replayFight,
+	type Ask,
+	type Chances,
+	type Joiner,
+	type Step
+} from './combat/fight.ts';
+export {
 	combatantOf,
 	countdown,
 	currentUnit,
 	emptyFight,
+	fighterKey,
 	FightError,
 	isActive,
 	membersOf,
-	plan as planStep,
-	replay as replayFight,
 	roundOver,
 	SIDE_NAMES,
-	type Ask,
-	type Chances,
 	type Combatant,
 	type Fight,
-	type Joiner,
 	type Side,
-	type Step,
 	type Unit
-} from './combat/fight.ts';
+} from './combat/table.ts';
+export {
+	AUTOMATED,
+	fighter,
+	has as hasTrait,
+	isAttribute,
+	isAutomated,
+	remindersAt,
+	SKILLS,
+	traitOf,
+	UNARMED,
+	type Arm,
+	type Fighter,
+	type FightTrait
+} from './combat/fighter.ts';
+export {
+	CALLED,
+	CheckAsk,
+	RANGES,
+	readRollAsk,
+	RollAsks,
+	unsettled,
+	type AttackMatter,
+	AttackOptions,
+	type CheckMatter,
+	type Matter,
+	type Purpose,
+	type RollAsk,
+	type RollInput,
+	type Shot,
+	Target,
+	type TableDice
+} from './combat/matter.ts';
+export {
+	active as activeMods,
+	attackerMods,
+	checkMods,
+	diceFor,
+	inMelee,
+	isOn,
+	isShot,
+	parryMods,
+	pushesWith,
+	resistMods,
+	resistsWith,
+	roundsFor,
+	soakMods,
+	targetMods,
+	targetNumber,
+	traitName as traitNameOf,
+	TRAIT_FOR,
+	type Mod
+} from './combat/mods.ts';
+export { canHurt, damageMods, outcomeOf } from './combat/damage.ts';
+export { breaks, finishDoubts, held, owedAt, owedText } from './combat/hands.ts';
+export { cannotAttack, castMods, damageText, planRoll } from './combat/act.ts';
+export { rollText } from './combat/draft.ts';
+export { POWERS, type PowerRule } from './combat/powers.ts';
+export { plusses, plusText, readDamage, signed, type Plus, type TypedRoll } from './combat/roll.ts';

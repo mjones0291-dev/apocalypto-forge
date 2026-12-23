@@ -3,6 +3,7 @@ items:
   - id: cyborg
     name: Cyborg
     kind: edge
+    combat: []
     category: cyber
     source: { book: SFC, page: 113 }
     provenance: SFC
@@ -15,6 +16,7 @@ items:
   - id: cyber-tolerant
     name: Cyber Tolerant
     kind: edge
+    combat: []
     category: cyber
     source: { book: SFC, page: 113 }
     provenance: SFC
@@ -26,6 +28,7 @@ items:
   - id: cyber-samurai
     name: Cyber Samurai
     kind: edge
+    combat: []
     category: cyber
     improves: cyber-tolerant
     source: { book: SFC, page: 113 }

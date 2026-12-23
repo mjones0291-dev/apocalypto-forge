@@ -9,7 +9,10 @@
 
 <script lang="ts">
 	import {
+		FAULT_NAMES,
 		FLAG_NAMES,
+		gearName,
+		plateName,
 		FLAGS,
 		fire,
 		loadedIn,
@@ -286,6 +289,33 @@
 		<h3>Guns</h3>
 		{#each p.gear.guns as g (g.key)}{@render gun(g, loadedIn(s, g))}{/each}
 	{/if}
+
+	{#each Object.entries(s.faults) as [k, x] (k)}
+		<p>
+			<strong>{gearName(k)}</strong> is {FAULT_NAMES[x]}.
+			<button
+				type="button"
+				class="link"
+				{disabled}
+				onclick={() => change(() => ({ faults: { [k]: null } }))}
+			>
+				Back in use
+			</button>
+		</p>
+	{/each}
+	{#each s.plates as k (k)}
+		<p>
+			<strong>{plateName(k)}</strong> is ruined.
+			<button
+				type="button"
+				class="link"
+				{disabled}
+				onclick={() => change((x) => ({ plates: x.plates.filter((o) => o !== k) }))}
+			>
+				Replaced
+			</button>
+		</p>
+	{/each}
 
 	{#if p.gear.guns.length || Object.keys(s.ammo).length}
 		<details>

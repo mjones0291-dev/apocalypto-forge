@@ -48,6 +48,9 @@
 			"kind": "ability",
 			"takes": "number",
 			"label": "Aquatic (Pace {n})",
+			"combat": [
+				"turn"
+			],
 			"layer": "swade"
 		},
 		{
@@ -70,6 +73,9 @@
 			"kind": "ability",
 			"takes": "number",
 			"label": "Armor {+n}",
+			"combat": [
+				"hurt"
+			],
 			"layer": "swade"
 		},
 		{
@@ -90,6 +96,10 @@
 			"kind": "ability",
 			"takes": "text",
 			"label": "Bite ({text})",
+			"combat": [
+				"attack",
+				"damage"
+			],
 			"layer": "swade"
 		},
 		{
@@ -110,6 +120,10 @@
 			"kind": "ability",
 			"takes": "text",
 			"label": "Bite/Claws ({text})",
+			"combat": [
+				"attack",
+				"damage"
+			],
 			"layer": "swade"
 		},
 		{
@@ -130,6 +144,10 @@
 			"kind": "ability",
 			"takes": "text",
 			"label": "Breath Weapon ({text})",
+			"combat": [
+				"attack",
+				"turn"
+			],
 			"layer": "swade"
 		},
 		{
@@ -150,6 +168,9 @@
 			"kind": "ability",
 			"takes": "number",
 			"label": "Burrow (Pace {n})",
+			"combat": [
+				"turn"
+			],
 			"layer": "swade"
 		},
 		{
@@ -170,6 +191,10 @@
 			"kind": "ability",
 			"takes": "text",
 			"label": "Claws ({text})",
+			"combat": [
+				"attack",
+				"damage"
+			],
 			"layer": "swade"
 		},
 		{
@@ -188,6 +213,11 @@
 			"summary": "+2 to recover from Shaken, 1 less Wound penalty, no breath, poison, disease or bleeding out; Repair mends it.",
 			"needsReview": false,
 			"kind": "ability",
+			"combat": [
+				"hurt",
+				"recover",
+				"down"
+			],
 			"layer": "swade"
 		},
 		{
@@ -206,6 +236,10 @@
 			"summary": "+2 to recover from Shaken, no poison or disease, half damage from anything nonmagical but cold iron.",
 			"needsReview": false,
 			"kind": "ability",
+			"combat": [
+				"hurt",
+				"recover"
+			],
 			"layer": "hc"
 		},
 		{
@@ -224,6 +258,11 @@
 			"summary": "No extra damage from Called Shots, 1 less Wound penalty, no breath, poison or disease; heals by magic or rest.",
 			"needsReview": false,
 			"kind": "ability",
+			"combat": [
+				"hurt",
+				"recover",
+				"down"
+			],
 			"layer": "swade"
 		},
 		{
@@ -242,6 +281,9 @@
 			"summary": "Works as puppet rolled with Persuasion, with no end until she dies or takes another; one thrall at a time.",
 			"needsReview": false,
 			"kind": "ability",
+			"combat": [
+				"turn"
+			],
 			"layer": "hc"
 		},
 		{
@@ -262,6 +304,9 @@
 			"kind": "ability",
 			"takes": "text",
 			"label": "Environmental Resistance ({text})",
+			"combat": [
+				"hurt"
+			],
 			"layer": "swade"
 		},
 		{
@@ -282,6 +327,9 @@
 			"kind": "ability",
 			"takes": "text",
 			"label": "Environmental Weakness ({text})",
+			"combat": [
+				"hurt"
+			],
 			"layer": "swade"
 		},
 		{
@@ -300,6 +348,9 @@
 			"summary": "Passes through objects and is unseen at will; only magic and magical weapons harm it.",
 			"needsReview": false,
 			"kind": "ability",
+			"combat": [
+				"hurt"
+			],
 			"layer": "swade"
 		},
 		{
@@ -320,6 +371,9 @@
 			"kind": "ability",
 			"takes": "number",
 			"label": "Fear {n}",
+			"combat": [
+				"fear"
+			],
 			"layer": "swade"
 		},
 		{
@@ -338,6 +392,10 @@
 			"summary": "Immune to Fear and Intimidation, though not to Taunt.",
 			"needsReview": false,
 			"kind": "ability",
+			"combat": [
+				"fear",
+				"tested"
+			],
 			"layer": "swade"
 		},
 		{
@@ -358,6 +416,9 @@
 			"kind": "ability",
 			"takes": "number",
 			"label": "Flight (Pace {n})",
+			"combat": [
+				"turn"
+			],
 			"layer": "swade"
 		},
 		{
@@ -376,6 +437,9 @@
 			"summary": "A second Shaken result does not cause a Wound.",
 			"needsReview": false,
 			"kind": "ability",
+			"combat": [
+				"hurt"
+			],
 			"layer": "swade"
 		},
 		{
@@ -396,6 +460,10 @@
 			"kind": "ability",
 			"takes": "text",
 			"label": "Horns ({text})",
+			"combat": [
+				"attack",
+				"damage"
+			],
 			"layer": "swade"
 		},
 		{
@@ -416,6 +484,10 @@
 			"kind": "ability",
 			"takes": "text",
 			"label": "Immunity ({text})",
+			"combat": [
+				"hurt",
+				"fear"
+			],
 			"layer": "swade"
 		},
 		{
@@ -436,6 +508,9 @@
 			"kind": "ability",
 			"takes": "text",
 			"label": "Infection ({text})",
+			"combat": [
+				"damage"
+			],
 			"layer": "swade"
 		},
 		{
@@ -454,6 +529,9 @@
 			"summary": "Halves Illumination penalties against anything warm.",
 			"needsReview": false,
 			"kind": "ability",
+			"combat": [
+				"attack"
+			],
 			"layer": "swade"
 		},
 		{
@@ -474,6 +552,9 @@
 			"kind": "ability",
 			"takes": "text",
 			"label": "Invulnerability ({text})",
+			"combat": [
+				"hurt"
+			],
 			"layer": "swade"
 		},
 		{
@@ -494,6 +575,10 @@
 			"kind": "ability",
 			"takes": "text",
 			"label": "Kick ({text})",
+			"combat": [
+				"attack",
+				"damage"
+			],
 			"layer": "swade"
 		},
 		{
@@ -512,6 +597,7 @@
 			"summary": "Each week in thrall, the victim makes a Spirit roll or loses a die of Vigor; below d4 he dies.",
 			"needsReview": false,
 			"kind": "ability",
+			"combat": [],
 			"layer": "hc"
 		},
 		{
@@ -530,6 +616,9 @@
 			"summary": "Ignores penalties for Dim and Dark Illumination, not Pitch Darkness.",
 			"needsReview": false,
 			"kind": "ability",
+			"combat": [
+				"attack"
+			],
 			"layer": "swade"
 		},
 		{
@@ -550,6 +639,9 @@
 			"kind": "ability",
 			"takes": "text",
 			"label": "Paralysis ({text})",
+			"combat": [
+				"damage"
+			],
 			"layer": "swade"
 		},
 		{
@@ -570,6 +662,9 @@
 			"kind": "ability",
 			"takes": "number",
 			"label": "Poison ({n})",
+			"combat": [
+				"damage"
+			],
 			"layer": "swade"
 		},
 		{
@@ -588,6 +683,9 @@
 			"summary": "Uses puppet at will, rolled with Spirit, on one victim at a time; resisted at −2, and it lasts 24 hours.",
 			"needsReview": false,
 			"kind": "ability",
+			"combat": [
+				"turn"
+			],
 			"layer": "hc"
 		},
 		{
@@ -606,6 +704,9 @@
 			"summary": "Rolls Vigor each round to heal a Wound, two with a raise, even when Incapacitated.",
 			"needsReview": false,
 			"kind": "ability",
+			"combat": [
+				"turn"
+			],
 			"layer": "swade"
 		},
 		{
@@ -624,6 +725,7 @@
 			"summary": "Makes a natural healing roll once a day.",
 			"needsReview": false,
 			"kind": "ability",
+			"combat": [],
 			"layer": "swade"
 		},
 		{
@@ -642,6 +744,9 @@
 			"summary": "An Extra that takes one Wound before it is Incapacitated.",
 			"needsReview": false,
 			"kind": "ability",
+			"combat": [
+				"hurt"
+			],
 			"layer": "swade"
 		},
 		{
@@ -660,6 +765,9 @@
 			"summary": "Each time it resists being banished or exorcised, the caster takes Fatigue that can kill.",
 			"needsReview": false,
 			"kind": "ability",
+			"combat": [
+				"cast"
+			],
 			"layer": "hc"
 		},
 		{
@@ -678,6 +786,9 @@
 			"summary": "Its powers work only where there is an Illumination penalty.",
 			"needsReview": false,
 			"kind": "ability",
+			"combat": [
+				"cast"
+			],
 			"layer": "hc"
 		},
 		{
@@ -700,6 +811,9 @@
 			"kind": "ability",
 			"takes": "number",
 			"label": "Size {n}",
+			"combat": [
+				"attacked"
+			],
 			"layer": "swade"
 		},
 		{
@@ -720,6 +834,9 @@
 			"kind": "ability",
 			"takes": "text",
 			"label": "Stun ({text})",
+			"combat": [
+				"damage"
+			],
 			"layer": "swade"
 		},
 		{
@@ -740,6 +857,9 @@
 			"kind": "ability",
 			"takes": "text",
 			"label": "Swat ({text})",
+			"combat": [
+				"attack"
+			],
 			"layer": "swade"
 		},
 		{
@@ -760,6 +880,10 @@
 			"kind": "ability",
 			"takes": "number",
 			"label": "Tentacles ({n})",
+			"combat": [
+				"attack",
+				"damage"
+			],
 			"layer": "swade"
 		},
 		{
@@ -780,6 +904,10 @@
 			"summary": "+2 Toughness and to recover from Shaken, no extra Called Shot damage, 1 less Wound penalty; only magic heals it.",
 			"needsReview": false,
 			"kind": "ability",
+			"combat": [
+				"hurt",
+				"recover"
+			],
 			"layer": "swade"
 		},
 		{
@@ -798,6 +926,9 @@
 			"summary": "Limited free action; one onlooker within 6\" makes a Spirit roll or is Stunned, once per encounter.",
 			"needsReview": false,
 			"kind": "ability",
+			"combat": [
+				"turn"
+			],
 			"layer": "hc"
 		},
 		{
@@ -816,6 +947,9 @@
 			"summary": "An Extra that takes two Wounds before it is Incapacitated.",
 			"needsReview": false,
 			"kind": "ability",
+			"combat": [
+				"hurt"
+			],
 			"layer": "swade"
 		},
 		{
@@ -834,6 +968,9 @@
 			"summary": "Walks on walls and ceilings at its normal Pace.",
 			"needsReview": false,
 			"kind": "ability",
+			"combat": [
+				"turn"
+			],
 			"layer": "swade"
 		},
 		{
@@ -854,6 +991,9 @@
 			"kind": "ability",
 			"takes": "text",
 			"label": "Weakness ({text})",
+			"combat": [
+				"hurt"
+			],
 			"layer": "swade"
 		},
 		{
@@ -1181,6 +1321,7 @@
 				"torso"
 			],
 			"ballistic": "plate",
+			"breaks": 2,
 			"minStr": "d8",
 			"weight": 17,
 			"cost": 250,
@@ -1569,6 +1710,7 @@
 				"torso"
 			],
 			"ballistic": "plate",
+			"breaks": 1,
 			"minStr": "d4",
 			"weight": 6,
 			"cost": null,
@@ -1854,6 +1996,7 @@
 				"torso"
 			],
 			"ballistic": "plate",
+			"breaks": 2,
 			"minStr": "d8",
 			"weight": 21,
 			"cost": 600,
@@ -1969,6 +2112,10 @@
 			"kind": "augmentation",
 			"strain": 5,
 			"maxRanks": 1,
+			"combat": [
+				"attack",
+				"turn"
+			],
 			"layer": "sfc"
 		},
 		{
@@ -1989,6 +2136,9 @@
 			"kind": "augmentation",
 			"strain": 2,
 			"maxRanks": 1,
+			"combat": [
+				"recover"
+			],
 			"layer": "sfc"
 		},
 		{
@@ -2009,6 +2159,7 @@
 			"kind": "augmentation",
 			"strain": 2,
 			"maxRanks": 1,
+			"combat": [],
 			"layer": "sfc"
 		},
 		{
@@ -2031,6 +2182,7 @@
 			"kind": "augmentation",
 			"strain": 1,
 			"maxRanks": 3,
+			"combat": [],
 			"layer": "sfc"
 		},
 		{
@@ -2051,6 +2203,7 @@
 			"kind": "augmentation",
 			"strain": 2,
 			"maxRanks": 2,
+			"combat": [],
 			"layer": "sfc"
 		},
 		{
@@ -2074,6 +2227,7 @@
 			"strain": 2,
 			"maxRanks": 99,
 			"takes": "attribute",
+			"combat": [],
 			"layer": "sfc"
 		},
 		{
@@ -2094,6 +2248,9 @@
 			"kind": "augmentation",
 			"strain": 2,
 			"maxRanks": 1,
+			"combat": [
+				"down"
+			],
 			"layer": "sfc"
 		},
 		{
@@ -2114,6 +2271,9 @@
 			"kind": "augmentation",
 			"strain": 2,
 			"maxRanks": 2,
+			"combat": [
+				"damage"
+			],
 			"layer": "sfc"
 		},
 		{
@@ -2135,6 +2295,9 @@
 			"strain": 2,
 			"maxRanks": 99,
 			"takes": "text",
+			"combat": [
+				"turn"
+			],
 			"layer": "sfc"
 		},
 		{
@@ -2155,6 +2318,9 @@
 			"kind": "augmentation",
 			"strain": 1,
 			"maxRanks": 2,
+			"combat": [
+				"attacked"
+			],
 			"layer": "sfc"
 		},
 		{
@@ -2175,6 +2341,7 @@
 			"kind": "augmentation",
 			"strain": 0,
 			"maxRanks": 1,
+			"combat": [],
 			"layer": "sfc"
 		},
 		{
@@ -2195,6 +2362,7 @@
 			"kind": "augmentation",
 			"strain": 1,
 			"maxRanks": 99,
+			"combat": [],
 			"layer": "sfc"
 		},
 		{
@@ -2215,6 +2383,9 @@
 			"kind": "augmentation",
 			"strain": 1,
 			"maxRanks": 1,
+			"combat": [
+				"roll"
+			],
 			"layer": "sfc"
 		},
 		{
@@ -2235,6 +2406,7 @@
 			"kind": "augmentation",
 			"strain": 1,
 			"maxRanks": 1,
+			"combat": [],
 			"layer": "sfc"
 		},
 		{
@@ -2255,6 +2427,7 @@
 			"kind": "augmentation",
 			"strain": 0,
 			"maxRanks": 1,
+			"combat": [],
 			"layer": "sfc"
 		},
 		{
@@ -2275,6 +2448,9 @@
 			"kind": "augmentation",
 			"strain": 1,
 			"maxRanks": 1,
+			"combat": [
+				"roll"
+			],
 			"layer": "sfc"
 		},
 		{
@@ -2295,6 +2471,9 @@
 			"kind": "augmentation",
 			"strain": 1,
 			"maxRanks": 1,
+			"combat": [
+				"attack"
+			],
 			"layer": "sfc"
 		},
 		{
@@ -2315,6 +2494,10 @@
 			"kind": "augmentation",
 			"strain": 2,
 			"maxRanks": 2,
+			"combat": [
+				"attack",
+				"test"
+			],
 			"layer": "sfc"
 		},
 		{
@@ -2335,6 +2518,7 @@
 			"kind": "augmentation",
 			"strain": 3,
 			"maxRanks": 1,
+			"combat": [],
 			"layer": "sfc"
 		},
 		{
@@ -2355,6 +2539,9 @@
 			"kind": "augmentation",
 			"strain": 1,
 			"maxRanks": 1,
+			"combat": [
+				"recover"
+			],
 			"layer": "sfc"
 		},
 		{
@@ -2375,6 +2562,9 @@
 			"kind": "augmentation",
 			"strain": 2,
 			"maxRanks": 1,
+			"combat": [
+				"turn"
+			],
 			"layer": "sfc"
 		},
 		{
@@ -2395,6 +2585,9 @@
 			"kind": "augmentation",
 			"strain": 2,
 			"maxRanks": 1,
+			"combat": [
+				"hurt"
+			],
 			"layer": "sfc"
 		},
 		{
@@ -2415,6 +2608,7 @@
 			"kind": "augmentation",
 			"strain": 1,
 			"maxRanks": 99,
+			"combat": [],
 			"layer": "sfc"
 		},
 		{
@@ -2435,6 +2629,9 @@
 			"kind": "augmentation",
 			"strain": 1,
 			"maxRanks": 99,
+			"combat": [
+				"turn"
+			],
 			"layer": "sfc"
 		},
 		{
@@ -2455,6 +2652,9 @@
 			"kind": "augmentation",
 			"strain": 2,
 			"maxRanks": 1,
+			"combat": [
+				"damage"
+			],
 			"layer": "sfc"
 		},
 		{
@@ -2478,6 +2678,9 @@
 			"kind": "augmentation",
 			"strain": 2,
 			"maxRanks": 99,
+			"combat": [
+				"turn"
+			],
 			"layer": "sfc"
 		},
 		{
@@ -2500,6 +2703,7 @@
 			"kind": "augmentation",
 			"strain": 1,
 			"maxRanks": 1,
+			"combat": [],
 			"layer": "sfc"
 		},
 		{
@@ -2520,6 +2724,9 @@
 			"kind": "augmentation",
 			"strain": 2,
 			"maxRanks": 3,
+			"combat": [
+				"roll"
+			],
 			"layer": "sfc"
 		},
 		{
@@ -2540,6 +2747,9 @@
 			"kind": "augmentation",
 			"strain": 2,
 			"maxRanks": 1,
+			"combat": [
+				"damage"
+			],
 			"layer": "sfc"
 		},
 		{
@@ -2560,6 +2770,9 @@
 			"kind": "augmentation",
 			"strain": 1,
 			"maxRanks": 3,
+			"combat": [
+				"turn"
+			],
 			"layer": "sfc"
 		},
 		{
@@ -2580,6 +2793,9 @@
 			"kind": "augmentation",
 			"strain": 1,
 			"maxRanks": 1,
+			"combat": [
+				"hurt"
+			],
 			"layer": "sfc"
 		},
 		{
@@ -2600,6 +2816,7 @@
 			"kind": "augmentation",
 			"strain": 1,
 			"maxRanks": 99,
+			"combat": [],
 			"layer": "sfc"
 		},
 		{
@@ -2620,6 +2837,7 @@
 			"kind": "augmentation",
 			"strain": 0,
 			"maxRanks": 99,
+			"combat": [],
 			"layer": "sfc"
 		},
 		{
@@ -2640,6 +2858,7 @@
 			"kind": "augmentation",
 			"strain": 1,
 			"maxRanks": 99,
+			"combat": [],
 			"layer": "sfc"
 		},
 		{
@@ -2660,6 +2879,7 @@
 			"kind": "augmentation",
 			"strain": 1,
 			"maxRanks": 1,
+			"combat": [],
 			"layer": "sfc"
 		},
 		{
@@ -2682,6 +2902,7 @@
 			"kind": "augmentation",
 			"strain": 1,
 			"maxRanks": 3,
+			"combat": [],
 			"layer": "sfc"
 		},
 		{
@@ -2705,6 +2926,7 @@
 			"strain": 1,
 			"maxRanks": 2,
 			"takes": "skill",
+			"combat": [],
 			"layer": "sfc"
 		},
 		{
@@ -2726,6 +2948,9 @@
 			"strain": 2,
 			"maxRanks": 1,
 			"takes": "skill",
+			"combat": [
+				"turn"
+			],
 			"layer": "sfc"
 		},
 		{
@@ -2746,6 +2971,9 @@
 			"kind": "augmentation",
 			"strain": 1,
 			"maxRanks": 1,
+			"combat": [
+				"attack"
+			],
 			"layer": "sfc"
 		},
 		{
@@ -2766,6 +2994,9 @@
 			"kind": "augmentation",
 			"strain": 2,
 			"maxRanks": 1,
+			"combat": [
+				"turn"
+			],
 			"layer": "sfc"
 		},
 		{
@@ -2788,6 +3019,7 @@
 			"kind": "augmentation",
 			"strain": 1,
 			"maxRanks": 3,
+			"combat": [],
 			"layer": "sfc"
 		},
 		{
@@ -2808,6 +3040,9 @@
 			"kind": "augmentation",
 			"strain": 1,
 			"maxRanks": 1,
+			"combat": [
+				"roll"
+			],
 			"layer": "sfc"
 		},
 		{
@@ -2828,6 +3063,9 @@
 			"kind": "augmentation",
 			"strain": 2,
 			"maxRanks": 1,
+			"combat": [
+				"turn"
+			],
 			"layer": "sfc"
 		},
 		{
@@ -3207,6 +3445,10 @@
 			"kind": "edge",
 			"category": "professional",
 			"repeatable": false,
+			"combat": [
+				"soak",
+				"turn"
+			],
 			"layer": "swade"
 		},
 		{
@@ -3231,6 +3473,10 @@
 			"kind": "edge",
 			"category": "professional",
 			"repeatable": false,
+			"combat": [
+				"test",
+				"roll"
+			],
 			"layer": "swade"
 		},
 		{
@@ -3253,6 +3499,9 @@
 			"kind": "edge",
 			"category": "background",
 			"repeatable": false,
+			"combat": [
+				"roll"
+			],
 			"layer": "swade"
 		},
 		{
@@ -3276,6 +3525,9 @@
 			"kind": "edge",
 			"category": "background",
 			"repeatable": false,
+			"combat": [
+				"attack"
+			],
 			"layer": "swade"
 		},
 		{
@@ -3299,6 +3551,7 @@
 			"category": "background",
 			"repeatable": false,
 			"takes": "arcane-background",
+			"combat": [],
 			"layer": "swade"
 		},
 		{
@@ -3322,6 +3575,11 @@
 			"kind": "edge",
 			"category": "background",
 			"repeatable": false,
+			"combat": [
+				"attacked",
+				"hurt",
+				"tested"
+			],
 			"layer": "swade"
 		},
 		{
@@ -3344,6 +3602,7 @@
 			"kind": "edge",
 			"category": "background",
 			"repeatable": false,
+			"combat": [],
 			"layer": "swade"
 		},
 		{
@@ -3367,6 +3626,9 @@
 			"kind": "edge",
 			"category": "power",
 			"repeatable": false,
+			"combat": [
+				"turn"
+			],
 			"layer": "swade"
 		},
 		{
@@ -3392,6 +3654,9 @@
 			"kind": "edge",
 			"category": "professional",
 			"repeatable": false,
+			"combat": [
+				"damage"
+			],
 			"layer": "swade"
 		},
 		{
@@ -3415,6 +3680,9 @@
 			"kind": "edge",
 			"category": "background",
 			"repeatable": false,
+			"combat": [
+				"test"
+			],
 			"layer": "swade"
 		},
 		{
@@ -3439,6 +3707,9 @@
 			"kind": "edge",
 			"category": "power",
 			"repeatable": false,
+			"combat": [
+				"fear"
+			],
 			"layer": "hc"
 		},
 		{
@@ -3465,6 +3736,9 @@
 			"kind": "edge",
 			"category": "power",
 			"repeatable": false,
+			"combat": [
+				"cast"
+			],
 			"layer": "dlwc"
 		},
 		{
@@ -3487,6 +3761,9 @@
 			"kind": "edge",
 			"category": "legendary",
 			"repeatable": false,
+			"combat": [
+				"turn"
+			],
 			"layer": "dlww"
 		},
 		{
@@ -3509,6 +3786,11 @@
 			"kind": "edge",
 			"category": "background",
 			"repeatable": false,
+			"combat": [
+				"attack",
+				"hurt",
+				"turn"
+			],
 			"layer": "swade"
 		},
 		{
@@ -3534,6 +3816,9 @@
 			"kind": "edge",
 			"category": "combat",
 			"repeatable": false,
+			"combat": [
+				"attacked"
+			],
 			"layer": "swade"
 		},
 		{
@@ -3557,6 +3842,10 @@
 			"kind": "edge",
 			"category": "power",
 			"repeatable": false,
+			"combat": [
+				"cast",
+				"turn"
+			],
 			"layer": "apoc-2046-v2.0"
 		},
 		{
@@ -3580,6 +3869,9 @@
 			"kind": "edge",
 			"category": "social",
 			"repeatable": false,
+			"combat": [
+				"test"
+			],
 			"layer": "swade"
 		},
 		{
@@ -3604,6 +3896,9 @@
 			"kind": "edge",
 			"category": "professional",
 			"repeatable": false,
+			"combat": [
+				"roll"
+			],
 			"layer": "dlww"
 		},
 		{
@@ -3627,6 +3922,9 @@
 			"kind": "edge",
 			"category": "background",
 			"repeatable": false,
+			"combat": [
+				"fear"
+			],
 			"layer": "swade"
 		},
 		{
@@ -3653,6 +3951,9 @@
 			"kind": "edge",
 			"category": "combat",
 			"repeatable": false,
+			"combat": [
+				"damage"
+			],
 			"layer": "swade"
 		},
 		{
@@ -3680,6 +3981,7 @@
 			"kind": "edge",
 			"category": "background",
 			"repeatable": false,
+			"combat": [],
 			"layer": "swade"
 		},
 		{
@@ -3706,6 +4008,9 @@
 			"category": "combat",
 			"improves": "brawler",
 			"repeatable": false,
+			"combat": [
+				"damage"
+			],
 			"layer": "swade"
 		},
 		{
@@ -3730,6 +4035,10 @@
 			"kind": "edge",
 			"category": "background",
 			"repeatable": false,
+			"combat": [
+				"attack",
+				"test"
+			],
 			"layer": "swade"
 		},
 		{
@@ -3753,6 +4062,9 @@
 			"kind": "edge",
 			"category": "harrowed",
 			"repeatable": false,
+			"combat": [
+				"turn"
+			],
 			"layer": "dlwc"
 		},
 		{
@@ -3776,6 +4088,9 @@
 			"kind": "edge",
 			"category": "combat",
 			"repeatable": false,
+			"combat": [
+				"turn"
+			],
 			"layer": "swade"
 		},
 		{
@@ -3799,6 +4114,7 @@
 			"kind": "edge",
 			"category": "professional",
 			"repeatable": false,
+			"combat": [],
 			"layer": "dlww"
 		},
 		{
@@ -3822,6 +4138,7 @@
 			"kind": "edge",
 			"category": "harrowed",
 			"repeatable": false,
+			"combat": [],
 			"layer": "dlww"
 		},
 		{
@@ -3846,6 +4163,9 @@
 			"kind": "edge",
 			"category": "weird",
 			"repeatable": false,
+			"combat": [
+				"damage"
+			],
 			"layer": "swade"
 		},
 		{
@@ -3869,6 +4189,9 @@
 			"kind": "edge",
 			"category": "power",
 			"repeatable": false,
+			"combat": [
+				"cast"
+			],
 			"layer": "swade"
 		},
 		{
@@ -3892,6 +4215,9 @@
 			"kind": "edge",
 			"category": "background",
 			"repeatable": false,
+			"combat": [
+				"roll"
+			],
 			"layer": "swade"
 		},
 		{
@@ -3915,6 +4241,9 @@
 			"kind": "edge",
 			"category": "harrowed",
 			"repeatable": false,
+			"combat": [
+				"turn"
+			],
 			"layer": "dlwc"
 		},
 		{
@@ -3938,6 +4267,9 @@
 			"kind": "edge",
 			"category": "harrowed",
 			"repeatable": false,
+			"combat": [
+				"turn"
+			],
 			"layer": "dlww"
 		},
 		{
@@ -3961,6 +4293,9 @@
 			"kind": "edge",
 			"category": "harrowed",
 			"repeatable": false,
+			"combat": [
+				"damage"
+			],
 			"layer": "dlww"
 		},
 		{
@@ -3985,6 +4320,9 @@
 			"category": "professional",
 			"improves": "acrobat",
 			"repeatable": false,
+			"combat": [
+				"attacked"
+			],
 			"layer": "swade"
 		},
 		{
@@ -4007,6 +4345,9 @@
 			"kind": "edge",
 			"category": "combat",
 			"repeatable": false,
+			"combat": [
+				"recover"
+			],
 			"layer": "swade"
 		},
 		{
@@ -4030,6 +4371,10 @@
 			"kind": "edge",
 			"category": "leadership",
 			"repeatable": false,
+			"combat": [
+				"recover",
+				"turn"
+			],
 			"layer": "swade"
 		},
 		{
@@ -4054,6 +4399,10 @@
 			"category": "leadership",
 			"improves": "command",
 			"repeatable": false,
+			"combat": [
+				"recover",
+				"turn"
+			],
 			"layer": "swade"
 		},
 		{
@@ -4078,6 +4427,9 @@
 			"kind": "edge",
 			"category": "social",
 			"repeatable": false,
+			"combat": [
+				"turn"
+			],
 			"layer": "swade"
 		},
 		{
@@ -4101,6 +4453,9 @@
 			"kind": "edge",
 			"category": "power",
 			"repeatable": false,
+			"combat": [
+				"cast"
+			],
 			"layer": "swade"
 		},
 		{
@@ -4124,6 +4479,7 @@
 			"category": "social",
 			"repeatable": true,
 			"takes": "text",
+			"combat": [],
 			"layer": "swade"
 		},
 		{
@@ -4147,6 +4503,9 @@
 			"kind": "edge",
 			"category": "power",
 			"repeatable": false,
+			"combat": [
+				"cast"
+			],
 			"layer": "hc"
 		},
 		{
@@ -4170,6 +4529,10 @@
 			"kind": "edge",
 			"category": "harrowed",
 			"repeatable": false,
+			"combat": [
+				"turn",
+				"roll"
+			],
 			"layer": "dlwc"
 		},
 		{
@@ -4193,6 +4556,9 @@
 			"kind": "edge",
 			"category": "combat",
 			"repeatable": false,
+			"combat": [
+				"attacked"
+			],
 			"layer": "swade"
 		},
 		{
@@ -4217,6 +4583,9 @@
 			"kind": "edge",
 			"category": "leadership",
 			"repeatable": false,
+			"combat": [
+				"fear"
+			],
 			"layer": "hc"
 		},
 		{
@@ -4240,6 +4609,9 @@
 			"kind": "edge",
 			"category": "combat",
 			"repeatable": false,
+			"combat": [
+				"attack"
+			],
 			"layer": "apoc-2046-v2.0"
 		},
 		{
@@ -4266,6 +4638,7 @@
 			"category": "cyber",
 			"improves": "cyber-tolerant",
 			"repeatable": false,
+			"combat": [],
 			"layer": "sfc"
 		},
 		{
@@ -4290,6 +4663,7 @@
 			"kind": "edge",
 			"category": "cyber",
 			"repeatable": false,
+			"combat": [],
 			"layer": "sfc"
 		},
 		{
@@ -4314,6 +4688,7 @@
 			"kind": "edge",
 			"category": "cyber",
 			"repeatable": false,
+			"combat": [],
 			"layer": "sfc"
 		},
 		{
@@ -4339,6 +4714,9 @@
 			"kind": "edge",
 			"category": "legendary",
 			"repeatable": false,
+			"combat": [
+				"down"
+			],
 			"layer": "dlww"
 		},
 		{
@@ -4361,6 +4739,9 @@
 			"kind": "edge",
 			"category": "weird",
 			"repeatable": false,
+			"combat": [
+				"turn"
+			],
 			"layer": "swade"
 		},
 		{
@@ -4384,6 +4765,7 @@
 			"kind": "edge",
 			"category": "harrowed",
 			"repeatable": false,
+			"combat": [],
 			"layer": "dlwc"
 		},
 		{
@@ -4407,6 +4789,7 @@
 			"kind": "edge",
 			"category": "harrowed",
 			"repeatable": false,
+			"combat": [],
 			"layer": "dlwc"
 		},
 		{
@@ -4431,6 +4814,9 @@
 			"kind": "edge",
 			"category": "combat",
 			"repeatable": false,
+			"combat": [
+				"attack"
+			],
 			"layer": "swade"
 		},
 		{
@@ -4455,6 +4841,9 @@
 			"kind": "edge",
 			"category": "harrowed",
 			"repeatable": false,
+			"combat": [
+				"turn"
+			],
 			"layer": "dlwc"
 		},
 		{
@@ -4479,6 +4868,10 @@
 			"kind": "edge",
 			"category": "power",
 			"repeatable": false,
+			"combat": [
+				"damage",
+				"test"
+			],
 			"layer": "apoc-2046-v2.0"
 		},
 		{
@@ -4502,6 +4895,9 @@
 			"kind": "edge",
 			"category": "combat",
 			"repeatable": false,
+			"combat": [
+				"attacked"
+			],
 			"layer": "swade"
 		},
 		{
@@ -4525,6 +4921,9 @@
 			"kind": "edge",
 			"category": "combat",
 			"repeatable": false,
+			"combat": [
+				"damage"
+			],
 			"layer": "dlww"
 		},
 		{
@@ -4548,6 +4947,9 @@
 			"kind": "edge",
 			"category": "combat",
 			"repeatable": false,
+			"combat": [
+				"attack"
+			],
 			"layer": "swade"
 		},
 		{
@@ -4571,6 +4973,10 @@
 			"kind": "edge",
 			"category": "background",
 			"repeatable": false,
+			"combat": [
+				"attack",
+				"roll"
+			],
 			"layer": "swade"
 		},
 		{
@@ -4598,6 +5004,9 @@
 			"improves": "professional",
 			"repeatable": true,
 			"takes": "trait",
+			"combat": [
+				"roll"
+			],
 			"layer": "swade"
 		},
 		{
@@ -4622,6 +5031,9 @@
 			"kind": "edge",
 			"category": "power",
 			"repeatable": false,
+			"combat": [
+				"cast"
+			],
 			"layer": "swade"
 		},
 		{
@@ -4645,6 +5057,9 @@
 			"kind": "edge",
 			"category": "combat",
 			"repeatable": false,
+			"combat": [
+				"turn"
+			],
 			"layer": "swade"
 		},
 		{
@@ -4667,6 +5082,9 @@
 			"kind": "edge",
 			"category": "background",
 			"repeatable": false,
+			"combat": [
+				"roll"
+			],
 			"layer": "swade"
 		},
 		{
@@ -4691,6 +5109,9 @@
 			"kind": "edge",
 			"category": "power",
 			"repeatable": false,
+			"combat": [
+				"turn"
+			],
 			"layer": "dlwc"
 		},
 		{
@@ -4715,6 +5136,9 @@
 			"category": "background",
 			"improves": "fame",
 			"repeatable": false,
+			"combat": [
+				"roll"
+			],
 			"layer": "swade"
 		},
 		{
@@ -4739,6 +5163,9 @@
 			"kind": "edge",
 			"category": "combat",
 			"repeatable": false,
+			"combat": [
+				"attack"
+			],
 			"layer": "dlww"
 		},
 		{
@@ -4762,6 +5189,9 @@
 			"kind": "edge",
 			"category": "background",
 			"repeatable": false,
+			"combat": [
+				"heal"
+			],
 			"layer": "swade"
 		},
 		{
@@ -4788,6 +5218,9 @@
 			"kind": "edge",
 			"category": "harrowed",
 			"repeatable": false,
+			"combat": [
+				"turn"
+			],
 			"layer": "dlwc"
 		},
 		{
@@ -4812,6 +5245,9 @@
 			"kind": "edge",
 			"category": "legendary",
 			"repeatable": false,
+			"combat": [
+				"turn"
+			],
 			"layer": "dlww"
 		},
 		{
@@ -4838,6 +5274,9 @@
 			"category": "power",
 			"repeatable": false,
 			"takes": "text",
+			"combat": [
+				"cast"
+			],
 			"layer": "dlwc"
 		},
 		{
@@ -4863,6 +5302,9 @@
 			"category": "power",
 			"repeatable": false,
 			"takes": "power",
+			"combat": [
+				"cast"
+			],
 			"layer": "hc"
 		},
 		{
@@ -4886,6 +5328,9 @@
 			"kind": "edge",
 			"category": "combat",
 			"repeatable": false,
+			"combat": [
+				"test"
+			],
 			"layer": "swade"
 		},
 		{
@@ -4910,6 +5355,9 @@
 			"kind": "edge",
 			"category": "leadership",
 			"repeatable": false,
+			"combat": [
+				"damage"
+			],
 			"layer": "swade"
 		},
 		{
@@ -4934,6 +5382,9 @@
 			"kind": "edge",
 			"category": "power",
 			"repeatable": false,
+			"combat": [
+				"cast"
+			],
 			"layer": "dlww"
 		},
 		{
@@ -4957,6 +5408,9 @@
 			"kind": "edge",
 			"category": "combat",
 			"repeatable": false,
+			"combat": [
+				"attacked"
+			],
 			"layer": "swade"
 		},
 		{
@@ -4983,6 +5437,9 @@
 			"kind": "edge",
 			"category": "background",
 			"repeatable": false,
+			"combat": [
+				"turn"
+			],
 			"layer": "swade"
 		},
 		{
@@ -5007,6 +5464,9 @@
 			"kind": "edge",
 			"category": "power",
 			"repeatable": true,
+			"combat": [
+				"turn"
+			],
 			"layer": "dlww"
 		},
 		{
@@ -5030,6 +5490,9 @@
 			"kind": "edge",
 			"category": "legendary",
 			"repeatable": true,
+			"combat": [
+				"turn"
+			],
 			"layer": "swade"
 		},
 		{
@@ -5053,6 +5516,9 @@
 			"kind": "edge",
 			"category": "power",
 			"repeatable": false,
+			"combat": [
+				"turn"
+			],
 			"layer": "hc"
 		},
 		{
@@ -5077,6 +5543,9 @@
 			"kind": "edge",
 			"category": "combat",
 			"repeatable": false,
+			"combat": [
+				"turn"
+			],
 			"layer": "swade"
 		},
 		{
@@ -5100,6 +5569,9 @@
 			"kind": "edge",
 			"category": "combat",
 			"repeatable": false,
+			"combat": [
+				"attack"
+			],
 			"layer": "swade"
 		},
 		{
@@ -5123,6 +5595,9 @@
 			"kind": "edge",
 			"category": "background",
 			"repeatable": false,
+			"combat": [
+				"fear"
+			],
 			"layer": "dlww"
 		},
 		{
@@ -5146,6 +5621,9 @@
 			"kind": "edge",
 			"category": "harrowed",
 			"repeatable": false,
+			"combat": [
+				"turn"
+			],
 			"layer": "dlww"
 		},
 		{
@@ -5168,6 +5646,9 @@
 			"kind": "edge",
 			"category": "combat",
 			"repeatable": false,
+			"combat": [
+				"damage"
+			],
 			"layer": "swade"
 		},
 		{
@@ -5194,6 +5675,7 @@
 			"category": "background",
 			"improves": "luck",
 			"repeatable": false,
+			"combat": [],
 			"layer": "swade"
 		},
 		{
@@ -5218,6 +5700,9 @@
 			"kind": "edge",
 			"category": "weird",
 			"repeatable": false,
+			"combat": [
+				"fear"
+			],
 			"layer": "dlww"
 		},
 		{
@@ -5241,6 +5726,9 @@
 			"kind": "edge",
 			"category": "professional",
 			"repeatable": false,
+			"combat": [
+				"fear"
+			],
 			"layer": "dlww"
 		},
 		{
@@ -5264,6 +5752,9 @@
 			"kind": "edge",
 			"category": "combat",
 			"repeatable": false,
+			"combat": [
+				"down"
+			],
 			"layer": "swade"
 		},
 		{
@@ -5288,6 +5779,9 @@
 			"category": "combat",
 			"improves": "hard-to-kill",
 			"repeatable": false,
+			"combat": [
+				"down"
+			],
 			"layer": "swade"
 		},
 		{
@@ -5314,6 +5808,11 @@
 			"kind": "edge",
 			"category": "weird",
 			"repeatable": false,
+			"combat": [
+				"hurt",
+				"recover",
+				"down"
+			],
 			"layer": "dlww"
 		},
 		{
@@ -5337,6 +5836,10 @@
 			"kind": "edge",
 			"category": "weird",
 			"repeatable": false,
+			"combat": [
+				"cast",
+				"heal"
+			],
 			"layer": "swade"
 		},
 		{
@@ -5360,6 +5863,9 @@
 			"kind": "edge",
 			"category": "harrowed",
 			"repeatable": true,
+			"combat": [
+				"turn"
+			],
 			"layer": "dlwc"
 		},
 		{
@@ -5383,6 +5889,10 @@
 			"kind": "edge",
 			"category": "power",
 			"repeatable": false,
+			"combat": [
+				"damage",
+				"cast"
+			],
 			"layer": "hc"
 		},
 		{
@@ -5406,6 +5916,9 @@
 			"kind": "edge",
 			"category": "harrowed",
 			"repeatable": false,
+			"combat": [
+				"attack"
+			],
 			"layer": "dlww"
 		},
 		{
@@ -5430,6 +5943,9 @@
 			"kind": "edge",
 			"category": "leadership",
 			"repeatable": false,
+			"combat": [
+				"turn"
+			],
 			"layer": "swade"
 		},
 		{
@@ -5454,6 +5970,9 @@
 			"kind": "edge",
 			"category": "power",
 			"repeatable": false,
+			"combat": [
+				"soak"
+			],
 			"layer": "swade"
 		},
 		{
@@ -5477,6 +5996,9 @@
 			"kind": "edge",
 			"category": "social",
 			"repeatable": false,
+			"combat": [
+				"test"
+			],
 			"layer": "swade"
 		},
 		{
@@ -5500,6 +6022,9 @@
 			"kind": "edge",
 			"category": "harrowed",
 			"repeatable": false,
+			"combat": [
+				"down"
+			],
 			"layer": "dlww"
 		},
 		{
@@ -5524,6 +6049,11 @@
 			"category": "background",
 			"improves": "arcane-resistance",
 			"repeatable": false,
+			"combat": [
+				"attacked",
+				"hurt",
+				"tested"
+			],
 			"layer": "swade"
 		},
 		{
@@ -5550,6 +6080,9 @@
 			"category": "combat",
 			"improves": "block",
 			"repeatable": false,
+			"combat": [
+				"attacked"
+			],
 			"layer": "swade"
 		},
 		{
@@ -5575,6 +6108,7 @@
 			"category": "harrowed",
 			"improves": "cat-eyes",
 			"repeatable": false,
+			"combat": [],
 			"layer": "dlww"
 		},
 		{
@@ -5600,6 +6134,9 @@
 			"category": "harrowed",
 			"improves": "claws",
 			"repeatable": false,
+			"combat": [
+				"damage"
+			],
 			"layer": "dlww"
 		},
 		{
@@ -5624,6 +6161,9 @@
 			"category": "combat",
 			"improves": "counterattack",
 			"repeatable": false,
+			"combat": [
+				"attacked"
+			],
 			"layer": "swade"
 		},
 		{
@@ -5648,6 +6188,10 @@
 			"category": "combat",
 			"improves": "dodge",
 			"repeatable": false,
+			"combat": [
+				"attacked",
+				"hurt"
+			],
 			"layer": "swade"
 		},
 		{
@@ -5672,6 +6216,9 @@
 			"category": "combat",
 			"improves": "extraction",
 			"repeatable": false,
+			"combat": [
+				"turn"
+			],
 			"layer": "swade"
 		},
 		{
@@ -5698,6 +6245,9 @@
 			"category": "combat",
 			"improves": "fan-the-hammer",
 			"repeatable": false,
+			"combat": [
+				"attack"
+			],
 			"layer": "dlww"
 		},
 		{
@@ -5722,6 +6272,9 @@
 			"category": "combat",
 			"improves": "first-strike",
 			"repeatable": false,
+			"combat": [
+				"attacked"
+			],
 			"layer": "swade"
 		},
 		{
@@ -5746,6 +6299,9 @@
 			"category": "combat",
 			"improves": "frenzy",
 			"repeatable": false,
+			"combat": [
+				"attack"
+			],
 			"layer": "swade"
 		},
 		{
@@ -5770,6 +6326,9 @@
 			"category": "combat",
 			"improves": "level-headed",
 			"repeatable": false,
+			"combat": [
+				"turn"
+			],
 			"layer": "swade"
 		},
 		{
@@ -5794,6 +6353,9 @@
 			"category": "combat",
 			"improves": "nerves-of-steel",
 			"repeatable": false,
+			"combat": [
+				"roll"
+			],
 			"layer": "swade"
 		},
 		{
@@ -5818,6 +6380,9 @@
 			"category": "combat",
 			"improves": "rapid-fire",
 			"repeatable": false,
+			"combat": [
+				"attack"
+			],
 			"layer": "swade"
 		},
 		{
@@ -5842,6 +6407,10 @@
 			"category": "power",
 			"improves": "rapid-recharge",
 			"repeatable": false,
+			"combat": [
+				"cast",
+				"turn"
+			],
 			"layer": "swade"
 		},
 		{
@@ -5867,6 +6436,9 @@
 			"category": "harrowed",
 			"improves": "stitchin",
 			"repeatable": false,
+			"combat": [
+				"heal"
+			],
 			"layer": "dlww"
 		},
 		{
@@ -5891,6 +6463,9 @@
 			"category": "combat",
 			"improves": "sweep",
 			"repeatable": false,
+			"combat": [
+				"attack"
+			],
 			"layer": "swade"
 		},
 		{
@@ -5916,6 +6491,7 @@
 			"category": "harrowed",
 			"improves": "trackin-teeth",
 			"repeatable": false,
+			"combat": [],
 			"layer": "dlwc"
 		},
 		{
@@ -5941,6 +6517,10 @@
 			"improves": "trademark-weapon",
 			"repeatable": false,
 			"takes": "text",
+			"combat": [
+				"attack",
+				"damage"
+			],
 			"layer": "swade"
 		},
 		{
@@ -5964,6 +6544,9 @@
 			"kind": "edge",
 			"category": "combat",
 			"repeatable": false,
+			"combat": [
+				"attack"
+			],
 			"layer": "swade"
 		},
 		{
@@ -5987,6 +6570,9 @@
 			"kind": "edge",
 			"category": "power",
 			"repeatable": false,
+			"combat": [
+				"turn"
+			],
 			"layer": "hc"
 		},
 		{
@@ -6010,6 +6596,9 @@
 			"kind": "edge",
 			"category": "harrowed",
 			"repeatable": false,
+			"combat": [
+				"turn"
+			],
 			"layer": "dlww"
 		},
 		{
@@ -6033,6 +6622,9 @@
 			"kind": "edge",
 			"category": "leadership",
 			"repeatable": false,
+			"combat": [
+				"turn"
+			],
 			"layer": "swade"
 		},
 		{
@@ -6057,6 +6649,9 @@
 			"kind": "edge",
 			"category": "professional",
 			"repeatable": false,
+			"combat": [
+				"roll"
+			],
 			"layer": "swade"
 		},
 		{
@@ -6080,6 +6675,9 @@
 			"kind": "edge",
 			"category": "combat",
 			"repeatable": false,
+			"combat": [
+				"soak"
+			],
 			"layer": "swade"
 		},
 		{
@@ -6105,6 +6703,9 @@
 			"category": "social",
 			"improves": "strong-willed",
 			"repeatable": false,
+			"combat": [
+				"tested"
+			],
 			"layer": "swade"
 		},
 		{
@@ -6128,6 +6729,9 @@
 			"kind": "edge",
 			"category": "professional",
 			"repeatable": false,
+			"combat": [
+				"roll"
+			],
 			"layer": "swade"
 		},
 		{
@@ -6150,6 +6754,9 @@
 			"kind": "edge",
 			"category": "combat",
 			"repeatable": false,
+			"combat": [
+				"test"
+			],
 			"layer": "swade"
 		},
 		{
@@ -6173,6 +6780,9 @@
 			"category": "weird",
 			"repeatable": false,
 			"takes": "text",
+			"combat": [
+				"cast"
+			],
 			"layer": "dlww"
 		},
 		{
@@ -6196,6 +6806,9 @@
 			"kind": "edge",
 			"category": "combat",
 			"repeatable": false,
+			"combat": [
+				"turn"
+			],
 			"layer": "swade"
 		},
 		{
@@ -6219,6 +6832,7 @@
 			"kind": "edge",
 			"category": "background",
 			"repeatable": false,
+			"combat": [],
 			"layer": "swade"
 		},
 		{
@@ -6242,6 +6856,10 @@
 			"kind": "edge",
 			"category": "weird",
 			"repeatable": false,
+			"combat": [
+				"hurt",
+				"roll"
+			],
 			"layer": "swade"
 		},
 		{
@@ -6266,6 +6884,7 @@
 			"kind": "edge",
 			"category": "background",
 			"repeatable": false,
+			"combat": [],
 			"layer": "swade"
 		},
 		{
@@ -6289,6 +6908,9 @@
 			"kind": "edge",
 			"category": "combat",
 			"repeatable": false,
+			"combat": [
+				"attack"
+			],
 			"layer": "swade"
 		},
 		{
@@ -6312,6 +6934,10 @@
 			"kind": "edge",
 			"category": "combat",
 			"repeatable": false,
+			"combat": [
+				"attack",
+				"damage"
+			],
 			"layer": "swade"
 		},
 		{
@@ -6336,6 +6962,10 @@
 			"category": "combat",
 			"improves": "martial-artist",
 			"repeatable": false,
+			"combat": [
+				"attack",
+				"damage"
+			],
 			"layer": "swade"
 		},
 		{
@@ -6362,6 +6992,9 @@
 			"improves": "expert",
 			"repeatable": true,
 			"takes": "trait",
+			"combat": [
+				"roll"
+			],
 			"layer": "swade"
 		},
 		{
@@ -6386,6 +7019,9 @@
 			"category": "leadership",
 			"improves": "tactician",
 			"repeatable": false,
+			"combat": [
+				"turn"
+			],
 			"layer": "swade"
 		},
 		{
@@ -6412,6 +7048,9 @@
 			"category": "legendary",
 			"improves": "weapon-master",
 			"repeatable": false,
+			"combat": [
+				"damage"
+			],
 			"layer": "swade"
 		},
 		{
@@ -6435,6 +7074,9 @@
 			"kind": "edge",
 			"category": "social",
 			"repeatable": false,
+			"combat": [
+				"test"
+			],
 			"layer": "swade"
 		},
 		{
@@ -6458,6 +7100,9 @@
 			"kind": "edge",
 			"category": "power",
 			"repeatable": false,
+			"combat": [
+				"turn"
+			],
 			"layer": "hc"
 		},
 		{
@@ -6482,6 +7127,10 @@
 			"kind": "edge",
 			"category": "combat",
 			"repeatable": false,
+			"combat": [
+				"attack",
+				"damage"
+			],
 			"layer": "swade"
 		},
 		{
@@ -6505,6 +7154,9 @@
 			"kind": "edge",
 			"category": "harrowed",
 			"repeatable": false,
+			"combat": [
+				"cast"
+			],
 			"layer": "dlwc"
 		},
 		{
@@ -6529,6 +7181,9 @@
 			"category": "professional",
 			"repeatable": true,
 			"takes": "text",
+			"combat": [
+				"fear"
+			],
 			"layer": "hc"
 		},
 		{
@@ -6552,6 +7207,9 @@
 			"kind": "edge",
 			"category": "professional",
 			"repeatable": false,
+			"combat": [
+				"roll"
+			],
 			"layer": "swade"
 		},
 		{
@@ -6576,6 +7234,9 @@
 			"kind": "edge",
 			"category": "leadership",
 			"repeatable": false,
+			"combat": [
+				"turn"
+			],
 			"layer": "swade"
 		},
 		{
@@ -6599,6 +7260,9 @@
 			"kind": "edge",
 			"category": "combat",
 			"repeatable": false,
+			"combat": [
+				"roll"
+			],
 			"layer": "swade"
 		},
 		{
@@ -6624,6 +7288,7 @@
 			"kind": "edge",
 			"category": "power",
 			"repeatable": true,
+			"combat": [],
 			"layer": "swade"
 		},
 		{
@@ -6647,6 +7312,7 @@
 			"kind": "edge",
 			"category": "harrowed",
 			"repeatable": false,
+			"combat": [],
 			"layer": "dlwc"
 		},
 		{
@@ -6669,6 +7335,9 @@
 			"kind": "edge",
 			"category": "combat",
 			"repeatable": false,
+			"combat": [
+				"damage"
+			],
 			"layer": "swade"
 		},
 		{
@@ -6692,6 +7361,9 @@
 			"kind": "edge",
 			"category": "harrowed",
 			"repeatable": false,
+			"combat": [
+				"turn"
+			],
 			"layer": "dlwc"
 		},
 		{
@@ -6717,6 +7389,7 @@
 			"kind": "edge",
 			"category": "power",
 			"repeatable": true,
+			"combat": [],
 			"layer": "swade"
 		},
 		{
@@ -6742,6 +7415,10 @@
 			"kind": "edge",
 			"category": "power",
 			"repeatable": false,
+			"combat": [
+				"cast",
+				"turn"
+			],
 			"layer": "swade"
 		},
 		{
@@ -6767,6 +7444,9 @@
 			"category": "legendary",
 			"repeatable": true,
 			"takes": "trait",
+			"combat": [
+				"roll"
+			],
 			"layer": "swade"
 		},
 		{
@@ -6790,6 +7470,9 @@
 			"kind": "edge",
 			"category": "social",
 			"repeatable": false,
+			"combat": [
+				"test"
+			],
 			"layer": "swade"
 		},
 		{
@@ -6813,6 +7496,9 @@
 			"kind": "edge",
 			"category": "background",
 			"repeatable": false,
+			"combat": [
+				"turn"
+			],
 			"layer": "swade"
 		},
 		{
@@ -6836,6 +7522,9 @@
 			"kind": "edge",
 			"category": "combat",
 			"repeatable": false,
+			"combat": [
+				"turn"
+			],
 			"layer": "apoc-2046-v2.0"
 		},
 		{
@@ -6859,6 +7548,9 @@
 			"kind": "edge",
 			"category": "social",
 			"repeatable": false,
+			"combat": [
+				"test"
+			],
 			"layer": "swade"
 		},
 		{
@@ -6882,6 +7574,9 @@
 			"kind": "edge",
 			"category": "combat",
 			"repeatable": false,
+			"combat": [
+				"attack"
+			],
 			"layer": "swade"
 		},
 		{
@@ -6906,6 +7601,10 @@
 			"kind": "edge",
 			"category": "power",
 			"repeatable": false,
+			"combat": [
+				"cast",
+				"turn"
+			],
 			"layer": "swade"
 		},
 		{
@@ -6929,6 +7628,9 @@
 			"kind": "edge",
 			"category": "background",
 			"repeatable": false,
+			"combat": [
+				"turn"
+			],
 			"layer": "hc"
 		},
 		{
@@ -6952,6 +7654,9 @@
 			"kind": "edge",
 			"category": "social",
 			"repeatable": false,
+			"combat": [
+				"roll"
+			],
 			"layer": "swade"
 		},
 		{
@@ -6974,6 +7679,9 @@
 			"kind": "edge",
 			"category": "social",
 			"repeatable": false,
+			"combat": [
+				"test"
+			],
 			"layer": "dlww"
 		},
 		{
@@ -6997,6 +7705,9 @@
 			"kind": "edge",
 			"category": "social",
 			"repeatable": false,
+			"combat": [
+				"tested"
+			],
 			"layer": "swade"
 		},
 		{
@@ -7021,6 +7732,9 @@
 			"kind": "edge",
 			"category": "legendary",
 			"repeatable": false,
+			"combat": [
+				"damage"
+			],
 			"layer": "dlww"
 		},
 		{
@@ -7044,6 +7758,9 @@
 			"kind": "edge",
 			"category": "harrowed",
 			"repeatable": false,
+			"combat": [
+				"turn"
+			],
 			"layer": "dlwc"
 		},
 		{
@@ -7067,6 +7784,9 @@
 			"kind": "edge",
 			"category": "combat",
 			"repeatable": false,
+			"combat": [
+				"attack"
+			],
 			"layer": "swade"
 		},
 		{
@@ -7090,6 +7810,9 @@
 			"kind": "edge",
 			"category": "weird",
 			"repeatable": false,
+			"combat": [
+				"turn"
+			],
 			"layer": "swade"
 		},
 		{
@@ -7114,6 +7837,9 @@
 			"category": "professional",
 			"repeatable": true,
 			"takes": "skill",
+			"combat": [
+				"roll"
+			],
 			"layer": "swade"
 		},
 		{
@@ -7137,6 +7863,9 @@
 			"kind": "edge",
 			"category": "professional",
 			"repeatable": false,
+			"combat": [
+				"roll"
+			],
 			"layer": "dlww"
 		},
 		{
@@ -7163,6 +7892,9 @@
 			"kind": "edge",
 			"category": "power",
 			"repeatable": false,
+			"combat": [
+				"cast"
+			],
 			"layer": "apoc-2046-v2.0"
 		},
 		{
@@ -7186,6 +7918,9 @@
 			"kind": "edge",
 			"category": "legendary",
 			"repeatable": false,
+			"combat": [
+				"turn"
+			],
 			"layer": "swade"
 		},
 		{
@@ -7210,6 +7945,9 @@
 			"kind": "edge",
 			"category": "power",
 			"repeatable": false,
+			"combat": [
+				"cast"
+			],
 			"layer": "hc"
 		},
 		{
@@ -7234,6 +7972,9 @@
 			"kind": "edge",
 			"category": "harrowed",
 			"repeatable": false,
+			"combat": [
+				"roll"
+			],
 			"layer": "dlwc"
 		},
 		{
@@ -7257,6 +7998,10 @@
 			"kind": "edge",
 			"category": "power",
 			"repeatable": false,
+			"combat": [
+				"attacked",
+				"hurt"
+			],
 			"layer": "hc"
 		},
 		{
@@ -7280,6 +8025,9 @@
 			"kind": "edge",
 			"category": "harrowed",
 			"repeatable": false,
+			"combat": [
+				"turn"
+			],
 			"layer": "dlwc"
 		},
 		{
@@ -7306,6 +8054,9 @@
 			"kind": "edge",
 			"category": "professional",
 			"repeatable": false,
+			"combat": [
+				"roll"
+			],
 			"layer": "swade"
 		},
 		{
@@ -7329,6 +8080,9 @@
 			"kind": "edge",
 			"category": "harrowed",
 			"repeatable": false,
+			"combat": [
+				"damage"
+			],
 			"layer": "dlww"
 		},
 		{
@@ -7352,6 +8106,7 @@
 			"kind": "edge",
 			"category": "harrowed",
 			"repeatable": false,
+			"combat": [],
 			"layer": "dlwc"
 		},
 		{
@@ -7375,6 +8130,9 @@
 			"kind": "edge",
 			"category": "harrowed",
 			"repeatable": false,
+			"combat": [
+				"turn"
+			],
 			"layer": "dlwc"
 		},
 		{
@@ -7398,6 +8156,9 @@
 			"kind": "edge",
 			"category": "power",
 			"repeatable": false,
+			"combat": [
+				"turn"
+			],
 			"layer": "hc"
 		},
 		{
@@ -7421,6 +8182,9 @@
 			"kind": "edge",
 			"category": "harrowed",
 			"repeatable": false,
+			"combat": [
+				"turn"
+			],
 			"layer": "dlwc"
 		},
 		{
@@ -7446,6 +8210,9 @@
 			"category": "power",
 			"repeatable": true,
 			"takes": "power",
+			"combat": [
+				"cast"
+			],
 			"layer": "dlww"
 		},
 		{
@@ -7469,6 +8236,9 @@
 			"kind": "edge",
 			"category": "harrowed",
 			"repeatable": false,
+			"combat": [
+				"turn"
+			],
 			"layer": "dlwc"
 		},
 		{
@@ -7492,6 +8262,9 @@
 			"kind": "edge",
 			"category": "harrowed",
 			"repeatable": false,
+			"combat": [
+				"turn"
+			],
 			"layer": "dlww"
 		},
 		{
@@ -7515,6 +8288,9 @@
 			"kind": "edge",
 			"category": "combat",
 			"repeatable": false,
+			"combat": [
+				"attack"
+			],
 			"layer": "swade"
 		},
 		{
@@ -7538,6 +8314,9 @@
 			"kind": "edge",
 			"category": "harrowed",
 			"repeatable": false,
+			"combat": [
+				"heal"
+			],
 			"layer": "dlww"
 		},
 		{
@@ -7561,6 +8340,9 @@
 			"kind": "edge",
 			"category": "social",
 			"repeatable": false,
+			"combat": [
+				"roll"
+			],
 			"layer": "swade"
 		},
 		{
@@ -7584,6 +8366,9 @@
 			"kind": "edge",
 			"category": "social",
 			"repeatable": false,
+			"combat": [
+				"tested"
+			],
 			"layer": "swade"
 		},
 		{
@@ -7608,6 +8393,9 @@
 			"category": "harrowed",
 			"repeatable": true,
 			"takes": "trait",
+			"combat": [
+				"roll"
+			],
 			"layer": "dlww"
 		},
 		{
@@ -7632,6 +8420,9 @@
 			"kind": "edge",
 			"category": "combat",
 			"repeatable": false,
+			"combat": [
+				"attack"
+			],
 			"layer": "swade"
 		},
 		{
@@ -7657,6 +8448,9 @@
 			"kind": "edge",
 			"category": "leadership",
 			"repeatable": false,
+			"combat": [
+				"turn"
+			],
 			"layer": "swade"
 		},
 		{
@@ -7680,6 +8474,10 @@
 			"kind": "edge",
 			"category": "power",
 			"repeatable": false,
+			"combat": [
+				"soak",
+				"roll"
+			],
 			"layer": "hc"
 		},
 		{
@@ -7705,6 +8503,9 @@
 			"kind": "edge",
 			"category": "professional",
 			"repeatable": false,
+			"combat": [
+				"roll"
+			],
 			"layer": "swade"
 		},
 		{
@@ -7729,6 +8530,9 @@
 			"kind": "edge",
 			"category": "power",
 			"repeatable": false,
+			"combat": [
+				"cast"
+			],
 			"layer": "hc"
 		},
 		{
@@ -7752,6 +8556,9 @@
 			"kind": "edge",
 			"category": "legendary",
 			"repeatable": false,
+			"combat": [
+				"down"
+			],
 			"layer": "swade"
 		},
 		{
@@ -7777,6 +8584,9 @@
 			"category": "legendary",
 			"improves": "tough-as-nails",
 			"repeatable": false,
+			"combat": [
+				"down"
+			],
 			"layer": "swade"
 		},
 		{
@@ -7801,6 +8611,9 @@
 			"kind": "edge",
 			"category": "power",
 			"repeatable": false,
+			"combat": [
+				"tested"
+			],
 			"layer": "hc"
 		},
 		{
@@ -7824,6 +8637,7 @@
 			"kind": "edge",
 			"category": "harrowed",
 			"repeatable": false,
+			"combat": [],
 			"layer": "dlwc"
 		},
 		{
@@ -7849,6 +8663,10 @@
 			"category": "combat",
 			"repeatable": true,
 			"takes": "text",
+			"combat": [
+				"attack",
+				"damage"
+			],
 			"layer": "swade"
 		},
 		{
@@ -7874,6 +8692,9 @@
 			"kind": "edge",
 			"category": "power",
 			"repeatable": false,
+			"combat": [
+				"cast"
+			],
 			"layer": "dlww"
 		},
 		{
@@ -7898,6 +8719,9 @@
 			"kind": "edge",
 			"category": "legendary",
 			"repeatable": false,
+			"combat": [
+				"fear"
+			],
 			"layer": "dlww"
 		},
 		{
@@ -7921,6 +8745,9 @@
 			"kind": "edge",
 			"category": "combat",
 			"repeatable": false,
+			"combat": [
+				"attack"
+			],
 			"layer": "swade"
 		},
 		{
@@ -7944,6 +8771,9 @@
 			"kind": "edge",
 			"category": "combat",
 			"repeatable": false,
+			"combat": [
+				"attack"
+			],
 			"layer": "swade"
 		},
 		{
@@ -7967,6 +8797,9 @@
 			"kind": "edge",
 			"category": "harrowed",
 			"repeatable": false,
+			"combat": [
+				"turn"
+			],
 			"layer": "dlwc"
 		},
 		{
@@ -7991,6 +8824,9 @@
 			"category": "background",
 			"improves": "attractive",
 			"repeatable": false,
+			"combat": [
+				"test"
+			],
 			"layer": "swade"
 		},
 		{
@@ -8013,6 +8849,7 @@
 			"kind": "edge",
 			"category": "weird",
 			"repeatable": false,
+			"combat": [],
 			"layer": "hc"
 		},
 		{
@@ -8038,6 +8875,9 @@
 			"kind": "edge",
 			"category": "legendary",
 			"repeatable": false,
+			"combat": [
+				"damage"
+			],
 			"layer": "swade"
 		},
 		{
@@ -8061,6 +8901,9 @@
 			"kind": "edge",
 			"category": "harrowed",
 			"repeatable": false,
+			"combat": [
+				"turn"
+			],
 			"layer": "dlww"
 		},
 		{
@@ -8085,6 +8928,9 @@
 			"kind": "edge",
 			"category": "professional",
 			"repeatable": false,
+			"combat": [
+				"roll"
+			],
 			"layer": "swade"
 		},
 		{
@@ -8109,6 +8955,9 @@
 			"category": "social",
 			"improves": "work-the-room",
 			"repeatable": false,
+			"combat": [
+				"roll"
+			],
 			"layer": "swade"
 		},
 		{
@@ -8132,6 +8981,9 @@
 			"kind": "edge",
 			"category": "social",
 			"repeatable": false,
+			"combat": [
+				"roll"
+			],
 			"layer": "swade"
 		},
 		{
@@ -8151,6 +9003,9 @@
 			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "minor-or-major",
+			"combat": [
+				"roll"
+			],
 			"layer": "dlww"
 		},
 		{
@@ -8170,6 +9025,10 @@
 			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "minor",
+			"combat": [
+				"attack",
+				"roll"
+			],
 			"layer": "swade"
 		},
 		{
@@ -8189,6 +9048,9 @@
 			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "minor",
+			"combat": [
+				"tested"
+			],
 			"layer": "hc"
 		},
 		{
@@ -8208,6 +9070,9 @@
 			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "minor",
+			"combat": [
+				"roll"
+			],
 			"layer": "swade"
 		},
 		{
@@ -8227,6 +9092,9 @@
 			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "major",
+			"combat": [
+				"turn"
+			],
 			"layer": "swade"
 		},
 		{
@@ -8246,6 +9114,10 @@
 			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "minor-or-major",
+			"combat": [
+				"attack",
+				"roll"
+			],
 			"layer": "swade"
 		},
 		{
@@ -8269,6 +9141,7 @@
 			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "major",
+			"combat": [],
 			"layer": "swade"
 		},
 		{
@@ -8288,6 +9161,7 @@
 			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "minor",
+			"combat": [],
 			"layer": "swade"
 		},
 		{
@@ -8307,6 +9181,9 @@
 			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "major",
+			"combat": [
+				"hurt"
+			],
 			"layer": "hc"
 		},
 		{
@@ -8328,6 +9205,10 @@
 			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "major",
+			"combat": [
+				"attack",
+				"roll"
+			],
 			"layer": "swade"
 		},
 		{
@@ -8347,6 +9228,9 @@
 			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "major",
+			"combat": [
+				"turn"
+			],
 			"layer": "swade"
 		},
 		{
@@ -8366,6 +9250,9 @@
 			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "minor",
+			"combat": [
+				"attacked"
+			],
 			"layer": "hc"
 		},
 		{
@@ -8385,6 +9272,10 @@
 			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "minor-or-major",
+			"combat": [
+				"test",
+				"turn"
+			],
 			"layer": "hc"
 		},
 		{
@@ -8404,6 +9295,7 @@
 			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "minor",
+			"combat": [],
 			"layer": "swade"
 		},
 		{
@@ -8423,6 +9315,9 @@
 			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "minor",
+			"combat": [
+				"turn"
+			],
 			"layer": "swade"
 		},
 		{
@@ -8442,6 +9337,9 @@
 			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "major",
+			"combat": [
+				"roll"
+			],
 			"layer": "swade"
 		},
 		{
@@ -8461,6 +9359,10 @@
 			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "major",
+			"combat": [
+				"attack",
+				"roll"
+			],
 			"layer": "swade"
 		},
 		{
@@ -8480,6 +9382,9 @@
 			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "major",
+			"combat": [
+				"turn"
+			],
 			"layer": "swade"
 		},
 		{
@@ -8502,6 +9407,9 @@
 			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "major",
+			"combat": [
+				"cast"
+			],
 			"layer": "hc"
 		},
 		{
@@ -8521,6 +9429,7 @@
 			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "major",
+			"combat": [],
 			"layer": "swade"
 		},
 		{
@@ -8540,6 +9449,7 @@
 			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "major",
+			"combat": [],
 			"layer": "dlww"
 		},
 		{
@@ -8559,6 +9469,9 @@
 			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "major",
+			"combat": [
+				"cast"
+			],
 			"layer": "hc"
 		},
 		{
@@ -8580,6 +9493,7 @@
 			"needsReview": true,
 			"kind": "hindrance",
 			"severity": "minor",
+			"combat": [],
 			"layer": "sfc"
 		},
 		{
@@ -8599,6 +9513,7 @@
 			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "minor",
+			"combat": [],
 			"layer": "sfc"
 		},
 		{
@@ -8618,6 +9533,7 @@
 			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "major",
+			"combat": [],
 			"layer": "apoc-2046-v2.0"
 		},
 		{
@@ -8637,6 +9553,9 @@
 			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "minor",
+			"combat": [
+				"turn"
+			],
 			"layer": "swade"
 		},
 		{
@@ -8657,6 +9576,7 @@
 			"kind": "hindrance",
 			"severity": "minor-or-major",
 			"takes": "text",
+			"combat": [],
 			"layer": "swade"
 		},
 		{
@@ -8676,6 +9596,9 @@
 			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "major",
+			"combat": [
+				"soak"
+			],
 			"layer": "hc"
 		},
 		{
@@ -8695,6 +9618,9 @@
 			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "minor",
+			"combat": [
+				"fear"
+			],
 			"layer": "hc"
 		},
 		{
@@ -8715,6 +9641,7 @@
 			"kind": "hindrance",
 			"severity": "minor-or-major",
 			"takes": "text",
+			"combat": [],
 			"layer": "swade"
 		},
 		{
@@ -8737,6 +9664,9 @@
 			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "major",
+			"combat": [
+				"roll"
+			],
 			"layer": "swade"
 		},
 		{
@@ -8757,6 +9687,7 @@
 			"kind": "hindrance",
 			"severity": "minor-or-major",
 			"takes": "text",
+			"combat": [],
 			"layer": "swade"
 		},
 		{
@@ -8776,6 +9707,7 @@
 			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "minor-or-major",
+			"combat": [],
 			"layer": "swade"
 		},
 		{
@@ -8797,6 +9729,10 @@
 			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "major",
+			"combat": [
+				"attack",
+				"damage"
+			],
 			"layer": "dlww"
 		},
 		{
@@ -8817,6 +9753,7 @@
 			"kind": "hindrance",
 			"severity": "minor-or-major",
 			"takes": "text",
+			"combat": [],
 			"layer": "swade"
 		},
 		{
@@ -8836,6 +9773,9 @@
 			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "minor-or-major",
+			"combat": [
+				"roll"
+			],
 			"layer": "swade"
 		},
 		{
@@ -8855,6 +9795,7 @@
 			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "minor",
+			"combat": [],
 			"layer": "dlww"
 		},
 		{
@@ -8874,6 +9815,9 @@
 			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "major",
+			"combat": [
+				"turn"
+			],
 			"layer": "swade"
 		},
 		{
@@ -8896,6 +9840,9 @@
 			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "minor",
+			"combat": [
+				"turn"
+			],
 			"layer": "swade"
 		},
 		{
@@ -8915,6 +9862,7 @@
 			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "minor",
+			"combat": [],
 			"layer": "swade"
 		},
 		{
@@ -8934,6 +9882,9 @@
 			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "major",
+			"combat": [
+				"turn"
+			],
 			"layer": "swade"
 		},
 		{
@@ -8953,6 +9904,7 @@
 			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "minor-or-major",
+			"combat": [],
 			"layer": "swade"
 		},
 		{
@@ -8972,6 +9924,9 @@
 			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "minor",
+			"combat": [
+				"fear"
+			],
 			"layer": "hc"
 		},
 		{
@@ -8991,6 +9946,9 @@
 			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "minor",
+			"combat": [
+				"turn"
+			],
 			"layer": "swade"
 		},
 		{
@@ -9010,6 +9968,9 @@
 			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "minor",
+			"combat": [
+				"roll"
+			],
 			"layer": "dlww"
 		},
 		{
@@ -9032,6 +9993,9 @@
 			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "major",
+			"combat": [
+				"cast"
+			],
 			"layer": "hc"
 		},
 		{
@@ -9051,6 +10015,9 @@
 			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "minor",
+			"combat": [
+				"test"
+			],
 			"layer": "swade"
 		},
 		{
@@ -9070,6 +10037,9 @@
 			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "minor",
+			"combat": [
+				"test"
+			],
 			"layer": "swade"
 		},
 		{
@@ -9089,6 +10059,9 @@
 			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "major",
+			"combat": [
+				"test"
+			],
 			"layer": "swade"
 		},
 		{
@@ -9108,6 +10081,9 @@
 			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "major",
+			"combat": [
+				"roll"
+			],
 			"layer": "dlww"
 		},
 		{
@@ -9132,6 +10108,9 @@
 			"needsReview": true,
 			"kind": "hindrance",
 			"severity": "minor",
+			"combat": [
+				"turn"
+			],
 			"layer": "swade"
 		},
 		{
@@ -9152,6 +10131,7 @@
 			"kind": "hindrance",
 			"severity": "minor-or-major",
 			"takes": "text",
+			"combat": [],
 			"layer": "swade"
 		},
 		{
@@ -9171,6 +10151,9 @@
 			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "minor",
+			"combat": [
+				"roll"
+			],
 			"layer": "apoc-2046-v2.0"
 		},
 		{
@@ -9190,6 +10173,10 @@
 			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "major",
+			"combat": [
+				"attack",
+				"roll"
+			],
 			"layer": "swade"
 		},
 		{
@@ -9209,6 +10196,10 @@
 			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "major",
+			"combat": [
+				"attack",
+				"roll"
+			],
 			"layer": "swade"
 		},
 		{
@@ -9228,6 +10219,9 @@
 			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "minor-or-major",
+			"combat": [
+				"test"
+			],
 			"layer": "swade"
 		},
 		{
@@ -9247,6 +10241,9 @@
 			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "major",
+			"combat": [
+				"turn"
+			],
 			"layer": "swade"
 		},
 		{
@@ -9266,6 +10263,9 @@
 			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "minor-or-major",
+			"combat": [
+				"turn"
+			],
 			"layer": "swade"
 		},
 		{
@@ -9286,6 +10286,10 @@
 			"kind": "hindrance",
 			"severity": "minor-or-major",
 			"takes": "text",
+			"combat": [
+				"attack",
+				"roll"
+			],
 			"layer": "swade"
 		},
 		{
@@ -9305,6 +10309,7 @@
 			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "minor",
+			"combat": [],
 			"layer": "swade"
 		},
 		{
@@ -9325,6 +10330,7 @@
 			"kind": "hindrance",
 			"severity": "minor",
 			"takes": "text",
+			"combat": [],
 			"layer": "swade"
 		},
 		{
@@ -9344,6 +10350,9 @@
 			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "minor-or-major",
+			"combat": [
+				"turn"
+			],
 			"layer": "swade"
 		},
 		{
@@ -9363,6 +10372,9 @@
 			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "minor-or-major",
+			"combat": [
+				"fear"
+			],
 			"layer": "hc"
 		},
 		{
@@ -9383,6 +10395,7 @@
 			"kind": "hindrance",
 			"severity": "minor-or-major",
 			"takes": "text",
+			"combat": [],
 			"layer": "swade"
 		},
 		{
@@ -9403,6 +10416,7 @@
 			"kind": "hindrance",
 			"severity": "minor-or-major",
 			"takes": "text",
+			"combat": [],
 			"layer": "swade"
 		},
 		{
@@ -9431,6 +10445,9 @@
 				"pace -2",
 				"runningdie -1"
 			],
+			"combat": [
+				"turn"
+			],
 			"layer": "swade"
 		},
 		{
@@ -9452,6 +10469,9 @@
 			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "minor",
+			"combat": [
+				"turn"
+			],
 			"layer": "swade"
 		},
 		{
@@ -9471,6 +10491,7 @@
 			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "minor",
+			"combat": [],
 			"layer": "swade"
 		},
 		{
@@ -9491,6 +10512,9 @@
 			"kind": "hindrance",
 			"severity": "minor",
 			"takes": "text",
+			"combat": [
+				"roll"
+			],
 			"layer": "hc"
 		},
 		{
@@ -9510,6 +10534,9 @@
 			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "minor-or-major",
+			"combat": [
+				"turn"
+			],
 			"layer": "swade"
 		},
 		{
@@ -9531,6 +10558,9 @@
 			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "minor-or-major",
+			"combat": [
+				"cast"
+			],
 			"layer": "dlww"
 		},
 		{
@@ -9552,6 +10582,9 @@
 			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "major",
+			"combat": [
+				"roll"
+			],
 			"layer": "dlww"
 		},
 		{
@@ -9571,6 +10604,9 @@
 			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "minor-or-major",
+			"combat": [
+				"tested"
+			],
 			"layer": "swade"
 		},
 		{
@@ -9590,6 +10626,9 @@
 			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "major",
+			"combat": [
+				"test"
+			],
 			"layer": "swade"
 		},
 		{
@@ -9609,6 +10648,9 @@
 			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "minor-or-major",
+			"combat": [
+				"roll"
+			],
 			"layer": "dlww"
 		},
 		{
@@ -9628,6 +10670,9 @@
 			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "minor-or-major",
+			"combat": [
+				"test"
+			],
 			"layer": "swade"
 		},
 		{
@@ -9647,6 +10692,7 @@
 			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "minor",
+			"combat": [],
 			"layer": "hc"
 		},
 		{
@@ -9666,6 +10712,9 @@
 			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "minor-or-major",
+			"combat": [
+				"turn"
+			],
 			"layer": "swade"
 		},
 		{
@@ -9685,6 +10734,9 @@
 			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "major",
+			"combat": [
+				"turn"
+			],
 			"layer": "hc"
 		},
 		{
@@ -9705,6 +10757,7 @@
 			"kind": "hindrance",
 			"severity": "minor-or-major",
 			"takes": "text",
+			"combat": [],
 			"layer": "swade"
 		},
 		{
@@ -9725,6 +10778,7 @@
 			"kind": "hindrance",
 			"severity": "minor-or-major",
 			"takes": "text",
+			"combat": [],
 			"layer": "swade"
 		},
 		{
@@ -9744,6 +10798,10 @@
 			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "major",
+			"combat": [
+				"fear",
+				"tested"
+			],
 			"layer": "swade"
 		},
 		{
@@ -9775,6 +10833,7 @@
 			"majorIncludes": [
 				"small"
 			],
+			"combat": [],
 			"layer": "swade"
 		},
 		{

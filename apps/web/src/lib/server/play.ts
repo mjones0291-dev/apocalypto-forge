@@ -1,12 +1,14 @@
 import {
 	changeState,
 	evaluate,
+	fighter,
 	fitState,
 	freshState,
 	playProfile,
 	PlayState,
 	StatePatch,
 	type CharacterDoc,
+	type Fighter,
 	type PlayProfile
 } from '@sw-char/engine';
 import type { SessionUser } from './auth.ts';
@@ -21,6 +23,12 @@ import { rules } from './ruleset.ts';
  */
 export const profileOf = (doc: CharacterDoc): PlayProfile =>
 	playProfile(doc, evaluate(doc, rules), rules);
+
+/** What a sheet brings to a fight: how it stands, and what it attacks and rolls with. */
+export function broughtBy(doc: CharacterDoc): { profile: PlayProfile; fighter: Fighter } {
+	const ev = evaluate(doc, rules);
+	return { profile: playProfile(doc, ev, rules), fighter: fighter(doc, ev, rules) };
+}
 
 /** A state as it is saved; nothing at all when it is as good as new. */
 export function toSaved(state: PlayState, profile: PlayProfile): string | null {

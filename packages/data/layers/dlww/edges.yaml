@@ -4,6 +4,7 @@ items:
   - id: gallows-humor
     name: Gallows Humor
     kind: edge
+    combat: [fear]
     category: background
     source: { book: DLWW, page: 18 }
     provenance: DL
@@ -25,6 +26,7 @@ items:
   - id: dont-get-im-riled
     name: Don't Get 'im Riled!
     kind: edge
+    combat: [damage]
     category: combat
     source: { book: DLWW, page: 19 }
     provenance: DL
@@ -43,6 +45,7 @@ items:
   - id: fan-the-hammer
     name: Fan the Hammer
     kind: edge
+    combat: [attack]
     category: combat
     source: { book: DLWW, page: 19 }
     provenance: DL
@@ -52,6 +55,7 @@ items:
   - id: improved-fan-the-hammer
     name: Improved Fan the Hammer
     kind: edge
+    combat: [attack]
     category: combat
     improves: fan-the-hammer
     source: { book: DLWW, page: 19 }
@@ -82,6 +86,7 @@ items:
   - id: born-in-the-saddle
     name: Born in the Saddle
     kind: edge
+    combat: [roll]
     category: professional
     source: { book: DLWW, page: 20 }
     provenance: DL
@@ -91,6 +96,7 @@ items:
   - id: card-sharp
     name: Card Sharp
     kind: edge
+    combat: []
     category: professional
     source: { book: DLWW, page: 20 }
     provenance: DL
@@ -100,6 +106,7 @@ items:
   - id: guts
     name: Guts
     kind: edge
+    combat: [fear]
     category: professional
     source: { book: DLWW, page: 20 }
     provenance: DL
@@ -109,6 +116,7 @@ items:
   - id: scout
     name: Scout
     kind: edge
+    combat: [roll]
     category: professional
     source: { book: DLWW, page: 20 }
     provenance: DL
@@ -154,6 +162,7 @@ items:
   - id: reputation
     name: Reputation
     kind: edge
+    combat: [test]
     category: social
     source: { book: DLWW, page: 22 }
     provenance: DL
@@ -164,6 +173,7 @@ items:
   - id: grit
     name: Grit
     kind: edge
+    combat: [fear]
     category: weird
     source: { book: DLWW, page: 22 }
     provenance: DL
@@ -173,6 +183,7 @@ items:
   - id: harrowed
     name: Harrowed
     kind: edge
+    combat: [hurt, recover, down]
     category: weird
     source: { book: DLWW, page: 22 }
     provenance: DL
@@ -184,6 +195,7 @@ items:
   - id: knack
     name: Knack
     kind: edge
+    combat: [cast]
     category: weird
     takes: text
     source: { book: DLWW, page: 22 }
@@ -196,6 +208,7 @@ items:
   - id: behold-a-pale-horse
     name: Behold a Pale Horse...
     kind: edge
+    combat: [turn]
     category: legendary
     source: { book: DLWW, page: 23 }
     provenance: DL
@@ -205,6 +218,7 @@ items:
   - id: damned
     name: Damned
     kind: edge
+    combat: [down]
     category: legendary
     source: { book: DLWW, page: 23 }
     provenance: DL
@@ -214,6 +228,7 @@ items:
   - id: fast-as-lightning
     name: Fast as Lightning
     kind: edge
+    combat: [turn]
     category: legendary
     source: { book: DLWW, page: 23 }
     provenance: DL
@@ -223,6 +238,7 @@ items:
   - id: right-hand-of-the-devil
     name: Right Hand of the Devil
     kind: edge
+    combat: [damage]
     category: legendary
     source: { book: DLWW, page: 23 }
     provenance: DL
@@ -235,6 +251,7 @@ items:
   - id: true-grit
     name: True Grit
     kind: edge
+    combat: [fear]
     category: legendary
     source: { book: DLWW, page: 23 }
     provenance: DL
@@ -265,6 +282,7 @@ items:
   - id: true-believer
     name: True Believer
     kind: edge
+    combat: [cast]
     category: power
     source: { book: DLWW, page: 56 }
     provenance: DL
@@ -274,6 +292,7 @@ items:
   - id: flock
     name: Flock
     kind: edge
+    combat: [turn]
     category: power
     repeatable: true
     source: { book: DLWW, page: 56 }
@@ -310,6 +329,7 @@ items:
   - id: cat-eyes
     name: Cat Eyes
     kind: edge
+    combat: []
     category: harrowed
     source: { book: DLWW, page: 62 }
     provenance: DL
@@ -319,6 +339,7 @@ items:
   - id: improved-cat-eyes
     name: Improved Cat Eyes
     kind: edge
+    combat: []
     category: harrowed
     improves: cat-eyes
     source: { book: DLWW, page: 62 }
@@ -329,6 +350,7 @@ items:
   - id: chill-o-the-grave
     name: Chill o' the Grave
     kind: edge
+    combat: [turn]
     category: harrowed
     source: { book: DLWW, page: 62 }
     provenance: DL
@@ -338,6 +360,7 @@ items:
   - id: claws
     name: Claws
     kind: edge
+    combat: [damage]
     category: harrowed
     source: { book: DLWW, page: 62 }
     provenance: DL
@@ -347,6 +370,7 @@ items:
   - id: improved-claws
     name: Improved Claws
     kind: edge
+    combat: [damage]
     category: harrowed
     improves: claws
     source: { book: DLWW, page: 62 }
@@ -357,6 +381,7 @@ items:
   - id: ghost
     name: Ghost
     kind: edge
+    combat: [turn]
     category: harrowed
     source: { book: DLWW, page: 62 }
     provenance: DL
@@ -366,6 +391,7 @@ items:
   - id: hellfire
     name: Hellfire
     kind: edge
+    combat: [attack]
     category: harrowed
     source: { book: DLWW, page: 62 }
     provenance: DL
@@ -375,6 +401,7 @@ items:
   - id: implacable
     name: Implacable
     kind: edge
+    combat: [down]
     category: harrowed
     source: { book: DLWW, page: 62 }
     provenance: DL
@@ -384,6 +411,7 @@ items:
   - id: infest
     name: Infest
     kind: edge
+    combat: [turn]
     category: harrowed
     source: { book: DLWW, page: 63 }
     provenance: DL
@@ -393,6 +421,7 @@ items:
   - id: soul-eater
     name: Soul Eater
     kind: edge
+    combat: [damage]
     category: harrowed
     source: { book: DLWW, page: 63 }
     provenance: DL
@@ -402,6 +431,7 @@ items:
   - id: spook
     name: Spook
     kind: edge
+    combat: [turn]
     category: harrowed
     source: { book: DLWW, page: 63 }
     provenance: DL
@@ -411,6 +441,7 @@ items:
   - id: stitchin
     name: Stitchin'
     kind: edge
+    combat: [heal]
     category: harrowed
     source: { book: DLWW, page: 63 }
     provenance: DL
@@ -420,6 +451,7 @@ items:
   - id: improved-stitchin
     name: Improved Stitchin'
     kind: edge
+    combat: [heal]
     category: harrowed
     improves: stitchin
     source: { book: DLWW, page: 63 }
@@ -430,6 +462,7 @@ items:
   - id: supernatural-attribute
     name: Supernatural Attribute
     kind: edge
+    combat: [roll]
     category: harrowed
     takes: trait
     repeatable: true
@@ -441,6 +474,7 @@ items:
   - id: wither
     name: Wither
     kind: edge
+    combat: [turn]
     category: harrowed
     source: { book: DLWW, page: 63 }
     provenance: DL
@@ -552,6 +586,7 @@ items:
   - id: fetish
     name: Fetish
     kind: edge
+    combat: [cast]
     category: power
     source: { book: DLWW, page: 72 }
     provenance: DL
@@ -561,6 +596,7 @@ items:
   - id: spirits-favor
     name: Spirit's Favor
     kind: edge
+    combat: [cast]
     category: power
     takes: power
     repeatable: true
