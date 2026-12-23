@@ -16,6 +16,10 @@
 	const elsewhere = $derived(used - (b.ev.build?.creationSmartsPoints ?? 0));
 	const over = $derived(used > allowed || elsewhere > budget.skills);
 
+	/** Skills an older draft took that this campaign does not use: here only to be taken off. */
+	const unused = $derived(c.skills.filter((s) => !b.rules.get('skill', s.id)));
+	const drop = (id: string) => (b.build.creation.skills = c.skills.filter((s) => s.id !== id));
+
 	const entry = (id: string) => c.skills.find((s) => s.id === id);
 	const dieOf = (id: string): number => entry(id)?.die ?? (isCore(id) ? 4 : 0);
 
@@ -79,6 +83,15 @@
 <select id="core" bind:value={b.build.creation.coreSkill} disabled={b.creationLocked}>
 	{#each coreChoices as id (id)}<option value={id}>{b.rules.name('skill', id)}</option>{/each}
 </select>
+
+{#each unused as s (s.id)}
+	<p>
+		<strong>{b.rules.name('skill', s.id)} d{s.die}</strong> is not used in this campaign.
+		{#if !b.creationLocked}
+			<button class="link" type="button" onclick={() => drop(s.id)}>Remove</button>
+		{/if}
+	</p>
+{/each}
 
 <table>
 	<thead><tr><th>Skill</th><th>Die</th><th></th><th>What it does</th></tr></thead>

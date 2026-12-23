@@ -189,7 +189,13 @@ items:
     summary: A .38 cartridge revolver.
   - id: lever-action
     name: Lever-action rifle
-    aliases: [lever-action carbine, lever-action, "Winchester '73", Winchester]
+    aliases:
+      - lever-action carbine
+      - lever-action hunting rifle
+      - lever-action deer rifle
+      - lever-action
+      - "Winchester '73"
+      - Winchester
     kind: weapon
     weaponType: ranged
     spec: shooting/long-gun/manual
@@ -223,7 +229,15 @@ items:
     summary: A Spencer repeating carbine.
   - id: hunting-rifle
     name: Hunting rifle
-    aliases: [bolt-action hunting rifle, bolt-action rifle, deer rifle]
+    # Winchester alone is the lever-action, but it made this kind too.
+    aliases:
+      - bolt-action hunting rifle
+      - bolt-action rifle
+      - deer rifle
+      - Winchester Model 70
+      - Winchester hunting rifle
+      - Winchester deer rifle
+      - Winchester bolt-action rifle
     kind: weapon
     weaponType: ranged
     spec: shooting/long-gun/manual

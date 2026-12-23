@@ -43,6 +43,29 @@ describe('weapons from the gear list', () => {
 		expect(names('axes to grind')).toEqual([]);
 	});
 
+	it('takes names that run together for one weapon', () => {
+		const names = (g: string) => weaponsIn(g, rules).map((w) => w.profile.name);
+		expect(names('Winchester hunting rifle')).toEqual(['Hunting rifle']);
+		expect(names('Winchester Model 70 hunting rifle, 40 rounds')).toEqual(['Hunting rifle']);
+		expect(names('Winchester lever-action rifle')).toEqual(['Lever-action rifle']);
+		expect(names('lever-action deer rifle')).toEqual(['Lever-action rifle']);
+		expect(names('Winchester')).toEqual(['Lever-action rifle']);
+		// The make or model, wherever it stands, and else the last.
+		expect(names('Glock service pistol')).toEqual(['Glock 17']);
+		expect(names('Beretta 9mm pistol')).toEqual(['Beretta 92F']);
+		expect(new Set(weaponsIn('Mossberg pump shotgun', rules).map((w) => w.id)).size).toBe(1);
+		expect(new Set(weaponsIn('double-barreled sawed-off shotgun', rules).map((w) => w.id))).toEqual(
+			new Set(['sawed-off-shotgun'])
+		);
+	});
+
+	it('still finds two weapons on one line', () => {
+		const ids = (g: string) => weaponsIn(g, rules).map((w) => w.id);
+		expect(ids('hunting rifle and knife')).toEqual(['hunting-rifle', 'knife']);
+		expect(ids('Winchester, hunting rifle')).toEqual(['lever-action', 'hunting-rifle']);
+		expect(ids('hunting rifle with bayonet')).toEqual(['hunting-rifle', 'bayonet']);
+	});
+
 	it('reads a profile written beside the name', () => {
 		expect(weaponsIn('crossbow (15/30/60, 2d6, AP 2)', rules)[0]!.profile).toMatchObject({
 			name: 'Crossbow',

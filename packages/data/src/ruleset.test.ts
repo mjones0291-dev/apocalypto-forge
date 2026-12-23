@@ -204,6 +204,9 @@ describe('the Apocalypto 2026 v2.0 ruleset', () => {
 		);
 		for (const ab of ['magic', 'miracles', 'psionics', 'weird-science'])
 			expect(isBanned(ab)).toBe(true);
+		// The skills only a banned background rolls go with it; the five's own stay.
+		for (const s of ['psionics', 'weird-science']) expect(get('skill', s)).toBeUndefined();
+		for (const s of ['faith', 'focus', 'spellcasting']) expect(get('skill', s)).toBeDefined();
 	});
 
 	it('carries the Section 4 and 5 rulings', () => {

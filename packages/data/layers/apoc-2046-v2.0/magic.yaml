@@ -61,6 +61,14 @@ ops:
     id: weird-science
     kind: arcane-background
     reason: Section 6. Only the five Arcane Backgrounds of Section 6 are used.
+  - op: ban
+    id: psionics
+    kind: skill
+    reason: Section 6. Only Arcane Background (Psionics) rolls it, which is not used.
+  - op: ban
+    id: weird-science
+    kind: skill
+    reason: Section 6. Only Arcane Background (Weird Science) rolls it, which is not used.
 
   - op: patch
     id: witch

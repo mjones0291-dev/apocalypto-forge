@@ -88,7 +88,15 @@ const flat = (s: string) =>
 		.replace(/[‐‑–—]/g, '-');
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-const index = new WeakMap<Rules, { name: string; weapon: Weapon }[]>();
+/**
+ * Whether a name is a make or model ("Mossberg", "Glock 17") and not a kind of weapon ("Hunting
+ * rifle", ".38 revolver"): it has a capital past a listing's first letter, or a number that is not
+ * a caliber.
+ */
+const isModel = (name: string, alias: boolean) =>
+	/[A-Z\d]/.test(name.replace(/\.\d+|\d+mm/g, '').slice(alias ? 0 : 1));
+
+const index = new WeakMap<Rules, { name: string; weapon: Weapon; model: boolean }[]>();
 /** Every name and alias, longest first, so "Republic AA-12" is not taken for an AA-12. */
 function names(rules: Rules) {
 	let list = index.get(rules);
@@ -96,7 +104,11 @@ function names(rules: Rules) {
 		list = rules
 			.all('weapon')
 			.flatMap((weapon) =>
-				[weapon.name, ...(weapon.aliases ?? [])].map((n) => ({ name: flat(n), weapon }))
+				[weapon.name, ...(weapon.aliases ?? [])].map((n, i) => ({
+					name: flat(n),
+					weapon,
+					model: isModel(n, i > 0)
+				}))
 			)
 			.sort((a, b) => b.name.length - a.name.length);
 		index.set(rules, list);
@@ -104,18 +116,38 @@ function names(rules: Rules) {
 	return list;
 }
 
-/** The weapons a piece of text names, in the order it names them. */
+/** What stands between two weapons, and not between two names for one. */
+const BETWEEN = /[,;:/+&()]|(?<![\w-])(?:and|or|with|plus|for|on|under|in)(?![\w-])/;
+
+/**
+ * The weapons a piece of text names, in the order it names them. Names that run together are one
+ * weapon named twice: the make or model says which ("Mossberg pump shotgun"), or else the last
+ * name does ("double-barreled sawed-off").
+ */
 function find(text: string, rules: Rules): { weapon: Weapon; at: number }[] {
 	let rest = flat(text);
-	const found: { weapon: Weapon; at: number }[] = [];
-	for (const { name, weapon } of names(rules)) {
+	const hits: { weapon: Weapon; at: number; end: number; model: boolean }[] = [];
+	for (const { name, weapon, model } of names(rules)) {
 		const re = new RegExp(`(?<![\\w-])${escape(name)}(?![\\w-])`, 'g');
 		rest = rest.replace(re, (hit, at: number) => {
-			if (!found.some((f) => f.weapon === weapon)) found.push({ weapon, at });
+			hits.push({ weapon, at, end: at + hit.length, model });
 			return '\0'.repeat(hit.length);
 		});
 	}
-	return found.sort((a, b) => a.at - b.at);
+	hits.sort((a, b) => a.at - b.at);
+	const phrases: (typeof hits)[] = [];
+	for (const h of hits) {
+		const before = phrases.at(-1)?.at(-1);
+		if (before && !BETWEEN.test(rest.slice(before.end, h.at))) phrases.at(-1)!.push(h);
+		else phrases.push([h]);
+	}
+	const found: { weapon: Weapon; at: number }[] = [];
+	for (const phrase of phrases) {
+		const models = phrase.filter((h) => h.model);
+		for (const { weapon, at } of models.length ? models : phrase.slice(-1))
+			if (!found.some((f) => f.weapon === weapon)) found.push({ weapon, at });
+	}
+	return found;
 }
 
 const skillOf = (spec: string): AttackSkill =>

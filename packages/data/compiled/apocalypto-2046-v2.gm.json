@@ -12098,28 +12098,6 @@
 			"layer": "swade"
 		},
 		{
-			"id": "psionics",
-			"name": "Psionics",
-			"source": {
-				"book": "SWADE",
-				"page": 33
-			},
-			"provenance": "SWADE",
-			"visibility": "player",
-			"access": "open",
-			"creationOnly": false,
-			"requirements": [],
-			"effects": [],
-			"summary": "Arcane skill of Arcane Background (Psionics).",
-			"needsReview": false,
-			"kind": "skill",
-			"attribute": "smarts",
-			"core": false,
-			"arcane": true,
-			"specialized": false,
-			"layer": "swade"
-		},
-		{
 			"id": "repair",
 			"name": "Repair",
 			"source": {
@@ -12356,28 +12334,6 @@
 			"attribute": "agility",
 			"core": false,
 			"arcane": false,
-			"specialized": false,
-			"layer": "swade"
-		},
-		{
-			"id": "weird-science",
-			"name": "Weird Science",
-			"source": {
-				"book": "SWADE",
-				"page": 36
-			},
-			"provenance": "SWADE",
-			"visibility": "player",
-			"access": "open",
-			"creationOnly": false,
-			"requirements": [],
-			"effects": [],
-			"summary": "Arcane skill of Arcane Background (Weird Science).",
-			"needsReview": false,
-			"kind": "skill",
-			"attribute": "smarts",
-			"core": false,
-			"arcane": true,
 			"specialized": false,
 			"layer": "swade"
 		},
@@ -13126,7 +13082,11 @@
 			"aliases": [
 				"bolt-action hunting rifle",
 				"bolt-action rifle",
-				"deer rifle"
+				"deer rifle",
+				"Winchester Model 70",
+				"Winchester hunting rifle",
+				"Winchester deer rifle",
+				"Winchester bolt-action rifle"
 			],
 			"weaponType": "ranged",
 			"spec": "shooting/long-gun/manual",
@@ -13190,6 +13150,8 @@
 			"kind": "weapon",
 			"aliases": [
 				"lever-action carbine",
+				"lever-action hunting rifle",
+				"lever-action deer rifle",
 				"lever-action",
 				"Winchester '73",
 				"Winchester"
@@ -15346,6 +15308,15 @@
 			"reason": "Section 4. Common Knowledge is not a skill; its rolls are Smarts rolls."
 		},
 		{
+			"id": "psionics",
+			"name": "Psionics",
+			"kind": "skill",
+			"visibility": "player",
+			"from": "swade",
+			"by": "apoc-2046-v2.0",
+			"reason": "Section 6. Only Arcane Background (Psionics) rolls it, which is not used."
+		},
+		{
 			"id": "trade",
 			"name": "Trade",
 			"kind": "skill",
@@ -15353,6 +15324,15 @@
 			"from": "dlww",
 			"by": "apoc-2046-v2.0",
 			"reason": "Section 4. The SWADE skill list applies."
+		},
+		{
+			"id": "weird-science",
+			"name": "Weird Science",
+			"kind": "skill",
+			"visibility": "player",
+			"from": "swade",
+			"by": "apoc-2046-v2.0",
+			"reason": "Section 6. Only Arcane Background (Weird Science) rolls it, which is not used."
 		}
 	]
 }
