@@ -186,6 +186,8 @@ const ON_SELF: Partial<Record<Deed['as'], string>> = {
 	free: 'tried to break free',
 	footing: 'tried to stay standing',
 	grip: 'tried to keep hold of a weapon',
+	fumble: 'tried to keep hold of a weapon',
+	stumble: 'tried to stay standing',
 	unjam: 'tried to clear a jam'
 };
 /** Told of player characters alone: that a foe rolls these gives away what it is, or that it lives. */

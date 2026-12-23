@@ -1,10 +1,11 @@
 /** Section 7's Critical Failure table, and Backlash for a power that goes wrong (SWADE p. 151). */
-import { makeRoll, rollText, type Draft } from './draft.ts';
+import type { Draft } from './draft.ts';
 import type { Arm } from './fighter.ts';
 import type { AttackMatter, TableDice } from './matter.ts';
 import { weaponToughness } from './hands.ts';
-import { active, attributeNow, selfMods, wearOf } from './mods.ts';
-import { ace, bestOf, plusses, readDamage, sum, type Roller } from './roll.ts';
+import { attributeNow, wearOf } from './mods.ts';
+import { ace, readDamage, sum, type Roller } from './roll.ts';
+import type { Owed } from './table.ts';
 
 export function mishap(d: Draft, m: AttackMatter, id: string, typed: TableDice): void {
 	const c = d.get(id);
@@ -15,16 +16,6 @@ export function mishap(d: Draft, m: AttackMatter, id: string, typed: TableDice):
 	}
 	const n = typed.table ?? d.roll(6) + d.roll(6);
 	const say = (text: string) => d.say(`${c.name}, Critical Failure ${n}: ${text}.`);
-	/** Agility at −2 to keep hold, or to stay up. */
-	const steady = () => {
-		const mods = [
-			...active(selfMods(d.f, d.get(id), 'agility'), [], []),
-			{ value: -2, reason: 'the table' }
-		];
-		const r = makeRoll(d, [id], 'agility', mods, false, typed.second);
-		const total = bestOf(r.roll) + plusses(mods);
-		return { ok: total >= 4 && !r.roll.crit, text: `Agility ${total} (${rollText(r.roll)})` };
-	};
 	if (n <= 2) {
 		d.patch(id, { fatigue: Math.min(3, c.state.fatigue + 1) });
 		return say('Bumps and Bruises, a level of Fatigue');
@@ -49,18 +40,18 @@ export function mishap(d: Draft, m: AttackMatter, id: string, typed: TableDice):
 		d.patch(id, { vulnerable: true });
 		return say('Vulnerable until the end of its next turn');
 	}
-	const kept = steady();
+	// Agility at −2 decides the rest. It is a roll of its own, which a Benny can buy again.
+	const owe = (o: Owed) => d.set({ id, owes: [...c.owes, o] });
 	if (n === 11) {
-		if (kept.ok || arm.natural) {
+		if (arm.natural || !arm.gear) {
 			d.patch(id, { distracted: true });
-			return say(`nearly drops ${arm.name}, and is Distracted; ${kept.text}`);
+			return say('nearly loses its grip, and is Distracted');
 		}
-		// The whole of it is out of reach, the butt of a rifle too.
-		d.patch(id, { faults: { [arm.gear!]: 'dropped' } });
-		return say(`drops ${arm.name}; ${kept.text}`);
+		owe({ roll: 'fumble', value: -2, gear: arm.gear });
+		return say(`Agility at −2 to keep hold of ${arm.name}`);
 	}
-	d.patch(id, kept.ok ? { vulnerable: true } : { prone: true });
-	say(`${kept.ok ? 'stumbles, and is Vulnerable' : 'falls Prone'}; ${kept.text}`);
+	owe({ roll: 'stumble', value: -2 });
+	say('Agility at −2 to stay standing');
 }
 
 /** A hand weapon put to the test: Strength and its own die, with nothing added. */

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { isAdvanced } from '@sw-char/engine';
 	import type { EditSession } from './session.svelte.ts';
 
 	let { b }: { b: EditSession } = $props();
@@ -16,13 +17,23 @@
 			.filter((a) => a.parry !== undefined)
 			.sort(byName)
 	);
-	/** Section 5: Republic and Coral Phoenix weapons are given in play, never bought. */
-	const weapons = $derived(
+	// A bayonet is listed once: fixed to a rifle, it is found with it.
+	const listed = $derived(
 		b.rules
 			.all('weapon')
-			.filter((w) => w.cost)
+			.filter((w) => w.id !== 'bayonet-fixed')
 			.sort(byName)
 	);
+	/** Section 5: Republic and Coral Phoenix weapons are given in play, so only the GM adds them. */
+	const weapons = $derived([
+		{ name: 'For sale', of: listed.filter((w) => w.cost) },
+		{ name: 'No listed price: ask the GM', of: listed.filter((w) => w.cost === undefined) },
+		{
+			name: 'Not sold: found, captured or issued',
+			of: listed.filter((w) => w.cost === null && !isAdvanced(w))
+		},
+		...(b.gm ? [{ name: 'Republic and Coral Phoenix', of: listed.filter(isAdvanced) }] : [])
+	]);
 	const isWorn = (id: string) => b.doc.worn.armor.includes(id);
 	const toggle = (id: string) =>
 		(b.doc.worn.armor = isWorn(id)
@@ -182,8 +193,14 @@
 	}}
 >
 	<option value="">Choose a weapon…</option>
-	{#each weapons as w (w.id)}
-		<option value={w.name}>{w.name}: {w.damage}, ${w.cost}</option>
+	{#each weapons as group (group.name)}
+		<optgroup label={group.name}>
+			{#each group.of as w (w.id)}
+				<option value={w.name}>
+					{w.name}{w.damage === 'none' ? '' : `: ${w.damage}`}{w.cost ? `, $${w.cost}` : ''}
+				</option>
+			{/each}
+		</optgroup>
 	{/each}
 </select>
 

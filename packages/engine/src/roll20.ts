@@ -172,6 +172,10 @@ function weaponRow(w: WeaponLine): Pick<Roll20Row, 'values' | 'initial'> {
 		damage ? damage.note : `Damage ${w.damage}`,
 		w.rof && !/^\d+$/.test(w.rof) ? `RoF ${w.rof}` : undefined,
 		w.minStr ? `Min Str ${w.minStr}` : undefined,
+		w.mountOnly ? 'fired only from a mount, with no Recoil' : undefined,
+		w.mounted !== undefined && !w.mountOnly
+			? `hand-held, also Recoil −2, and Snapfire −2 after moving that turn; on a bipod or tripod the modifier is ${w.mounted}, with no Recoil`
+			: undefined,
 		w.weak ? 'no Reach or Parry bonus: Min Str' : undefined,
 		w.notes,
 		w.from.toLowerCase() === w.name.toLowerCase() ? undefined : `listed as ${w.from}`

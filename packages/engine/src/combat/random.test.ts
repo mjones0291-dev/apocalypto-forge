@@ -52,6 +52,10 @@ function needs(f: Fight, o: Combatant): Exclude<Purpose, 'cast'>[] {
 		...(s.stunned ? (['unstun'] as const) : []),
 		...(s.bleedingOut ? (['bleeding'] as const) : []),
 		...new Set(o.owes.map((x) => x.roll)),
+		// Few live to make this one, so it is made as soon as it can be.
+		...(o.owes.some((x) => x.roll === 'incapacitated')
+			? Array.from({ length: 6 }, () => 'incapacitated' as const)
+			: []),
 		...(s.bound || s.entangled ? (['free'] as const) : []),
 		...(s.bound ? (['crush'] as const) : []),
 		...(s.wounds && fighterOf(f, o).traits.some((t) => t.id.startsWith('regeneration'))
@@ -85,6 +89,9 @@ function rolls(c: Chance, f: Fight): Ask {
 	const yes = (p: number) => c.next() < p;
 	const m = f.matter;
 	const next = usual(f);
+	// The ends of the Critical Failure table are rare, and a roll follows from them.
+	if (next?.type === 'mishap' && yes(0.7))
+		return readRollAsk({ ...next, typed: { table: c.pick([11, 12]) } })!;
 	if (next && yes(0.6)) return readRollAsk(next)!;
 	const input = c.pick<() => RollInput>(
 		m && yes(unsettled(m) ? 0.95 : 0.1)
@@ -176,7 +183,7 @@ function rolls(c: Chance, f: Fight): Ask {
 					...[1, 2, 3].map(() => (): RollInput => {
 						// Mostly what somebody in the fight is in need of just now.
 						const wants = f.combatants.flatMap((o) => needs(f, o).map((p) => [o, p] as const));
-						const [someone, need] = wants.length && yes(0.7) ? c.pick(wants) : [who, undefined];
+						const [someone, need] = wants.length && yes(0.8) ? c.pick(wants) : [who, undefined];
 						const as = need ?? c.pick(PURPOSES.filter((p) => p !== 'cast'));
 						const gear = as === 'unjam' ? someone.state.faults : someone.gained;
 						return {
@@ -278,7 +285,10 @@ function playing(c: Chance, f: Fight, steps: readonly Step[]): (() => Ask) | und
 		{ do: 'end' },
 		{ do: 'end' },
 		{ do: 'soak', hit: 0 },
-		{ do: 'soak', hit: 0 }
+		{ do: 'soak', hit: 0 },
+		{ do: 'roll', owed: 0 },
+		{ do: 'reroll' },
+		{ do: 'settle' }
 	]);
 	return () => {
 		try {

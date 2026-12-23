@@ -6,6 +6,11 @@
 import { isJoker, type Card } from './cards.ts';
 import { apply, type StepBody } from './fight.ts';
 import { outcomeOf } from './damage.ts';
+import { rollText } from './draft.ts';
+import { held, owedText } from './hands.ts';
+import { CheckAsk, type Purpose } from './matter.ts';
+import { active, checkMods, TRAIT_FOR, traitName } from './mods.ts';
+import { plusses } from './roll.ts';
 import { follow, seenDeeds, type Deed, type SeenDeed } from './deeds.ts';
 import { nameOf, seen, type SeenCombatant } from './seen.ts';
 import { isOut, type PlayProfile, type PlayState } from './state.ts';
@@ -80,6 +85,10 @@ export interface SeenMine {
 	turn?: 'now' | 'shared' | 'ended';
 	/** Hits with Wounds in them, which wait to be Soaked or taken. */
 	hits: SeenHit[];
+	/** Rolls that something done to them, or a Critical Failure, calls for. */
+	owed: SeenOwed[];
+	/** A roll of theirs on the table, not settled yet. */
+	roll?: SeenRoll;
 	/** What a Benny can be spent on now. */
 	uses: BennyUse[];
 }
@@ -90,6 +99,33 @@ export interface SeenHit {
 	soaked: number;
 	/** Another Benny could still help. */
 	open: boolean;
+}
+export interface SeenOwed {
+	/** What it is for, and the Trait it takes. */
+	text: string;
+	trait: string;
+	plus: number;
+	tn: number;
+	/** What may have been in the hand that was hit, where they have to say. */
+	things?: { key: string; name: string }[];
+}
+/** Whose names are behind its modifiers is not told: only what they come to. */
+export interface SeenRoll {
+	text: string;
+	trait: string;
+	dice: string;
+	plus: number;
+	total: number;
+	tn: number;
+	/** Raises, or below 0 for a failure. */
+	raises: number;
+	crit: boolean;
+	/** How many times it has been rolled; the best is what is shown. */
+	tries: number;
+	/** A Benny would buy it again. */
+	again: boolean;
+	/** They may let it stand; if not, the GM does. */
+	settle: boolean;
 }
 export interface PlayerView {
 	round: number;
@@ -114,6 +150,70 @@ export function hitsOn(f: Fight, c: Combatant): { shot: number; hit: SeenHit }[]
 		const soaked = Math.min(wounds, s.soak?.removed ?? 0);
 		const open = soaked < wounds && !s.soak?.crit && c.state.bennies > 0;
 		return [{ shot, hit: { damage: s.damage.total, wounds, soaked, open } }];
+	});
+}
+
+/**
+ * Rolls that come of what has been done to somebody, or of their own Critical Failure, and what
+ * each is for. A plain Trait roll may be the GM's secret, and is not among them.
+ */
+const REACTIONS: Partial<Record<Purpose, string>> = {
+	unshake: 'to shake it off',
+	unstun: 'to recover from being Stunned',
+	stun: 'to resist being Stunned',
+	bleeding: 'to live, Bleeding Out',
+	incapacitated: 'for being brought down',
+	fear: 'against Fear',
+	footing: 'to stay standing',
+	grip: 'to keep hold of a weapon',
+	fumble: 'to keep hold of a weapon',
+	stumble: 'to stay standing',
+	free: 'to break free',
+	unjam: 'to clear the jam'
+};
+
+/** This one's own such roll on the table, and where it stands there. */
+export function rollOf(f: Fight, c: Combatant): { at: number; roll: SeenRoll } | undefined {
+	const m = f.matter;
+	const text = m?.kind === 'check' && m.done === undefined && REACTIONS[m.as];
+	if (!text) return undefined;
+	const at = m.rolls.findIndex((r) => r.who.length === 1 && r.who[0] === c.id);
+	const r = m.rolls[at];
+	if (!r) return undefined;
+	return {
+		at,
+		roll: {
+			text,
+			trait: r.name,
+			dice: rollText(r.roll),
+			plus: plusses(r.mods),
+			total: r.total,
+			tn: r.tn,
+			raises: r.raises,
+			crit: r.roll.crit,
+			tries: r.tries,
+			again: !r.roll.crit && c.state.bennies > 0,
+			// What Fear does is on a table that the GM may roll by hand.
+			settle: m.rolls.length === 1 && m.as !== 'fear'
+		}
+	};
+}
+
+function owedBy(f: Fight, c: Combatant): SeenOwed[] {
+	if (c.state.dead || !c.owes.length) return [];
+	const x = fighterOf(f, c);
+	return c.owes.map((o, owed) => {
+		const trait = TRAIT_FOR[o.roll]!;
+		const ask = CheckAsk.parse({ type: 'check', who: [c.id], as: o.roll, owed });
+		return {
+			text: owedText(o),
+			trait: traitName(x, trait),
+			plus: plusses(active(checkMods(f, c, ask, trait), [], [])),
+			tn: o.tn ?? 4,
+			...(o.roll === 'grip' && !o.gear
+				? { things: held(x, c).map((a) => ({ key: a.gear!, name: a.name })) }
+				: {})
+		};
 	});
 }
 
@@ -193,6 +293,8 @@ export function playerView(
 			posture: c.posture,
 			spare: f.spare.filter((s) => s.from === c.id).map((s) => s.card),
 			hits: hitsOn(f, c).map((x) => x.hit),
+			owed: owedBy(f, c),
+			...(rollOf(f, c) ? { roll: rollOf(f, c)!.roll } : {}),
 			...(turnOf(c) ? { turn: turnOf(c) } : {}),
 			uses: bennyUses(c, seenTurns, turnOf(c) === 'ended')
 		}))

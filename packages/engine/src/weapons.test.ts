@@ -3,7 +3,7 @@ import type { CharacterDoc } from './character.ts';
 import { evaluate } from './evaluate.ts';
 import { netDice } from './sheet.ts';
 import { testData, testVeterans } from './test-data.ts';
-import { offSpecialization, specName, weaponLines, weaponsIn } from './weapons.ts';
+import { isAdvanced, offSpecialization, specName, weaponLines, weaponsIn } from './weapons.ts';
 
 const data = testData();
 const { rules } = data;
@@ -29,6 +29,35 @@ describe('weapons from the gear list', () => {
 			])
 		);
 		expect(table).toMatchSnapshot();
+	});
+
+	it('knows the rest of Section 8, on foot and on a mount', () => {
+		const waylon = veterans.find((v) => v.name.includes('Waylon'))!;
+		const gear = ['PK', 'M2HB', 'MG-42', 'M60', 'M72 LAW', 'Claymore mine', 'Smoke grenade'];
+		const got = lines({ ...waylon, gear });
+		expect(got.map((w) => w.name)).toEqual(['PK', 'M2HB', 'MG-42', 'M60', 'M72 LAW']);
+		const [pk, m2, , , law] = got;
+		// Min Str is d10 in the hands, and nothing at all on a bipod or tripod.
+		const short = pk!.penalties.find((x) => x.reason === 'Min Str')?.value ?? 0;
+		expect(short).toBeLessThan(0);
+		expect(pk!.mounted).toBe(pk!.modifier - short);
+		expect(pk!.mountOnly).toBeUndefined();
+		expect(m2).toMatchObject({ mountOnly: true });
+		expect(law!.mounted).toBeUndefined();
+	});
+	it('has every price in Section 13, and none for what is never sold', () => {
+		const cost = (id: string) => rules.get('weapon', id)!.cost;
+		expect([cost('hunting-rifle'), cost('m1-garand'), cost('knife')]).toEqual([60, 70, 2]);
+		expect([cost('pk'), cost('m60'), cost('at-4')]).toEqual([null, null, null]);
+		expect(cost('thompson')).toBeUndefined();
+		expect(rules.all('weapon').filter((w) => w.cost && isAdvanced(w))).toEqual([]);
+	});
+	it('finds each weapon by the name the list adds it with', () => {
+		for (const w of rules.all('weapon')) {
+			if (w.spec === 'none' || w.damage === 'none') continue;
+			const ids = weaponsIn(w.name, rules).flatMap((x) => x.id ?? []);
+			expect(new Set(ids), w.name).toEqual(new Set([w.id]));
+		}
 	});
 
 	it('takes the longest name, and not what a weapon passes for', () => {

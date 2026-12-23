@@ -71,6 +71,7 @@
 			}
 		});
 	}
+	const ONCE = ['undo', 'soak', 'reroll', 'forgo'];
 	/** When only players have acted since, it is worked out again from how things are now. */
 	async function send(what: FightRequest | ((now: Fight) => FightRequest), tries = 3) {
 		problem = '';
@@ -93,9 +94,9 @@
 		}
 		if (body && 'now' in body && body.now) {
 			view = body.now;
-			// Undoing is another matter: what is last is not what it was. Nor is a Benny spent on a
-			// Soak that the player may just have rolled.
-			if (one.type !== 'undo' && one.type !== 'soak' && tries > 1) return send(what, tries - 1);
+			// Undoing is another matter: what is last is not what it was. Nor is a Benny spent on
+			// what the player may just have rolled, or a roll of theirs waived.
+			if (!ONCE.includes(one.type) && tries > 1) return send(what, tries - 1);
 		} else if (res.status === 409) await invalidateAll();
 		throw new Error((body && 'message' in body && body.message) || 'That did not work.');
 	}

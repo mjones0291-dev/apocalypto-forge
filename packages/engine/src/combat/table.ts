@@ -59,8 +59,11 @@ export interface Boost extends Plus {
 	trait?: string;
 }
 export interface Owed {
-	/** Brought down (SWADE p. 95), Pushed (p. 104), or made to drop what it holds (p. 100). */
-	roll: 'incapacitated' | 'footing' | 'grip';
+	/**
+	 * Brought down (SWADE p. 95), Pushed (p. 104), or made to drop what it holds (p. 100); or its own
+	 * Critical Failure, which may cost it the weapon or its footing (Section 7).
+	 */
+	roll: 'incapacitated' | 'footing' | 'grip' | 'fumble' | 'stumble';
 	/** The injury the blow has already given it. */
 	injury?: string;
 	/** A penalty to it, and what it has to reach when that is not 4. */

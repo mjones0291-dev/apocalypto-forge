@@ -201,6 +201,12 @@
 						<td>
 							<strong>{w.roll}</strong>
 							{#if w.why}<span class="fine">{w.why}</span>{/if}
+							{#if w.mount}
+								<span class="fine">Hand-held: also Recoil −2, and Snapfire −2 if you moved.</span>
+								<span class="fine">Bipod or tripod: {w.mount}, no Recoil.</span>
+							{:else if w.mountOnly}
+								<span class="fine">Fired only from a mount: no Recoil.</span>
+							{/if}
 						</td>
 						<td>
 							{w.dice}{#if w.weak}<span class="fine">no Reach or Parry bonus: Min Str</span>{/if}

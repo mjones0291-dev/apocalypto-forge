@@ -18,6 +18,7 @@
 		held,
 		inMelee,
 		isAttribute,
+		isMachineGun,
 		isOut,
 		isShot,
 		lightName,
@@ -166,6 +167,7 @@
 
 	const melee = $derived(arm.skill === 'fighting');
 	const gun = $derived(arm.gun ? c.profile.gear.guns.find((g) => g.key === arm.gun) : undefined);
+	const machine = $derived(isMachineGun(arm.spec, arm.rof));
 	const isShotgun = $derived(/^1[–-]3d6$/.test(arm.damage));
 	const has = (...ids: Parameters<typeof hasTrait>[1][]) => ids.some((i) => hasTrait(x, i));
 
@@ -190,7 +192,8 @@
 							]
 						: []),
 					['close', 'Target within reach'],
-					['engaged', 'Foe within reach']
+					['engaged', 'Foe within reach'],
+					...(machine ? [['moved', 'Moved this turn']] : [])
 				] as [Tick, string][]))
 	]);
 	const more = $derived<[Tick, string][]>([
@@ -200,16 +203,17 @@
 		...(melee
 			? []
 			: ([
-					['moved', 'Moved this turn'],
+					...(machine ? [] : [['moved', 'Moved this turn']]),
 					['scope', 'Scope'],
 					['sight', 'Red dot or laser'],
-					['bipod', 'Bipod'],
+					...(machine ? [] : [['bipod', 'Bipod or tripod']]),
 					['unstable', 'Unstable platform']
 				] as [Tick, string][]))
 	]);
 	const options = $derived(
 		AttackOptions.parse({
 			...Object.fromEntries([...offers, ...more].map(([k]) => [k, Boolean(ticks[k])] as const)),
+			bipod: !melee && Boolean(ticks.bipod),
 			aim: !melee && c.posture.includes('aim'),
 			rof: Math.min(Math.max(1, rof || 1), arm.rof),
 			actions,
@@ -722,6 +726,22 @@
 								{n}
 							</option>{/each}
 					</select>
+				</label>
+			{/if}
+			{#if machine}
+				<label class="field">
+					Fired from
+					{#if arm.mountOnly}
+						<select disabled><option>Its mount</option></select>
+					{:else}
+						<select
+							value={ticks.bipod ? 'mount' : 'hands'}
+							onchange={(e) => (ticks.bipod = e.currentTarget.value === 'mount')}
+						>
+							<option value="hands">The hands</option>
+							<option value="mount">Bipod, tripod</option>
+						</select>
+					{/if}
 				</label>
 			{/if}
 			{@render common()}

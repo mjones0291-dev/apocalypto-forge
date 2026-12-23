@@ -1,6 +1,7 @@
 /** What somebody has in hand: how hard it is to hit, what breaks it, and the roll to keep hold. */
 import type { Arm, Fighter } from './fighter.ts';
 import type { Purpose, Shot } from './matter.ts';
+import { gearName } from './state.ts';
 import type { Combatant, Owed } from './table.ts';
 
 /** The weapons it could be made to drop: one for each thing, whatever ways there are to use it. */
@@ -39,6 +40,10 @@ export const itemToughness = (arm: Arm): number =>
 export const breaks = (s: Shot): boolean =>
 	Boolean(s.item && s.damage && s.damage.total >= s.damage.toughness);
 
+/** Rolls made only when they are owed, one at a time. */
+const OWED: readonly Purpose[] = ['footing', 'grip', 'fumble', 'stumble'];
+export const isOwed = (as: Purpose): boolean => OWED.includes(as);
+
 /** The roll it owes for this, and where it stands among them; −1 when it owes none. */
 export function owedAt(c: Combatant, as: Purpose, nth?: number): number {
 	if (nth !== undefined && c.owes[nth]?.roll === as) return nth;
@@ -51,6 +56,10 @@ export function owedText(o: Owed): string {
 			return `Vigor, for being brought down${o.injury ? ` (${o.injury})` : ''}`;
 		case 'footing':
 			return 'Athletics, to stay on its feet';
+		case 'fumble':
+			return `Agility, to keep hold of ${gearName(o.gear!)}`;
+		case 'stumble':
+			return 'Agility, to stay standing';
 		case 'grip':
 			return o.tn
 				? `Strength of ${o.tn}, to keep hold of what was struck`

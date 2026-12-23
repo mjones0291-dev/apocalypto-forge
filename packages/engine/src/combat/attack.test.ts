@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { Arm } from './fighter.ts';
 import type { RollInput } from './matter.ts';
 import { FightError } from './table.ts';
 import {
@@ -191,6 +192,38 @@ describe('attack rolls', () => {
 		expect(t.state('Ada').guns['M4|M4']?.loaded).toBe(20);
 		expect(t.attack.shots.map((s) => s.to)).toEqual([a, a, b]);
 		expect(t.attack.shots.filter((s) => s.raises >= 0)).toHaveLength(2);
+	});
+
+	it('fires a machine gun from the hip or from a mount (SWADE p. 75)', () => {
+		const pk: Arm = {
+			key: 'PK|',
+			name: 'PK',
+			skill: 'shooting',
+			spec: 'shooting/support',
+			die: { die: 8 },
+			penalties: [{ value: -2, reason: 'Min Str' }],
+			damage: '2d8+1',
+			strength: false,
+			ap: 3,
+			rof: 3
+		};
+		const m2: Arm = { ...pk, key: 'M2HB|', name: 'M2HB', penalties: [], mountOnly: true };
+		const t = new Table(joins('Ada', { arms: [pk, m2] }), joins('Raider', {}, extra));
+		const total = (arm: Arm, options: object) => {
+			const at = [{ id: t.id('Raider'), dice: 3 }];
+			t.roll({ type: 'attack', by: [t.id('Ada')], arm: arm.key, at, options }, 7, 7, 7, 2);
+			const n = t.attack.shots[0]!.total;
+			t.roll({ type: 'close' });
+			return n;
+		};
+		// In the hands: Min Str and Recoil, and Snapfire only for who has moved.
+		expect(total(pk, { rof: 3 })).toBe(7 - 2 - 2);
+		expect(total(pk, { rof: 3, moved: true })).toBe(7 - 2 - 2 - 2);
+		expect(total(pk, { rof: 3, running: true })).toBe(7 - 2 - 2 - 2 - 2);
+		// On a mount, none of them; and one gun is never fired any other way.
+		expect(total(pk, { rof: 3, bipod: true })).toBe(7);
+		expect(total(pk, { rof: 3, bipod: true, moved: true })).toBe(7);
+		expect(total(m2, { rof: 3 })).toBe(7);
 	});
 
 	it('will not fire more than is loaded, or faster than it can', () => {

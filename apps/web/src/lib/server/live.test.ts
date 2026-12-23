@@ -425,6 +425,50 @@ describe('players acting in a fight', () => {
 		);
 	});
 
+	it('lets a player make the roll their Critical Failure calls for, and buy it again', () => {
+		const { db, id, donIn, idOf, stamp, play, state, act } = open();
+		act(id, { type: 'change', id: donIn, patch: { shaken: false } });
+		const { fight } = getFight(db, gm, id);
+		const { characterId } = fight.combatants.find((c) => c.id === donIn)!;
+		const { arms } = Object.values(fight.fighters).find((_, i) =>
+			Object.keys(fight.fighters)[i]!.startsWith(characterId)
+		)!;
+		const typed = [{ dice: [1], wild: 1 }];
+		const at = [{ id: idOf(id, 'Sergeant') }];
+		act(id, { type: 'attack', by: [donIn], arm: arms[0]!.key, at, typed });
+		act(id, { type: 'mishap', by: donIn, typed: { table: 12 } });
+		expect(liveFight(db, will).view!.mine[0]!.owed).toHaveLength(1);
+		expect(JSON.stringify(liveFight(db, ann))).not.toMatch(/"owed":\[\{/);
+		const seen = stamp();
+		play({ do: 'roll', owed: 0 });
+		expect(() => playInFight(db, will, donIn, seen, { do: 'roll', owed: 0 })).toThrow(Stale);
+		const { again } = liveFight(db, will).view!.mine[0]!.roll!;
+		if (again) {
+			// The answer may be the same roll as before, and even so it is not bought twice.
+			const before = stamp();
+			play({ do: 'reroll' });
+			expect(() => playInFight(db, will, donIn, before, { do: 'reroll' })).toThrow(Stale);
+			expect(state('Don').bennies).toBe(2);
+		}
+		play({ do: 'settle' });
+		const { prone, vulnerable } = state('Don');
+		expect(prone).toBe(!vulnerable);
+		const now = () => liveFight(db, will).view!.mine[0]!;
+		expect(now()).toMatchObject({ owed: [] });
+		// Neither the roll nor the Benny comes out from under what was made of it, but in order they do.
+		const { log } = getFight(db, gm, id);
+		for (const l of log.slice(again ? -3 : -2, -1))
+			expect(message(() => act(id, { type: 'undo', seq: l.seq }))).toMatch(/^409/);
+		act(id, { type: 'undo' });
+		expect(state('Don')).toMatchObject({ prone: false, vulnerable: false });
+		expect(now()).toMatchObject({ owed: [{ tn: 4 }], roll: { tries: again ? 2 : 1 } });
+		if (again) act(id, { type: 'undo' });
+		expect(state('Don').bennies).toBe(3);
+		act(id, { type: 'undo' });
+		expect(now().roll).toBeUndefined();
+		expect(now().owed).toHaveLength(1);
+	});
+
 	it('refuses in words for players when the GM has renamed them', () => {
 		const { id, donIn, play, act } = open();
 		act(id, { type: 'rename', id: donIn, name: 'SECRET traitor' });

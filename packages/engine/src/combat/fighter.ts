@@ -51,6 +51,8 @@ export interface Arm {
 	heavy?: boolean;
 	silver?: boolean;
 	notes?: string;
+	/** It is fired from a mount and no other way. */
+	mountOnly?: boolean;
 	/** The magazine it fires from, by its key in the gearbox. */
 	gun?: string;
 	/** The gear entry its Wear is kept under. */
@@ -299,6 +301,7 @@ function armOf(w: WeaponLine, doc: CharacterDoc): Arm {
 		...rateOf(w.rof),
 		...(w.velocity ? { velocity: w.velocity } : {}),
 		...(w.heavyWeapon ? { heavy: true } : {}),
+		...(w.mountOnly ? { mountOnly: true } : {}),
 		...(silver ? { silver: true } : {}),
 		...(w.notes ? { notes: w.notes } : {}),
 		...(shots && gear ? { gun: `${gear}|${w.gun ?? w.name}` } : {}),

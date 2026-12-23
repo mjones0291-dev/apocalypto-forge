@@ -36,6 +36,10 @@ export const load: PageServerLoad = ({ locals, params }) => {
 				...w,
 				roll: netDice(w),
 				now: inGun(w, condition),
+				mount:
+					w.mounted === undefined || w.mountOnly
+						? undefined
+						: netDice({ ...w, modifier: w.mounted }),
 				why: w.penalties.map((p) => `${signedNumber(p.value)} ${p.reason}`).join(', ')
 			})),
 			gear: sheet.gear.map((g, i) => ({ ...g, now: gear[i]! }))

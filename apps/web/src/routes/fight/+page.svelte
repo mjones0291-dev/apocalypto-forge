@@ -3,9 +3,13 @@
 		cardText,
 		isJoker,
 		lightName,
+		signed,
 		type PlayerRequest,
 		type SeenCombatant,
 		type SeenOutcome,
+		type SeenMine,
+		type SeenOwed,
+		type SeenRoll,
 		type SeenTurn
 	} from '@sw-char/engine';
 	import { untrack } from 'svelte';
@@ -43,6 +47,11 @@
 			deeds: view!.deeds.filter((d) => d.round === round)
 		}))
 	);
+
+	/** What was in the hand that was hit, by character. */
+	let chosen = $state<Record<string, string>>({});
+	const inHand = (id: string, o: SeenOwed) =>
+		(o.things?.find((x) => x.key === chosen[id]) ?? o.things?.[0])?.key;
 
 	/** Why the page may be behind, when it is. */
 	let trouble = $state<'' | 'lost' | 'signed out'>('');
@@ -154,6 +163,49 @@
 	{#if o.open}<span class="muted">Still being worked out.</span>{/if}
 {/snippet}
 
+{#snippet rolled(m: SeenMine, r: SeenRoll)}
+	<div class="hit">
+		<p>
+			<strong>
+				{m.name}, {r.trait}
+				{r.text}: {r.total}{r.tn === 4 ? '' : ` against ${r.tn}`},
+				{r.crit
+					? 'a Critical Failure'
+					: r.raises < 0
+						? 'a failure'
+						: r.raises
+							? 'a success with a raise'
+							: 'a success'}.
+			</strong>
+			<span class="muted">{r.dice}{r.plus ? `, ${signed(r.plus)}` : ''}.</span>
+			{#if r.tries > 1 && !r.crit}
+				<span class="muted">The best of {r.tries} rolls.</span>
+			{/if}
+			{#if !r.settle}<span class="muted">The GM takes it from here.</span>{/if}
+		</p>
+		{#if r.again}
+			<button
+				type="button"
+				class={{ secondary: r.raises >= 0 }}
+				disabled={busy}
+				onclick={() => ask(m.id, { do: 'reroll' })}
+			>
+				Roll again with a Benny ({m.state.bennies} left)
+			</button>
+		{/if}
+		{#if r.settle}
+			<button
+				type="button"
+				class={{ secondary: r.again && r.raises < 0 }}
+				disabled={busy}
+				onclick={() => ask(m.id, { do: 'settle' })}
+			>
+				Let it stand
+			</button>
+		{/if}
+	</div>
+{/snippet}
+
 <svelte:head><title>The fight · Character Forge</title></svelte:head>
 
 {#if data.of}
@@ -204,8 +256,39 @@
 		{#if view.light}<span class="muted">Light: {lightName(view.light)}.</span>{/if}
 	</div>
 
-	{#each view.mine.filter((m) => m.hits.length) as m (m.id)}
-		<section class="card hits" aria-label="Hits on {m.name}" aria-live="polite">
+	{#each view.mine.filter((m) => m.hits.length || m.owed.length || m.roll) as m (m.id)}
+		<section class="card hits" aria-label="For {m.name} to decide" aria-live="polite">
+			{#if m.roll}
+				{@render rolled(m, m.roll)}
+			{:else}
+				{#each m.owed as o, i (i)}
+					<div class="hit">
+						<p><strong>{m.name} has a roll to make: {o.text}.</strong></p>
+						{#if o.things && !o.things.length}
+							<span class="muted">Nothing is in hand. Ask the GM.</span>
+						{:else}
+							{#if o.things && o.things.length > 1}
+								<label>
+									What was in it
+									<select
+										value={inHand(m.id, o)}
+										onchange={(e) => (chosen[m.id] = e.currentTarget.value)}
+									>
+										{#each o.things as x (x.key)}<option value={x.key}>{x.name}</option>{/each}
+									</select>
+								</label>
+							{/if}
+							<button
+								type="button"
+								disabled={busy}
+								onclick={() => ask(m.id, { do: 'roll', owed: i, thing: inHand(m.id, o) })}
+							>
+								Roll {o.trait}{o.plus ? ` ${signed(o.plus)}` : ''} against {o.tn}
+							</button>
+						{/if}
+					</div>
+				{/each}
+			{/if}
 			{#each m.hits as h, i (i)}
 				<div class="hit">
 					<p>
@@ -311,6 +394,11 @@
 		gap: 0.4rem 1rem;
 		align-items: center;
 	}
+	.hit select {
+		width: auto;
+		max-width: 100%;
+	}
+	.hit label,
 	.hit p,
 	.hit button {
 		margin: 0;

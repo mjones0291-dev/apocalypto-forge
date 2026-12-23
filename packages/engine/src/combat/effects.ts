@@ -152,6 +152,23 @@ export function accept(d: Draft, m: CheckMatter, typed: TableDice): Matter {
 					tell(id, `${ok ? 'keeps hold of' : 'drops'} ${gearName(key)}`);
 					break;
 				}
+				case 'fumble':
+					settle(d, id, m);
+					if (ok) d.patch(id, { distracted: true });
+					// The whole of it is out of reach, the butt of a rifle too.
+					else letGo(d, id, m.gear!, 'dropped');
+					tell(
+						id,
+						ok
+							? `keeps hold of ${gearName(m.gear!)}, and is Distracted`
+							: `drops ${gearName(m.gear!)}`
+					);
+					break;
+				case 'stumble':
+					settle(d, id, m);
+					d.patch(id, ok ? { vulnerable: true } : { prone: true });
+					tell(id, ok ? 'stays standing, and is Vulnerable' : 'falls Prone');
+					break;
 				case 'heal':
 					heal(d, r, id, foe!.id, tell);
 					break;

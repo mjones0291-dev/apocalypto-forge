@@ -289,6 +289,7 @@ describe('what is sent', () => {
 			[
 				'characterId',
 				'hits',
+				'owed',
 				'id',
 				'name',
 				'posture',

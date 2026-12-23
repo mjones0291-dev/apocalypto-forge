@@ -17,7 +17,8 @@ import {
 	type AutoTrait,
 	type Fighter
 } from './fighter.ts';
-import { itemScale, owedAt } from './hands.ts';
+import { isOwed, itemScale, owedAt } from './hands.ts';
+import { isMachineGun } from '../weapons.ts';
 import { lightMods, optic } from './light.ts';
 import type { AttackOptions, Called, CheckAsk, Purpose, Range, Target } from './matter.ts';
 import type { z } from 'zod';
@@ -225,10 +226,12 @@ export function attackerMods(f: Fight, c: Combatant, arm: Arm, o: AttackOptions)
 	};
 	const mark = named(own[1]?.text) ? 2 : named(own[0]?.text) ? (own[1] && !own[1].text ? 2 : 1) : 0;
 	const fists = arm.key === 'Unarmed|';
+	/** On a bipod, a tripod or a vehicle: no Recoil, and no Min Str (SWADE pp. 68, 75). */
+	const mounted = Boolean(o.bipod || arm.mountOnly);
 	return [
 		...selfMods(f, c, arm.skill, { actions: o.free === 'no' ? o.actions : 1 }),
 		...arm.penalties.flatMap((p, i) =>
-			p.reason === 'Min Str' && o.bipod ? [] : mod(`arm:${i}`, p.value, p.reason)
+			p.reason === 'Min Str' && mounted ? [] : mod(`arm:${i}`, p.value, p.reason)
 		),
 		...mod('wear', wearPenalty(wearOf(c, arm.gear)), 'its Wear'),
 		...(second && ((melee && has(x, 'two-fisted')) || (ranged && has(x, 'two-gun-kid')))
@@ -244,13 +247,16 @@ export function attackerMods(f: Fight, c: Combatant, arm: Arm, o: AttackOptions)
 					-2,
 					has(x, 'rock-and-roll') && !o.moved
 						? 'Recoil, but for Rock and Roll!'
-						: o.bipod
-							? 'Recoil, but for the bipod'
+						: mounted
+							? 'Recoil, but for its mount'
 							: 'Recoil',
-					!(o.bipod || (has(x, 'rock-and-roll') && !o.moved))
+					!(mounted || (has(x, 'rock-and-roll') && !o.moved))
 				)
 			: []),
-		...(o.moved && snapfire(arm) ? mod('snapfire', -2, 'moved, with a Snapfire weapon') : []),
+		// Only for who moves in the turn they fire; a hand-held machine gun has it too (SWADE p. 75).
+		...((o.moved || o.running) && (snapfire(arm) || (isMachineGun(arm.spec, arm.rof) && !mounted))
+			? mod('snapfire', -2, 'Snapfire, having moved')
+			: []),
 		...(o.doubleTap
 			? mod('double-tap', o.burst ? 2 : 1, 'Double Tap')
 			: o.burst
@@ -398,6 +404,8 @@ export const TRAIT_FOR: Partial<Record<Purpose, string>> = {
 	free: 'athletics',
 	footing: 'athletics',
 	grip: 'strength',
+	fumble: 'agility',
+	stumble: 'agility',
 	heal: 'healing',
 	unjam: 'shooting',
 	patch: 'repair'
@@ -468,9 +476,14 @@ export function checkMods(f: Fight, c: Combatant, ask: Check, trait: string): Mo
 			...(shield ? mod('shield', shield.parry, shield.name) : [])
 		);
 	}
-	if (as === 'footing' || as === 'grip') {
+	if (isOwed(as)) {
 		const { value = 0 } = c.owes[owedAt(c, as, ask.owed)] ?? {};
-		const why = as === 'footing' ? 'pushed hard' : `hit in the ${value === -4 ? 'hand' : 'arm'}`;
+		const why =
+			as === 'footing'
+				? 'pushed hard'
+				: as === 'grip'
+					? `hit in the ${value === -4 ? 'hand' : 'arm'}`
+					: 'the Critical Failure';
 		out.push(...mod('owed', value, why));
 	}
 	const sees = needsEyes(as, trait);

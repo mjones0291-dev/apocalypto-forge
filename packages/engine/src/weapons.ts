@@ -48,7 +48,19 @@ export interface WeaponLine extends Profile {
 	dice: string;
 	/** Too weak for a hand weapon: its Reach and Parry bonuses are lost (SWADE p. 67). */
 	weak?: boolean;
+	/** A machine gun, and what is added to its roll on a bipod, a tripod or a vehicle's mount. */
+	mounted?: number;
+	/** It cannot be fired any other way: its Min Str is "NA" (SWADE p. 75). */
+	mountOnly?: boolean;
 }
+
+/** Fully automatic Support Weapons, fired from the hip or from a mount (SWADE p. 75). */
+export const isMachineGun = (spec: string | undefined, rof: number): boolean =>
+	spec === 'shooting/support' && rof > 1;
+
+/** Section 8's advanced equipment: built for the veterans or issued to them, and never bought. */
+export const isAdvanced = (w: { name: string }): boolean =>
+	/^(?:Republic|M2022|ASR 2022)\b/.test(w.name);
 
 /** "shooting/long-gun/manual" → "Long Gun, Manual", as a skill's specializations are written. */
 export function specName(spec: string): string | undefined {
@@ -162,6 +174,8 @@ const skillOf = (spec: string): AttackSkill =>
 
 /** A weapon as listed: one profile, or one for each kind of ammunition it takes. */
 function profiles(w: Weapon): Profile[] {
+	// Nobody attacks with a mine, and smoke does no damage: they are gear.
+	if (w.spec === 'none' || w.damage === 'none') return [];
 	const base: Profile = {
 		name: w.name,
 		spec: w.spec,
@@ -326,6 +340,9 @@ export function weaponLines(doc: CharacterDoc, ev: Evaluation, rules: Rules): We
 			/^Str\+d(\d+)/,
 			(_, n) => `Str+d${Math.min(Number(n), strength.die)}`
 		);
+		const rates = (p.rof ?? '').replace(/\d+RB/g, '').match(/\d+/g) ?? [];
+		const machine = isMachineGun(p.spec, Math.max(0, ...rates.map(Number)));
+		const sum = (list: WeaponLine['penalties']) => list.reduce((n, x) => n + x.value, 0);
 		const dice = capped.replace(/^Str([^ ]*)/, (_, more: string) => {
 			// The Strength die's own +N goes last: d12+2 and Str+d6 is d12+d6+2.
 			const n = strength.bonus ?? 0;
@@ -340,7 +357,9 @@ export function weaponLines(doc: CharacterDoc, ev: Evaluation, rules: Rules): We
 			from,
 			die: skill?.trait ?? { die: 4 },
 			penalties,
-			modifier: penalties.reduce((n, x) => n + x.value, 0),
+			modifier: sum(penalties),
+			...(machine ? { mounted: sum(penalties.filter((x) => x.reason !== 'Min Str')) } : {}),
+			...(machine && !p.minStr ? { mountOnly: true } : {}),
 			capped,
 			dice,
 			...(short && p.skill === 'fighting' ? { weak: true } : {})

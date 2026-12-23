@@ -50,7 +50,15 @@ export {
 	type StatLineKey
 } from './statblock.ts';
 export { characterSheet, netDice, signedNumber, type Sheet, type SheetItem } from './sheet.ts';
-export { offSpecialization, specName, weaponLines, weaponsIn, type WeaponLine } from './weapons.ts';
+export {
+	isAdvanced,
+	isMachineGun,
+	offSpecialization,
+	specName,
+	weaponLines,
+	weaponsIn,
+	type WeaponLine
+} from './weapons.ts';
 export { roll20Character, roll20Command, type Roll20Character, type Roll20Row } from './roll20.ts';
 export {
 	calm as calmState,
@@ -145,6 +153,8 @@ export {
 	replayWatched,
 	type PlayerView,
 	type SeenHit,
+	type SeenOwed,
+	type SeenRoll,
 	type SeenMine,
 	type SeenTurn,
 	type Watched

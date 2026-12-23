@@ -1,11 +1,11 @@
 /**
  * What a player may do in a fight with a character of their own: end their turn, reload, change magazines,
- * Soak a hit and spend Bennies otherwise. They ask for one of these by name and the rules work out what it does, so nothing else
- * can be asked for. Whatever is said here goes to the player: it never names anyone as the GM does.
+ * Soak a hit, make the rolls that are forced on them and spend Bennies otherwise. They ask for one
+ * of these by name and the rules work out what it does, so nothing else can be asked for. Whatever is said here goes to the player: it never names anyone as the GM does.
  */
 import { z } from 'zod';
 import type { Ask } from './fight.ts';
-import { unsettled } from './matter.ts';
+import { CheckAsk, unsettled } from './matter.ts';
 import {
 	fillMag,
 	gearName,
@@ -20,7 +20,7 @@ import {
 	type StatePatch
 } from './state.ts';
 import { currentUnit, FightError, type Combatant, type Fight } from './table.ts';
-import { hitsOn, playerView, type BennyUse, type SeenMine, type Watched } from './watch.ts';
+import { hitsOn, playerView, rollOf, type BennyUse, type SeenMine, type Watched } from './watch.ts';
 
 const GunKey = z.string().min(1).max(500);
 const Kind = z.string().trim().min(1).max(120).optional();
@@ -30,6 +30,15 @@ export const PlayerRequest = z.union([
 	z.strictObject({ do: z.literal('end') }),
 	/** Spend a Benny to Soak (SWADE p. 96): which of the hits they are shown. */
 	z.strictObject({ do: z.literal('soak'), hit: z.number().int().min(0).max(199) }),
+	/** Make a roll they owe; for a hit in the hand, with what was in it. */
+	z.strictObject({
+		do: z.literal('roll'),
+		owed: z.number().int().min(0).max(99),
+		thing: GunKey.optional()
+	}),
+	/** Spend a Benny to make the roll on the table again, or let it stand. */
+	z.strictObject({ do: z.literal('reroll') }),
+	z.strictObject({ do: z.literal('settle') }),
 	/** Fill the gun from loose rounds. */
 	z.strictObject({ do: z.literal('reload'), gun: GunKey, kind: Kind }),
 	/** Put another magazine in it. */
@@ -84,6 +93,8 @@ export function playerAsk(
 	if (!c) throw new FightError('That is not a character of yours in this fight.');
 	if (ask.do === 'soak') return soak(w.fight, c, ask.hit);
 	if (ask.do === 'end') return end(w.fight, c, mine.turn);
+	if (ask.do === 'roll') return roll(w.fight, c, mine, ask.owed, ask.thing);
+	if (ask.do === 'reroll' || ask.do === 'settle') return decide(w.fight, c, ask.do);
 	return ask.do === 'benny' ? spend(c, mine.uses, ask) : load(w.fight, c, ask);
 }
 
@@ -96,6 +107,8 @@ function end(f: Fight, c: Combatant, turn: SeenMine['turn']): Ask {
 	if (turn === 'shared')
 		throw new FightError('Others act on this card too, so the GM ends the turn.');
 	if (turn !== 'now') throw new FightError('It is not your turn.');
+	if (rollOf(f, c)?.roll.settle) throw new FightError('Settle your roll first.');
+	if (c.owes.length) throw new FightError('You have a roll to make first.');
 	if (currentUnit(f)?.id === c.unit && unsettled(f.matter))
 		throw new FightError('The GM is still working something out. Try again in a moment.');
 	return { type: 'next', unit: c.unit, by: c.id };
@@ -107,6 +120,36 @@ function soak(f: Fight, c: Combatant, nth: number): Ask {
 	if (!c.state.bennies) throw new FightError('You have no Bennies left.');
 	if (!found.hit.open) throw new FightError('That one cannot be Soaked any further.');
 	return { type: 'soak', shot: found.shot, paidBy: c.id, pp: 0, flip: [], extra: [] };
+}
+
+function roll(f: Fight, c: Combatant, mine: SeenMine, nth: number, thing?: string): Ask {
+	const owed = c.owes[nth];
+	const { things } = mine.owed[nth] ?? {};
+	if (!owed || !mine.owed[nth]) throw new FightError('You have no such roll to make.');
+	if (rollOf(f, c)) throw new FightError('Settle your roll first.');
+	// It says nothing of what else is on the table, or whose it is.
+	if (unsettled(f.matter)) throw new FightError('Not just yet. Try again in a moment.');
+	if (things && !things.some((x) => x.key === thing))
+		throw new FightError('Say what was in your hand.');
+	return CheckAsk.parse({
+		type: 'check',
+		who: [c.id],
+		as: owed.roll,
+		owed: nth,
+		...(things ? { gear: thing } : {})
+	});
+}
+
+function decide(f: Fight, c: Combatant, what: 'reroll' | 'settle'): Ask {
+	const found = rollOf(f, c);
+	if (!found) throw new FightError('You have no roll to decide on.');
+	if (what === 'settle') {
+		if (!found.roll.settle) throw new FightError('The GM takes it from here.');
+		return { type: 'accept' };
+	}
+	if (found.roll.crit) throw new FightError('A Critical Failure cannot be rolled again.');
+	if (!found.roll.again) throw new FightError('You have no Bennies left.');
+	return { type: 'reroll', roll: found.at, against: false, paidBy: c.id };
 }
 
 function spend(
@@ -139,7 +182,10 @@ function spend(
 function load(
 	f: Fight,
 	c: Combatant,
-	ask: Exclude<z.output<typeof PlayerRequest>, { do: 'benny' | 'end' | 'soak' }>
+	ask: Exclude<
+		z.output<typeof PlayerRequest>,
+		{ do: 'benny' | 'end' | 'soak' | 'roll' | 'reroll' | 'settle' }
+	>
 ): Ask {
 	const s = c.state;
 	const g = c.profile.gear.guns.find((x) => x.key === ask.gun);

@@ -11,7 +11,7 @@ import {
 	outcomeOf,
 	takeHit
 } from './damage.ts';
-import { breaks, held, owedAt } from './hands.ts';
+import { breaks, held, isOwed, owedAt } from './hands.ts';
 import { has, traitOf, UNARMED, type Arm, type AutoTrait, type Fighter } from './fighter.ts';
 import {
 	AttackOptions,
@@ -867,6 +867,8 @@ const CHECKS: Record<CheckMatter['as'], string> = {
 	push: 'tried to push',
 	footing: 'was Pushed',
 	grip: 'fought to keep hold',
+	fumble: 'fought to keep hold',
+	stumble: 'fought to stay standing',
 	heal: 'treated',
 	regenerate: 'regenerated',
 	unjam: 'tried to clear a jam',
@@ -913,7 +915,7 @@ function check(d: Draft, ask: AskOf<'check'>): CheckMatter {
 				)
 			: undefined;
 	const at = owedAt(d.get(first), ask.as, ask.owed);
-	const owed = ask.as === 'footing' || ask.as === 'grip' ? d.get(first).owes[at] : undefined;
+	const owed = isOwed(ask.as) ? d.get(first).owes[at] : undefined;
 	if (owed?.tn) for (const r of rolls) r.tn = owed.tn;
 	const gear = owed?.gear ?? ask.gear;
 	const m: CheckMatter = {
@@ -945,7 +947,7 @@ function check(d: Draft, ask: AskOf<'check'>): CheckMatter {
 		m.notes.push(
 			`${foe!.name} is more than two Sizes larger, which is generally too big to Push (SWADE p. 104).`
 		);
-	if (ask.as === 'grip') {
+	if (ask.as === 'grip' || ask.as === 'fumble') {
 		if (gear) m.title += ` of ${gearName(gear)}`;
 		if (d.sheet(first).traits.some((t) => t.id === 'integrated-gear'))
 			m.notes.push('Integrated Gear is built in, and cannot be dropped (SFC p. 116).');
@@ -996,7 +998,9 @@ function fits(d: Draft, ask: AskOf<'check'>, id: string): void {
 			if (!c.gained[ask.gear ?? '']) no('has nothing there that this fight wore.');
 			break;
 		case 'footing':
-		case 'grip': {
+		case 'grip':
+		case 'fumble':
+		case 'stumble': {
 			if (ask.who.length > 1) no('makes that roll alone.');
 			const owed = c.owes[owedAt(c, ask.as, ask.owed)];
 			if (!owed) no('owes no such roll.');

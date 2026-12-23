@@ -1,8 +1,8 @@
 layer: swade
 items:
-  # Only the SWADE weapons that the campaign's gear lists name and Section 8's tables do not.
-  # Section 8 ("Other weapons") uses them by citation; the specializations are Section 4's, and the
-  # velocities are Section 8's.
+  # The SWADE weapons that the campaign's gear lists name, and those that Section 8's "Other weapons"
+  # uses by citation. The specializations are Section 4's, and the velocities are Section 8's. Prices
+  # are the campaign's and not SWADE's: see the apoc layer's equipment.yaml.
 
   # Hand weapons
   - id: knife
@@ -323,3 +323,526 @@ items:
     source: { book: SWADE, page: 78 }
     provenance: SWADE
     summary: A Mk67 or similar fragmentation grenade.
+
+  # Section 8's other weapons, by SWADE's profiles: hand weapons
+  - id: spear
+    name: 'Spear'
+    aliases: ['spears']
+    kind: weapon
+    weaponType: melee
+    spec: fighting/pole-arm
+    damage: 'Str+d6'
+    minStr: 'd6'
+    weight: 3
+    notes: 'Reach 1; Parry +1 if used two-handed'
+    source: { book: SWADE, page: 72 }
+    provenance: SWADE
+    summary: 'A spear.'
+  - id: battle-axe
+    name: 'Battle axe'
+    kind: weapon
+    weaponType: melee
+    spec: fighting/axe-club
+    damage: 'Str+d8'
+    minStr: 'd8'
+    weight: 4
+    source: { book: SWADE, page: 72 }
+    provenance: SWADE
+    summary: 'A battle axe.'
+  - id: great-axe
+    name: 'Great axe'
+    kind: weapon
+    weaponType: melee
+    spec: fighting/axe-club
+    damage: 'Str+d10'
+    ap: 2
+    minStr: 'd10'
+    weight: 7
+    notes: 'Parry −1, two hands'
+    source: { book: SWADE, page: 72 }
+    provenance: SWADE
+    summary: 'A great axe, or a felling axe swung in earnest.'
+  - id: heavy-club
+    name: 'Heavy club'
+    kind: weapon
+    weaponType: melee
+    spec: fighting/axe-club
+    damage: 'Str+d6'
+    minStr: 'd6'
+    weight: 5
+    source: { book: SWADE, page: 72 }
+    provenance: SWADE
+    summary: 'A heavy club.'
+  - id: survival-knife
+    name: 'Survival knife'
+    kind: weapon
+    weaponType: melee
+    spec: fighting/short-blade
+    damage: 'Str+d4'
+    minStr: 'd4'
+    weight: 1
+    notes: '+1 to Survival rolls'
+    source: { book: SWADE, page: 72 }
+    provenance: SWADE
+    summary: 'A knife with basic tools in the handle.'
+
+  # Bows
+  - id: compound-bow
+    name: 'Compound bow'
+    kind: weapon
+    weaponType: ranged
+    spec: shooting/bow
+    damage: 'Str+d6'
+    range: '12/24/48'
+    ap: 1
+    rof: '1'
+    minStr: 'd6'
+    weight: 3
+    velocity: 'LV'
+    source: { book: SWADE, page: 73 }
+    provenance: SWADE
+    summary: 'A compound bow; its arrows can often be recovered.'
+  - id: heavy-crossbow
+    name: 'Heavy crossbow'
+    kind: weapon
+    weaponType: ranged
+    spec: shooting/bow
+    damage: '2d8'
+    range: '15/30/60'
+    ap: 2
+    rof: '1'
+    minStr: 'd6'
+    weight: 8
+    velocity: 'LV'
+    notes: 'Reload 2'
+    source: { book: SWADE, page: 73 }
+    provenance: SWADE
+    summary: 'A crossbow wound with a windlass.'
+
+  # Black powder. The cap-and-ball revolvers are AP 0, whatever the profile they use.
+  - id: smoothbore-musket
+    name: 'Smoothbore musket'
+    aliases: ['Brown Bess']
+    kind: weapon
+    weaponType: ranged
+    spec: shooting/long-gun/muzzle-loading
+    damage: '2d8'
+    range: '10/20/40'
+    rof: '1'
+    shots: '1'
+    minStr: 'd6'
+    weight: 15
+    caliber: 'musket ball'
+    velocity: 'LV'
+    notes: 'Reload 3'
+    source: { book: SWADE, page: 73 }
+    provenance: SWADE
+    summary: 'A Brown Bess or similar.'
+  - id: kentucky-rifle
+    name: 'Kentucky rifle'
+    kind: weapon
+    weaponType: ranged
+    spec: shooting/long-gun/muzzle-loading
+    damage: '2d8'
+    range: '15/30/60'
+    ap: 2
+    rof: '1'
+    shots: '1'
+    minStr: 'd6'
+    weight: 8
+    caliber: 'rifle ball'
+    velocity: 'LV'
+    notes: 'Reload 4'
+    source: { book: SWADE, page: 73 }
+    provenance: SWADE
+    summary: 'A long flintlock rifle.'
+  - id: flintlock-pistol
+    name: 'Flintlock pistol'
+    kind: weapon
+    weaponType: ranged
+    spec: shooting/pistol/muzzle-loading
+    damage: '2d6+1'
+    range: '5/10/20'
+    rof: '1'
+    shots: '1'
+    minStr: 'd4'
+    weight: 3
+    caliber: 'pistol ball'
+    velocity: 'LV'
+    notes: 'Reload 3'
+    source: { book: SWADE, page: 73 }
+    provenance: SWADE
+    summary: 'A single-shot flintlock pistol.'
+  - id: cap-and-ball-36
+    name: 'Cap-and-ball revolver, .36'
+    aliases: ['.36 cap-and-ball revolver', 'cap-and-ball revolver']
+    kind: weapon
+    weaponType: ranged
+    spec: shooting/pistol/muzzle-loading
+    damage: '2d6'
+    range: '10/20/40'
+    rof: '1'
+    shots: '6'
+    minStr: 'd4'
+    weight: 2
+    caliber: '.36 ball'
+    velocity: 'LV'
+    notes: 'Reloading the cylinder takes a minute; a loaded spare is one action'
+    source: { book: SWADE, page: 74 }
+    provenance: SWADE
+    summary: "A .36 percussion revolver, on the police revolver's profile."
+  - id: cap-and-ball-44
+    name: 'Cap-and-ball revolver, .44'
+    aliases: ['.44 cap-and-ball revolver']
+    kind: weapon
+    weaponType: ranged
+    spec: shooting/pistol/muzzle-loading
+    damage: '2d6+1'
+    range: '12/24/48'
+    rof: '1'
+    shots: '6'
+    minStr: 'd4'
+    weight: 4
+    caliber: '.44 ball'
+    velocity: 'LV'
+    notes: 'Reloading the cylinder takes a minute; a loaded spare is one action'
+    source: { book: SWADE, page: 74 }
+    provenance: SWADE
+    summary: "A .44 percussion revolver, on the Peacemaker's profile."
+
+  # Pistols and submachine guns
+  - id: derringer
+    name: 'Derringer'
+    kind: weapon
+    weaponType: ranged
+    spec: shooting/pistol/manual
+    damage: '2d4'
+    range: '3/6/12'
+    rof: '1'
+    shots: '2'
+    minStr: 'd4'
+    weight: 1
+    caliber: '.41'
+    velocity: 'LV'
+    notes: 'Notice −2 to spot it concealed'
+    source: { book: SWADE, page: 74 }
+    provenance: SWADE
+    summary: 'A two-shot .41 derringer.'
+  - id: colt-peacemaker
+    name: 'Colt Peacemaker'
+    aliases: ['Peacemaker']
+    kind: weapon
+    weaponType: ranged
+    spec: shooting/pistol/manual
+    damage: '2d6+1'
+    range: '12/24/48'
+    ap: 1
+    rof: '1'
+    shots: '6'
+    minStr: 'd4'
+    weight: 4
+    caliber: '.45 Colt'
+    velocity: 'LV'
+    source: { book: SWADE, page: 74 }
+    provenance: SWADE
+    summary: 'A .45 single-action revolver.'
+  - id: sw-357
+    name: 'Smith & Wesson .357'
+    aliases: ['.357 revolver', '.357 Magnum revolver', '.357 Magnum']
+    kind: weapon
+    weaponType: ranged
+    spec: shooting/pistol/manual
+    damage: '2d6+1'
+    range: '12/24/48'
+    ap: 1
+    rof: '1'
+    shots: '6'
+    minStr: 'd4'
+    weight: 5
+    caliber: '.357'
+    velocity: 'LV'
+    source: { book: SWADE, page: 74 }
+    provenance: SWADE
+    summary: 'A .357 Magnum revolver.'
+  - id: desert-eagle
+    name: 'Desert Eagle'
+    kind: weapon
+    weaponType: ranged
+    spec: shooting/pistol/self-loading
+    damage: '2d8'
+    range: '15/30/60'
+    ap: 2
+    rof: '1'
+    shots: '7'
+    minStr: 'd6'
+    weight: 8
+    caliber: '.50 AE'
+    velocity: 'LV'
+    source: { book: SWADE, page: 74 }
+    provenance: SWADE
+    summary: 'A .50 automatic pistol.'
+  - id: ruger-22
+    name: 'Ruger .22'
+    aliases: ['.22 pistol']
+    kind: weapon
+    weaponType: ranged
+    spec: shooting/pistol/self-loading
+    damage: '2d4'
+    range: '10/20/40'
+    rof: '1'
+    shots: '9'
+    minStr: 'd4'
+    weight: 2
+    caliber: '.22'
+    velocity: 'LV'
+    source: { book: SWADE, page: 74 }
+    provenance: SWADE
+    summary: 'A .22 automatic pistol.'
+  - id: thompson
+    name: 'Thompson submachine gun'
+    aliases: ['Thompson', 'Tommy gun']
+    kind: weapon
+    weaponType: ranged
+    spec: shooting/long-gun/self-loading
+    damage: '2d6+1'
+    range: '12/24/48'
+    ap: 1
+    rof: '1, 2, or 3'
+    shots: '20'
+    minStr: 'd6'
+    weight: 13
+    caliber: '.45 ACP'
+    velocity: 'LV'
+    source: { book: SWADE, page: 74 }
+    provenance: SWADE
+    summary: 'A .45 submachine gun.'
+  - id: uzi
+    name: 'Uzi'
+    kind: weapon
+    weaponType: ranged
+    spec: shooting/long-gun/self-loading
+    damage: '2d6'
+    range: '12/24/48'
+    ap: 1
+    rof: '1, 2, or 3'
+    shots: '32'
+    minStr: 'd4'
+    weight: 9
+    caliber: '9mm'
+    velocity: 'LV'
+    source: { book: SWADE, page: 74 }
+    provenance: SWADE
+    summary: 'A 9mm submachine gun.'
+
+  # Rifles
+  - id: sharps
+    name: 'Sharps rifle'
+    aliases: ['Sharps Big 50', 'Sharps']
+    kind: weapon
+    weaponType: ranged
+    spec: shooting/long-gun/manual
+    damage: '2d10'
+    range: '30/60/120'
+    ap: 2
+    rof: '1'
+    shots: '1'
+    minStr: 'd8'
+    weight: 11
+    caliber: '.50 Sharps'
+    velocity: 'LV'
+    notes: 'Snapfire'
+    source: { book: SWADE, page: 75 }
+    provenance: SWADE
+    summary: 'A Sharps Big 50 or similar single-shot rifle.'
+  - id: m1-garand
+    name: 'M1 Garand'
+    aliases: ['Garand']
+    kind: weapon
+    weaponType: ranged
+    spec: shooting/long-gun/self-loading
+    damage: '2d8'
+    range: '24/48/96'
+    ap: 2
+    rof: '1'
+    shots: '8'
+    minStr: 'd6'
+    weight: 10
+    caliber: '.30-06'
+    velocity: 'HV'
+    source: { book: SWADE, page: 75 }
+    provenance: SWADE
+    summary: 'A .30-06 self-loading rifle.'
+  - id: barrett
+    name: 'Barrett .50'
+    aliases: ['Barrett']
+    kind: weapon
+    weaponType: ranged
+    spec: shooting/long-gun/self-loading
+    damage: '2d10'
+    range: '50/100/200'
+    ap: 4
+    rof: '1'
+    shots: '10'
+    minStr: 'd8'
+    weight: 35
+    caliber: '.50 BMG'
+    velocity: 'HV'
+    heavyWeapon: true
+    notes: 'Snapfire'
+    source: { book: SWADE, page: 75 }
+    provenance: SWADE
+    summary: 'A .50 heavy sniper rifle.'
+
+  # Support weapons
+  - id: m60
+    name: 'M60'
+    kind: weapon
+    weaponType: ranged
+    spec: shooting/support
+    damage: '2d8+1'
+    range: '30/60/120'
+    ap: 2
+    rof: '3'
+    shots: '100'
+    minStr: 'd8'
+    weight: 33
+    caliber: '7.62mm NATO belt'
+    velocity: 'HV'
+    source: { book: SWADE, page: 75 }
+    provenance: SWADE
+    summary: 'A 7.62mm belt-fed machine gun.'
+  - id: bar
+    name: 'Browning BAR'
+    aliases: ['Browning Automatic Rifle']
+    kind: weapon
+    weaponType: ranged
+    spec: shooting/support
+    damage: '2d8'
+    range: '20/40/60'
+    ap: 2
+    rof: '1, 2, or 3'
+    shots: '20'
+    minStr: 'd8'
+    weight: 17
+    caliber: '.30-06'
+    velocity: 'HV'
+    source: { book: SWADE, page: 75 }
+    provenance: SWADE
+    summary: 'A .30-06 automatic rifle, fed from magazines.'
+  - id: m72-law
+    name: 'M72 LAW'
+    kind: weapon
+    weaponType: ranged
+    spec: shooting/support
+    damage: '4d8+2 MBT'
+    range: '24/48/96'
+    ap: 22
+    rof: '1'
+    shots: '1'
+    weight: 5
+    heavyWeapon: true
+    notes: 'Snapfire'
+    source: { book: SWADE, page: 80 }
+    provenance: SWADE
+    summary: 'A one-shot light anti-tank rocket.'
+  - id: at-4
+    name: 'AT-4'
+    kind: weapon
+    weaponType: ranged
+    spec: shooting/support
+    damage: '4d8+2 MBT'
+    range: '24/48/96'
+    ap: 24
+    rof: '1'
+    shots: '1'
+    weight: 15
+    heavyWeapon: true
+    source: { book: SWADE, page: 80 }
+    provenance: SWADE
+    summary: 'A one-shot anti-tank rocket.'
+  - id: flamethrower
+    name: 'Flamethrower'
+    kind: weapon
+    weaponType: ranged
+    spec: shooting/support
+    damage: '3d6 Cone'
+    rof: '1'
+    shots: '10'
+    minStr: 'd8'
+    weight: 70
+    heavyWeapon: true
+    notes: 'Cone Template; may be Evaded; may set its targets alight'
+    source: { book: SWADE, page: 78 }
+    provenance: SWADE
+    summary: 'A military flamethrower.'
+
+  # Grenades without damage, and mines. Nobody attacks with these, so they are gear and not weapon lines.
+  - id: smoke-grenade
+    name: 'Smoke grenade'
+    aliases: ['smoke grenades']
+    kind: weapon
+    weaponType: thrown
+    spec: athletics
+    damage: 'none'
+    range: '5/10/20'
+    weight: 1
+    source: { book: SWADE, page: 78 }
+    provenance: SWADE
+    summary: 'Smoke in a Large Blast Template that obscures vision (−4).'
+  - id: stun-grenade
+    name: 'Stun grenade'
+    aliases: ['stun grenades', 'flash-bang', 'flash-bangs']
+    kind: weapon
+    weaponType: thrown
+    spec: athletics
+    damage: 'none'
+    range: '5/10/20'
+    weight: 1
+    source: { book: SWADE, page: 78 }
+    provenance: SWADE
+    summary: 'Vigor or Stunned in a Large Blast Template (−2 with a raise).'
+  - id: anti-personnel-mine
+    name: 'Anti-personnel mine'
+    aliases: ['anti-personnel mines']
+    kind: weapon
+    weaponType: explosive
+    spec: none
+    damage: '2d6+2 SBT'
+    weight: 10
+    heavyWeapon: true
+    source: { book: SWADE, page: 79 }
+    provenance: SWADE
+    summary: 'A buried mine set off by a step.'
+  - id: anti-tank-mine
+    name: 'Anti-tank mine'
+    aliases: ['anti-tank mines']
+    kind: weapon
+    weaponType: explosive
+    spec: none
+    damage: '4d6 MBT'
+    weight: 20
+    heavyWeapon: true
+    source: { book: SWADE, page: 79 }
+    provenance: SWADE
+    summary: 'A buried mine set off by a vehicle.'
+  - id: bouncing-betty
+    name: 'Bouncing Betty'
+    kind: weapon
+    weaponType: explosive
+    spec: none
+    damage: '3d6 SBT'
+    weight: 9
+    source: { book: SWADE, page: 79 }
+    provenance: SWADE
+    summary: 'A mine that springs up and bursts at head height.'
+  - id: claymore
+    name: 'Claymore mine'
+    aliases: ['claymore', 'claymores', 'claymore mines']
+    kind: weapon
+    weaponType: explosive
+    spec: none
+    damage: '3d6'
+    weight: 4
+    source: { book: SWADE, page: 79 }
+    provenance: SWADE
+    summary: 'Steel balls in a 60° frontal arc: everyone within 12″, and perhaps beyond.'

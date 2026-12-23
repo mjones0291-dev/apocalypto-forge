@@ -96,6 +96,52 @@ items:
     access: gm
     summary: Experimental SOCOM powered armor; +10 Armor, +1 Toughness, Pace 10, Strength d12.
 
+  # Radio Hill's improvised munitions that one person can use. They are issued, and never sold.
+  - id: improvised-claymore
+    name: Improvised claymore
+    aliases: [improvised claymores]
+    kind: weapon
+    weaponType: explosive
+    spec: none
+    damage: 4d6 Cone
+    cost: null
+    source: { book: APOC, section: '8' }
+    provenance: APOC
+    summary: A homemade mine of black powder, ball bearings and nails.
+  - id: improvised-he-rocket
+    name: Improvised HE rocket
+    aliases: [improvised HE rockets]
+    kind: weapon
+    weaponType: ranged
+    spec: shooting/support
+    range: 40″ at most
+    damage: by target
+    rof: '1'
+    shots: '1'
+    cost: null
+    notes: 12-yard backblast
+    modes:
+      - { name: Infantry, damage: 4d6 MBT, ap: 0 }
+      - { name: Vehicle, damage: 3d6, ap: 0, heavyWeapon: true }
+    source: { book: APOC, section: '8' }
+    provenance: APOC
+    summary: A homemade rocket fired from an improvised tube.
+  - id: back-tank-flamethrower
+    name: Back-tank flamethrower
+    aliases: [improvised flamethrower]
+    kind: weapon
+    weaponType: ranged
+    spec: shooting/support
+    damage: 3d6 Cone
+    rof: '1'
+    shots: '6'
+    weight: 60
+    cost: null
+    notes: Cone Template; may be Evaded; what it hits catches fire on a 4–6
+    source: { book: APOC, section: '8' }
+    provenance: APOC
+    summary: A homemade flamethrower with a tank worn on the back.
+
 ops:
   # Section 5: a new character has no Sixth Republic or Coral Phoenix equipment unless the GM
   # gives it in play; Section 8: the Republic issues it and never sells it.
@@ -190,3 +236,115 @@ ops:
         heavyWeapon: false,
         notes: May be Evaded; not a Heavy Weapon (Section 8)
       }
+
+  # Section 13's common arms. Where it gives a range of prices, this is the higher.
+  - op: patch
+    id: rifle-musket
+    reason: Section 13.
+    set: { cost: 20, availability: C }
+  - op: patch
+    id: smoothbore-musket
+    reason: Section 13.
+    set: { cost: 12, availability: C }
+  - op: patch
+    id: flintlock-pistol
+    reason: Section 13.
+    set: { cost: 10, availability: C }
+  - op: patch
+    id: cap-and-ball-36
+    reason: Section 13.
+    set: { cost: 15, availability: C }
+  - op: patch
+    id: cap-and-ball-44
+    reason: Section 13.
+    set: { cost: 15, availability: C }
+  - op: patch
+    id: lever-action
+    reason: Section 13.
+    set: { cost: 40, availability: C }
+  - op: patch
+    id: sharps
+    reason: Section 13.
+    set: { cost: 30, availability: S }
+  - op: patch
+    id: spencer-carbine
+    reason: Section 13.
+    set: { cost: 30, availability: S }
+  - op: patch
+    id: knife
+    reason: Section 13.
+    set: { cost: 2, availability: C }
+  - op: patch
+    id: bayonet
+    reason: Section 13.
+    set: { cost: 2, availability: C }
+  - op: patch
+    id: axe
+    reason: Section 13.
+    set: { cost: 3, availability: C }
+  - op: patch
+    id: machete
+    reason: Section 13.
+    set: { cost: 3, availability: C }
+  - op: patch
+    id: club
+    reason: Section 13.
+    set: { cost: 3, availability: C }
+  - op: patch
+    id: saber
+    reason: Section 13.
+    set: { cost: 10, availability: U }
+  - op: patch
+    id: long-sword
+    reason: Section 13.
+    set: { cost: 10, availability: U }
+  - op: patch
+    id: revolver
+    reason: Section 13.
+    set: { cost: 40, availability: U }
+  - op: patch
+    id: sw-357
+    reason: Section 13.
+    set: { cost: 40, availability: U }
+  - op: patch
+    id: hunting-rifle
+    reason: Section 13.
+    set: { cost: 60, availability: U }
+  - op: patch
+    id: m1-garand
+    reason: Section 13.
+    set: { cost: 70, availability: S }
+  - op: patch
+    id: double-barrel-shotgun
+    reason: Section 13.
+    set: { cost: 20, availability: C }
+  - op: patch
+    id: sawed-off-shotgun
+    reason: Section 13.
+    set: { cost: 15, availability: C }
+  - op: patch
+    id: bow
+    reason: Section 13.
+    set: { cost: 8, availability: C }
+  - op: patch
+    id: compound-bow
+    reason: Section 13.
+    set: { cost: 20, availability: U }
+  - op: patch
+    id: crossbow
+    reason: Section 13.
+    set: { cost: 25, availability: U }
+
+  # Belt-fed machine guns and anti-tank rockets are never sold.
+  - op: patch
+    id: m60
+    reason: Section 8.
+    set: { cost: null }
+  - op: patch
+    id: m72-law
+    reason: Section 8.
+    set: { cost: null }
+  - op: patch
+    id: at-4
+    reason: Section 8.
+    set: { cost: null }

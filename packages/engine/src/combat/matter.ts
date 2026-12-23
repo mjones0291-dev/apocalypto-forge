@@ -209,6 +209,7 @@ export const AttackOptions = z.strictObject({
 	aim: tick,
 	scope: tick,
 	sight: tick,
+	/** Fired off a bipod, a tripod or a vehicle's mount. */
 	bipod: tick,
 	/** Illumination for this attack alone; if not given, the fight's. */
 	light: Light,
@@ -255,6 +256,8 @@ export const PURPOSES = [
 	'push',
 	'footing',
 	'grip',
+	'fumble',
+	'stumble',
 	'heal',
 	'regenerate',
 	'unjam',
