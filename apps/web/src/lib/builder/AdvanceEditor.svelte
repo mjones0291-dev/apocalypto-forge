@@ -156,23 +156,11 @@
 					{k.name}
 				</button>
 			{/each}
-			{#if adv}
-				<button
-					class="link drop"
-					type="button"
-					onclick={() => {
-						b.dropAdvance(n);
-						b.slot = null;
-					}}
-				>
-					Remove this Advance
-				</button>
-			{/if}
 		</div>
 		{#if adv && n < b.build.advances.length}
 			<p class="muted">
-				To swap this Advance, choose something else here. Removing it moves every later Advance up
-				one, which can put it in a different Rank.
+				To swap this Advance, choose something else here. Removing it instead moves every later
+				Advance up one, which can put it in a different Rank.
 			</p>
 		{/if}
 
@@ -308,9 +296,6 @@
 	}
 	.picks button {
 		font-weight: 400;
-	}
-	.drop {
-		margin-left: auto;
 	}
 	.natural {
 		padding: 0.6rem 0.8rem;

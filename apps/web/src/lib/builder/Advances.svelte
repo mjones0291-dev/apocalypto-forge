@@ -5,6 +5,7 @@
 	import AdvanceEditor from './AdvanceEditor.svelte';
 	import type { Builder } from './builder.svelte.ts';
 	import LevelButtons from './LevelButtons.svelte';
+	import { problemsFromRemoving } from './remove-advance.ts';
 
 	let { b }: { b: Builder } = $props();
 
@@ -40,6 +41,25 @@
 		})
 	);
 	const open = $derived(Math.max(0, b.target - taken));
+
+	/** The Advance whose removal waits on a yes, since it would break a rule. */
+	let removing: number | null = $state(null);
+	const wouldBreak = $derived(removing ? problemsFromRemoving(b.snap, removing, b.rules) : []);
+	function askRemove(n: number) {
+		if (problemsFromRemoving(b.snap, n, b.rules).length) removing = n;
+		else remove(n);
+	}
+	function remove(n: number) {
+		b.dropAdvance(n);
+		b.slot = null;
+		removing = null;
+	}
+	/** An Advance by what it buys, as it is numbered once the one being removed is gone. */
+	const nameAfter = (at: string | undefined) => {
+		const m = Number(at?.match(/^Advance (\d+)$/)?.[1]);
+		if (!m || !removing) return undefined;
+		return rows[m >= removing ? m : m - 1]?.text;
+	};
 
 	let list: HTMLOListElement | undefined = $state();
 	/** One more Advance than the level asked for, opened to be chosen. */
@@ -108,7 +128,10 @@
 								class="link small"
 								type="button"
 								aria-label="Move Advance {r.n} earlier"
-								onclick={() => b.moveUp(r.n)}
+								onclick={() => {
+									removing = null;
+									b.moveUp(r.n);
+								}}
 							>
 								Move up
 							</button>
@@ -117,13 +140,52 @@
 							class={r.text ? 'secondary' : ''}
 							type="button"
 							aria-expanded={b.slot === r.n}
-							onclick={() => (b.slot = b.slot === r.n ? null : r.n)}
+							onclick={() => {
+								removing = null;
+								b.slot = b.slot === r.n ? null : r.n;
+							}}
 						>
 							{b.slot === r.n ? 'Close' : r.text ? 'Change' : 'Choose'}
 						</button>
+						{#if r.text && !r.locked}
+							<button
+								class="secondary"
+								type="button"
+								aria-label="Remove Advance {r.n}"
+								onclick={() => askRemove(r.n)}
+							>
+								Remove
+							</button>
+						{/if}
 					{/if}
 				</span>
 			</div>
+			{#if removing === r.n}
+				<div class="confirm" role="alert">
+					<strong>Removing this Advance would cause rules problems</strong>
+					<ul>
+						{#each wouldBreak as p, i (i)}
+							{const what = $derived(nameAfter(p.at))}
+							<li>
+								{#if what}<strong>{what}</strong> (would be {p.at}):{/if}
+								{p.message}
+							</li>
+						{:else}
+							<li>Not any more: the build has changed.</li>
+						{/each}
+					</ul>
+					<p class="muted small">
+						{#if r.n < taken}Later Advances move up one.{/if}
+						To swap it without moving the others, use Change.
+					</p>
+					<div class="do">
+						<button type="button" onclick={() => remove(r.n)}>Remove anyway</button>
+						<button class="secondary" type="button" onclick={() => (removing = null)}>
+							Keep it
+						</button>
+					</div>
+				</div>
+			{/if}
 			{#if b.slot === r.n && (r.text || r.next) && b.steps[r.n]}
 				{#key r.n}<AdvanceEditor {b} n={r.n} />{/key}
 			{/if}
@@ -183,6 +245,18 @@
 	.do button:not(.link) {
 		margin: 0;
 		padding: 0.25rem 0.7rem;
+	}
+	.confirm {
+		margin: 0.6rem 0 0.3rem;
+		padding: 0.6rem 0.8rem;
+		border-left: 3px solid var(--accent);
+	}
+	.confirm ul {
+		margin: 0.4rem 0;
+		padding-left: 1.2rem;
+	}
+	.confirm p {
+		margin: 0 0 0.6rem;
 	}
 	.small {
 		font-size: 0.88rem;
