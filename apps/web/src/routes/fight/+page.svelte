@@ -1,5 +1,12 @@
 <script lang="ts">
-	import { cardText, isJoker, lightName, type SeenCombatant, type SeenTurn } from '@sw-char/engine';
+	import {
+		cardText,
+		isJoker,
+		lightName,
+		type PlayerRequest,
+		type SeenCombatant,
+		type SeenTurn
+	} from '@sw-char/engine';
 	import { untrack } from 'svelte';
 	import { resolve } from '$app/paths';
 	import Mine from '#lib/fight/Mine.svelte';
@@ -30,6 +37,48 @@
 	/** Why the page may be behind, when it is. */
 	let trouble = $state<'' | 'lost' | 'signed out'>('');
 
+	// ---- acting -----------------------------------------------------------------
+
+	let busy = $state(false);
+	/** What was refused, and for whom. */
+	let problem = $state({ id: '', text: '' });
+	/** Goes up as something is asked and again when it is answered: a look begun before is behind. */
+	let acts = 0;
+	/**
+	 * Do one thing with a character of one's own. The server refuses it if the character is no
+	 * longer as it is on this page, so nothing happens twice if an answer is lost.
+	 */
+	async function ask(id: string, what: PlayerRequest): Promise<boolean> {
+		if (busy) return false;
+		busy = true;
+		acts++;
+		problem = { id, text: '' };
+		try {
+			const res = await fetch(resolve('/fight/live'), {
+				method: 'PUT',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ id, stamp: live.stamps[id], ask: what }),
+				signal: AbortSignal.timeout(10_000)
+			});
+			const body = (await res.json().catch(() => null)) as
+				Live | { message?: string; live?: Live } | null;
+			if (res.ok && body && 'key' in body) {
+				live = body;
+				return true;
+			}
+			if (res.status === 401) trouble = 'signed out';
+			const said = body && !('key' in body) ? body : undefined;
+			if (said?.live) live = said.live;
+			problem = { id, text: said?.message ?? 'That did not work.' };
+		} catch {
+			problem = { id, text: 'The server did not answer. Check below whether it was done.' };
+		} finally {
+			acts++;
+			busy = false;
+		}
+		return false;
+	}
+
 	/** Ask for what has changed, for as long as anybody is looking. */
 	$effect(() => {
 		const of = data.of;
@@ -40,6 +89,7 @@
 			clearTimeout(timer);
 			if (asking || over || document.visibilityState !== 'visible') return;
 			asking = true;
+			const before = acts;
 			try {
 				const query = `seen=${encodeURIComponent(live.key)}${of ? `&of=${encodeURIComponent(of)}` : ''}`;
 				const res = await fetch(`${resolve('/fight/live')}?${query}`, {
@@ -53,7 +103,7 @@
 				}
 				if (res.status === 200) {
 					const body = (await res.json()) as Live;
-					if (!over) live = body;
+					if (!over && before === acts) live = body;
 				} else if (res.status !== 204) throw new Error(String(res.status));
 				trouble = '';
 			} catch {
@@ -154,7 +204,14 @@
 			</ol>
 		</section>
 		<div>
-			{#each view.mine as m (m.id)}<Mine {m} />{/each}
+			{#each view.mine as m (m.id)}
+				<Mine
+					{m}
+					{busy}
+					ask={(what) => ask(m.id, what)}
+					problem={problem.id === m.id ? problem.text : ''}
+				/>
+			{/each}
 		</div>
 	</div>
 {/if}

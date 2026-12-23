@@ -47,7 +47,8 @@ export interface FightInfo {
 
 export interface FightView extends FightInfo {
 	fight: Fight;
-	log: { seq: number; at: number; type: Step['type']; text: string }[];
+	/** `by` is the player who did it; nobody when it was the GM. */
+	log: { seq: number; at: number; type: Step['type']; text: string; by?: string }[];
 	/** The sheet version of each character in it now, to offer the newer one. */
 	versions: Record<string, number>;
 }
@@ -115,7 +116,8 @@ const FightRequest = z.discriminatedUnion('type', [
 	}),
 	z.strictObject({ type: z.literal('note'), text: z.string() }),
 	z.strictObject({ type: z.literal('end') }),
-	z.strictObject({ type: z.literal('undo') }),
+	/** The last step, or an earlier one of a player's. */
+	z.strictObject({ type: z.literal('undo'), seq: z.number().int().optional() }),
 	...RollAsks
 ]);
 export type FightRequest = z.input<typeof FightRequest>;
@@ -142,15 +144,24 @@ interface SavedStep {
 	seq: number;
 	at: number;
 	step: Step;
+	/** The player who took it. */
+	by?: string;
 }
 export const stepsOf = (db: Db, id: string): SavedStep[] =>
 	(
 		db
 			.prepare(
-				'SELECT seq, at, step FROM fight_steps WHERE fight_id = ? AND undone_at IS NULL ORDER BY seq'
+				`SELECT s.seq, s.at, s.step, CASE u.role WHEN 'player' THEN u.display_name END AS player
+				 FROM fight_steps s LEFT JOIN users u ON u.id = s.by
+				 WHERE s.fight_id = ? AND s.undone_at IS NULL ORDER BY s.seq`
 			)
-			.all(id) as unknown as { seq: number; at: number; step: string }[]
-	).map((r) => ({ seq: r.seq, at: r.at, step: JSON.parse(r.step) as Step }));
+			.all(id) as unknown as { seq: number; at: number; step: string; player: string | null }[]
+	).map((r) => ({
+		seq: r.seq,
+		at: r.at,
+		step: JSON.parse(r.step) as Step,
+		...(r.player === null ? {} : { by: r.player })
+	}));
 
 export function getFight(db: Db, user: SessionUser, id: string): FightView {
 	const about = info(db, user, id);
@@ -165,10 +176,20 @@ export function getFight(db: Db, user: SessionUser, id: string): FightView {
 	return {
 		...about,
 		fight,
-		log: steps.map((s) => ({ seq: s.seq, at: s.at, type: s.step.type, text: s.step.text })),
+		log: steps.map((s) => ({
+			seq: s.seq,
+			at: s.at,
+			type: s.step.type,
+			text: s.step.text,
+			...(s.by === undefined ? {} : { by: s.by })
+		})),
 		versions
 	};
 }
+
+/** The fight, if it has gone past what the GM has. */
+export const fightSince = (db: Db, user: SessionUser, id: string, revision: number) =>
+	info(db, user, id).revision === revision ? undefined : getFight(db, user, id);
 
 /** The GM's Bennies between fights. */
 export function gmBennies(db: Db): number {
@@ -265,7 +286,7 @@ function joiners(db: Db, user: SessionUser, who: z.output<typeof Who>[]): Joiner
 }
 
 /** Plan a step and save it. The caller holds the transaction. */
-function take(db: Db, user: SessionUser, id: string, ask: Ask): void {
+export function take(db: Db, user: SessionUser, id: string, ask: Ask): void {
 	const steps = stepsOf(db, id);
 	const before = replayFight(steps.map((s) => s.step));
 	let step: Step;
@@ -291,12 +312,47 @@ function take(db: Db, user: SessionUser, id: string, ask: Ask): void {
 	save(db, user, id, before, after, kept(before, after));
 }
 
-function undo(db: Db, user: SessionUser, id: string): void {
+/** Without whoever a step was done to: what must be the same whether or not it was taken. */
+const others = (f: Fight, id: string) =>
+	JSON.stringify({ ...f, combatants: f.combatants.filter((c) => c.id !== id) });
+
+/**
+ * A player's step with others after it can be taken out only while it stands alone: nothing since
+ * has changed that character, so nothing since can rest on it.
+ */
+function standsAlone(steps: SavedStep[], at: number, now: Fight, without: Fight): boolean {
+	const { step, by } = steps[at]!;
+	const id =
+		by === undefined
+			? undefined
+			: step.type === 'change'
+				? step.id
+				: step.type === 'act' && step.changes.length === 1
+					? step.changes[0]!.id
+					: undefined;
+	if (!id) return false;
+	const left = replayFight(steps.slice(0, at + 1).map((s) => s.step));
+	const as = (f: Fight) => JSON.stringify(f.combatants.find((c) => c.id === id));
+	let f = left;
+	for (const s of steps.slice(at + 1)) {
+		f = applyStep(f, s.step);
+		if (as(f) !== as(left)) return false;
+	}
+	return others(now, id) === others(without, id);
+}
+
+function undo(db: Db, user: SessionUser, id: string, seq?: number): void {
 	const steps = stepsOf(db, id);
-	const last = steps.at(-1);
-	if (!last || steps.length === 1) throw new CharacterError(400, 'There is nothing to undo.');
+	const at = seq === undefined ? steps.length - 1 : steps.findIndex((s) => s.seq === seq);
+	const last = steps[at];
+	if (!last || at === 0) throw new CharacterError(400, 'There is nothing to undo.');
 	const before = replayFight(steps.map((s) => s.step));
-	const after = replayFight(steps.slice(0, -1).map((s) => s.step));
+	const after = replayFight(steps.toSpliced(at, 1).map((s) => s.step));
+	if (at !== steps.length - 1 && !standsAlone(steps, at, before, after))
+		throw new CharacterError(
+			409,
+			'Something has happened since that rests on it. Undo back to it, or change it by hand.'
+		);
 	const states = kept(emptyFight(), after);
 
 	// Whoever this brings back into the fight must be as the fight left them.
@@ -321,25 +377,51 @@ function undo(db: Db, user: SessionUser, id: string): void {
 	save(db, user, id, before, after, states);
 }
 
+/** Refused because the fight has gone further; `again` when only players have moved it on. */
+export class MovedOn extends CharacterError {
+	readonly again: boolean;
+	constructor(again: boolean) {
+		super(
+			409,
+			again
+				? 'A player has just done something. Look again.'
+				: 'The fight has moved on in another window.'
+		);
+		this.again = again;
+	}
+}
+/** All that has happened since the GM last looked, at step `last`, is what players did. */
+function onlyPlayers(db: Db, id: string, base: unknown, last: unknown, now: number): boolean {
+	const n = now - Number(base);
+	const steps = stepsOf(db, id);
+	return (
+		n > 0 &&
+		steps.length > n &&
+		steps.slice(-n).every((s) => s.by !== undefined) &&
+		steps.at(-n - 1)!.seq === last
+	);
+}
+
 /**
  * Do one thing in a fight. `base` is the revision the GM was looking at: another window may have
- * gone further, and what was asked for might then be wrong.
+ * gone further, and what was asked for might then be wrong. `last` is the last step they saw.
  */
 export function actInFight(
 	db: Db,
 	user: SessionUser,
 	id: string,
 	base: unknown,
-	value: unknown
+	value: unknown,
+	last?: unknown
 ): FightView {
 	gmOnly(user);
 	const read = FightRequest.safeParse(value);
 	if (!read.success) throw new CharacterError(400, 'That cannot be done in a fight.');
 	const ask = read.data;
 	transaction(db, () => {
-		if (info(db, user, id).revision !== base)
-			throw new CharacterError(409, 'The fight has moved on in another window.');
-		if (ask.type === 'undo') undo(db, user, id);
+		const { revision } = info(db, user, id);
+		if (revision !== base) throw new MovedOn(onlyPlayers(db, id, base, last, revision));
+		if (ask.type === 'undo') undo(db, user, id, ask.seq);
 		else if (ask.type === 'join')
 			take(db, user, id, { type: 'join', who: joiners(db, user, ask.who) });
 		else if (ask.type === 'change') take(db, user, id, { ...ask, patch: readPatch(ask.patch) });

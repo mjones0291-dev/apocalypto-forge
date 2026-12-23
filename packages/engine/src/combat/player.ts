@@ -1,0 +1,144 @@
+/**
+ * What a player may do in a fight with a character of their own: reload, change magazines and spend
+ * Bennies. They ask for one of these by name and the rules work out what it does, so nothing else
+ * can be asked for. Whatever is said here goes to the player: it never names anyone as the GM does.
+ */
+import { z } from 'zod';
+import type { Ask } from './fight.ts';
+import {
+	fillMag,
+	gearName,
+	kindsFor,
+	loadedIn,
+	magsFor,
+	reload,
+	swapMag,
+	type Gun,
+	type GunState,
+	type PlayState,
+	type StatePatch
+} from './state.ts';
+import { currentUnit, FightError, type Combatant, type Fight } from './table.ts';
+import { playerView, type BennyUse, type Watched } from './watch.ts';
+
+const GunKey = z.string().min(1).max(500);
+const Kind = z.string().trim().min(1).max(120).optional();
+const Mag = z.number().int().min(0).max(49);
+export const PlayerRequest = z.union([
+	/** Fill the gun from loose rounds. */
+	z.strictObject({ do: z.literal('reload'), gun: GunKey, kind: Kind }),
+	/** Put another magazine in it. */
+	z.strictObject({ do: z.literal('swap'), gun: GunKey, mag: Mag }),
+	/** Fill a magazine from loose rounds. */
+	z.strictObject({ do: z.literal('fill'), gun: GunKey, mag: Mag, kind: Kind }),
+	/** Spend a Benny (SWADE p. 90). */
+	z.strictObject({ do: z.literal('benny'), on: z.enum(['shaken', 'power', 'card']) }),
+	z.strictObject({
+		do: z.literal('benny'),
+		on: z.literal('story'),
+		why: z.string().trim().min(1).max(200)
+	})
+]);
+export type PlayerRequest = z.input<typeof PlayerRequest>;
+
+/** Why it cannot reload now: it takes an action (SWADE p. 105), which nobody Shaken or worse has. */
+export const cannotReload = (s: PlayState): string | undefined =>
+	s.dead || s.incapacitated
+		? 'You are out of action.'
+		: s.stunned
+			? 'You are Stunned, and cannot reload.'
+			: s.shaken
+				? 'You are Shaken, and reloading takes an action.'
+				: undefined;
+
+/** Changing one of these for the other would do nothing. */
+export const sameLoad = (a: GunState, b: GunState) => a.loaded === b.loaded && a.ammo === b.ammo;
+
+/** What keeps this gun from being loaded, whoever would do it. */
+export const gunTrouble = (s: PlayState, g: Gun): string | undefined => {
+	const fault = s.faults[g.key] ?? s.faults[g.key.split('|')[0]!];
+	return fault === 'dropped' || fault === 'broken' ? `${g.name} is ${fault}.` : undefined;
+};
+
+const NOT_NOW: Record<BennyUse, string> = {
+	shaken: 'You are not Shaken.',
+	power: 'You have all your Power Points.',
+	card: 'A new card is bought before anyone acts (SWADE p. 90). Ask the GM.',
+	story: 'You cannot spend a Benny now.'
+};
+
+/** The step a player asks for with one of their own, or a refusal in words meant for them. */
+export function playerAsk(
+	w: Watched,
+	own: ReadonlySet<string>,
+	id: string,
+	ask: z.output<typeof PlayerRequest>
+): Ask {
+	const mine = playerView(w, own).mine.find((m) => m.id === id);
+	const c = mine && w.fight.combatants.find((x) => x.id === id);
+	if (!c) throw new FightError('That is not a character of yours in this fight.');
+	return ask.do === 'benny' ? spend(c, mine.uses, ask) : load(w.fight, c, ask);
+}
+
+function spend(
+	c: Combatant,
+	uses: readonly BennyUse[],
+	ask: Extract<z.output<typeof PlayerRequest>, { do: 'benny' }>
+): Ask {
+	if (!c.state.bennies) throw new FightError('You have no Bennies left.');
+	if (!uses.includes(ask.on)) throw new FightError(NOT_NOW[ask.on]);
+	const bennies = c.state.bennies - 1;
+	switch (ask.on) {
+		case 'shaken':
+			return { type: 'unshake', id: c.id, paidBy: c.id };
+		case 'card':
+			return { type: 'card', unit: c.unit, paidBy: c.id };
+		case 'power': {
+			const powerPoints = Math.min(c.profile.powerPoints, c.state.powerPoints + 5);
+			return {
+				type: 'change',
+				id: c.id,
+				patch: { bennies, powerPoints },
+				said: 'spent a Benny on Power Points'
+			};
+		}
+		case 'story':
+			return { type: 'change', id: c.id, patch: { bennies }, said: `spent a Benny (“${ask.why}”)` };
+	}
+}
+
+function load(
+	f: Fight,
+	c: Combatant,
+	ask: Exclude<z.output<typeof PlayerRequest>, { do: 'benny' }>
+): Ask {
+	const s = c.state;
+	const g = c.profile.gear.guns.find((x) => x.key === ask.gun);
+	if (!g) throw new FightError('You have no such gun.');
+	const why = cannotReload(s) ?? (ask.do === 'fill' ? undefined : gunTrouble(s, g));
+	if (why) throw new FightError(why);
+	const name = gearName(g.name);
+	let patch: StatePatch;
+	let said: string;
+	if (ask.do === 'swap') {
+		const next = magsFor(s, g)[ask.mag];
+		if (!next) throw new FightError('There is no such magazine.');
+		if (sameLoad(next, loadedIn(s, g)))
+			throw new FightError('That magazine has just what is in the gun.');
+		patch = swapMag(s, g, ask.mag);
+		said = `changed magazines in the ${name}`;
+	} else {
+		const have = ask.do === 'fill' ? magsFor(s, g)[ask.mag] : loadedIn(s, g);
+		if (!have) throw new FightError('There is no such magazine.');
+		const kind = ask.kind ?? have.ammo ?? g.ammo;
+		if (!kindsFor(s, g).includes(kind)) throw new FightError('It does not take those.');
+		if (have.loaded >= g.capacity && kind === (have.ammo ?? g.ammo))
+			throw new FightError('It is full.');
+		if (s.ammo[kind] === 0) throw new FightError(`You have no loose ${kind} left.`);
+		patch = ask.do === 'fill' ? fillMag(s, g, ask.mag, kind) : reload(s, g, kind);
+		said = ask.do === 'fill' ? `filled a magazine for the ${name}` : `reloaded the ${name}`;
+	}
+	// Whether that was allowed is for the GM, who is told.
+	const late = f.round > 0 && currentUnit(f)?.id !== c.unit;
+	return { type: 'change', id: c.id, patch, said: `${said}${late ? ', not on its turn' : ''}` };
+}

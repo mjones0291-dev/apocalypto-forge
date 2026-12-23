@@ -83,7 +83,9 @@
 		<a href="{resolve('/fight')}?of={fightId}" target="_blank">See what they see</a>
 	</div>
 	<p class="muted">
-		{f.shared ? 'Players follow it on their Fight page.' : 'Players see nothing of this fight yet.'}
+		{f.shared
+			? 'Players follow it on their Fight page, and can reload and spend Bennies there.'
+			: 'Players see nothing of this fight yet.'}
 		Player characters are on it from the start, and anyone else once you show them.
 	</p>
 

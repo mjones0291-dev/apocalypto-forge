@@ -291,6 +291,16 @@ export const wearNow = (s: PlayState, w: Gearbox['wear'][number]): number | unde
 /** The full or part-full magazines it has beside the one in the gun. */
 export const magsFor = (s: PlayState, g: Gun): GunState[] => s.mags[g.key] ?? [];
 
+/** The kinds of round a gun may take: its own, silver, and any other kind counted. */
+export const kindsFor = (s: PlayState, g: Gun): string[] => [
+	...new Set([
+		g.ammo,
+		loadedIn(s, g).ammo ?? g.ammo,
+		...magsFor(s, g).map((m) => m.ammo ?? g.ammo),
+		...Object.keys(s.ammo).filter((k) => k !== g.ammo && k.endsWith(g.ammo))
+	])
+];
+
 /** The rounds of one kind, wherever they are. */
 export interface Rounds {
 	kind: string;

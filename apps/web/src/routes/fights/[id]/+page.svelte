@@ -62,7 +62,7 @@
 		waiting++;
 		queue = queue.then(async () => {
 			try {
-				if (mine === run) await send(typeof what === 'function' ? what(view.fight) : what);
+				if (mine === run) await send(what);
 			} catch (err) {
 				run++;
 				problem = err instanceof Error ? err.message : 'That did not work.';
@@ -71,26 +71,84 @@
 			}
 		});
 	}
-	async function send(what: FightRequest) {
+	/** When only players have acted since, it is worked out again from how things are now. */
+	async function send(what: FightRequest | ((now: Fight) => FightRequest), tries = 3) {
 		problem = '';
+		const one = typeof what === 'function' ? what(view.fight) : what;
 		let res: Response;
 		try {
 			res = await fetch(resolve('/fights/[id]', { id: view.id }), {
 				method: 'PUT',
 				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ base: view.revision, ask: what })
+				body: JSON.stringify({ base: view.revision, last: view.log.at(-1)?.seq, ask: one })
 			});
 		} catch {
 			throw new Error('The server did not answer. Check the connection and try again.');
 		}
-		const body = (await res.json().catch(() => null)) as FightView | { message?: string } | null;
+		const body = (await res.json().catch(() => null)) as
+			FightView | { message?: string; now?: FightView } | null;
 		if (res.ok && body && 'fight' in body) {
 			view = body;
 			return;
 		}
-		if (res.status === 409) await invalidateAll();
+		if (body && 'now' in body && body.now) {
+			view = body.now;
+			// Undoing is another matter: what is last is not what it was.
+			if (one.type !== 'undo' && tries > 1) return send(what, tries - 1);
+		} else if (res.status === 409) await invalidateAll();
 		throw new Error((body && 'message' in body && body.message) || 'That did not work.');
 	}
+
+	/** Players act too, so ask now and then whether the fight has gone further. */
+	let behind = $state(false);
+	const watching = $derived(f.shared && !f.ended);
+	$effect(() => {
+		if (!watching) return;
+		const id = view.id;
+		let timer: ReturnType<typeof setTimeout> | undefined;
+		let asking = false;
+		let over = false;
+		async function look() {
+			clearTimeout(timer);
+			if (asking || over || document.visibilityState !== 'visible') return;
+			asking = true;
+			try {
+				if (!waiting) {
+					const res = await fetch(`${resolve('/fights/[id]', { id })}?seen=${view.revision}`, {
+						redirect: 'manual',
+						signal: AbortSignal.timeout(10_000)
+					});
+					if (res.status === 200) {
+						const body = (await res.json()) as FightView;
+						// What is being asked now is answered with the fight as it is then.
+						if (!over && !waiting && body.revision > view.revision) view = body;
+					} else if (res.status !== 204) throw new Error(String(res.status));
+					behind = false;
+				}
+			} catch {
+				behind = true;
+			} finally {
+				asking = false;
+				if (!over) timer = setTimeout(look, 2000);
+			}
+		}
+		untrack(() => void look());
+		document.addEventListener('visibilitychange', look);
+		return () => {
+			over = true;
+			clearTimeout(timer);
+			document.removeEventListener('visibilitychange', look);
+		};
+	});
+	/** What players have done this round, the newest first. */
+	const theirs = $derived.by(() => {
+		const from = view.log.findLastIndex((l) => l.type === 'deal');
+		return view.log
+			.slice(from + 1)
+			.filter((l) => l.by !== undefined)
+			.slice(-2)
+			.reverse();
+	});
 
 	// ---- who is being looked at ---------------------------------------------------
 
@@ -310,7 +368,7 @@
 				title={view.log.at(-1)?.text}
 				onclick={() => ask({ type: 'undo' })}
 			>
-				Undo
+				Undo{view.log.at(-1)?.by ? `, ${view.log.at(-1)!.by}` : ''}
 			</button>
 			{#if !f.ended}
 				<label class="light">
@@ -352,6 +410,28 @@
 			<a class="watched" href="#watchers">
 				Players are following{unseen ? `; ${unseen} hidden from them` : ''}
 			</a>
+		{/if}
+		{#if theirs.length && !f.ended}
+			<ul class="theirs" aria-live="polite">
+				{#each theirs as l (l.seq)}
+					<li>
+						<strong>{l.by}:</strong>
+						{l.text}
+						<button
+							type="button"
+							class="link"
+							disabled={waiting > 0}
+							aria-label="Undo this by {l.by}"
+							onclick={() => ask({ type: 'undo', seq: l.seq })}
+						>
+							Undo this
+						</button>
+					</li>
+				{/each}
+			</ul>
+		{/if}
+		{#if behind}
+			<p class="error">The server did not answer, so what players do may not show. Trying again.</p>
 		{/if}
 		{#if problem}<p class="error" role="alert">{problem}</p>{/if}
 	</div>
@@ -778,7 +858,7 @@
 		<ol class="log">
 			{#each log as l (l.seq)}
 				<li class={{ round: l.type === 'deal', note: l.type === 'note' }}>
-					<span class="muted">{at(l.at)}</span>
+					<span class="muted">{at(l.at)}{l.by ? ` ${l.by}` : ''}</span>
 					{l.text}
 				</li>
 			{/each}
@@ -833,6 +913,12 @@
 	}
 	.light select {
 		width: auto;
+	}
+	.theirs {
+		list-style: none;
+		margin: 0.4rem 0 0;
+		padding: 0;
+		font-size: 0.95rem;
 	}
 	section,
 	.spare,

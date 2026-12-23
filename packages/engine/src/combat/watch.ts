@@ -3,7 +3,7 @@
  * nothing the GM keeps back is ever sent and then hidden, and a field added to a combatant later
  * stays with the GM until it is added here too.
  */
-import type { Card } from './cards.ts';
+import { isJoker, type Card } from './cards.ts';
 import { apply, type StepBody } from './fight.ts';
 import { FLAG_NAMES, isOut, type Flag, type PlayProfile, type PlayState } from './state.ts';
 import {
@@ -61,6 +61,9 @@ export interface SeenTurn {
 	interrupted: boolean;
 	who: SeenCombatant[];
 }
+/** Getting over being Shaken, 5 Power Points, a new card, or the story (SWADE p. 90). */
+export type BennyUse = 'shaken' | 'power' | 'card' | 'story';
+
 /** The viewer's own character, in full: they have it on its own page too. */
 export interface SeenMine {
 	id: string;
@@ -71,6 +74,8 @@ export interface SeenMine {
 	posture: Posture[];
 	/** A Tactician's cards still to give. */
 	spare: Card[];
+	/** What a Benny can be spent on now. */
+	uses: BennyUse[];
 }
 export interface PlayerView {
 	round: number;
@@ -93,6 +98,23 @@ const PLAIN: Flag[] = [
 	'bound'
 ];
 const OF_HEROES: Flag[] = ['dead', 'incapacitated', 'bleedingOut', ...PLAIN];
+
+/**
+ * A new card is bought before anyone acts, which is judged by what the player can see: a refusal
+ * would tell of somebody hidden who has.
+ */
+function bennyUses(c: Combatant, turns: readonly SeenTurn[]): BennyUse[] {
+	const s = c.state;
+	if (!s.bennies || s.dead) return [];
+	const card = turns.find((t) => t.id === c.unit)?.card;
+	const early = Boolean(card && !isJoker(card)) && turns.every((t) => !t.done);
+	return [
+		...(s.shaken ? (['shaken'] as const) : []),
+		...(early && !s.incapacitated ? (['card'] as const) : []),
+		...(s.powerPoints < c.profile.powerPoints ? (['power'] as const) : []),
+		'story'
+	];
+}
 
 /** A name the GM gave it for the fight is the GM's, so a player character goes by its own. */
 const nameOf = (c: Combatant) => c.alias ?? (c.profile.kind === 'pc' ? c.profile.name : 'Someone');
@@ -142,19 +164,20 @@ export function playerView({ fight: f, turns }: Watched, own: ReadonlySet<string
 
 	const live = (u: Unit) => u.id === now || active(u);
 	const idle = f.units.filter((u) => inSight(u).length && !live(u));
+	const seenTurns = [...order.filter(live), ...idle].map((u): SeenTurn => ({
+		id: u.id,
+		card: live(u) ? u.card : null,
+		hold: live(u) && u.hold && u.id !== now,
+		done: live(u) && u.done && u.id !== now,
+		now: u.id === now,
+		interrupted: live(u) && f.turns.includes(u.id) && u.id !== now,
+		who: inSight(u).map((c) => seen(c, isMine(c)))
+	}));
 	return {
 		round: f.round,
 		light: f.light,
 		over: f.round > 0 && now === undefined && !next,
-		turns: [...order.filter(live), ...idle].map((u) => ({
-			id: u.id,
-			card: live(u) ? u.card : null,
-			hold: live(u) && u.hold && u.id !== now,
-			done: live(u) && u.done && u.id !== now,
-			now: u.id === now,
-			interrupted: live(u) && f.turns.includes(u.id) && u.id !== now,
-			who: inSight(u).map((c) => seen(c, isMine(c)))
-		})),
+		turns: seenTurns,
 		mine: f.combatants.filter(isMine).map((c) => ({
 			id: c.id,
 			characterId: c.characterId,
@@ -162,7 +185,8 @@ export function playerView({ fight: f, turns }: Watched, own: ReadonlySet<string
 			profile: c.profile,
 			state: c.state,
 			posture: c.posture,
-			spare: f.spare.filter((s) => s.from === c.id).map((s) => s.card)
+			spare: f.spare.filter((s) => s.from === c.id).map((s) => s.card),
+			uses: bennyUses(c, seenTurns)
 		}))
 	};
 }

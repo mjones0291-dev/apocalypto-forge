@@ -3,8 +3,17 @@ import type { SessionUser } from './auth.ts';
 import { bestiaryEntry } from './bestiary.ts';
 import { CharacterError, createCharacter } from './characters.ts';
 import { openDb } from './db.ts';
-import { actInFight, createFight, getFight, type FightRequest, type Who } from './fights.ts';
-import { liveFight } from './live.ts';
+import {
+	actInFight,
+	createFight,
+	fightSince,
+	getFight,
+	MovedOn,
+	type FightRequest,
+	type Who
+} from './fights.ts';
+import { liveFight, playInFight, Stale } from './live.ts';
+import { savedState } from './play.ts';
 import { veteran } from './veterans.ts';
 
 const user = (id: string, role: 'gm' | 'player'): SessionUser => ({
@@ -176,5 +185,168 @@ describe('the fight as players follow it', () => {
 		}
 		act(id, { type: 'share', on: true });
 		expect(names(will)!.sort()).toEqual(['Don Wulf', 'Waylon Hamrick']);
+	});
+});
+
+describe('players acting in a fight', () => {
+	const story = { do: 'benny', on: 'story', why: 'luck' };
+	/** The ambush, followed by players, with Don Shaken; and Will acting for Don. */
+	function open() {
+		const t = table();
+		const id = t.ambush();
+		t.act(id, { type: 'share', on: true });
+		t.act(id, { type: 'deal' });
+		const don = t.idOf(id, 'Don');
+		t.act(id, { type: 'change', id: don, patch: { shaken: true, bennies: 3 } });
+		const stamp = (u = will, who = don) => liveFight(t.db, u).stamps[who];
+		const play = (ask: unknown, u = will, who = don) =>
+			playInFight(t.db, u, who, stamp(u, who), ask);
+		const state = (name: string) =>
+			getFight(t.db, gm, id).fight.combatants.find((c) => c.name.includes(name))!.state;
+		return { ...t, id, donIn: don, stamp, play, state };
+	}
+	const message = (work: () => unknown) => {
+		try {
+			work();
+		} catch (err) {
+			if (err instanceof CharacterError) return `${err.status} ${err.message}`;
+			throw err;
+		}
+		return undefined;
+	};
+
+	it('changes the fight and the character at once, says who did it, and the GM undoes it', () => {
+		const { db, don, id, play, state, act } = open();
+		const before = savedState(db, don);
+		const live = play({ do: 'benny', on: 'shaken' });
+		expect(live.view!.mine[0]!.state).toMatchObject({ shaken: false, bennies: 2 });
+		expect(state('Don')).toMatchObject({ shaken: false, bennies: 2 });
+		expect(savedState(db, don)).not.toBe(before);
+		expect(getFight(db, gm, id).log.at(-1)).toMatchObject({ by: 'will' });
+		act(id, { type: 'undo' });
+		expect(state('Don')).toMatchObject({ shaken: true, bennies: 3 });
+		expect(savedState(db, don)).toBe(before);
+	});
+
+	it('does nothing twice, nor to a character that is no longer as it was', () => {
+		const { db, donIn, stamp, play, state, act, id } = open();
+		const seen = stamp();
+		play(story);
+		expect(() => playInFight(db, will, donIn, seen, story)).toThrow(Stale);
+		expect(state('Don').bennies).toBe(2);
+		// What others do does not get in the way.
+		const now = stamp();
+		act(id, { type: 'note', text: 'Rain.' });
+		act(id, {
+			type: 'change',
+			id: act(id, { type: 'next' }).fight.combatants[1]!.id,
+			patch: { wounds: 1 }
+		});
+		playInFight(db, will, donIn, now, story);
+		expect(state('Don').bennies).toBe(1);
+	});
+
+	it('is refused for anyone else, alike whoever it is, and tells nothing of the GM', () => {
+		const { db, id, idOf, play, stamp } = open();
+		const said = ['Waylon', 'Sergeant', 'Regular 2'].map((n) =>
+			message(() => play(story, will, idOf(id, n)))
+		);
+		said.push(message(() => play(story, will, 'nobody')));
+		said.push(message(() => play(story, will, 'toString')));
+		said.push(message(() => play(story, gm)));
+		said.push(message(() => play(story, ann)));
+		expect(new Set(said)).toEqual(new Set(['403 That is not a character of yours in this fight.']));
+		expect(message(() => play({ type: 'pool', n: 9 }))).toMatch(/^400/);
+		expect(status(() => actInFight(db, will, id, 0, { type: 'undo' }))).toBe(403);
+		expect(status(() => fightSince(db, will, id, 0))).toBe(403);
+		expect(stamp(gm)).toBeUndefined();
+	});
+
+	it('is over when the GM stops showing the fight, or ends it', () => {
+		for (const ask of [{ type: 'share', on: false }, { type: 'end' }] as const) {
+			const { db, id, donIn, stamp, act } = open();
+			const seen = stamp();
+			act(id, ask);
+			expect(message(() => playInFight(db, will, donIn, seen, story))).toMatch(/^403/);
+		}
+	});
+
+	it('lets the GM ask again when only players have moved the fight on', () => {
+		const { db, id, play, act } = open();
+		const had = getFight(db, gm, id);
+		const ask = (what: FightRequest) =>
+			actInFight(db, gm, id, had.revision, what, had.log.at(-1)!.seq);
+		const again = () => {
+			try {
+				ask({ type: 'next' });
+			} catch (err) {
+				if (err instanceof MovedOn) return err.again;
+				throw err;
+			}
+			return undefined;
+		};
+		expect(fightSince(db, gm, id, had.revision)).toBeUndefined();
+		play(story);
+		expect(fightSince(db, gm, id, had.revision)!.log).toHaveLength(had.log.length + 1);
+		play(story);
+		expect(again()).toBe(true);
+		// Another of the GM's windows is another matter, whatever players did after.
+		act(id, { type: 'note', text: 'Rain.' });
+		play(story);
+		expect(again()).toBe(false);
+	});
+
+	it('does not take a GM who undid a step for a player', () => {
+		const { db, id, play, act } = open();
+		const had = getFight(db, gm, id);
+		act(id, { type: 'undo' });
+		play(story);
+		play(story);
+		try {
+			actInFight(db, gm, id, had.revision, { type: 'next' }, had.log.at(-1)!.seq);
+			expect.unreachable();
+		} catch (err) {
+			expect(err).toMatchObject({ again: false });
+		}
+	});
+
+	it('can be undone out of order while nothing since has touched that character', () => {
+		const { db, don, id, idOf, play, state, act } = open();
+		const before = savedState(db, don);
+		play(story);
+		const seq = getFight(db, gm, id).log.at(-1)!.seq;
+		act(id, { type: 'change', id: idOf(id, 'Sergeant'), patch: { wounds: 1 } });
+		act(id, { type: 'undo', seq });
+		expect(state('Don').bennies).toBe(3);
+		expect(state('Sergeant').wounds).toBe(1);
+		expect(savedState(db, don)).toBe(before);
+
+		play(story);
+		const next = getFight(db, gm, id).log.at(-1)!.seq;
+		act(id, { type: 'change', id: idOf(id, 'Don'), patch: { wounds: 1 } });
+		expect(message(() => act(id, { type: 'undo', seq: next }))).toMatch(
+			/^409 Something has happened/
+		);
+		// The GM's own steps are undone in order.
+		const mine = getFight(db, gm, id).log.findLast(
+			(l) => !l.by && l.text.includes('Sergeant')
+		)!.seq;
+		expect(message(() => act(id, { type: 'undo', seq: mine }))).toMatch(/^409/);
+	});
+
+	it('refuses in words for players when the GM has renamed them', () => {
+		const { id, donIn, play, act } = open();
+		act(id, { type: 'rename', id: donIn, name: 'SECRET traitor' });
+		const asks = [
+			{ do: 'benny', on: 'power' },
+			{ do: 'reload', gun: 'none' },
+			{ do: 'swap', gun: 'none', mag: 3 }
+		];
+		for (const a of asks) {
+			const said = message(() => play(a));
+			expect(said).toMatch(/^400/);
+			expect(said).not.toMatch(/SECRET/);
+		}
+		expect(JSON.stringify(play(story))).not.toMatch(/SECRET/);
 	});
 });

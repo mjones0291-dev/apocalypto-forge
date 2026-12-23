@@ -71,6 +71,7 @@ export {
 	isDistracted,
 	isOut,
 	isVulnerable,
+	kindsFor,
 	loadedIn,
 	playProfile,
 	PlayState,
@@ -207,3 +208,5 @@ export { rollText } from './combat/draft.ts';
 export { POWERS, type PowerRule } from './combat/powers.ts';
 export { plusses, plusText, readDamage, signed, type Plus, type TypedRoll } from './combat/roll.ts';
 export { isCold, LIGHTS, lightName, lightNote } from './combat/light.ts';
+export { cannotReload, gunTrouble, playerAsk, PlayerRequest, sameLoad } from './combat/player.ts';
+export type { BennyUse } from './combat/watch.ts';

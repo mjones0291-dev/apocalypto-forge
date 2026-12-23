@@ -20,6 +20,7 @@ import {
 } from './matter.ts';
 import { playProfile } from './state.ts';
 import { emptyFight, FightError, fighterOf, REVEALS, type Combatant, type Fight } from './table.ts';
+import { playerAsk, PlayerRequest } from './player.ts';
 import { playerView, replayWatched } from './watch.ts';
 
 const { rules, profiles } = testData();
@@ -262,6 +263,35 @@ function watching(c: Chance, f: Fight): Ask {
 	])();
 }
 
+/** Something a player tries with their own character; a refusal must not have the GM's words in it. */
+function playing(c: Chance, f: Fight, steps: readonly Step[]): (() => Ask) | undefined {
+	const pcs = f.combatants.filter((x) => x.profile.kind === 'pc');
+	if (!pcs.length) return undefined;
+	const who = c.pick(pcs);
+	const gun = c.pick(who.profile.gear.guns)?.key ?? 'none';
+	const what = c.pick<PlayerRequest>([
+		{ do: 'reload', gun },
+		{ do: 'swap', gun, mag: c.between(0, 2) },
+		{ do: 'fill', gun, mag: c.between(0, 2) },
+		{ do: 'benny', on: c.pick(['shaken', 'power', 'card']) },
+		{ do: 'benny', on: 'story', why: 'luck' }
+	]);
+	return () => {
+		try {
+			return playerAsk(
+				replayWatched(steps),
+				new Set([who.characterId]),
+				who.id,
+				PlayerRequest.parse(what)
+			);
+		} catch (err) {
+			if (err instanceof Error && /GMNAME|GMTEXT/.test(err.message))
+				throw new Error(`a player is told ${err.message}`, { cause: err });
+			throw err;
+		}
+	};
+}
+
 function ask(c: Chance, f: Fight): Ask {
 	const who = c.pick(f.combatants);
 	const unit = c.pick(f.units).id;
@@ -402,9 +432,14 @@ describe('any fight at all, with everything rolled', () => {
 			for (let i = 0; i < 60 && stood.at(-1)!.combatants.length; i++) {
 				const f = stood.at(-1)!;
 				const was = JSON.stringify(f);
-				const a = i % 4 === 3 ? watching(w, f) : ask(c, f);
+				let a = i % 4 === 3 ? watching(w, f) : ask(c, f);
 				let step: Step;
 				try {
+					const own = playing(w, f, done);
+					if (own && w.next() < 0.15) {
+						a = own();
+						seen.player = (seen.player ?? 0) + 1;
+					}
 					step = JSON.parse(JSON.stringify(plan(f, a, chance)));
 				} catch (err) {
 					if (err instanceof FightError) continue;
@@ -431,7 +466,7 @@ describe('any fight at all, with everything rolled', () => {
 			...PURPOSES.filter((p) => p !== 'cast').map((p) => `check ${p}`),
 			...['attack', 'damage', 'soak', 'take', 'waive', 'catch', 'mishap', 'reroll', 'redamage'],
 			...['conviction', 'swap', 'close', 'accept', 'cast', 'posture', 'unshake', 'forewarn'],
-			...['finish', 'forgo', 'show', 'hide', 'known', 'reveal', 'share']
+			...['finish', 'forgo', 'show', 'hide', 'known', 'reveal', 'share', 'player']
 		];
 		expect(kinds.filter((k) => !((seen[k] ?? 0) >= 5)).map((k) => `${k} ${seen[k]}`)).toEqual([]);
 	}, 60_000);

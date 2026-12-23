@@ -18,6 +18,7 @@
 		dropMag,
 		fillMag,
 		fire,
+		kindsFor,
 		loadedIn,
 		magsFor,
 		moveGun,
@@ -59,15 +60,7 @@
 	let points = $state(1);
 	let shots = $state<Record<string, number>>({});
 
-	/** The kinds of round a gun may take: its own, silver, and any other kind counted. */
-	const kinds = (g: Gun) => [
-		...new Set([
-			g.ammo,
-			loadedIn(s, g).ammo ?? g.ammo,
-			...magsFor(s, g).map((m) => m.ammo ?? g.ammo),
-			...Object.keys(s.ammo).filter((k) => k !== g.ammo && k.endsWith(g.ammo))
-		])
-	];
+	const kinds = (g: Gun) => kindsFor(s, g);
 	const suggested = $derived(
 		[...new Set(p.gear.guns.flatMap((g) => [g.ammo, `silver ${g.ammo}`]))].filter(
 			(k) => s.ammo[k] === undefined

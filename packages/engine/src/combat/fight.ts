@@ -443,7 +443,8 @@ export type Ask =
 	| { type: 'next' }
 	| { type: 'hold'; unit: string }
 	| { type: 'go'; unit: string }
-	| { type: 'change'; id: string; patch: StatePatch }
+	/** `said` is what it was done for, when that is known. */
+	| { type: 'change'; id: string; patch: StatePatch; said?: string }
 	| { type: 'pool'; n: number }
 	| { type: 'session'; pool: number }
 	/** Let players follow the fight, or stop. */
@@ -646,7 +647,12 @@ function planBody(f: Fight, ask: Ask, chance: Chances): StepBody & { text: strin
 			const c = combatantOf(f, ask.id);
 			const text = describeChange(c.state, changeState(c.state, ask.patch, c.profile), c.profile);
 			if (!text) throw new FightError('Nothing changed.');
-			return { ...ask, text: `${c.name}: ${text}.` };
+			return {
+				type: 'change',
+				id: ask.id,
+				patch: ask.patch,
+				text: `${c.name}${ask.said ? ` ${ask.said}` : ''}: ${text}.`
+			};
 		}
 		case 'pool':
 			if (!Number.isInteger(ask.n) || ask.n < 0 || ask.n > 99)
