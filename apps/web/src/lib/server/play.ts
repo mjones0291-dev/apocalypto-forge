@@ -4,6 +4,7 @@ import {
 	fighter,
 	fitState,
 	freshState,
+	gearAsIs,
 	playProfile,
 	PlayState,
 	StatePatch,
@@ -12,7 +13,14 @@ import {
 	type PlayProfile
 } from '@sw-char/engine';
 import type { SessionUser } from './auth.ts';
-import { canEdit, CharacterError, getCharacter, isGm, listCharacters } from './characters.ts';
+import {
+	canEdit,
+	CharacterError,
+	getCharacter,
+	isGm,
+	listCharacters,
+	type Character
+} from './characters.ts';
 import type { Db } from './db.ts';
 import { rules } from './ruleset.ts';
 
@@ -92,6 +100,16 @@ export function conditionOf(db: Db, user: SessionUser, characterId: string): Con
 		inFight: Boolean(fight),
 		...(fight && isGm(user) ? { fight: { ...fight } } : {})
 	};
+}
+
+/**
+ * The sheet to show, its gear list counting the rounds there are now. Only for showing: weapons
+ * are found by their entries as written. Whoever may not see how the character stands sees it as
+ * it was written.
+ */
+export function docAsIs(db: Db, user: SessionUser, c: Character): CharacterDoc {
+	const now = conditionOf(db, user, c.id);
+	return now ? { ...c.doc, gear: gearAsIs(c.doc, now.state, now.profile, rules) } : c.doc;
 }
 
 /** Read changes sent by a browser. */

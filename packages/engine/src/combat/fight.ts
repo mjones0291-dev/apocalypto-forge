@@ -48,6 +48,7 @@ import {
 	upNext,
 	type Combatant,
 	type Fight,
+	type Reveal,
 	type Side
 } from './table.ts';
 
@@ -82,11 +83,21 @@ export type StepBody =
 	| { type: 'pool'; n: number }
 	| { type: 'session'; pool: number }
 	| ActStep
+	| { type: 'share'; on: boolean }
+	| { type: 'seen'; who: Seen[] }
 	| { type: 'note' }
 	| { type: 'end' };
 /** A combatant as a step has it: one saved before fights rolled attacks lacks what is newer. */
-type Newer = 'used' | 'posture' | 'boosts' | 'owes' | 'gained';
+type Newer = 'used' | 'posture' | 'boosts' | 'owes' | 'gained' | 'shown' | 'reveal';
 type Joined = Omit<Combatant, Newer> & Partial<Pick<Combatant, Newer>>;
+
+/** What players see of one combatant from now on; what is left out stays as it was. */
+export interface Seen {
+	id: string;
+	shown?: boolean;
+	alias?: string;
+	reveal?: Reveal[];
+}
 
 /** A step as saved, with what it did in words. */
 export type Step = StepBody & { text: string };
@@ -177,6 +188,9 @@ function applyStep(f: Fight, step: StepBody): Fight {
 						boosts: [],
 						owes: [],
 						gained: {},
+						// Nobody is shown to players by accident: a foe waits for the GM to say so.
+						shown: c.profile.kind === 'pc',
+						reveal: [],
 						...c,
 						state: PlayState.parse(c.state)
 					}))
@@ -326,6 +340,16 @@ function applyStep(f: Fight, step: StepBody): Fight {
 				matter: step.matter,
 				...(step.pool === undefined ? {} : { pool: step.pool })
 			};
+		case 'share':
+			return { ...f, shared: step.on };
+		case 'seen':
+			return {
+				...f,
+				combatants: f.combatants.map((c) => {
+					const to = step.who.find((x) => x.id === c.id);
+					return to ? { ...c, ...to } : c;
+				})
+			};
 		case 'pool':
 			return { ...f, pool: step.n };
 		case 'session':
@@ -410,6 +434,15 @@ export type Ask =
 	| { type: 'change'; id: string; patch: StatePatch }
 	| { type: 'pool'; n: number }
 	| { type: 'session'; pool: number }
+	/** Let players follow the fight, or stop. */
+	| { type: 'share'; on: boolean }
+	/** Show these to players, each lot under the name the GM gives it. */
+	| { type: 'show'; who: { ids: string[]; name?: string }[] }
+	| { type: 'hide'; ids: string[] }
+	/** Another name for players to know it by. */
+	| { type: 'known'; id: string; name: string }
+	/** What else players see of them: this and no more. */
+	| { type: 'reveal'; ids: string[]; what: Reveal[] }
 	| { type: 'note'; text: string }
 	| { type: 'end' };
 
@@ -612,6 +645,45 @@ function planBody(f: Fight, ask: Ask, chance: Chances): StepBody & { text: strin
 			if (!Number.isInteger(ask.pool) || ask.pool < 0 || ask.pool > 99)
 				throw new FightError('Give a number of Bennies from 0 to 99.');
 			return { ...ask, text: `A new session: Bennies start again, ${ask.pool} for the GM.` };
+		case 'share':
+			if (f.shared === ask.on) throw new FightError('Nothing changed.');
+			return {
+				...ask,
+				text: ask.on ? 'Players can follow the fight.' : 'Players can no longer follow the fight.'
+			};
+		case 'show':
+			return planShow(f, ask.who);
+		case 'hide': {
+			const who = ask.ids.map((id) => combatantOf(f, id)).filter((c) => c.shown);
+			if (!who.length) throw new FightError('Players do not see them now.');
+			return {
+				type: 'seen',
+				who: who.map((c) => ({ id: c.id, shown: false })),
+				text: `Players no longer see ${list(who.map((c) => c.name))}.`
+			};
+		}
+		case 'known': {
+			const c = combatantOf(f, ask.id);
+			if (!c.shown) throw new FightError(`Show ${c.name} to players first.`);
+			const name = ask.name.trim().slice(0, 120);
+			if (!name) throw new FightError('Give a name.');
+			const [alias] = names(name, 1, knownNames(f, c.id));
+			return {
+				type: 'seen',
+				who: [{ id: c.id, alias: alias! }],
+				text: `Players know ${c.name} as ${alias}.`
+			};
+		}
+		case 'reveal': {
+			const who = ask.ids.map((id) => combatantOf(f, id));
+			if (!who.length) throw new FightError('Say whose.');
+			const reveal = [...new Set(ask.what)];
+			return {
+				type: 'seen',
+				who: who.map((c) => ({ id: c.id, reveal })),
+				text: `Players ${reveal.length ? `see the ${list(reveal.map((r) => REVEAL_NAMES[r]))}` : 'see nothing more'} of ${list(who.map((c) => c.name))}.`
+			};
+		}
 		case 'note': {
 			const text = ask.text.trim().slice(0, 1000);
 			if (!text) throw new FightError('Write the note first.');
@@ -622,6 +694,65 @@ function planBody(f: Fight, ask: Ask, chance: Chances): StepBody & { text: strin
 		default:
 			return planRoll(f, ask, chance.die);
 	}
+}
+
+const REVEAL_NAMES: Record<Reveal, string> = {
+	wounds: 'Wounds and Fatigue',
+	parry: 'Parry',
+	toughness: 'Toughness'
+};
+
+/** Names players already have for someone, but for this one. */
+const knownNames = (f: Fight, but?: string) =>
+	new Set(
+		f.combatants
+			.filter((c) => c.id !== but)
+			.flatMap((c) => c.alias ?? (c.profile.kind === 'pc' ? [c.profile.name] : []))
+	);
+
+/**
+ * So many names from one, numbered from those players know already. The GM's own numbers would
+ * tell of whoever is still hidden: "Regular 3" says that there are two more.
+ */
+function names(base: string, count: number, taken: Set<string>): string[] {
+	if (count === 1 && !taken.has(base) && !taken.has(`${base} 1`)) return [base];
+	const out: string[] = [];
+	for (let n = taken.has(base) ? 2 : 1; out.length < count; n++)
+		if (!taken.has(`${base} ${n}`)) out.push(`${base} ${n}`);
+	return out;
+}
+
+/** Nobody's sheet names it for players: without a name from the GM it is only a foe. */
+export const UNNAMED: Record<Side, string> = { heroes: 'Ally', foes: 'Foe', others: 'Someone' };
+
+function planShow(f: Fight, lots: { ids: string[]; name?: string }[]): StepBody & { text: string } {
+	const who = new Map<string, Seen>();
+	const taken = knownNames(f);
+	const said: string[] = [];
+	for (const lot of lots) {
+		const all = [...new Set(lot.ids)]
+			.map((id) => combatantOf(f, id))
+			.filter((c) => !c.shown && !who.has(c.id));
+		// One that players have met keeps the name they know.
+		const fresh = all.filter((c) => !c.alias && c.profile.kind !== 'pc');
+		const given = lot.name?.trim().slice(0, 120);
+		const aliases = new Map<string, string>();
+		for (const base of new Set(fresh.map((c) => given || UNNAMED[c.side]))) {
+			const some = fresh.filter((c) => (given || UNNAMED[c.side]) === base);
+			names(base, some.length, taken).forEach((n, i) => {
+				taken.add(n);
+				aliases.set(some[i]!.id, n);
+			});
+		}
+		for (const c of all) {
+			const alias = aliases.get(c.id);
+			who.set(c.id, { id: c.id, shown: true, ...(alias ? { alias } : {}) });
+			const known = alias ?? c.alias ?? c.name;
+			said.push(known === c.name ? c.name : `${c.name} as ${known}`);
+		}
+	}
+	if (!who.size) throw new FightError('Players see them already.');
+	return { type: 'seen', who: [...who.values()], text: `Players now see ${list(said)}.` };
 }
 
 function planJoin(f: Fight, who: Joiner[], chance: Chances): StepBody & { text: string } {
@@ -671,7 +802,9 @@ function planJoin(f: Fight, who: Joiner[], chance: Chances): StepBody & { text: 
 				posture: [],
 				boosts: [],
 				owes: [],
-				gained: {}
+				gained: {},
+				shown: j.profile.kind === 'pc',
+				reveal: []
 			});
 		}
 		said.push(j.count > 1 ? `${j.count} × ${name}` : name);

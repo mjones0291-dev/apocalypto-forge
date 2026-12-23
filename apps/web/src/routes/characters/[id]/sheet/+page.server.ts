@@ -1,16 +1,20 @@
 import {
 	characterSheet,
 	evaluate,
+	gunKey,
+	loadedIn,
+	magsFor,
 	netDice,
 	RANK_NAMES,
 	rankForAdvances,
 	signedNumber,
 	stepOptions,
-	type CharacterDoc
+	type CharacterDoc,
+	type WeaponLine
 } from '@sw-char/engine';
 import { getDb, requireUser } from '#lib/server/app.ts';
 import { canEdit, getCharacter } from '#lib/server/characters.ts';
-import { conditionOf } from '#lib/server/play.ts';
+import { conditionOf, docAsIs, type Condition } from '#lib/server/play.ts';
 import { orError } from '#lib/server/respond.ts';
 import { rules } from '#lib/server/ruleset.ts';
 import { describeAdvance } from '#lib/format.ts';
@@ -22,6 +26,8 @@ export const load: PageServerLoad = ({ locals, params }) => {
 	const c = orError(() => getCharacter(db, user, params.id));
 	const ev = evaluate(c.doc, rules);
 	const sheet = characterSheet(c.doc, ev, rules);
+	const condition = conditionOf(db, user, c.id);
+	const gear = docAsIs(db, user, c).gear;
 	return {
 		id: c.id,
 		sheet: {
@@ -29,10 +35,12 @@ export const load: PageServerLoad = ({ locals, params }) => {
 			weapons: sheet.weapons.map((w) => ({
 				...w,
 				roll: netDice(w),
+				now: inGun(w, condition),
 				why: w.penalties.map((p) => `${signedNumber(p.value)} ${p.reason}`).join(', ')
-			}))
+			})),
+			gear: sheet.gear.map((g, i) => ({ ...g, now: gear[i]! }))
 		},
-		condition: conditionOf(db, user, c.id),
+		condition,
 		background: c.doc.background ? rules.name('background', c.doc.background) : undefined,
 		concept: c.doc.concept,
 		player: c.doc.kind === 'pc' ? c.ownerName : undefined,
@@ -40,6 +48,16 @@ export const load: PageServerLoad = ({ locals, params }) => {
 		...(canEdit(user, c) ? { ties: c.doc.ties, notes: c.doc.notes, ledger: ledger(c.doc) } : {})
 	};
 };
+
+/** What is in the gun this line fires from, and in its other magazines. */
+function inGun(w: WeaponLine, now: Condition | undefined) {
+	const g = now?.profile.gear.guns.find((x) => x.key === gunKey(w));
+	if (!g || !now) return undefined;
+	return {
+		loaded: loadedIn(now.state, g).loaded,
+		mags: magsFor(now.state, g).map((m) => m.loaded)
+	};
+}
 
 /** Each Advance in words, under the Rank it was taken at. */
 function ledger(doc: CharacterDoc) {

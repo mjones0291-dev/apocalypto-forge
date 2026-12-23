@@ -56,6 +56,7 @@
 				which keeps track of this until it ends.
 			{:else}
 				In a fight now. The GM keeps track of this until it ends.
+				<a href={resolve('/fight')}>Follow the fight</a>
 			{/if}
 		</p>
 	{/if}

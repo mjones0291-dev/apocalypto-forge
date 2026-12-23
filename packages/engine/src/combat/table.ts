@@ -40,7 +40,16 @@ export interface Combatant {
 	owes: Owed[];
 	/** Wear each thing took in this fight, which a Hasty Repair can undo (Section 7). */
 	gained: Record<string, number>;
+	/** Players see it. A player character is seen from the start, and anyone else once shown. */
+	shown: boolean;
+	/** What players know it as: `name` is the GM's own. */
+	alias?: string;
+	/** What else the GM lets players see of it. */
+	reveal: Reveal[];
 }
+
+export const REVEALS = ['wounds', 'parry', 'toughness'] as const;
+export type Reveal = (typeof REVEALS)[number];
 
 export type Posture = 'defend' | 'aim';
 /** Help on its next roll of one Trait, or of any when none is named. */
@@ -86,6 +95,8 @@ export interface Fight {
 	fighters: Record<string, Fighter>;
 	/** The attack or the roll being worked through. */
 	matter: Matter | null;
+	/** Players may follow it. */
+	shared: boolean;
 	ended: boolean;
 }
 
@@ -100,6 +111,7 @@ export const emptyFight = (): Fight => ({
 	spare: [],
 	fighters: {},
 	matter: null,
+	shared: false,
 	ended: false
 });
 

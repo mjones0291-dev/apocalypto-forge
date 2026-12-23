@@ -5,6 +5,7 @@ import type { SessionUser } from '#lib/server/auth.ts';
 import { listCharacters, type Character } from '#lib/server/characters.ts';
 import type { Db } from '#lib/server/db.ts';
 import { deleteGroup, getGroup, setMember, updateGroup } from '#lib/server/groups.ts';
+import { docAsIs } from '#lib/server/play.ts';
 import { act, orError } from '#lib/server/respond.ts';
 import { rules } from '#lib/server/ruleset.ts';
 import type { Actions, PageServerLoad, RequestEvent } from './$types';
@@ -21,7 +22,7 @@ export const load: PageServerLoad = ({ locals, params }) => {
 		members: members.flatMap((m) => {
 			const c = all.find((x) => x.id === m.characterId);
 			if (!c) return [];
-			const block = compactStatBlock(c.doc, evaluate(c.doc, rules), rules);
+			const block = compactStatBlock(docAsIs(db, user, c), evaluate(c.doc, rules), rules);
 			return [
 				{
 					id: c.id,

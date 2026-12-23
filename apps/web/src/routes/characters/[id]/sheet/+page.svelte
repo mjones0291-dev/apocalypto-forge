@@ -208,7 +208,16 @@
 						<td>{w.ap ?? '—'}</td>
 						<td>{w.range ?? '—'}</td>
 						<td>{w.rof ?? '—'}</td>
-						<td>{w.shots ?? '—'}</td>
+						<td>
+							{w.shots ?? '—'}
+							{#if w.now}
+								<span class="fine now">
+									{w.now.loaded} loaded{w.now.mags.length
+										? `; magazines ${w.now.mags.join(', ')}`
+										: ''}
+								</span>
+							{/if}
+						</td>
 						<td>
 							{#if first(i) && !natural(w.from)}<span class="wear">{wearOf(w.from)}</span>{/if}
 						</td>
@@ -317,7 +326,11 @@
 			<section>
 				<h2>Gear</h2>
 				<ul class="gear">
-					{#each s.gear as g, i (i)}<li>{plain(g.text)}</li>{/each}
+					{#each s.gear as g, i (i)}<li>
+							{#if g.now === g.text}{plain(g.text)}{:else}<span class="now">
+									{plain(g.now)}
+								</span><span class="written">{plain(g.text)}</span>{/if}
+						</li>{/each}
 				</ul>
 				{#if pc}<p class="write"></p>
 					<p class="write"></p>{/if}
@@ -586,7 +599,13 @@
 			overflow-x: auto;
 		}
 	}
+	.written {
+		display: none;
+	}
 	@media print {
+		.written {
+			display: inline;
+		}
 		@page {
 			margin: 0.45in;
 		}

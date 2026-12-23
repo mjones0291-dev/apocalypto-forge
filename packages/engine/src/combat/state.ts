@@ -8,6 +8,7 @@ import type { Evaluation } from '../evaluate.ts';
 import type { Rules } from '../rules.ts';
 import { characterSheet } from '../sheet.ts';
 import type { WeaponLine } from '../weapons.ts';
+import { ammoOf, countsIn, gearNow, withoutRounds } from './rounds.ts';
 
 /** The states a combatant is in or not, in the order a page lists them. */
 export const FLAGS = [
@@ -73,10 +74,12 @@ export const PlayState = z.object({
 	powerPoints: count(999),
 	injuries: z.array(Condition).max(20).default([]),
 	conditions: z.array(Condition).max(30).default([]),
-	/** Spare rounds by kind, beside what is loaded; a kind not listed has not been counted. */
+	/** Loose rounds by kind, in no gun or magazine; a kind not listed has not been counted. */
 	ammo: z.record(words, z.number().int().min(0).max(99999)).default({}),
 	/** By the gun's key in the gearbox; a gun not listed is full. */
 	guns: z.record(z.string().max(500), GunState).default({}),
+	/** The magazines a gun has beside the one in it, by the gun's key. */
+	mags: z.record(z.string().max(500), z.array(GunState).max(50)).default({}),
 	/** By gear entry; one not listed is as the gear list has it. */
 	wear: z.record(z.string().max(500), z.number().int().min(0).max(10)).default({}),
 	/** Plates that have broken: a piece of armor's key, and that key with "|back" for its other plate. */
@@ -88,7 +91,7 @@ export const PlayState = z.object({
 });
 export type PlayState = z.infer<typeof PlayState>;
 
-/** Changes to a state. An entry of `ammo`, `guns` or `wear` set to null is taken out. */
+/** Changes to a state. An entry of `ammo`, `guns`, `mags` or `wear` set to null is taken out. */
 export const StatePatch = z
 	.strictObject({
 		...Object.fromEntries(FLAGS.map((f) => [f, z.boolean()])),
@@ -101,6 +104,7 @@ export const StatePatch = z
 		conditions: z.array(Condition).max(30),
 		ammo: z.record(words, z.number().int().min(0).max(99999).nullable()),
 		guns: z.record(z.string().max(500), GunState.nullable()),
+		mags: z.record(z.string().max(500), z.array(GunState).max(50).nullable()),
 		wear: z.record(z.string().max(500), z.number().int().min(0).max(10).nullable()),
 		plates: z.array(z.string().max(500)).max(20),
 		faults: z.record(
@@ -118,10 +122,11 @@ export const FAULT_NAMES: Record<Fault, string> = {
 	dropped: 'dropped'
 };
 
-export type StatePatch = Partial<Omit<PlayState, 'ammo' | 'guns' | 'wear' | 'faults'>> & {
+export type StatePatch = Partial<Omit<PlayState, 'ammo' | 'guns' | 'mags' | 'wear' | 'faults'>> & {
 	faults?: Record<string, Fault | null>;
 	ammo?: Record<string, number | null>;
 	guns?: Record<string, GunState | null>;
+	mags?: Record<string, GunState[] | null>;
 	wear?: Record<string, number | null>;
 };
 
@@ -132,6 +137,8 @@ export interface Gun {
 	name: string;
 	/** Rounds in a full magazine. */
 	capacity: number;
+	/** It takes magazines, or a belt or drum; any other gun is loaded with loose rounds. */
+	mag?: true;
 	/** The kind of round it takes: its caliber, or its own name for one of its own. */
 	ammo: string;
 }
@@ -140,7 +147,7 @@ export interface Gearbox {
 	guns: Gun[];
 	/** Everything with a Wear box; `start` is the Wear the gear list states. */
 	wear: { key: string; name: string; start?: number }[];
-	/** Rounds the gear list counts out. */
+	/** Rounds the gear list counts out, by kind: all there are, those in the magazines included. */
 	spare: Record<string, number>;
 }
 
@@ -171,6 +178,9 @@ export interface PlayProfile {
 	gear: Gearbox;
 }
 
+/** The key of the gun a weapon line fires from. */
+export const gunKey = (w: WeaponLine) => `${gearKey(w.from)}|${w.gun ?? w.name}`;
+
 const WEAR = /\s*\(Wear (\d+)\)/;
 /** A gear entry without its Wear, which is what its state is kept under. */
 export const gearKey = (entry: string) => entry.replace(WEAR, '').trim();
@@ -179,41 +189,39 @@ const wearOf = (entry: string) => {
 	return n === undefined ? undefined : Number(n);
 };
 
-/** "5.56mm belt" and "5.56mm" are the same rounds; "12-gauge pump" takes 12-gauge. */
-const roundName = (caliber: string) =>
-	caliber
-		.replace(/\s*\(.*\)$/, '')
-		.replace(/ (?:belt|drum|pump)$/, '')
-		.trim();
-
+/** Section 4: self-loading guns are fed from magazines, clips or belts; a launcher is not. */
+const takesMags = (w: WeaponLine, capacity: number) =>
+	/\/self-loading$/.test(w.spec ?? '') || (w.spec === 'shooting/support' && capacity > 2);
 const capacityOf = (w: WeaponLine) => Number(/^\d+/.exec(w.shots ?? '')?.[0] ?? 0);
-const ROUNDS = /\((\d+) (?:rounds|shells|slugs|arrows|bolts)\)/;
 
-export function gearbox(doc: CharacterDoc, weapons: readonly WeaponLine[]): Gearbox {
+export function gearbox(doc: CharacterDoc, weapons: readonly WeaponLine[], rules: Rules): Gearbox {
 	const guns: Gun[] = [];
-	const spare: Record<string, number> = {};
 	for (const w of weapons) {
 		const capacity = capacityOf(w);
 		if (!capacity || !doc.gear.includes(w.from)) continue;
 		// Two kinds of shell are two lines on the sheet and one magazine.
 		const name = w.gun ?? w.name;
-		const key = `${gearKey(w.from)}|${name}`;
+		const key = gunKey(w);
 		if (guns.some((g) => g.key === key)) continue;
-		const ammo = w.caliber ? roundName(w.caliber) : `${name} rounds`;
-		// "(40 rounds)" after a rifle's name is what it was issued with; a launcher's are its own.
-		const issued = guns.some((g) => g.key.startsWith(`${gearKey(w.from)}|`))
-			? undefined
-			: ROUNDS.exec(w.from)?.[1];
-		if (issued) spare[ammo] = (spare[ammo] ?? 0) + Number(issued);
-		guns.push({ key, name, capacity, ammo });
+		guns.push({
+			key,
+			name,
+			capacity,
+			...(takesMags(w, capacity) ? { mag: true } : {}),
+			ammo: ammoOf(w)
+		});
 	}
+	const spare: Record<string, number> = {};
+	const kinds = guns.map((g) => g.ammo);
+	for (const { kind, n } of doc.gear.flatMap((g) => countsIn(g, kinds, rules)))
+		spare[kind] = (spare[kind] ?? 0) + n;
 	const wear: Gearbox['wear'] = [];
 	const armed = new Set(weapons.map((w) => w.from));
 	for (const entry of doc.gear) {
 		const start = wearOf(entry);
 		const key = gearKey(entry);
 		if ((!armed.has(entry) && start === undefined) || wear.some((x) => x.key === key)) continue;
-		wear.push({ key, name: key, ...(start === undefined ? {} : { start }) });
+		wear.push({ key, name: withoutRounds(key), ...(start === undefined ? {} : { start }) });
 	}
 	return { guns, wear, spare };
 }
@@ -224,7 +232,7 @@ export function playProfile(doc: CharacterDoc, ev: Evaluation, rules: Rules): Pl
 	const able = (id: string) => ev.state.abilities.some((a) => 'id' in a && a.id === id);
 	const tough = able('construct') || able('undead') || able('elemental') || edge('harrowed');
 	const ease = ev.state.augmentations.filter((a) => a.id === 'pain-editor').length;
-	const box = gearbox(doc, s.weapons);
+	const box = gearbox(doc, s.weapons, rules);
 	return {
 		name: s.name,
 		kind: s.kind,
@@ -255,14 +263,23 @@ export function playProfile(doc: CharacterDoc, ev: Evaluation, rules: Rules): Pl
 const unique = (x: { key: string }, i: number, all: { key: string }[]) =>
 	all.findIndex((y) => y.key === x.key) === i;
 
-/** Unhurt, with full magazines and a session's Bennies. */
+/**
+ * Unhurt, with a session's Bennies and every gun loaded as far as the rounds there are will go:
+ * "M4 (40 rounds)" is 30 in the gun and 10 loose.
+ */
 export function freshState(p: PlayProfile): PlayState {
-	return PlayState.parse({
-		bennies: p.bennies,
-		powerPoints: p.powerPoints,
-		// What an NPC carries spare is not counted unless the GM counts it.
-		ammo: p.kind === 'pc' ? { ...p.gear.spare } : {}
-	});
+	const ammo: Record<string, number> = {};
+	const guns: Record<string, GunState> = {};
+	// What an NPC carries is not counted unless the GM counts it.
+	for (const [kind, n] of p.kind === 'pc' ? Object.entries(p.gear.spare) : []) {
+		ammo[kind] = n;
+		for (const g of p.gear.guns.filter((x) => x.ammo === kind)) {
+			const loaded = Math.min(g.capacity, ammo[kind]);
+			ammo[kind] -= loaded;
+			if (loaded < g.capacity) guns[g.key] = { loaded };
+		}
+	}
+	return PlayState.parse({ bennies: p.bennies, powerPoints: p.powerPoints, ammo, guns });
 }
 
 // ---- reading a state ----------------------------------------------------------
@@ -270,6 +287,50 @@ export function freshState(p: PlayProfile): PlayState {
 export const loadedIn = (s: PlayState, g: Gun): GunState => s.guns[g.key] ?? { loaded: g.capacity };
 export const wearNow = (s: PlayState, w: Gearbox['wear'][number]): number | undefined =>
 	s.wear[w.key] ?? w.start;
+
+/** The full or part-full magazines it has beside the one in the gun. */
+export const magsFor = (s: PlayState, g: Gun): GunState[] => s.mags[g.key] ?? [];
+
+/** The rounds of one kind, wherever they are. */
+export interface Rounds {
+	kind: string;
+	/** Every one there is: in the guns, in other magazines and loose (Section 8). */
+	total: number;
+	/** In the guns. */
+	loaded: number;
+	/** In the magazines that are in no gun. */
+	inMags: number;
+	/** In neither; undefined when nobody has said how many. */
+	loose?: number;
+}
+export function roundsOf(s: PlayState, p: PlayProfile): Rounds[] {
+	const out = new Map<string, Rounds>();
+	const at = (kind: string) => {
+		const have = out.get(kind) ?? { kind, total: 0, loaded: 0, inMags: 0 };
+		out.set(kind, have);
+		return have;
+	};
+	for (const g of p.gear.guns) {
+		const now = loadedIn(s, g);
+		at(now.ammo ?? g.ammo).loaded += now.loaded;
+		for (const m of magsFor(s, g)) at(m.ammo ?? g.ammo).inMags += m.loaded;
+	}
+	for (const [kind, n] of Object.entries(s.ammo)) at(kind).loose = n;
+	for (const r of out.values()) r.total = r.loaded + r.inMags + (r.loose ?? 0);
+	return [...out.values()];
+}
+/** How many of a kind there are, when they are counted. */
+export const countOf = (s: PlayState, p: PlayProfile, kind: string): number | undefined =>
+	roundsOf(s, p).find((r) => r.kind === kind && r.loose !== undefined)?.total;
+
+/** A gear list as it stands: the rounds in it are those there are now. */
+export const gearAsIs = (doc: CharacterDoc, s: PlayState, p: PlayProfile, rules: Rules): string[] =>
+	gearNow(
+		doc.gear,
+		p.gear.guns.map((g) => g.ammo),
+		(kind) => countOf(s, p, kind),
+		rules
+	);
 
 /** Stunned, Entangled and Bound are Distracted as well (SWADE pp. 98, 106). */
 export const isDistracted = (s: PlayState) => s.distracted || s.stunned || s.entangled || s.bound;
@@ -306,7 +367,9 @@ export function startOfTurn(s: PlayState): string[] {
 /** State kept for gear the sheet no longer lists, for the GM to move or drop. */
 export function strayGear(s: PlayState, p: PlayProfile): { guns: string[]; wear: string[] } {
 	return {
-		guns: Object.keys(s.guns).filter((k) => !p.gear.guns.some((g) => g.key === k)),
+		guns: [...new Set([...Object.keys(s.guns), ...Object.keys(s.mags)])].filter(
+			(k) => !p.gear.guns.some((g) => g.key === k)
+		),
 		wear: Object.keys(s.wear).filter((k) => !p.gear.wear.some((w) => w.key === k))
 	};
 }
@@ -337,12 +400,13 @@ export function fitState(s: PlayState, p: PlayProfile): PlayState {
 
 /** The state with changes made to it, and what follows from them by the rules. */
 export function changeState(s: PlayState, patch: StatePatch, p: PlayProfile): PlayState {
-	const { ammo, guns, wear, faults, ...plain } = patch;
+	const { ammo, guns, mags, wear, faults, ...plain } = patch;
 	const next: PlayState = {
 		...fitState(s, p),
 		...plain,
 		ammo: mergeInto(s.ammo, ammo),
 		guns: mergeInto(s.guns, guns),
+		mags: mergeInto(s.mags, mags),
 		wear: mergeInto(s.wear, wear),
 		faults: mergeInto(s.faults, faults)
 	};
@@ -361,11 +425,10 @@ export function fire(s: PlayState, g: Gun, rounds: number): StatePatch {
 }
 
 /**
- * Fill the magazine, from the spare rounds when they have been counted. Changing to another kind
- * of round puts back what was loaded.
+ * Put loose rounds of a kind into a magazine, as many as fit; without limit when they have not been
+ * counted. Changing to another kind puts back what was in it.
  */
-export function reload(s: PlayState, g: Gun, kind: string = loadedIn(s, g).ammo ?? g.ammo) {
-	const have = loadedIn(s, g);
+function fill(s: PlayState, g: Gun, have: GunState, kind: string) {
 	const old = have.ammo ?? g.ammo;
 	const ammo: Record<string, number> = {};
 	let loaded = have.loaded;
@@ -373,14 +436,82 @@ export function reload(s: PlayState, g: Gun, kind: string = loadedIn(s, g).ammo 
 		if (s.ammo[old] !== undefined) ammo[old] = s.ammo[old] + loaded;
 		loaded = 0;
 	}
-	const spare = s.ammo[kind];
-	const take = Math.min(Math.max(0, g.capacity - loaded), spare ?? Infinity);
-	if (spare !== undefined) ammo[kind] = spare - take;
-	const patch: StatePatch = {
-		guns: { [g.key]: { loaded: loaded + take, ...(kind === g.ammo ? {} : { ammo: kind }) } },
+	const loose = s.ammo[kind];
+	const take = Math.min(Math.max(0, g.capacity - loaded), loose ?? Infinity);
+	if (loose !== undefined) ammo[kind] = loose - take;
+	const now: GunState = { loaded: loaded + take, ...(kind === g.ammo ? {} : { ammo: kind }) };
+	return { now, ammo };
+}
+const withMags = (g: Gun, mags: GunState[]) => ({ [g.key]: mags.length ? mags : null });
+
+/** Fill the gun from loose rounds: every gun that takes no magazine is loaded so. */
+export function reload(s: PlayState, g: Gun, kind: string = loadedIn(s, g).ammo ?? g.ammo) {
+	const { now, ammo } = fill(s, g, loadedIn(s, g), kind);
+	const patch: StatePatch = { guns: { [g.key]: now }, ammo };
+	return patch;
+}
+/** Put another magazine in the gun. The one that was in it is kept, with what is left in it. */
+export function swapMag(s: PlayState, g: Gun, i: number): StatePatch {
+	const mags = magsFor(s, g);
+	const next = mags[i];
+	if (!next) return {};
+	return {
+		guns: { [g.key]: next },
+		mags: withMags(g, mags.with(i, loadedIn(s, g)))
+	};
+}
+/** Fill a magazine that is not in the gun, from loose rounds. */
+export function fillMag(s: PlayState, g: Gun, i: number, kind?: string): StatePatch {
+	const mags = magsFor(s, g);
+	const have = mags[i];
+	if (!have) return {};
+	const { now, ammo } = fill(s, g, have, kind ?? have.ammo ?? g.ammo);
+	return { mags: withMags(g, mags.with(i, now)), ammo };
+}
+/** One more magazine for a gun, empty. */
+export const addMag = (s: PlayState, g: Gun): StatePatch => ({
+	mags: withMags(g, [...magsFor(s, g), { loaded: 0 }])
+});
+/** Say how many rounds are in a magazine. */
+export const setMag = (s: PlayState, g: Gun, i: number, loaded: number): StatePatch => ({
+	mags: withMags(
+		g,
+		magsFor(s, g).map((m, j) => (j === i ? { ...m, loaded: Math.min(loaded, g.capacity) } : m))
+	)
+});
+/** Take a magazine away. Its rounds are loose again, where those are counted. */
+export function dropMag(s: PlayState, g: Gun, i: number): StatePatch {
+	const mags = magsFor(s, g);
+	const had = mags[i];
+	if (!had) return {};
+	const kind = had.ammo ?? g.ammo;
+	const loose = s.ammo[kind];
+	return {
+		mags: withMags(g, mags.toSpliced(i, 1)),
+		...(loose === undefined ? {} : { ammo: { [kind]: loose + had.loaded } })
+	};
+}
+/**
+ * What was kept for a gun that is no longer listed goes to one that is, or is forgotten. Rounds the
+ * new gun has no room for are loose, where those are counted.
+ */
+export function moveGun(s: PlayState, from: string, to?: Gun): StatePatch {
+	const gone: StatePatch = { guns: { [from]: null }, mags: { [from]: null } };
+	if (!to) return gone;
+	const ammo: Record<string, number> = {};
+	const fit = (m: GunState): GunState => {
+		const kind = m.ammo ?? to.ammo;
+		const over = Math.max(0, m.loaded - to.capacity);
+		const loose = ammo[kind] ?? s.ammo[kind];
+		if (over && loose !== undefined) ammo[kind] = loose + over;
+		return { ...m, loaded: m.loaded - over };
+	};
+	const [gun, mags] = [s.guns[from], s.mags[from]];
+	return {
+		guns: { ...gone.guns, ...(gun ? { [to.key]: fit(gun) } : {}) },
+		mags: { ...gone.mags, ...(mags ? { [to.key]: [...magsFor(s, to), ...mags.map(fit)] } : {}) },
 		ammo
 	};
-	return patch;
 }
 
 /** After a fight: what lasts only from turn to turn is over. */
@@ -403,16 +534,35 @@ export function calm(s: PlayState): PlayState {
 const named = (c: Condition) =>
 	c.turns ? `${c.name} (${c.turns} ${c.turns === 1 ? 'turn' : 'turns'})` : c.name;
 
-/** "M4 jammed": a fault or a plate's key as a name. */
 /** What a gear key is called: the weapon or the entry on the gear list. */
 export const gearName = (key: string) =>
-	key
-		.replace(/^worn:/, '')
-		.split('|')
-		.at(-1)!;
+	withoutRounds(
+		key
+			.replace(/^worn:/, '')
+			.split('|')
+			.at(-1)!
+	);
 /** Which of a vest's plates this is. */
 export const plateName = (key: string) =>
 	`${gearName(key.replace(/\|back$/, ''))}, ${key.endsWith('|back') ? 'back' : 'front'} plate`;
+
+/** "5.56mm: 97 (30 loaded, 57 in magazines, 10 loose)". */
+export function roundsText(r: Rounds): string {
+	const parts = [
+		...(r.loaded ? [`${r.loaded} loaded`] : []),
+		...(r.inMags ? [`${r.inMags} in magazines`] : []),
+		...(r.loose === undefined ? [] : [`${r.loose} loose`])
+	];
+	return `${r.kind}: ${r.total} (${parts.join(', ')})`;
+}
+/** "2 more magazines: 30, 12 silver 5.56mm". */
+export const magsText = (mags: GunState[]) =>
+	`${mags.length} more ${mags.length === 1 ? 'magazine' : 'magazines'}: ${mags
+		.map((m) => `${m.loaded}${m.ammo ? ` ${m.ammo}` : ''}`)
+		.join(', ')}`;
+/** Worth telling: they are counted, or they are in a magazine somebody added. */
+export const roundsKept = (s: PlayState, p: PlayProfile) =>
+	roundsOf(s, p).filter((r) => r.loose !== undefined || r.inMags);
 
 /** How a character stands, a line for each thing: nothing at all when it is as good as new. */
 export function standing(s: PlayState, p: PlayProfile): string[] {
@@ -425,15 +575,16 @@ export function standing(s: PlayState, p: PlayProfile): string[] {
 	if (s.conditions.length) out.push(s.conditions.map(named).join('; '));
 	for (const g of p.gear.guns) {
 		const now = loadedIn(s, g);
-		if (now.loaded !== g.capacity || now.ammo)
+		const mags = magsFor(s, g);
+		const counted = s.ammo[now.ammo ?? g.ammo] !== undefined;
+		if (now.loaded !== g.capacity || now.ammo || mags.length || counted)
 			out.push(
-				`${g.name}: ${now.loaded} of ${g.capacity} loaded${now.ammo ? `, ${now.ammo}` : ''}`
+				`${g.name}: ${now.loaded} of ${g.capacity} loaded${now.ammo ? `, ${now.ammo}` : ''}${mags.length ? `, ${magsText(mags)}` : ''}`
 			);
 	}
 	for (const [k, v] of Object.entries(s.faults)) out.push(`${gearName(k)}: ${FAULT_NAMES[v]}`);
 	for (const k of s.plates) out.push(`${plateName(k)} ruined`);
-	const spare = Object.entries(s.ammo).map(([k, n]) => `${n} ${k}`);
-	if (spare.length) out.push(`Spare: ${spare.join(', ')}`);
+	for (const r of roundsKept(s, p)) out.push(roundsText(r));
 	for (const w of p.gear.wear)
 		if (s.wear[w.key] !== undefined && s.wear[w.key] !== w.start)
 			out.push(`${w.name}: Wear ${s.wear[w.key]}`);
@@ -471,19 +622,26 @@ export function describeChange(a: PlayState, b: PlayState, p: PlayProfile): stri
 		if (x.loaded !== y.loaded || x.ammo !== y.ammo)
 			out.push(`${name} has ${y.loaded} loaded${y.ammo ? ` (${y.ammo})` : ''}`);
 	}
+	for (const g of p.gear.guns) {
+		const [x, y] = [magsFor(a, g), magsFor(b, g)];
+		if (JSON.stringify(x) !== JSON.stringify(y))
+			out.push(`${g.name} has ${y.length ? magsText(y) : 'no more magazines'}`);
+	}
 	for (const k of new Set([...Object.keys(a.ammo), ...Object.keys(b.ammo)]))
-		if (a.ammo[k] !== b.ammo[k])
-			out.push(b.ammo[k] === undefined ? `${k} not counted` : `${b.ammo[k]} spare ${k}`);
+		if (b.ammo[k] === undefined) out.push(`${k} not counted`);
+		else {
+			// From magazine to magazine they are as many as they were.
+			const [was, is] = [countOf(a, p, k), countOf(b, p, k)];
+			if (was !== is) out.push(`${is} left of ${k}`);
+		}
 	for (const k of new Set([...Object.keys(a.wear), ...Object.keys(b.wear)])) {
 		if (a.wear[k] === b.wear[k]) continue;
 		const w = p.gear.wear.find((x) => x.key === k);
 		if (!w && b.wear[k] === undefined) {
-			out.push(`${k.replace(/^worn:/, '')} no longer tracked`);
+			out.push(`${gearName(k)} no longer tracked`);
 			continue;
 		}
-		out.push(
-			`${w?.name ?? k.replace(/^worn:/, '')} at Wear ${b.wear[k] ?? w?.start ?? 'as listed'}`
-		);
+		out.push(`${w?.name ?? gearName(k)} at Wear ${b.wear[k] ?? w?.start ?? 'as listed'}`);
 	}
 	for (const k of new Set([...Object.keys(a.faults), ...Object.keys(b.faults)]))
 		if (a.faults[k] !== b.faults[k])

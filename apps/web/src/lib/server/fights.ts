@@ -7,6 +7,7 @@ import {
 	FightError,
 	planStep,
 	replayFight,
+	REVEALS,
 	RollAsks,
 	type Ask,
 	type Card,
@@ -95,6 +96,21 @@ const FightRequest = z.discriminatedUnion('type', [
 	z.strictObject({ type: z.literal('go'), unit: Id }),
 	z.strictObject({ type: z.literal('change'), id: Id, patch: z.unknown() }),
 	z.strictObject({ type: z.literal('pool'), n: z.number().int().min(0).max(99) }),
+	z.strictObject({ type: z.literal('share'), on: z.boolean() }),
+	z.strictObject({
+		type: z.literal('show'),
+		who: z
+			.array(z.strictObject({ ids: z.array(Id).min(1), name: z.string().optional() }))
+			.min(1)
+			.max(MAX_COMBATANTS)
+	}),
+	z.strictObject({ type: z.literal('hide'), ids: z.array(Id).min(1) }),
+	z.strictObject({ type: z.literal('known'), id: Id, name: z.string() }),
+	z.strictObject({
+		type: z.literal('reveal'),
+		ids: z.array(Id).min(1),
+		what: z.array(z.enum(REVEALS))
+	}),
 	z.strictObject({ type: z.literal('note'), text: z.string() }),
 	z.strictObject({ type: z.literal('end') }),
 	z.strictObject({ type: z.literal('undo') }),
@@ -125,7 +141,7 @@ interface SavedStep {
 	at: number;
 	step: Step;
 }
-const stepsOf = (db: Db, id: string): SavedStep[] =>
+export const stepsOf = (db: Db, id: string): SavedStep[] =>
 	(
 		db
 			.prepare(

@@ -15,6 +15,7 @@
 		readCard,
 		roundOver,
 		SIDE_NAMES,
+		UNNAMED,
 		unsettled,
 		type Combatant,
 		type Fight,
@@ -27,6 +28,7 @@
 	import Act from '#lib/fight/Act.svelte';
 	import Matter from '#lib/fight/Matter.svelte';
 	import Owed from '#lib/fight/Owed.svelte';
+	import Watchers from '#lib/fight/Watchers.svelte';
 	import Tracker, { type Change } from '#lib/Tracker.svelte';
 	import type { PageProps } from './$types';
 
@@ -254,6 +256,7 @@
 		ask({ type: 'note', text: note });
 		note = '';
 	}
+	const unseen = $derived(f.combatants.filter((c) => !c.shown).length);
 	const at = (ms: number) => new Date(ms).toLocaleTimeString(undefined, { timeStyle: 'short' });
 	const log = $derived([...view.log].reverse());
 	const combatant = (id: string) => f.combatants.find((c) => c.id === id);
@@ -331,6 +334,11 @@
 				</span>
 			{/if}
 		</div>
+		{#if f.shared && !f.ended}
+			<a class="watched" href="#watchers">
+				Players are following{unseen ? `; ${unseen} hidden from them` : ''}
+			</a>
+		{/if}
 		{#if problem}<p class="error" role="alert">{problem}</p>{/if}
 	</div>
 
@@ -414,6 +422,7 @@
 										{c.name}
 									</button>
 									<span class="signs">
+										{#if f.shared && !f.ended && !c.shown}<span class="tag gm">hidden</span>{/if}
 										{#each signs(c) as x (x)}<span class="tag bad">{x}</span>{/each}
 									</span>
 									{#if !c.profile.wildCard && !f.ended}
@@ -575,7 +584,7 @@
 
 				{#if !f.ended}
 					<details>
-						<summary>Name, side, turn, leaving</summary>
+						<summary>Name, side, turn, what players see, leaving</summary>
 						<form
 							class="line"
 							onsubmit={(e) => {
@@ -588,6 +597,59 @@
 							<input id="who" name="name" maxlength="120" value={shown.name} required />
 							<button class="secondary" type="submit">Rename</button>
 						</form>
+						{#if shown.shown}
+							<form
+								class="line"
+								onsubmit={(e) => {
+									e.preventDefault();
+									const name = String(new FormData(e.currentTarget).get('known') ?? '');
+									ask({ type: 'known', id: shown.id, name });
+								}}
+							>
+								<label for="known">Players know it as</label>
+								<input
+									id="known"
+									name="known"
+									maxlength="120"
+									value={shown.alias ?? shown.profile.name}
+									required
+								/>
+								<button class="secondary" type="submit">Change</button>
+								<button
+									class="link"
+									type="button"
+									onclick={() => ask({ type: 'hide', ids: [shown.id] })}
+								>
+									Hide from players
+								</button>
+							</form>
+						{:else}
+							<form
+								class="line"
+								onsubmit={(e) => {
+									e.preventDefault();
+									const name = String(new FormData(e.currentTarget).get('known') ?? '');
+									// Without a name it is only a foe to them.
+									ask({
+										type: 'show',
+										who: [{ ids: [shown.id], ...(name.trim() ? { name } : {}) }]
+									});
+								}}
+							>
+								{#if shown.alias || shown.profile.kind === 'pc'}
+									<span>Hidden from players.</span>
+								{:else}
+									<label for="known">Hidden. Show it as</label>
+									<input
+										id="known"
+										name="known"
+										maxlength="120"
+										placeholder={UNNAMED[shown.side]}
+									/>
+								{/if}
+								<button class="secondary" type="submit">Show to players</button>
+							</form>
+						{/if}
 						<div class="line">
 							<label for="side">Side</label>
 							<select
@@ -636,6 +698,7 @@
 	</div>
 
 	{#if !f.ended}
+		<Watchers {f} fightId={view.id} {ask} busy={waiting > 0} />
 		<section class="card">
 			<h2>Add to the fight</h2>
 			<form class="line" onsubmit={join}>
@@ -757,6 +820,10 @@
 	.bar .error {
 		flex-basis: 100%;
 		margin: 0;
+	}
+	.watched {
+		flex-basis: 100%;
+		font-size: 0.9rem;
 	}
 	.turn {
 		flex: 1 1 16rem;

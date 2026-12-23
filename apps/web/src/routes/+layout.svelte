@@ -23,6 +23,8 @@
 				<a href={resolve('/gm/players')}>Players</a>
 				<a href={resolve('/gm/roll20')}>Roll20</a>
 				<a href={resolve('/gm/ai')}>AI</a>
+			{:else}
+				<a href={resolve('/fight')}>Fight</a>
 			{/if}
 			<span class="spacer"></span>
 			<span class="who">{data.user.displayName}{data.user.role === 'gm' ? ' (GM)' : ''}</span>

@@ -14,9 +14,18 @@
 		gearName,
 		plateName,
 		FLAGS,
+		addMag,
+		dropMag,
+		fillMag,
 		fire,
 		loadedIn,
+		magsFor,
+		moveGun,
 		reload,
+		roundsKept,
+		roundsText,
+		setMag,
+		swapMag,
 		signedNumber,
 		startOfTurn,
 		strayGear,
@@ -55,6 +64,7 @@
 		...new Set([
 			g.ammo,
 			loadedIn(s, g).ammo ?? g.ammo,
+			...magsFor(s, g).map((m) => m.ammo ?? g.ammo),
 			...Object.keys(s.ammo).filter((k) => k !== g.ammo && k.endsWith(g.ammo))
 		])
 	];
@@ -96,15 +106,14 @@
 		return v !== '' && Number.isInteger(n) && n >= 0 && n <= max ? n : undefined;
 	};
 
-	function moveGun(from: string, to: string) {
-		const g = p.gear.guns.find((x) => x.key === to);
-		change((x) => {
-			const had = x.guns[from]!;
-			// The new gun's magazine may be smaller.
-			const now = g && { ...had, loaded: Math.min(had.loaded, g.capacity) };
-			return { guns: { [from]: null, ...(now ? { [to]: now } : {}) } };
-		});
-	}
+	const giveGun = (from: string, to: string) =>
+		change((x) =>
+			moveGun(
+				x,
+				from,
+				p.gear.guns.find((g) => g.key === to)
+			)
+		);
 	function moveWear(from: string, to: string) {
 		change((x) => ({ wear: { [from]: null, ...(to ? { [to]: x.wear[from]! } : {}) } }));
 	}
@@ -171,10 +180,71 @@
 					(now.loaded >= g.capacity && k === (now.ammo ?? g.ammo))}
 				onclick={() => change((x) => reload(x, g, k))}
 			>
-				Reload{kinds(g).length > 1 ? `, ${k === g.ammo ? 'ordinary' : k}` : ''}
+				{g.mag ? 'Fill from loose' : 'Reload'}{kinds(g).length > 1
+					? `, ${k === g.ammo ? 'ordinary' : k}`
+					: ''}
 			</button>
 		{/each}
+		{#if g.mag}
+			<button
+				type="button"
+				class="secondary"
+				disabled={disabled || magsFor(s, g).length >= 50}
+				onclick={() => change((x) => addMag(x, g))}
+			>
+				Add a magazine
+			</button>
+		{/if}
 	</div>
+	{#each magsFor(s, g) as m, i (i)}
+		<div class="line mag">
+			<label class="grow" for="{id}-m-{g.key}-{i}">
+				Magazine {i + 1}{#if m.ammo}<span class="muted">, {m.ammo}</span>{/if}
+			</label>
+			<input
+				id="{id}-m-{g.key}-{i}"
+				type="number"
+				min="0"
+				max={g.capacity}
+				value={m.loaded}
+				{disabled}
+				onchange={(e) => {
+					const v = typed(e, g.capacity);
+					if (v !== undefined) change((x) => setMag(x, g, i, v));
+				}}
+			/>
+			<span>/ {g.capacity}</span>
+			<button
+				type="button"
+				class="secondary"
+				{disabled}
+				onclick={() => change((x) => swapMag(x, g, i))}
+			>
+				Put in the gun
+			</button>
+			{#each kinds(g) as k (k)}
+				<button
+					type="button"
+					class="secondary"
+					disabled={disabled ||
+						s.ammo[k] === 0 ||
+						(m.loaded >= g.capacity && k === (m.ammo ?? g.ammo))}
+					onclick={() => change((x) => fillMag(x, g, i, k))}
+				>
+					Fill{kinds(g).length > 1 ? `, ${k === g.ammo ? 'ordinary' : k}` : ''}
+				</button>
+			{/each}
+			<button
+				type="button"
+				class="link"
+				{disabled}
+				aria-label="Remove magazine {i + 1} of {g.name}"
+				onclick={() => change((x) => dropMag(x, g, i))}
+			>
+				Remove
+			</button>
+		</div>
+	{/each}
 {/snippet}
 
 <div class="tracker">
@@ -288,6 +358,7 @@
 	{#if p.gear.guns.length}
 		<h3>Guns</h3>
 		{#each p.gear.guns as g (g.key)}{@render gun(g, loadedIn(s, g))}{/each}
+		{#each roundsKept(s, p) as r (r.kind)}<p class="rounds">{roundsText(r)}</p>{/each}
 	{/if}
 
 	{#each Object.entries(s.faults) as [k, x] (k)}
@@ -320,11 +391,11 @@
 	{#if p.gear.guns.length || Object.keys(s.ammo).length}
 		<details>
 			<summary>
-				Spare rounds
+				Loose rounds
 				<span class="muted">
 					{Object.entries(s.ammo)
 						.map(([k, n]) => `· ${n} ${k}`)
-						.join(' ') || '· not counted, so a reload fills the magazine'}
+						.join(' ') || '· not counted, so a gun or a magazine fills freely'}
 				</span>
 			</summary>
 			{#each Object.entries(s.ammo) as [k, n] (k)}
@@ -372,7 +443,7 @@
 					bind:value={rounds}
 					{disabled}
 					placeholder="how many"
-					aria-label="How many spare rounds"
+					aria-label="How many loose rounds"
 				/>
 				<button
 					type="submit"
@@ -422,18 +493,20 @@
 		{#each stray.guns as k (k)}
 			<div class="line">
 				<label class="grow" for="{id}-g-{k}">
-					{k.split('|').at(-1)}: {s.guns[k]?.loaded} loaded
+					{k.split('|').at(-1)}: {[s.guns[k], ...(s.mags[k] ?? [])]
+						.flatMap((m) => (m ? [m.loaded] : []))
+						.join(', ')} loaded
 				</label>
 				<select
 					id="{id}-g-{k}"
 					{disabled}
-					onchange={(e) => moveGun(k, e.currentTarget.value)}
+					onchange={(e) => giveGun(k, e.currentTarget.value)}
 					value=""
 				>
 					<option value="" disabled>This is now…</option>
 					{#each p.gear.guns as g (g.key)}<option value={g.key}>{g.name}</option>{/each}
 				</select>
-				<button type="button" class="link" {disabled} onclick={() => moveGun(k, '')}>Drop</button>
+				<button type="button" class="link" {disabled} onclick={() => giveGun(k, '')}>Drop</button>
 			</div>
 		{/each}
 		{#each stray.wear as k (k)}
@@ -490,6 +563,9 @@
 		flex-wrap: wrap;
 		gap: 0.4rem;
 		align-items: center;
+	}
+	.mag {
+		padding-left: 1rem;
 	}
 	.line + .line {
 		margin-top: 0.4rem;

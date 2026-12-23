@@ -21,6 +21,8 @@
 		isOut,
 		isShot,
 		loadedIn,
+		magsFor,
+		magsText,
 		membersOf,
 		plusses,
 		POWERS,
@@ -804,6 +806,7 @@
 			{#if gun}
 				<span class="muted">
 					Takes {spent} of {loadedIn(c.state, gun).loaded} loaded{by.length > 1 ? ', each' : ''}.
+					{#if magsFor(c.state, gun).length}Also {magsText(magsFor(c.state, gun))}.{/if}
 				</span>
 			{/if}
 			{#if isShot(arm, options)}<span class="muted">+2 for shot is counted.</span>{/if}

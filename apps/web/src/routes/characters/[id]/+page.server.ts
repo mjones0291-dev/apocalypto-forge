@@ -23,7 +23,7 @@ import {
 import type { Db } from '#lib/server/db.ts';
 import { saveWords } from '#lib/server/flavor.ts';
 import { listGroups, setMember } from '#lib/server/groups.ts';
-import { conditionOf } from '#lib/server/play.ts';
+import { conditionOf, docAsIs } from '#lib/server/play.ts';
 import { act, orError } from '#lib/server/respond.ts';
 import { rules } from '#lib/server/ruleset.ts';
 import type { Actions, PageServerLoad, RequestEvent } from './$types';
@@ -33,14 +33,15 @@ export const load: PageServerLoad = ({ locals, params }) => {
 	const db = getDb();
 	const c = orError(() => getCharacter(db, user, params.id));
 	const ev = evaluate(c.doc, rules);
-	const block = statBlock(c.doc, ev, rules);
+	const shown = docAsIs(db, user, c);
+	const block = statBlock(shown, ev, rules);
 	const edit = canEdit(user, c);
 	return {
 		character: summarize(c),
 		block,
 		markdown: toMarkdown(block),
 		text: toText(toMarkdown(block)),
-		compact: toText(compactStatBlock(c.doc, ev, rules)),
+		compact: toText(compactStatBlock(shown, ev, rules)),
 		background: c.doc.background ? rules.name('background', c.doc.background) : undefined,
 		concept: c.doc.concept,
 		canEdit: edit,

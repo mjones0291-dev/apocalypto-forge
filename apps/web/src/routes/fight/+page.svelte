@@ -1,0 +1,253 @@
+<script lang="ts">
+	import { cardText, isJoker, type SeenCombatant, type SeenTurn } from '@sw-char/engine';
+	import { untrack } from 'svelte';
+	import { resolve } from '$app/paths';
+	import Mine from '#lib/fight/Mine.svelte';
+	import type { Live } from '#lib/server/live.ts';
+	import type { PageProps } from './$types';
+
+	let { data }: PageProps = $props();
+
+	/** Slower while there is nothing to follow. */
+	const every = () => (live.view ? 2000 : 10_000);
+
+	let live = $state.raw(untrack(() => data.live));
+	$effect.pre(() => {
+		live = data.live;
+	});
+	const view = $derived(live.view);
+	const now = $derived(view?.turns.find((t) => t.now));
+	const next = $derived(view?.turns.find((t) => !t.now && t.card && !t.done && !t.hold));
+	const names = (t: SeenTurn) => {
+		const up = t.who.filter((c) => !c.down);
+		const all = (up.length ? up : t.who).map((c) => c.name);
+		return all.length > 3
+			? `${all.slice(0, 2).join(', ')} and ${all.length - 2} more`
+			: all.join(', ');
+	};
+	const myTurn = $derived(Boolean(now?.who.some((c) => c.mine)));
+
+	/** Why the page may be behind, when it is. */
+	let trouble = $state<'' | 'lost' | 'signed out'>('');
+
+	/** Ask for what has changed, for as long as anybody is looking. */
+	$effect(() => {
+		const of = data.of;
+		let timer: ReturnType<typeof setTimeout> | undefined;
+		let asking = false;
+		let over = false;
+		async function look() {
+			clearTimeout(timer);
+			if (asking || over || document.visibilityState !== 'visible') return;
+			asking = true;
+			try {
+				const query = `seen=${encodeURIComponent(live.key)}${of ? `&of=${encodeURIComponent(of)}` : ''}`;
+				const res = await fetch(`${resolve('/fight/live')}?${query}`, {
+					// Signed out, the answer is the way to the login page and not a fight.
+					redirect: 'manual',
+					signal: AbortSignal.timeout(10_000)
+				});
+				if (res.type === 'opaqueredirect' || res.status === 401) {
+					trouble = 'signed out';
+					return;
+				}
+				if (res.status === 200) {
+					const body = (await res.json()) as Live;
+					if (!over) live = body;
+				} else if (res.status !== 204) throw new Error(String(res.status));
+				trouble = '';
+			} catch {
+				trouble = 'lost';
+			} finally {
+				asking = false;
+				if (!over && trouble !== 'signed out') timer = setTimeout(look, every());
+			}
+		}
+		untrack(() => void look());
+		document.addEventListener('visibilitychange', look);
+		return () => {
+			over = true;
+			clearTimeout(timer);
+			document.removeEventListener('visibilitychange', look);
+		};
+	});
+
+	const wounds = (n: number) => `${n} ${n === 1 ? 'Wound' : 'Wounds'}`;
+	const signs = (c: SeenCombatant) => [
+		...(c.down && !c.signs.some((s) => s === 'Dead' || s === 'Incapacitated') ? ['Down'] : []),
+		...(c.wounds ? [wounds(c.wounds)] : []),
+		...(c.fatigue ? [['Fatigued', 'Exhausted', 'Spent'][c.fatigue - 1]!] : []),
+		...c.signs
+	];
+	const numbers = (c: SeenCombatant) =>
+		[
+			...(c.parry ? [`Parry ${c.parry}`] : []),
+			...(c.toughness ? [`Toughness ${c.toughness}`] : [])
+		].join(' · ');
+</script>
+
+<svelte:head><title>The fight · Character Forge</title></svelte:head>
+
+{#if data.of}
+	<p class="muted">This is what a player with nobody in the fight sees.</p>
+{/if}
+{#if trouble}
+	<p class="error" role="alert">
+		{#if trouble === 'signed out'}
+			You are signed out, so this has stopped. <a href={resolve('/login')}>Sign in again</a>.
+		{:else}
+			The server did not answer, so this may be behind. Trying again.
+		{/if}
+	</p>
+{/if}
+
+{#if !view}
+	<section class="card">
+		<h1>The fight</h1>
+		<p>There is no fight to follow now. When the GM shows one, it appears here by itself.</p>
+	</section>
+{:else}
+	<div class={{ card: true, bar: true, mine: myTurn }} role="status">
+		{#if !view.round}
+			<strong>The fight is about to begin.</strong>
+		{:else}
+			<strong>Round {view.round}.</strong>
+			{#if myTurn}
+				<strong>Your turn: {names(now!)}.</strong>
+			{:else if now}
+				{names(now)}{now.card ? `, ${cardText(now.card)}` : ''}.
+			{:else if view.over}
+				Everyone has acted.
+			{/if}
+			{#if next}<span class="muted">Next: {names(next)}.</span>{/if}
+		{/if}
+	</div>
+
+	<div class={{ columns: view.mine.length > 0 }}>
+		<section class="card">
+			<h2>Turn order</h2>
+			<ol>
+				{#each view.turns as t (t.id)}
+					<li
+						class={{ now: t.now, done: t.done || t.who.every((c) => c.down) }}
+						aria-current={t.now ? 'step' : undefined}
+					>
+						<span class={{ playing: true, red: /[HD]$|^R/.test(t.card ?? '') }}>
+							{t.card ? cardText(t.card) : t.hold ? 'Hold' : '—'}
+						</span>
+						<ul>
+							{#each t.who as c (c.id)}
+								<li class={{ down: c.down }}>
+									<span class="name {c.side}">{c.name}</span>
+									{#if c.mine}<span class="tag open">you</span>{/if}
+									{#each signs(c) as x (x)}<span class="tag bad">{x}</span>{/each}
+									{#if numbers(c)}<span class="muted">{numbers(c)}</span>{/if}
+								</li>
+							{/each}
+						</ul>
+						{#if t.hold && t.card}<span class="tag gm">On Hold</span>{/if}
+						{#if t.interrupted}<span class="tag">interrupted</span>{/if}
+						{#if t.card && isJoker(t.card) && !t.done}<span class="tag open">+2</span>{/if}
+					</li>
+				{/each}
+			</ol>
+		</section>
+		<div>
+			{#each view.mine as m (m.id)}<Mine {m} />{/each}
+		</div>
+	</div>
+{/if}
+
+<style>
+	h1 {
+		margin-top: 0;
+	}
+	h2 {
+		margin: 0;
+		font-size: 1.2rem;
+	}
+	.columns {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+		gap: 0 1rem;
+		align-items: start;
+	}
+	section,
+	.bar {
+		margin-bottom: 1rem;
+	}
+	p {
+		margin: 0.5rem 0 0;
+	}
+	.bar {
+		position: sticky;
+		top: 0;
+		z-index: 1;
+		padding: 0.75rem 1rem;
+		font-size: 1.1rem;
+		box-shadow: 0 2px 6px rgb(0 0 0 / 12%);
+	}
+	.mine {
+		border-color: var(--ok);
+		box-shadow: inset 5px 0 0 var(--ok);
+	}
+	ol,
+	ul {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	ol {
+		margin-top: 0.5rem;
+	}
+	ol > li {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem 0.75rem;
+		align-items: baseline;
+		padding: 0.5rem 0 0.5rem 0.6rem;
+		border-top: 1px solid var(--rule);
+		border-left: 4px solid transparent;
+	}
+	ol > .now {
+		border-left-color: var(--accent);
+		background: #fff;
+	}
+	ol > .done {
+		opacity: 0.65;
+	}
+	ol ul {
+		flex: 1 1 12rem;
+	}
+	ol ul li {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem 0.5rem;
+		align-items: baseline;
+		padding: 0.1rem 0;
+	}
+	.name {
+		font-weight: 600;
+	}
+	.name.heroes {
+		color: var(--ok);
+	}
+	.name.foes {
+		color: var(--accent);
+	}
+	.down .name {
+		text-decoration: line-through;
+	}
+	.playing {
+		min-width: 2.75rem;
+		padding: 0.1rem 0.4rem;
+		text-align: center;
+		border: 1px solid var(--rule);
+		border-radius: 4px;
+		background: #fff;
+		font-weight: 700;
+	}
+	.red {
+		color: #a01c1c;
+	}
+</style>

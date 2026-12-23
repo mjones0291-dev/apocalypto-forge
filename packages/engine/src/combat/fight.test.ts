@@ -11,13 +11,26 @@ import {
 	fire,
 	fitState,
 	FLAGS,
+	addMag,
+	countOf,
+	dropMag,
+	fillMag,
 	freshState,
+	gearAsIs,
+	loadedIn,
+	magsFor,
+	moveGun,
+	PlayState,
 	playProfile,
+	setMag,
+	standing,
+	swapMag,
 	reload,
 	startOfTurn,
 	StatePatch,
 	strayGear,
 	traitPenalty,
+	type Gun,
 	type PlayProfile
 } from './state.ts';
 
@@ -398,23 +411,62 @@ describe('the state of a combatant', () => {
 			startOfTurn(changeState(hit, { incapacitated: true, bleedingOut: true }, plain))
 		).toEqual(['Bleeding Out: Vigor roll, or dies (SWADE p. 95)']);
 	});
-	it('fires, runs dry and reloads from the spare rounds', () => {
+	it('fires, runs dry and reloads from the loose rounds', () => {
 		const [m4] = plain.gear.guns;
 		let x = changeState(s, fire(s, m4!, 20), plain);
 		x = changeState(x, fire(x, m4!, 20), plain);
 		expect(x.guns[m4!.key]).toEqual({ loaded: 0 });
 		x = changeState(x, reload(x, m4!), plain);
-		expect([x.guns[m4!.key]!.loaded, x.ammo['5.56mm']]).toEqual([30, 20]);
-		x = changeState(x, fire(x, m4!, 25), plain);
-		x = changeState(x, reload(x, m4!), plain);
-		expect([x.guns[m4!.key]!.loaded, x.ammo['5.56mm']]).toEqual([25, 0]);
+		// Fifty in all: thirty were in it and twenty loose.
+		expect([x.guns[m4!.key]!.loaded, x.ammo['5.56mm']]).toEqual([20, 0]);
 		// Silver rounds are a number of their own, and what was loaded goes back.
 		x = changeState(x, { ammo: { 'silver 5.56mm': 10 } }, plain);
 		x = changeState(x, reload(x, m4!, 'silver 5.56mm'), plain);
 		expect(x.guns[m4!.key]).toEqual({ loaded: 10, ammo: 'silver 5.56mm' });
-		expect(x.ammo).toEqual({ '5.56mm': 25, 'silver 5.56mm': 0 });
+		expect(x.ammo).toEqual({ '5.56mm': 20, 'silver 5.56mm': 0 });
 	});
-	it('fills up freely where the spare rounds are not counted', () => {
+	it('keeps every magazine on its own, and loses no round between them', () => {
+		const m4: Gun = { ...plain.gear.guns[0]!, mag: true };
+		const p = { ...plain, gear: { ...plain.gear, guns: [m4], spare: { '5.56mm': 100 } } };
+		let x = freshState(p);
+		const go = (patch: StatePatch) => {
+			x = changeState(x, patch, p);
+			return [loadedIn(x, m4).loaded, magsFor(x, m4).map((m) => m.loaded), x.ammo['5.56mm']];
+		};
+		const all = () => countOf(x, p, '5.56mm');
+		expect(all()).toBe(100);
+		go(addMag(x, m4));
+		expect(go(fillMag(x, m4, 0))).toEqual([30, [30], 40]);
+		expect(go(fire(x, m4, 18))).toEqual([12, [30], 40]);
+		expect(all()).toBe(82);
+		expect(go(swapMag(x, m4, 0))).toEqual([30, [12], 40]);
+		expect(all()).toBe(82);
+		expect(standing(x, p)).toEqual([
+			'M4: 30 of 30 loaded, 1 more magazine: 12',
+			'5.56mm: 82 (30 loaded, 12 in magazines, 40 loose)'
+		]);
+		expect(go(dropMag(x, m4, 0))).toEqual([30, [], 52]);
+		expect(x.mags).toEqual({});
+		// Silver stays in the magazine it was put in.
+		go({ ammo: { 'silver 5.56mm': 10 } });
+		go(addMag(x, m4));
+		go(fillMag(x, m4, 0, 'silver 5.56mm'));
+		go(swapMag(x, m4, 0));
+		expect(loadedIn(x, m4)).toEqual({ loaded: 10, ammo: 'silver 5.56mm' });
+		expect([all(), countOf(x, p, 'silver 5.56mm')]).toEqual([82, 10]);
+		// Its gun taken off the list, what will not fit another is loose.
+		const small: Gun = { ...m4, key: 'Other|Other', name: 'Other', capacity: 20 };
+		const other = { ...p, gear: { ...p.gear, guns: [small] } };
+		x = changeState(x, moveGun(x, m4.key, small), other);
+		expect(strayGear(x, other).guns).toEqual([]);
+		expect(countOf(x, other, '5.56mm')).toBe(82);
+	});
+	it('reads a state saved before there were magazines', () => {
+		const { mags, ...old } = freshState(plain);
+		expect(mags).toEqual({});
+		expect(PlayState.parse(old)).toEqual(freshState(plain));
+	});
+	it('fills up freely where the loose rounds are not counted', () => {
 		const npc = { ...s, ammo: {} };
 		const [m4] = plain.gear.guns;
 		const x = changeState(npc, fire(npc, m4!, 5), plain);
@@ -460,7 +512,7 @@ describe('the state of a combatant', () => {
 			plain
 		);
 		expect(describeChange(s, x, plain)).toBe(
-			'Wounds 0 to 1; Shaken; M4 has 27 loaded; M4 at Wear 3'
+			'Wounds 0 to 1; Shaken; M4 has 27 loaded; 47 left of 5.56mm; M4 at Wear 3'
 		);
 		expect(describeChange(s, s, plain)).toBe('');
 		const old = changeState(s, { guns: { 'AK|AK': { loaded: 9 } }, wear: { AK: 1 } }, plain);
@@ -508,6 +560,30 @@ describe('what the sheet gives', () => {
 			);
 		}
 	});
+	it('counts rounds however the gear list writes them, and changes nothing else in it', () => {
+		const read = (...gear: string[]) => {
+			const doc = { ...veterans[0]!, gear };
+			const p = profileOf(doc);
+			expect(gearAsIs(doc, freshState(p), p, rules)).toEqual(gear);
+			return p.gear.spare;
+		};
+		expect(read('Hunting rifle, 40 rounds')).toEqual({ '.308': 40 });
+		expect(read('M4 (40 rounds)', '20 silver rounds of 5.56mm')).toEqual({
+			'5.56mm': 40,
+			'silver 5.56mm': 20
+		});
+		// Two guns of one caliber draw on one count, and each entry gives it.
+		const two = { ...veterans[0]!, gear: ['M4 (40 rounds)', 'M16 (30 rounds)'] };
+		const both = profileOf(two);
+		expect(gearAsIs(two, freshState(both), both, rules)).toEqual([
+			'M4 (70 rounds, shared)',
+			'M16 (70 rounds, shared)'
+		]);
+		expect(read('black-powder rifle (powder and ball for 40 shots)')).toEqual({ '.58 ball': 40 });
+		// A profile's magazine is not a supply.
+		expect(read('20mm cannon (50/100/200, 2d12, AP 4, RoF 4, 60 rounds)')).toEqual({});
+		for (const doc of [...veterans, ...profiles.map((x) => x.doc)]) read(...doc.gear);
+	});
 	it('gives an Extra no Wounds and no Bennies', () => {
 		expect(creature('covenant-regular')).toMatchObject({
 			maxWounds: 0,
@@ -522,10 +598,19 @@ describe('what the sheet gives', () => {
 		};
 		const p = profileOf(doc);
 		expect(p.gear.spare).toEqual({ '.44-40': 40 });
-		expect(freshState(p).ammo).toEqual({ '.44-40': 40 });
+		// Forty in all: fifteen in the rifle, which takes no magazine, and the rest loose.
+		expect(freshState(p).ammo).toEqual({ '.44-40': 25 });
+		expect(p.gear.guns.map((g) => [g.name, g.mag ?? false])).toEqual([
+			['Lever-action rifle', false],
+			['Beretta 92F', true]
+		]);
 		// Taken off the gear list, its state is found again rather than lost.
 		const used = changeState(freshState(p), fire(freshState(p), p.gear.guns[0]!, 3), p);
 		const without = profileOf({ ...doc, gear: ['Beretta 92F (Wear 4)'] });
+		expect(gearAsIs(doc, used, p, rules)).toEqual([
+			'lever-action rifle (37 rounds)',
+			'Beretta 92F (Wear 4)'
+		]);
 		expect(strayGear(used, p)).toEqual({ guns: [], wear: [] });
 		expect(strayGear(used, without).guns).toEqual([p.gear.guns[0]!.key]);
 	});
@@ -566,6 +651,19 @@ describe('any fight at all', () => {
 				patch: gun ? fire(who.state, gun, c.between(1, 50)) : { fatigue: 1 }
 			}),
 			() => ({ type: 'change', id: who.id, patch: gun ? reload(who.state, gun) : { fatigue: 0 } }),
+			() => ({
+				type: 'change',
+				id: who.id,
+				patch: gun
+					? c.pick([
+							addMag(who.state, gun),
+							fillMag(who.state, gun, 0),
+							setMag(who.state, gun, 0, c.between(0, 60)),
+							swapMag(who.state, gun, 0),
+							dropMag(who.state, gun, 0)
+						])
+					: { fatigue: 0 }
+			}),
 			() => ({ type: 'unit', ids: [who.id], ...(c.next() < 0.5 ? { with: unit } : {}) }),
 			() => ({ type: 'leave', ids: [who.id] }),
 			() => ({ type: 'join', who: [c.pick(cast)].map((j) => ({ ...j, keep: false })) }),

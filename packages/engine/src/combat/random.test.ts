@@ -19,7 +19,8 @@ import {
 	type RollInput
 } from './matter.ts';
 import { playProfile } from './state.ts';
-import { emptyFight, FightError, fighterOf, type Combatant, type Fight } from './table.ts';
+import { emptyFight, FightError, fighterOf, REVEALS, type Combatant, type Fight } from './table.ts';
+import { playerView, replayWatched } from './watch.ts';
 
 const { rules, profiles } = testData();
 const veterans = testVeterans();
@@ -238,6 +239,27 @@ const given = (j: Joiner, id: string): Joiner => ({
 	fighter: { ...j.fighter!, traits: [...j.fighter!.traits, { id, name: id, at: [] }] }
 });
 
+/** What the GM does about who sees what, and names and notes no player may read. */
+function watching(c: Chance, f: Fight): Ask {
+	const who = c.pick(f.combatants);
+	return c.pick<() => Ask>([
+		() => ({
+			type: 'show',
+			who: [{ ids: [who.id], ...(c.next() < 0.5 ? { name: 'Stranger' } : {}) }]
+		}),
+		() => ({ type: 'hide', ids: [who.id] }),
+		() => ({ type: 'known', id: who.id, name: 'Drifter' }),
+		() => ({ type: 'reveal', ids: [who.id], what: REVEALS.filter(() => c.next() < 0.5) }),
+		() => ({ type: 'share', on: !f.shared }),
+		() => ({ type: 'rename', id: who.id, name: `GMNAME ${who.id}` }),
+		() => ({
+			type: 'change',
+			id: who.id,
+			patch: { conditions: [{ name: `GMTEXT ${who.id}` }] }
+		})
+	])();
+}
+
 function ask(c: Chance, f: Fight): Ask {
 	const who = c.pick(f.combatants);
 	const unit = c.pick(f.units).id;
@@ -325,6 +347,31 @@ function problems(f: Fight): string[] {
 	return out;
 }
 
+/** What a player with this character is sent that is the GM's to keep. */
+function leaks(steps: Step[], own: string): string[] {
+	const watched = replayWatched(steps);
+	const f = watched.fight;
+	const view = playerView(watched, new Set([own]));
+	const { mine, ...rest } = view;
+	const sent = JSON.stringify(rest);
+	const all = JSON.stringify(view);
+	const out = ['GMNAME', 'GMTEXT'].filter((x) => sent.includes(x));
+	if (mine.some((m) => m.characterId !== own)) out.push("another's character in full");
+	const open = f.combatants.filter((c) => c.shown || c.characterId === own);
+	for (const c of f.combatants) {
+		if (c.characterId === own) continue;
+		if (!open.includes(c) && all.includes(`"${c.id}"`)) out.push(`hidden ${c.name}`);
+		if (c.profile.kind !== 'pc' && all.includes(c.profile.name)) out.push(c.profile.name);
+	}
+	for (const u of f.units) {
+		if (open.some((c) => c.unit === u.id)) continue;
+		if (all.includes(`"${u.id}"`)) out.push(`the turn of ${u.name}`);
+		if (u.card && view.turns.some((t) => t.card === u.card)) out.push(`the card of ${u.name}`);
+	}
+	if (view.turns.filter((t) => t.now).length > 1) out.push('two turns at once');
+	return out;
+}
+
 describe('any fight at all, with everything rolled', () => {
 	const cast = [
 		// Nobody in the campaign's data has these two, so they are given here.
@@ -341,6 +388,7 @@ describe('any fight at all, with everything rolled', () => {
 		const seen: Record<string, number> = {};
 		for (let seed = 0; seed < 800; seed++) {
 			const c = new Chance(`rolls ${seed}`);
+			const w = new Chance(`watching ${seed}`);
 			let n = 0;
 			const chance: Chances = {
 				deck: () => c.order(DECK.map((x) => [x, 1] as const)),
@@ -349,10 +397,10 @@ describe('any fight at all, with everything rolled', () => {
 			};
 			const done: Step[] = [plan(emptyFight(), { type: 'join', who: cast }, chance)];
 			const stood: Fight[] = [emptyFight(), apply(emptyFight(), done[0]!)];
-			for (let i = 0; i < 45 && stood.at(-1)!.combatants.length; i++) {
+			for (let i = 0; i < 60 && stood.at(-1)!.combatants.length; i++) {
 				const f = stood.at(-1)!;
 				const was = JSON.stringify(f);
-				const a = ask(c, f);
+				const a = i % 4 === 3 ? watching(w, f) : ask(c, f);
 				let step: Step;
 				try {
 					step = JSON.parse(JSON.stringify(plan(f, a, chance)));
@@ -368,6 +416,8 @@ describe('any fight at all, with everything rolled', () => {
 				const kind = a.type === 'check' ? `check ${a.as}` : a.type;
 				seen[kind] = (seen[kind] ?? 0) + 1;
 				if (!step.text) wrong.push(`seed ${seed}, step ${i}: ${kind} says nothing`);
+				for (const x of leaks(done, i % 2 ? cast[0]!.characterId : 'nobody'))
+					wrong.push(`seed ${seed}, step ${i}: a player is sent ${x}`);
 				for (const x of problems(next)) wrong.push(`seed ${seed}, step ${i}: ${kind}, ${x}`);
 			}
 			for (const cut of [done.length, done.length - 1, c.between(0, done.length)])
@@ -379,7 +429,7 @@ describe('any fight at all, with everything rolled', () => {
 			...PURPOSES.filter((p) => p !== 'cast').map((p) => `check ${p}`),
 			...['attack', 'damage', 'soak', 'take', 'waive', 'catch', 'mishap', 'reroll', 'redamage'],
 			...['conviction', 'swap', 'close', 'accept', 'cast', 'posture', 'unshake', 'forewarn'],
-			...['finish', 'forgo']
+			...['finish', 'forgo', 'show', 'hide', 'known', 'reveal', 'share']
 		];
 		expect(kinds.filter((k) => !((seen[k] ?? 0) >= 5)).map((k) => `${k} ${seen[k]}`)).toEqual([]);
 	}, 60_000);

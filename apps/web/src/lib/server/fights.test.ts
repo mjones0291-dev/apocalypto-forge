@@ -1,4 +1,4 @@
-import { DECK, type PlayState } from '@sw-char/engine';
+import { DECK, roundsOf, type PlayState } from '@sw-char/engine';
 import { describe, expect, it } from 'vitest';
 import type { SessionUser } from './auth.ts';
 import { bestiaryEntry } from './bestiary.ts';
@@ -408,6 +408,10 @@ describe('attacks and rolls in a fight', () => {
 		const loaded = (n: number) => state(don).guns[gun.gun!]?.loaded === n;
 		const capacity = him.profile.gear.guns.find((g) => g.key === gun.gun)!.capacity;
 		expect(loaded(capacity - 5)).toBe(true);
+		// The one count of that kind falls with it.
+		const { ammo } = him.profile.gear.guns.find((g) => g.key === gun.gun)!;
+		const count = (s: PlayState) => roundsOf(s, him.profile).find((r) => r.kind === ammo)!.total;
+		expect(count(state(don))).toBe(count(him.state) - 5);
 		act(id, { type: 'damage', shots: [0, 1], typed: [20, 20] });
 		act(id, { type: 'take', shots: [0, 1] });
 		expect(inFight(id, sergeant).state.wounds).toBeGreaterThan(0);

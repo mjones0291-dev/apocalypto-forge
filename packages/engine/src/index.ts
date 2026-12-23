@@ -59,6 +59,8 @@ export {
 	describeChange,
 	fire,
 	fitState,
+	gearAsIs,
+	gunKey,
 	FAULT_NAMES,
 	gearName,
 	plateName,
@@ -73,6 +75,18 @@ export {
 	playProfile,
 	PlayState,
 	reload,
+	roundsOf,
+	roundsText,
+	roundsKept,
+	magsText,
+	magsFor,
+	swapMag,
+	fillMag,
+	addMag,
+	setMag,
+	dropMag,
+	moveGun,
+	countOf,
 	standing,
 	startOfTurn,
 	StatePatch,
@@ -83,7 +97,8 @@ export {
 	type Flag,
 	type Gearbox,
 	type Gun,
-	type PlayProfile
+	type PlayProfile,
+	type Rounds
 } from './combat/state.ts';
 export {
 	cardText,
@@ -102,7 +117,8 @@ export {
 	type Ask,
 	type Chances,
 	type Joiner,
-	type Step
+	type Step,
+	UNNAMED
 } from './combat/fight.ts';
 export {
 	combatantOf,
@@ -113,13 +129,24 @@ export {
 	FightError,
 	isActive,
 	membersOf,
+	REVEALS,
 	roundOver,
 	SIDE_NAMES,
 	type Combatant,
 	type Fight,
+	type Reveal,
 	type Side,
 	type Unit
 } from './combat/table.ts';
+export {
+	playerView,
+	replayWatched,
+	type PlayerView,
+	type SeenCombatant,
+	type SeenMine,
+	type SeenTurn,
+	type Watched
+} from './combat/watch.ts';
 export {
 	AUTOMATED,
 	fighter,
