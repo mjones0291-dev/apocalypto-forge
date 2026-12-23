@@ -582,10 +582,8 @@ function redamage(d: Draft, m: AttackMatter, ask: AskOf<'redamage'>): AttackMatt
 		old.blow
 	);
 	const better = next.total > old.total;
-	if (better) {
-		shot.damage = next;
-		delete shot.soak;
-	}
+	// A Soak already rolled stands: there is one for each attack, and a Benny went into it (SWADE p. 96).
+	if (better) shot.damage = next;
 	d.say(
 		`${d.get(shot.by).name} rerolled the damage with ${paid}: ${next.total}${better ? '' : `, and kept the ${old.total}`}.`
 	);

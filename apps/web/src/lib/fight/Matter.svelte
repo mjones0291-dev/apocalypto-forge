@@ -129,13 +129,13 @@
 	const result = (s: Shot) => {
 		const t = who(s.to);
 		const x = t && f.fighters[fighterKey(t)];
-		if (!t || !x || !s.damage) return { text: '', wounds: 0 };
+		if (!t || !x || !s.damage) return { text: '', left: 0 };
 		if (s.item)
 			return {
 				text: breaks(s)
 					? `${s.item.name} breaks`
 					: `${s.item.name} holds, and takes a Strength roll of ${s.damage.total} to keep`,
-				wounds: 0
+				left: 0
 			};
 		const o = outcomeOf(s.damage, t.state, x);
 		const left = Math.max(0, o.wounds - (s.soak?.removed ?? 0));
@@ -148,7 +148,7 @@
 						? `${left} ${left === 1 ? 'Wound' : 'Wounds'}: brought down`
 						: `${left} ${left === 1 ? 'Wound' : 'Wounds'}`
 					: 'Shaken';
-		return { text, wounds: o.wounds };
+		return { text, left };
 	};
 	const fate = (s: Shot) =>
 		s.done
@@ -362,7 +362,7 @@
 									: ''}{s.soak ? `. ${s.soak.text}` : ''}
 							</p>
 							<div class="buttons">
-								{#if result(s).wounds && !s.soak?.crit}
+								{#if result(s).left && !s.soak?.crit}
 									{#if byHand}
 										{@render box(`soak:${i}:die`, 'Vigor')}
 										{#if who(s.to)?.profile.wildCard}{@render box(
@@ -448,14 +448,14 @@
 						{/if}
 						{#if !s.done && s.raises >= 0}
 							<div class="buttons">
-								{#if s.damage && toTake.length > 1}
+								{#if s.damage}
 									<button
 										type="button"
-										class="secondary"
+										class={{ secondary: toTake.length > 1 }}
 										disabled={busy}
 										onclick={() => send({ type: 'take', shots: [i], ...table() })}
 									>
-										Take this one
+										{toTake.length > 1 ? 'Take this one' : 'Take it'}: {result(s).text}
 									</button>
 								{/if}
 								<button
@@ -551,13 +551,15 @@
 						{#if plate(attack)}{@render box('plate', 'plate, d6', 6)}{/if}
 						{@render box('shield', 'shield or armor, d6', 6)}
 					{/if}
-					<button
-						type="button"
-						disabled={busy}
-						onclick={() => send({ type: 'take', shots: toTake.map((x) => x.i), ...table() })}
-					>
-						{toTake.length > 1 ? `Take all ${toTake.length}` : 'Take it'}
-					</button>
+					{#if toTake.length > 1}
+						<button
+							type="button"
+							disabled={busy}
+							onclick={() => send({ type: 'take', shots: toTake.map((x) => x.i), ...table() })}
+						>
+							Take all {toTake.length}
+						</button>
+					{/if}
 				</div>
 			</div>
 		{/if}
@@ -633,6 +635,10 @@
 	.stage {
 		padding-top: 0.6rem;
 		border-top: 1px solid var(--rule);
+	}
+	/* With one hit to take there may be nothing more to say here. */
+	.stage:not(:has(:global(:not(.buttons)))) {
+		display: none;
 	}
 	.stage > :global(* + *) {
 		margin-top: 0.5rem;

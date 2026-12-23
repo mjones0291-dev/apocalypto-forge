@@ -389,6 +389,42 @@ describe('players acting in a fight', () => {
 		expect(JSON.stringify(live)).not.toContain(by);
 	});
 
+	it('lets a player Soak their own Wounds, once a press, and be undone only in order', () => {
+		const { db, id, donIn, idOf, stamp, play, state, act } = open();
+		act(id, { type: 'change', id: donIn, patch: { shaken: false } });
+		const by = idOf(id, 'Sergeant');
+		const { fight } = getFight(db, gm, id);
+		const { characterId } = fight.combatants.find((c) => c.id === by)!;
+		const arm = fight.fighters[`${characterId}@1`]!.arms[0]!.key;
+		// Again until it is no Critical Failure or miss: the dice are real here.
+		for (;;) {
+			const at = [{ id: donIn, tn: 1 }];
+			act(id, { type: 'attack', by: [by], arm, at });
+			const m = getFight(db, gm, id).fight.matter;
+			if (m?.kind === 'attack' && m.shots[0]!.raises >= 0) break;
+			act(id, { type: 'undo' });
+		}
+		act(id, { type: 'damage', shots: [0], typed: [30] });
+		expect(liveFight(db, will).view!.mine[0]!.hits).toMatchObject([{ open: true }]);
+		expect(JSON.stringify(liveFight(db, ann))).not.toMatch(/"hits":\[\{/);
+		const seen = stamp();
+		play({ do: 'soak', hit: 0 });
+		expect(() => playInFight(db, will, donIn, seen, { do: 'soak', hit: 0 })).toThrow(Stale);
+		expect(state('Don').bennies).toBe(2);
+		const { seq } = getFight(db, gm, id).log.at(-1)!;
+		act(id, { type: 'note', text: 'Rain.' });
+		expect(message(() => act(id, { type: 'undo', seq }))).toMatch(/^409/);
+		act(id, { type: 'undo' });
+		act(id, { type: 'undo' });
+		expect(state('Don').bennies).toBe(3);
+		// A hit that has since been taken is not there to be Soaked.
+		const before = stamp();
+		act(id, { type: 'take', shots: [0] });
+		expect(message(() => playInFight(db, will, donIn, before, { do: 'soak', hit: 0 }))).toMatch(
+			/^409/
+		);
+	});
+
 	it('refuses in words for players when the GM has renamed them', () => {
 		const { id, donIn, play, act } = open();
 		act(id, { type: 'rename', id: donIn, name: 'SECRET traitor' });

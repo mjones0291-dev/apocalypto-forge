@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { RollInput } from './matter.ts';
+import { healedTo } from './state.ts';
 import { extra, joins, m4, sheet, Table, trait } from './test-table.ts';
 
 const npc = { kind: 'npc' as const, bennies: 2 };
@@ -136,6 +137,80 @@ describe('recovering', () => {
 	});
 });
 
+const mage = joins(
+	'Ada',
+	{
+		caster: {
+			background: 'blessed',
+			skill: 'faith',
+			die: d(8),
+			untrained: false,
+			places: [
+				{ place: 'In the wild', modifier: 0 },
+				{ place: 'Among iron and electronics', modifier: -2 }
+			],
+			military: -2,
+			powers: ['bolt', 'blast', 'stun', 'puppet', 'healing', 'relief'].map((id) => ({
+				id,
+				name: id[0]!.toUpperCase() + id.slice(1),
+				pp: '1',
+				range: 'Smarts',
+				duration: '5'
+			}))
+		}
+	},
+	{ powerPoints: 10 }
+);
+const cast = (t: Table, more: object, ...dice: number[]) =>
+	t.roll({ type: 'cast', by: t.id('Ada'), cost: 2, ...more } as RollInput, ...dice);
+
+describe('an injury goes when all Wounds are healed, but not a permanent one (p. 95)', () => {
+	const hurt = [
+		{ name: 'Leg: Slow (until healed)' },
+		{ name: 'Arm: useless (a day)' },
+		{ name: 'Head, Hideous Scar: Ugly (Major) (permanent)' },
+		{ name: 'something the GM wrote' }
+	];
+	const last = hurt.slice(2);
+	const injured = (wounds: number) => {
+		const t = new Table(
+			joins('Eve', { traits: [trait('healer')] }),
+			joins('Cody', { traits: [trait('regeneration-fast')] }),
+			mage
+		);
+		t.change('Cody', { wounds, injuries: hurt });
+		return t;
+	};
+	it('by a Healing roll', () => {
+		const t = injured(2);
+		for (const [die, left] of [
+			[4, hurt],
+			[4, last]
+		] as const) {
+			t.roll({ type: 'check', who: [t.id('Eve')], as: 'heal', to: t.id('Cody') }, die, 1);
+			t.roll({ type: 'accept' });
+			expect(t.state('Cody').injuries).toEqual(left);
+		}
+	});
+	it('by the healing power', () => {
+		const t = injured(1);
+		cast(t, { power: 'healing', cost: 3, on: [t.id('Cody')] }, 5, 2);
+		t.roll({ type: 'accept' });
+		expect(t.state('Cody')).toMatchObject({ wounds: 0, injuries: last });
+	});
+	it('by regeneration', () => {
+		const t = injured(1);
+		t.roll({ type: 'check', who: [t.id('Cody')], as: 'regenerate' }, 5, 1);
+		t.roll({ type: 'accept' });
+		expect(t.state('Cody')).toMatchObject({ wounds: 0, injuries: last });
+	});
+	it('and by hand', () => {
+		const s = injured(2).state('Cody');
+		expect(healedTo(s, 1)).toEqual({ wounds: 1 });
+		expect(healedTo(s, 0)).toEqual({ wounds: 0, injuries: last });
+	});
+});
+
 describe('Tests, Support and grapples', () => {
 	const two = () => new Table(joins('Ada'), joins('Boss', {}, npc));
 	it('a Test is opposed, a tie is the defender’s, and a raise Shakes (p. 108)', () => {
@@ -269,33 +344,6 @@ describe('Fear (p. 124)', () => {
 });
 
 describe('powers', () => {
-	const mage = joins(
-		'Ada',
-		{
-			caster: {
-				background: 'blessed',
-				skill: 'faith',
-				die: d(8),
-				untrained: false,
-				places: [
-					{ place: 'In the wild', modifier: 0 },
-					{ place: 'Among iron and electronics', modifier: -2 }
-				],
-				military: -2,
-				powers: ['bolt', 'blast', 'stun', 'puppet', 'healing', 'relief'].map((id) => ({
-					id,
-					name: id[0]!.toUpperCase() + id.slice(1),
-					pp: '1',
-					range: 'Smarts',
-					duration: '5'
-				}))
-			}
-		},
-		{ powerPoints: 10 }
-	);
-	const cast = (t: Table, more: object, ...dice: number[]) =>
-		t.roll({ type: 'cast', by: t.id('Ada'), cost: 2, ...more } as RollInput, ...dice);
-
 	it('a Bolt is an attack: its cost, its damage, and Arcane Resistance', () => {
 		const t = new Table(mage, joins('Boss', { traits: [trait('arcane-resistance')] }, npc));
 		cast(t, { power: 'bolt', at: [{ id: t.id('Boss') }], damage: '2d6', place: 1 }, 8, 2, 3);

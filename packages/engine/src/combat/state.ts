@@ -574,6 +574,23 @@ export const magsText = (mags: GunState[]) =>
 export const roundsKept = (s: PlayState, p: PlayProfile) =>
 	roundsOf(s, p).filter((r) => r.loose !== undefined || r.inMags);
 
+/** How long an injury lasts, as the Vigor roll decides (SWADE p. 95). */
+export const UNTIL = {
+	healed: ' (until healed)',
+	day: ' (a day)',
+	ever: ' (permanent)'
+};
+/** Down to this many Wounds. All but a permanent injury go with the last of them (SWADE p. 95). */
+export function healedTo(s: PlayState, wounds: number): StatePatch {
+	const kept = s.injuries.filter(
+		(i) => !i.name.endsWith(UNTIL.healed) && !i.name.endsWith(UNTIL.day)
+	);
+	return {
+		wounds,
+		...(wounds === 0 && kept.length < s.injuries.length ? { injuries: kept } : {})
+	};
+}
+
 /** How a character stands, a line for each thing: nothing at all when it is as good as new. */
 export function standing(s: PlayState, p: PlayProfile): string[] {
 	const out: string[] = [];

@@ -13,6 +13,8 @@
 		now = condition.state;
 	});
 	const p = $derived(condition.profile);
+	/** Open from the start when there is an injury to remove; after that it stays as it is left. */
+	let open = $state(untrack(() => condition.canChange && condition.state.injuries.length > 0));
 	const summary = $derived(
 		[
 			...(now.wounds ? [`${now.wounds} ${now.wounds === 1 ? 'Wound' : 'Wounds'}`] : []),
@@ -53,7 +55,8 @@
 			{#if gm && condition.fight}
 				In the fight
 				<a href={resolve('/fights/[id]', { id: condition.fight.id })}>{condition.fight.name}</a>,
-				which keeps track of this until it ends.
+				which keeps track of this until it ends. Heal, remove injuries or change anything else
+				there: choose {p.name} in the turn order.
 			{:else}
 				In a fight now. The GM keeps track of this until it ends.
 				<a href={resolve('/fight')}>Follow the fight</a>
@@ -62,8 +65,8 @@
 	{/if}
 	<p>{summary || 'Unhurt, with everything loaded.'}</p>
 	{#if problem}<p class="error" role="alert">{problem}</p>{/if}
-	<details>
-		<summary>Wounds, Bennies, rounds, Wear</summary>
+	<details bind:open>
+		<summary>Wounds, injuries, Bennies, rounds, Wear</summary>
 		<Tracker profile={p} state={now} {change} disabled={!condition.canChange} />
 	</details>
 </section>

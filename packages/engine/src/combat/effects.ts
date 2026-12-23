@@ -11,10 +11,9 @@ import {
 } from './matter.ts';
 import { attributeNow, active, fearTable, resistance, scaleOf, selfMods, wearOf } from './mods.ts';
 import { owedAt } from './hands.ts';
-import { UNTIL } from './damage.ts';
 import { POWERS } from './powers.ts';
 import { bestOf, plusses, signed } from './roll.ts';
-import { gearName, type StatePatch } from './state.ts';
+import { gearName, healedTo, UNTIL, type StatePatch } from './state.ts';
 import { FightError, list } from './table.ts';
 
 export function accept(d: Draft, m: CheckMatter, typed: TableDice): Matter {
@@ -69,7 +68,8 @@ export function accept(d: Draft, m: CheckMatter, typed: TableDice): Matter {
 					break;
 				case 'regenerate': {
 					const n = Math.min(s.wounds, r.raises + 1, 2);
-					if (ok) d.patch(id, { wounds: s.wounds - n, incapacitated: false, bleedingOut: false });
+					if (ok)
+						d.patch(id, { ...healedTo(s, s.wounds - n), incapacitated: false, bleedingOut: false });
 					tell(id, ok ? `regenerates ${n} ${n === 1 ? 'Wound' : 'Wounds'}` : 'does not regenerate');
 					break;
 				}
@@ -322,12 +322,10 @@ function heal(d: Draft, r: Rolled, by: string, to: string, tell: Tell) {
 		return tell(to, 'is stable, no longer Bleeding Out');
 	}
 	const n = Math.min(s.wounds, r.raises > 0 ? 2 : 1);
-	const well = s.wounds - n === 0;
 	d.patch(to, {
-		wounds: s.wounds - n,
-		// Healing even one brings it round (SWADE p. 96); an injury goes with the last of them.
-		...(n ? { incapacitated: false } : {}),
-		...(well ? { injuries: s.injuries.filter((i) => !i.name.endsWith(UNTIL.healed)) } : {})
+		...healedTo(s, s.wounds - n),
+		// Healing even one brings it round (SWADE p. 96).
+		...(n ? { incapacitated: false } : {})
 	});
 	tell(to, n ? `loses ${n} ${n === 1 ? 'Wound' : 'Wounds'}` : 'has no Wounds to treat');
 }

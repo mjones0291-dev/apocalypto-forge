@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { cannotReload, playerAsk, PlayerRequest } from './player.ts';
 import { magsFor } from './state.ts';
 import { extra, joins, m4gun, Table } from './test-table.ts';
-import { replayWatched } from './watch.ts';
+import { playerView, replayWatched } from './watch.ts';
 
 const gun = 'M4|M4';
 const table = (more: Parameters<typeof joins>[2] = {}) =>
@@ -98,6 +98,48 @@ describe('what a player may do', () => {
 		expect(() => play(t, { do: 'benny', on: 'story', why: 'x' })).toThrow(
 			'You have no Bennies left.'
 		);
+	});
+	it('Soak a hit of its own, and only while there are Wounds left in it', () => {
+		const t = table();
+		t.do({ type: 'share', on: true });
+		const hits = () => {
+			const w = replayWatched(t.steps);
+			return playerView(w, new Set(['Ada'])).mine[0]!.hits;
+		};
+		// The one at Ben comes first: that there is one is not told by the count.
+		t.roll(
+			{
+				type: 'attack',
+				by: [t.id('Raider')],
+				arm: 'M4|',
+				at: [
+					{ id: t.id('Ben'), tn: 1 },
+					{ id: t.id('Ada'), tn: 1 },
+					{ id: t.id('Ada'), tn: 1 }
+				],
+				options: { rof: 3 }
+			},
+			...[4, 4, 4]
+		);
+		expect(hits()).toEqual([]);
+		t.roll({ type: 'damage', shots: [0, 1, 2] }, ...[1, 1, 7, 6, 1, 1]);
+		expect(hits()).toEqual([{ damage: 13, wounds: 2, soaked: 0, open: true }]);
+		const soak = (...dice: number[]) => {
+			t.dice = dice;
+			return play(t, { do: 'soak', hit: 0 });
+		};
+		soak(4, 2);
+		expect(hits()).toEqual([{ damage: 13, wounds: 2, soaked: 1, open: true }]);
+		soak(3, 1);
+		expect(t.state('Ada').bennies).toBe(1);
+		expect(hits()[0]).toMatchObject({ soaked: 1 });
+		// The hit that did nothing is taken first, as in the playtest: the Soak stays, and can be taken.
+		t.roll({ type: 'take', shots: [2] });
+		expect(t.attack.shots[1]).toMatchObject({ soak: { removed: 1 } });
+		expect(() => play(t, { do: 'soak', hit: 1 })).toThrow('There is no such hit to Soak.');
+		t.roll({ type: 'take', shots: [1] }, 1, 2);
+		expect(t.state('Ada').wounds).toBe(1);
+		expect(hits()).toEqual([]);
 	});
 	it('buy a card before anyone acts, as far as it can see', () => {
 		const t = table();

@@ -331,6 +331,10 @@ function standsAlone(steps: SavedStep[], at: number, now: Fight, without: Fight)
 					? step.changes[0]!.id
 					: undefined;
 	if (!id) return false;
+	// What it did to the attack on the table is in every step of that attack since.
+	const table = (n: number) =>
+		JSON.stringify(replayFight(steps.slice(0, n).map((s) => s.step)).matter);
+	if (step.type === 'act' && table(at) !== table(at + 1)) return false;
 	const left = replayFight(steps.slice(0, at + 1).map((s) => s.step));
 	const as = (f: Fight) => JSON.stringify(f.combatants.find((c) => c.id === id));
 	let f = left;

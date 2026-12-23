@@ -286,7 +286,18 @@ describe('what is sent', () => {
 		const v = x.view('Ada');
 		expect(Object.keys(v).sort()).toEqual(['deeds', 'light', 'mine', 'over', 'round', 'turns']);
 		expect(Object.keys(v.mine[0]!).sort()).toEqual(
-			['characterId', 'id', 'name', 'posture', 'profile', 'spare', 'state', 'turn', 'uses'].sort()
+			[
+				'characterId',
+				'hits',
+				'id',
+				'name',
+				'posture',
+				'profile',
+				'spare',
+				'state',
+				'turn',
+				'uses'
+			].sort()
 		);
 		expect(Object.keys(v.turns[0]!).sort()).toEqual(
 			['card', 'done', 'hold', 'id', 'interrupted', 'now', 'who'].sort()

@@ -1,6 +1,6 @@
 /**
- * What a player may do in a fight with a character of their own: end their turn, reload, change
- * magazines and spend Bennies. They ask for one of these by name and the rules work out what it does, so nothing else
+ * What a player may do in a fight with a character of their own: end their turn, reload, change magazines,
+ * Soak a hit and spend Bennies otherwise. They ask for one of these by name and the rules work out what it does, so nothing else
  * can be asked for. Whatever is said here goes to the player: it never names anyone as the GM does.
  */
 import { z } from 'zod';
@@ -20,7 +20,7 @@ import {
 	type StatePatch
 } from './state.ts';
 import { currentUnit, FightError, type Combatant, type Fight } from './table.ts';
-import { playerView, type BennyUse, type SeenMine, type Watched } from './watch.ts';
+import { hitsOn, playerView, type BennyUse, type SeenMine, type Watched } from './watch.ts';
 
 const GunKey = z.string().min(1).max(500);
 const Kind = z.string().trim().min(1).max(120).optional();
@@ -28,6 +28,8 @@ const Mag = z.number().int().min(0).max(49);
 export const PlayerRequest = z.union([
 	/** End their turn. */
 	z.strictObject({ do: z.literal('end') }),
+	/** Spend a Benny to Soak (SWADE p. 96): which of the hits they are shown. */
+	z.strictObject({ do: z.literal('soak'), hit: z.number().int().min(0).max(199) }),
 	/** Fill the gun from loose rounds. */
 	z.strictObject({ do: z.literal('reload'), gun: GunKey, kind: Kind }),
 	/** Put another magazine in it. */
@@ -80,6 +82,7 @@ export function playerAsk(
 	const mine = playerView(w, own).mine.find((m) => m.id === id);
 	const c = mine && w.fight.combatants.find((x) => x.id === id);
 	if (!c) throw new FightError('That is not a character of yours in this fight.');
+	if (ask.do === 'soak') return soak(w.fight, c, ask.hit);
 	if (ask.do === 'end') return end(w.fight, c, mine.turn);
 	return ask.do === 'benny' ? spend(c, mine.uses, ask) : load(w.fight, c, ask);
 }
@@ -96,6 +99,14 @@ function end(f: Fight, c: Combatant, turn: SeenMine['turn']): Ask {
 	if (currentUnit(f)?.id === c.unit && unsettled(f.matter))
 		throw new FightError('The GM is still working something out. Try again in a moment.');
 	return { type: 'next', unit: c.unit, by: c.id };
+}
+
+function soak(f: Fight, c: Combatant, nth: number): Ask {
+	const found = hitsOn(f, c)[nth];
+	if (!found) throw new FightError('There is no such hit to Soak.');
+	if (!c.state.bennies) throw new FightError('You have no Bennies left.');
+	if (!found.hit.open) throw new FightError('That one cannot be Soaked any further.');
+	return { type: 'soak', shot: found.shot, paidBy: c.id, pp: 0, flip: [], extra: [] };
 }
 
 function spend(
@@ -128,7 +139,7 @@ function spend(
 function load(
 	f: Fight,
 	c: Combatant,
-	ask: Exclude<z.output<typeof PlayerRequest>, { do: 'benny' | 'end' }>
+	ask: Exclude<z.output<typeof PlayerRequest>, { do: 'benny' | 'end' | 'soak' }>
 ): Ask {
 	const s = c.state;
 	const g = c.profile.gear.guns.find((x) => x.key === ask.gun);

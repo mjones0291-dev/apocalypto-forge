@@ -2,7 +2,7 @@
  * How the powers a fight sees most of work (SWADE pp. 153–172). Any other power leaves a
  * condition with its name, for the GM to read.
  */
-import type { PlayState, StatePatch } from './state.ts';
+import { healedTo, type PlayState, type StatePatch } from './state.ts';
 
 export interface PowerRule {
 	/** An attack that does this damage; a raise adds a d6. */
@@ -27,7 +27,7 @@ export const POWERS: Record<string, PowerRule> = {
 			return {
 				// An Extra comes back to the fight, Shaken (p. 162).
 				patch: {
-					wounds: s.wounds - n,
+					...healedTo(s, s.wounds - n),
 					bleedingOut: false,
 					incapacitated: false,
 					...(s.incapacitated && !s.wounds ? { shaken: true } : {})

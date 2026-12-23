@@ -5,12 +5,14 @@
  */
 import { isJoker, type Card } from './cards.ts';
 import { apply, type StepBody } from './fight.ts';
+import { outcomeOf } from './damage.ts';
 import { follow, seenDeeds, type Deed, type SeenDeed } from './deeds.ts';
 import { nameOf, seen, type SeenCombatant } from './seen.ts';
 import { isOut, type PlayProfile, type PlayState } from './state.ts';
 import {
 	countdown,
 	emptyFight,
+	fighterOf,
 	membersOf,
 	upIn,
 	type Combatant,
@@ -76,8 +78,18 @@ export interface SeenMine {
 	 * stands at theirs, though they have ended it.
 	 */
 	turn?: 'now' | 'shared' | 'ended';
+	/** Hits with Wounds in them, which wait to be Soaked or taken. */
+	hits: SeenHit[];
 	/** What a Benny can be spent on now. */
 	uses: BennyUse[];
+}
+/** A hit on the viewer's own whose damage is rolled. Which shot it was of how many is not told. */
+export interface SeenHit {
+	damage: number;
+	wounds: number;
+	soaked: number;
+	/** Another Benny could still help. */
+	open: boolean;
 }
 export interface PlayerView {
 	round: number;
@@ -89,6 +101,20 @@ export interface PlayerView {
 	/** What was done in this round and the last, the newest first. */
 	deeds: SeenDeed[];
 	mine: SeenMine[];
+}
+
+/** The shots at this one that wait with Wounds in them, by their place in the attack. */
+export function hitsOn(f: Fight, c: Combatant): { shot: number; hit: SeenHit }[] {
+	const m = f.matter;
+	if (m?.kind !== 'attack') return [];
+	return m.shots.flatMap((s, shot) => {
+		if (s.to !== c.id || s.done || s.evaded || s.item || !s.damage) return [];
+		const { wounds } = outcomeOf(s.damage, c.state, fighterOf(f, c));
+		if (!wounds) return [];
+		const soaked = Math.min(wounds, s.soak?.removed ?? 0);
+		const open = soaked < wounds && !s.soak?.crit && c.state.bennies > 0;
+		return [{ shot, hit: { damage: s.damage.total, wounds, soaked, open } }];
+	});
 }
 
 /**
@@ -166,6 +192,7 @@ export function playerView(
 			state: c.state,
 			posture: c.posture,
 			spare: f.spare.filter((s) => s.from === c.id).map((s) => s.card),
+			hits: hitsOn(f, c).map((x) => x.hit),
 			...(turnOf(c) ? { turn: turnOf(c) } : {}),
 			uses: bennyUses(c, seenTurns, turnOf(c) === 'ended')
 		}))

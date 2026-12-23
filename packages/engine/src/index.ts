@@ -68,6 +68,7 @@ export {
 	FLAGS,
 	freshState,
 	GunState,
+	healedTo,
 	isDistracted,
 	isOut,
 	isVulnerable,
@@ -143,6 +144,7 @@ export {
 	playerView,
 	replayWatched,
 	type PlayerView,
+	type SeenHit,
 	type SeenMine,
 	type SeenTurn,
 	type Watched

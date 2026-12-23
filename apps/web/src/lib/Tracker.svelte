@@ -18,6 +18,7 @@
 		dropMag,
 		fillMag,
 		fire,
+		healedTo,
 		kindsFor,
 		loadedIn,
 		magsFor,
@@ -48,7 +49,10 @@
 
 	type Counter = 'wounds' | 'fatigue' | 'bennies' | 'conviction' | 'powerPoints';
 	const add = (key: Counter, n: number) =>
-		change((x) => ({ [key]: Math.max(0, x[key] + n) }) as StatePatch);
+		change((x) => {
+			const to = Math.max(0, x[key] + n);
+			return key === 'wounds' && n < 0 ? healedTo(x, to) : ({ [key]: to } as StatePatch);
+		});
 	const toggle = (f: Flag) => change((x) => ({ [f]: !x[f] }));
 
 	const penalty = $derived(traitPenalty(s, p));
@@ -302,23 +306,30 @@
 
 	{#each ['injuries', 'conditions'] as const as list (list)}
 		{#if s[list].length}
-			<p>
-				<strong>{list === 'injuries' ? 'Injuries' : 'Also'}:</strong>
+			<div>
+				<strong>{list === 'injuries' ? 'Injuries' : 'Conditions'}</strong>
 				{#each s[list] as c, i (i)}
-					<span class="tag">
-						{c.name}{c.turns ? ` (${c.turns} ${c.turns === 1 ? 'turn' : 'turns'})` : ''}
+					<div class="line lasting">
+						<span class="grow">
+							{c.name}{c.turns ? ` (${c.turns} ${c.turns === 1 ? 'turn' : 'turns'})` : ''}
+						</span>
 						<button
 							type="button"
-							class="link"
+							class="secondary"
 							{disabled}
-							aria-label="End {c.name}"
+							aria-label="Remove {c.name}"
 							onclick={() => drop(list, i)}
 						>
-							×
+							Remove
 						</button>
-					</span>
+					</div>
 				{/each}
-			</p>
+				{#if list === 'injuries'}
+					<p class="muted">
+						Those that last a day or until healed go by themselves with the last Wound.
+					</p>
+				{/if}
+			</div>
 		{/if}
 	{/each}
 	<form class="line" onsubmit={addWords}>
@@ -556,6 +567,9 @@
 		flex-wrap: wrap;
 		gap: 0.4rem;
 		align-items: center;
+	}
+	.lasting {
+		margin-top: 0.4rem;
 	}
 	.mag {
 		padding-left: 1rem;

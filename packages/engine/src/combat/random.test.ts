@@ -276,7 +276,9 @@ function playing(c: Chance, f: Fight, steps: readonly Step[]): (() => Ask) | und
 		{ do: 'benny', on: c.pick(['shaken', 'power', 'card']) },
 		{ do: 'benny', on: 'story', why: 'luck' },
 		{ do: 'end' },
-		{ do: 'end' }
+		{ do: 'end' },
+		{ do: 'soak', hit: 0 },
+		{ do: 'soak', hit: 0 }
 	]);
 	return () => {
 		try {

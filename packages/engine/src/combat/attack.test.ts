@@ -431,6 +431,25 @@ describe('damage', () => {
 		expect(t.state('Ada')).toMatchObject({ wounds: 0, shaken: false, bennies: 1, injuries: [] });
 	});
 
+	it('a Soak stands when the damage goes up after it (p. 96)', () => {
+		for (const by of ['redamage', 'conviction'] as const) {
+			const t = new Table(joins('Ada'), joins('Raider', {}, npc));
+			t.change('Raider', { conviction: 1 });
+			hit(t, 'Raider', 'Ada', m4.key);
+			t.roll({ type: 'damage', shots: [0], typed: [9] });
+			t.roll({ type: 'soak', shot: 0, paidBy: t.id('Ada') }, 4, 3);
+			const [soak, before] = [t.attack.shots[0]!.soak, t.attack.shots[0]!.damage!.total];
+			expect(soak).toMatchObject({ removed: 1 });
+			if (by === 'redamage') t.roll({ type: by, shot: 0, paidBy: 'free', typed: 13 });
+			else t.roll({ type: by, shot: 0 }, 4);
+			expect(t.attack.shots[0]!.damage!.total).toBe(before + 4);
+			expect(t.attack.shots[0]!.soak).toEqual(soak);
+			expect(t.state('Ada').bennies).toBe(2);
+			t.roll({ type: 'take', shots: [0], typed: { injury: 3 } });
+			expect(t.state('Ada')).toMatchObject({ wounds: 1, shaken: true });
+		}
+	});
+
 	it('the GM’s Bennies are not for the players', () => {
 		const t = new Table(joins('Ada'), joins('Raider', {}, npc));
 		t.do({ type: 'pool', n: 2 });

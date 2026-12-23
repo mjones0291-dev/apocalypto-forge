@@ -204,6 +204,26 @@
 		{#if view.light}<span class="muted">Light: {lightName(view.light)}.</span>{/if}
 	</div>
 
+	{#each view.mine.filter((m) => m.hits.length) as m (m.id)}
+		<section class="card hits" aria-label="Hits on {m.name}" aria-live="polite">
+			{#each m.hits as h, i (i)}
+				<div class="hit">
+					<p>
+						<strong>{m.name} is hit: {h.damage} damage, {wounds(h.wounds)}.</strong>
+						{#if h.soaked}Soaked {h.soaked === h.wounds ? 'all of it' : h.soaked}.{/if}
+						{#if !h.open}<span class="muted">The GM takes it from here.</span>{/if}
+					</p>
+					{#if h.open}
+						<button type="button" disabled={busy} onclick={() => ask(m.id, { do: 'soak', hit: i })}>
+							Soak{h.soaked ? ' again' : ''} with a Benny ({m.state.bennies} left)
+						</button>
+					{/if}
+				</div>
+			{/each}
+			{#if problem.id === m.id && problem.text}<p class="error" role="alert">{problem.text}</p>{/if}
+		</section>
+	{/each}
+
 	<div class={{ columns: view.mine.length > 0 }}>
 		<section class="card">
 			<h2>Turn order</h2>
@@ -281,6 +301,22 @@
 	h2 {
 		margin: 0;
 		font-size: 1.2rem;
+	}
+	.hits {
+		border-color: var(--accent);
+	}
+	.hit {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem 1rem;
+		align-items: center;
+	}
+	.hit p,
+	.hit button {
+		margin: 0;
+	}
+	.hit + .hit {
+		margin-top: 0.6rem;
 	}
 	summary {
 		margin: 0.75rem 0 0.25rem;
