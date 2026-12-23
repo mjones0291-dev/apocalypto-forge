@@ -52,3 +52,64 @@ export {
 export { characterSheet, netDice, signedNumber, type Sheet, type SheetItem } from './sheet.ts';
 export { offSpecialization, specName, weaponLines, weaponsIn, type WeaponLine } from './weapons.ts';
 export { roll20Character, roll20Command, type Roll20Character, type Roll20Row } from './roll20.ts';
+export {
+	calm as calmState,
+	changeState,
+	Condition,
+	describeChange,
+	fire,
+	fitState,
+	FLAG_NAMES,
+	FLAGS,
+	freshState,
+	GunState,
+	isDistracted,
+	isOut,
+	isVulnerable,
+	loadedIn,
+	playProfile,
+	PlayState,
+	reload,
+	standing,
+	startOfTurn,
+	StatePatch,
+	strayGear,
+	traitPenalty,
+	wearNow,
+	type Flag,
+	type Gearbox,
+	type Gun,
+	type PlayProfile
+} from './combat/state.ts';
+export {
+	cardText,
+	cardValue,
+	DECK,
+	isJoker,
+	JOKERS,
+	readCard,
+	SUITS,
+	type Card
+} from './combat/cards.ts';
+export {
+	apply as applyStep,
+	combatantOf,
+	countdown,
+	currentUnit,
+	emptyFight,
+	FightError,
+	isActive,
+	membersOf,
+	plan as planStep,
+	replay as replayFight,
+	roundOver,
+	SIDE_NAMES,
+	type Ask,
+	type Chances,
+	type Combatant,
+	type Fight,
+	type Joiner,
+	type Side,
+	type Step,
+	type Unit
+} from './combat/fight.ts';

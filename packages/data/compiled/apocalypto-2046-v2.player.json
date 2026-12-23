@@ -11825,6 +11825,7 @@
 			"weight": 11,
 			"velocity": "LV",
 			"heavyWeapon": false,
+			"caliber": "12-gauge",
 			"layer": "swade"
 		},
 		{
@@ -12203,6 +12204,7 @@
 			"weight": 8,
 			"velocity": "HV",
 			"heavyWeapon": false,
+			"caliber": ".308",
 			"notes": "Snapfire",
 			"layer": "swade"
 		},
@@ -12271,6 +12273,7 @@
 			"weight": 10,
 			"velocity": "LV",
 			"heavyWeapon": false,
+			"caliber": ".44-40",
 			"layer": "swade"
 		},
 		{
@@ -12880,6 +12883,7 @@
 			"weight": 8,
 			"velocity": "LV",
 			"heavyWeapon": false,
+			"caliber": "12-gauge",
 			"layer": "swade"
 		},
 		{
@@ -13122,6 +13126,7 @@
 			"weight": 2,
 			"velocity": "LV",
 			"heavyWeapon": false,
+			"caliber": ".38",
 			"layer": "swade"
 		},
 		{
@@ -13154,6 +13159,7 @@
 			"weight": 11,
 			"velocity": "LV",
 			"heavyWeapon": false,
+			"caliber": ".58 ball",
 			"notes": "Reload 3",
 			"layer": "swade"
 		},
@@ -13214,6 +13220,7 @@
 			"weight": 6,
 			"velocity": "LV",
 			"heavyWeapon": false,
+			"caliber": "12-gauge",
 			"layer": "swade"
 		},
 		{
@@ -13246,6 +13253,7 @@
 			"weight": 8,
 			"velocity": "LV",
 			"heavyWeapon": false,
+			"caliber": ".52",
 			"layer": "swade"
 		}
 	],

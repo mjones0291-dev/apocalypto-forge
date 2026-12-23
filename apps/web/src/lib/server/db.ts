@@ -112,7 +112,36 @@ const migrations: (string | ((db: DatabaseSync) => void))[] = [
 	// 10: untouched veterans as rebuilt from their players' own sheets, each as a new version
 	rebuildVeterans,
 	// 11: untouched copies of the blessed healer, with the Advances the player's Hero Lab file records
-	rebuildHealers
+	rebuildHealers,
+	// 12: what play does to a character, apart from its sheet, with no row while it is unhurt; and
+	// fights, each a list of steps that is replayed to see how it stands
+	`CREATE TABLE character_state (
+		character_id TEXT PRIMARY KEY REFERENCES characters(id),
+		state TEXT NOT NULL,
+		updated_at INTEGER NOT NULL,
+		updated_by TEXT NOT NULL REFERENCES users(id)
+	);
+	CREATE TABLE fights (
+		id TEXT PRIMARY KEY,
+		name TEXT NOT NULL,
+		created_at INTEGER NOT NULL,
+		ended_at INTEGER,
+		revision INTEGER NOT NULL DEFAULT 0
+	);
+	CREATE TABLE fight_steps (
+		fight_id TEXT NOT NULL REFERENCES fights(id) ON DELETE CASCADE,
+		seq INTEGER NOT NULL,
+		at INTEGER NOT NULL,
+		by TEXT NOT NULL REFERENCES users(id),
+		step TEXT NOT NULL,
+		undone_at INTEGER,
+		PRIMARY KEY (fight_id, seq)
+	);
+	-- Whose state goes back to them is in one open fight at most.
+	CREATE TABLE fight_characters (
+		character_id TEXT PRIMARY KEY REFERENCES characters(id),
+		fight_id TEXT NOT NULL REFERENCES fights(id) ON DELETE CASCADE
+	);`
 ];
 
 /** How many Advances each veteran was issued with as settled, and the level they were built to. */

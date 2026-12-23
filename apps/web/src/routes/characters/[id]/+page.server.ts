@@ -23,6 +23,7 @@ import {
 import type { Db } from '#lib/server/db.ts';
 import { saveWords } from '#lib/server/flavor.ts';
 import { listGroups, setMember } from '#lib/server/groups.ts';
+import { conditionOf } from '#lib/server/play.ts';
 import { act, orError } from '#lib/server/respond.ts';
 import { rules } from '#lib/server/ruleset.ts';
 import type { Actions, PageServerLoad, RequestEvent } from './$types';
@@ -52,7 +53,8 @@ export const load: PageServerLoad = ({ locals, params }) => {
 					notes: c.doc.notes,
 					issues: ev.issues,
 					versions: listVersions(db, user, c.id),
-					ai: aiOffered(db, user)
+					ai: aiOffered(db, user),
+					condition: conditionOf(db, user, c.id)
 				}
 			: {}),
 		// The party, factions and encounters: the GM's.

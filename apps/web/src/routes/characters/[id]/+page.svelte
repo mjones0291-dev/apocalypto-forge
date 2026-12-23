@@ -5,6 +5,7 @@
 	import Flavor from '#lib/Flavor.svelte';
 	import Rich from '#lib/Rich.svelte';
 	import Roll20Copy from '#lib/Roll20Copy.svelte';
+	import Standing from '#lib/Standing.svelte';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -76,6 +77,16 @@
 		<span class="muted" role="status">{copied}</span>
 	</div>
 </section>
+
+{#if data.condition}
+	{#key c.id}
+		<Standing
+			condition={data.condition}
+			to={resolve('/characters/[id]/state', { id: c.id })}
+			{gm}
+		/>
+	{/key}
+{/if}
 
 {#if data.background || data.concept || data.ties || data.notes}
 	<section class="card">

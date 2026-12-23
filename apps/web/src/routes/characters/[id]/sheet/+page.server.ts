@@ -10,6 +10,7 @@ import {
 } from '@sw-char/engine';
 import { getDb, requireUser } from '#lib/server/app.ts';
 import { canEdit, getCharacter } from '#lib/server/characters.ts';
+import { conditionOf } from '#lib/server/play.ts';
 import { orError } from '#lib/server/respond.ts';
 import { rules } from '#lib/server/ruleset.ts';
 import { describeAdvance } from '#lib/format.ts';
@@ -17,7 +18,8 @@ import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = ({ locals, params }) => {
 	const user = requireUser(locals.user);
-	const c = orError(() => getCharacter(getDb(), user, params.id));
+	const db = getDb();
+	const c = orError(() => getCharacter(db, user, params.id));
 	const ev = evaluate(c.doc, rules);
 	const sheet = characterSheet(c.doc, ev, rules);
 	return {
@@ -30,6 +32,7 @@ export const load: PageServerLoad = ({ locals, params }) => {
 				why: w.penalties.map((p) => `${signedNumber(p.value)} ${p.reason}`).join(', ')
 			}))
 		},
+		condition: conditionOf(db, user, c.id),
 		background: c.doc.background ? rules.name('background', c.doc.background) : undefined,
 		concept: c.doc.concept,
 		player: c.doc.kind === 'pc' ? c.ownerName : undefined,

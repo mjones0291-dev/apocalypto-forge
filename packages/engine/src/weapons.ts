@@ -29,6 +29,9 @@ export interface Profile {
 	velocity?: 'HV' | 'LV';
 	heavyWeapon?: boolean;
 	notes?: string;
+	caliber?: string;
+	/** The gun whose magazine it fires from, where one gun has several lines. */
+	gun?: string;
 }
 
 export interface WeaponLine extends Profile {
@@ -172,7 +175,9 @@ function profiles(w: Weapon): Profile[] {
 		weight: w.weight,
 		velocity: w.velocity,
 		heavyWeapon: w.heavyWeapon,
-		notes: w.notes
+		notes: w.notes,
+		...(w.caliber ? { caliber: w.caliber } : {}),
+		...(w.shots ? { gun: w.name } : {})
 	};
 	if (!w.damage.startsWith('by ')) return [base];
 	return (w.modes ?? []).map((m) => ({
@@ -199,6 +204,7 @@ function launcher(under: Weapon | undefined, rules: Rules): Profile[] {
 			ap: m.ap,
 			rof: '1',
 			shots: '1',
+			gun: `${under.name} GL`,
 			heavyWeapon: m.heavyWeapon ?? /vehicle/i.test(m.name)
 		}));
 	const gl = rules.get('weapon', under?.id.startsWith('m2022') ? 'm2022-gl' : 'm203');

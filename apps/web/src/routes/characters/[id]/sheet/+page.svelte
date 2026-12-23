@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { signedNumber as signed } from '@sw-char/engine';
+	import { signedNumber as signed, standing } from '@sw-char/engine';
 	import { resolve } from '$app/paths';
 	import Rich from '#lib/Rich.svelte';
 	import type { PageProps } from './$types';
@@ -7,6 +7,11 @@
 	let { data }: PageProps = $props();
 	const s = $derived(data.sheet);
 	const pc = $derived(s.kind === 'pc');
+	/** How the character stands, on the screen only: a printed sheet has its boxes empty. */
+	const now = $derived(data.condition?.state);
+	const lines = $derived(
+		data.condition ? standing(data.condition.state, data.condition.profile) : []
+	);
 
 	/** What each Edge, Hindrance and power does, in a line. It is most of the second page. */
 	let explain = $state(true);
@@ -30,9 +35,9 @@
 
 <svelte:head><title>{s.name} · Character sheet</title></svelte:head>
 
-{#snippet boxes(n: number, label: string)}
-	<span class="boxes" role="img" aria-label="{n} {label}">
-		{#each { length: n }, i (i)}<span class="box"></span>{/each}
+{#snippet boxes(n: number, label: string, marked = 0)}
+	<span class="boxes" role="img" aria-label="{n} {label}{marked ? `, ${marked} marked` : ''}">
+		{#each { length: n }, i (i)}<span class={{ box: true, marked: i < marked }}></span>{/each}
 	</span>
 {/snippet}
 
@@ -84,13 +89,13 @@
 		<div>
 			<h2>Wounds</h2>
 			{#if s.wounds}
-				{@render boxes(s.wounds, 'Wounds')}
+				{@render boxes(s.wounds, 'Wounds', now?.wounds)}
 				<span class="fine">−1 each, to −3 at most; then Incapacitated</span>
 			{:else}<span class="fine">Out of the fight at the first Wound</span>{/if}
 		</div>
 		<div>
 			<h2>Fatigue</h2>
-			{@render boxes(2, 'levels of Fatigue')}
+			{@render boxes(2, 'levels of Fatigue', now?.fatigue)}
 			<span class="fine">−1, −2; then Incapacitated</span>
 		</div>
 		{#if s.bennies}
@@ -98,19 +103,28 @@
 				<h2>Bennies</h2>
 				{@render boxes(s.bennies, 'Bennies')}
 				<span class="fine">+ ______</span>
+				{#if now}<span class="fine now">{now.bennies} now</span>{/if}
 			</div>
 			<div>
 				<h2>Conviction</h2>
-				{@render boxes(1, 'Conviction token')}
+				{@render boxes(1, 'Conviction token', now?.conviction)}
 			</div>
 		{/if}
 		{#if s.arcane}
 			<div>
 				<h2>Power Points</h2>
 				<span class="value">______ / {s.arcane.powerPoints}</span>
+				{#if now}<span class="fine now">{now.powerPoints} now</span>{/if}
 			</div>
 		{/if}
 	</section>
+
+	{#if lines.length}
+		<section class="now">
+			<h2>As things stand</h2>
+			<p>{lines.join(' · ')}</p>
+		</section>
+	{/if}
 
 	<div class="columns">
 		<section class="skills">
@@ -447,6 +461,9 @@
 		border: 1.5px solid #111;
 		border-radius: 3px;
 	}
+	.marked {
+		background: #8a2f1d;
+	}
 	.columns {
 		display: flex;
 		flex-wrap: wrap;
@@ -573,8 +590,12 @@
 		@page {
 			margin: 0.45in;
 		}
-		.tools {
+		.tools,
+		.now {
 			display: none;
+		}
+		.marked {
+			background: none;
 		}
 		.sheet {
 			border: 0;
