@@ -1,5 +1,6 @@
-# The blessed field healer, from the 2022 handout. It gives finished traits and no Advances; they
-# cost exactly 12, in an order that is a reconstruction. Advances 13 to 18 are the player's.
+# The blessed field healer, from the player's Hero Lab file of 22 December 2021 (PCs.por), which records
+# creation and 14 Advances in order. Advance 5 was the Medic Edge, which this campaign does not use;
+# Fast Healer stands in for it (GM ruling, 23 December 2026). Advances 15 to 18 are the player's.
 character:
   schema: 1
   ruleset: apocalypto-2046-v2
@@ -9,41 +10,45 @@ character:
   targetAdvances: 18
   build:
     mode: ledger
-    note: "From the player's 2022 handout, which lists no Advances; the order is a reconstruction. Six are open."
+    note: "From the player's 2021 Hero Lab file, Advance by Advance. Fast Healer stands in for Medic, which is not used here. Four are open."
     creation:
-      attributes: { agility: 4, smarts: 8, spirit: 10, strength: 6, vigor: 6 }
+      attributes: { agility: 6, smarts: 8, spirit: 8, strength: 6, vigor: 6 }
       coreSkill: driving
       skills:
-        - { id: faith, die: 10 }
+        - { id: athletics, die: 6 }
+        - { id: faith, die: 4 }
         - { id: healing, die: 8 }
         - { id: science, die: 8, specializations: [Biology] }
+        # Driving costs nothing here, so its point buys the second specialization.
+        - { id: shooting, die: 6, specializations: ['Long Gun, Manual', 'Pistol, Self-loading'] }
+        - { id: stealth, die: 6 }
         - { id: survival, die: 8 }
-        - { id: notice, die: 6 }
-        - { id: persuasion, die: 6 }
       hindrances:
         - { id: clueless }
         - { id: driven, major: false }
         - { id: loyal }
       hindrancePoints: { attributes: 2 }
       edges:
-        - {
-            id: arcane-background,
-            choice: blessed,
-            powers: [holy-symbol, boost-lower-trait, detect-conceal-arcana]
-          }
+        - { id: healer }
     advances:
-      - { attribute: spirit } # 1, Novice
+      - { attribute: smarts } # 1, Novice
+      - { skills: [healing, science] }
       - { edge: brave }
-      - { edge: healer }
-      - { attribute: smarts } # 4, Seasoned
-      - { edge: new-powers, powers: [healing, dispel] }
-      - { skills: [faith, healing] }
-      - { skills: [science, survival] }
-      - { attribute: agility } # 8, Veteran
-      - { skills: [athletics, { id: shooting, specialization: 'Long Gun, Manual' }] }
-      - { skills: [shooting, stealth] }
-      - { skills: [persuasion, { id: shooting, specialization: 'Pistol, Self-loading' }] }
-      - { attribute: vigor } # 12, Heroic
+      - { attribute: vigor } # 4, Seasoned
+      - { edge: fast-healer } # for Medic
+      - {
+          edge: arcane-background,
+          choice: blessed,
+          powers: [holy-symbol, healing, boost-lower-trait]
+        }
+      - { skills: [faith, persuasion] }
+      - { attribute: spirit } # 8, Veteran
+      - { skills: [faith, survival] }
+      - { edge: power-points }
+      - { skills: [faith, notice] }
+      - { attribute: spirit } # 12, Heroic
+      - { skills: [faith, persuasion] }
+      - { edge: new-powers, powers: [detect-conceal-arcana, dispel] }
   worn: { armor: [kevlar-vest, kevlar-riding-jacket] }
   powerNotes:
     healing: 'with Greater Healing from Veteran Rank; Section 6'
@@ -73,23 +78,23 @@ expect:
   runningDie: d6
   parry: 2
   toughness: 9 (3)
-  powerPoints: 15
+  powerPoints: 20
   powers: 5
   strain: { total: 0, limit: 4, max: 8 }
   implantPenalty: 0
   build:
     hindrancePoints: { total: 4, attributes: 2, edges: 0, skills: 0 }
-    advances: { attribute: 4, edge: 3, skill: 5, hindrance: 0 }
+    advances: { attribute: 4, edge: 5, skill: 5, hindrance: 0 }
     skillPoints: 25
 
-# The entry as the stat-block renderer must print it, as the GM approved it on 22 December 2026.
+# The entry as the stat-block renderer must print it, with Fast Healer as the GM chose on 23 December 2026.
 statblock:
-  rank: '**Heroic** (12 of 18 Advances taken). Wild Card.'
+  rank: '**Heroic** (14 of 18 Advances taken). Wild Card.'
   attributes: '**Attributes:** Agility d6, Smarts d10, Spirit d12, Strength d6, Vigor d8.'
   skills: '**Skills:** Athletics d6, Driving d4, Faith d12, Healing d10, Notice d6, Persuasion d8, Science (Biology) d10, Shooting (Long Gun, Manual; Pistol, Self-loading) d6, Stealth d6, Survival d10.'
   combat: '**Pace** 6; **Parry** 2; **Toughness** 9 (3) in a Kevlar vest and a Kevlar riding jacket.'
   hindrances: '**Hindrances:** Clueless (Major), Driven (Minor), Loyal (Minor).'
-  edges: '**Edges:** Arcane Background (Blessed), Brave, Healer, New Powers.'
-  powers: '**Powers:** Arcane Background (Blessed), Faith, **15 Power Points**. *Boost/lower Trait*, *detect/conceal arcana*, *dispel*, *healing* (with Greater Healing from Veteran Rank; Section 6), *holy symbol*.'
+  edges: '**Edges:** Arcane Background (Blessed), Brave, Fast Healer, Healer, New Powers, Power Points.'
+  powers: '**Powers:** Arcane Background (Blessed), Faith, **20 Power Points**. *Boost/lower Trait*, *detect/conceal arcana*, *dispel*, *healing* (with Greater Healing from Veteran Rank; Section 6), *holy symbol*.'
   gear: '**Gear:** pump-action shotgun; M2022 handgun; medic kit; surgical kit; a holy symbol; leather riding chaps.'
-  build: '**Build:** Hindrance points 4 (2 attribute steps); Advances: 4 attribute, 3 Edge, 5 skill; 25 skill points in all, at 15 from creation.'
+  build: '**Build:** Hindrance points 4 (2 attribute steps); Advances: 4 attribute, 5 Edge, 5 skill; 25 skill points in all, at 15 from creation.'

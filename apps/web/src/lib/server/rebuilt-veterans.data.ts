@@ -826,3 +826,61 @@ export const REBUILT: Record<string, { was: VeteranBuild; now: VeteranBuild }> =
 		}
 	}
 };
+
+/**
+ * For migration 11: the healer again, as rebuilt on 22 December 2026 from a sheet without Advances,
+ * and as rebuilt the next day from the Hero Lab file that records them. The gear is the same.
+ */
+const healer = REBUILT['blessed-healer']!.now;
+export const REBUILT_HEALER: typeof REBUILT = {
+	'blessed-healer': {
+		was: healer,
+		now: {
+			...healer,
+			build: {
+				mode: 'ledger',
+				creation: {
+					attributes: { agility: 6, smarts: 8, spirit: 8, strength: 6, vigor: 6 },
+					coreSkill: 'driving',
+					skills: [
+						{ id: 'athletics', die: 6, specializations: [] },
+						{ id: 'faith', die: 4, specializations: [] },
+						{ id: 'healing', die: 8, specializations: [] },
+						{ id: 'science', die: 8, specializations: ['Biology'] },
+						{
+							id: 'shooting',
+							die: 6,
+							specializations: ['Long Gun, Manual', 'Pistol, Self-loading']
+						},
+						{ id: 'stealth', die: 6, specializations: [] },
+						{ id: 'survival', die: 8, specializations: [] }
+					],
+					hindrances: [{ id: 'clueless' }, { id: 'driven', major: false }, { id: 'loyal' }],
+					hindrancePoints: { attributes: 2, edges: 0, skills: 0 },
+					edges: [{ id: 'healer' }]
+				},
+				advances: [
+					{ attribute: 'smarts' },
+					{ skills: ['healing', 'science'] },
+					{ edge: 'brave' },
+					{ attribute: 'vigor' },
+					{ edge: 'fast-healer' },
+					{
+						edge: 'arcane-background',
+						choice: 'blessed',
+						powers: ['holy-symbol', 'healing', 'boost-lower-trait']
+					},
+					{ skills: ['faith', 'persuasion'] },
+					{ attribute: 'spirit' },
+					{ skills: ['faith', 'survival'] },
+					{ edge: 'power-points' },
+					{ skills: ['faith', 'notice'] },
+					{ attribute: 'spirit' },
+					{ skills: ['faith', 'persuasion'] },
+					{ edge: 'new-powers', powers: ['detect-conceal-arcana', 'dispel'] }
+				],
+				note: "From the player's 2021 Hero Lab file, Advance by Advance. Fast Healer stands in for Medic, which is not used here. Four are open."
+			}
+		}
+	}
+};

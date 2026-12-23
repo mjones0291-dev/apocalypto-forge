@@ -92,7 +92,7 @@ describe('a veteran in play', () => {
 			const c = getCharacter(db, will, id);
 			expect(c.doc.build).toEqual(v.doc.build);
 			expect([c.doc.setAdvances, c.doc.targetAdvances]).toEqual([undefined, 18]);
-			expect(ledger(c.doc).advances).toHaveLength(v.id === 'blessed-healer' ? 12 : 18);
+			expect(ledger(c.doc).advances).toHaveLength(v.id === 'blessed-healer' ? 14 : 18);
 			expect(errors(c.doc)).toEqual([]);
 			submitCharacter(db, will, id);
 		}

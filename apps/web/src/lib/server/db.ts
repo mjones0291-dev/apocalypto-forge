@@ -1,6 +1,7 @@
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
+import { REBUILT_HEALER } from './rebuilt-veterans.data.ts';
 import { rebuildVeteran } from './rebuilt-veterans.ts';
 import { correctSpecializations } from './specializations.ts';
 
@@ -109,7 +110,9 @@ const migrations: (string | ((db: DatabaseSync) => void))[] = [
 	// 9: saved veterans are their players' to change, as new ones now are
 	openVeterans,
 	// 10: untouched veterans as rebuilt from their players' own sheets, each as a new version
-	rebuildVeterans
+	rebuildVeterans,
+	// 11: untouched copies of the blessed healer, with the Advances the player's Hero Lab file records
+	rebuildHealers
 ];
 
 /** How many Advances each veteran was issued with as settled, and the level they were built to. */
@@ -153,6 +156,18 @@ function rebuildVeterans(db: DatabaseSync): void {
 	);
 }
 
+function rebuildHealers(db: DatabaseSync): void {
+	replaceVeterans(
+		db,
+		'Healer',
+		(r) =>
+			r.status === 'draft' && r.deleted_at === null
+				? rebuildVeteran(r.veteran, r.doc, REBUILT_HEALER)
+				: undefined,
+		'blessed-healer'
+	);
+}
+
 interface SavedVeteran {
 	id: string;
 	name: string;
@@ -164,11 +179,15 @@ interface SavedVeteran {
 	created_by: string;
 }
 
-/** Save what `change` makes of each veteran's newest version as a new one, if it makes anything. */
+/**
+ * Save what `change` makes of each veteran's newest version as a new one, if it makes anything.
+ * `only` names the one veteran looked at.
+ */
 function replaceVeterans(
 	db: DatabaseSync,
 	label: string,
-	change: (r: SavedVeteran & { doc: unknown }) => unknown
+	change: (r: SavedVeteran & { doc: unknown }) => unknown,
+	only?: string
 ): void {
 	const rows = db
 		.prepare(
@@ -176,9 +195,9 @@ function replaceVeterans(
 			 FROM characters c
 			 JOIN character_versions v ON v.character_id = c.id
 				AND v.version = (SELECT MAX(version) FROM character_versions WHERE character_id = c.id)
-			 WHERE c.veteran IS NOT NULL`
+			 WHERE c.veteran IS NOT NULL AND (:only IS NULL OR c.veteran = :only)`
 		)
-		.all() as unknown as SavedVeteran[];
+		.all({ only: only ?? null }) as unknown as SavedVeteran[];
 	for (const r of rows) {
 		const doc = change({ ...r, doc: JSON.parse(r.document) });
 		console.log(

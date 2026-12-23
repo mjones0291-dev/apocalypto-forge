@@ -1,7 +1,7 @@
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { evaluate, type CharacterDoc } from '@sw-char/engine';
+import { CharacterDoc, evaluate } from '@sw-char/engine';
 import { describe, expect, it, vi } from 'vitest';
 import type { SessionUser } from './auth.ts';
 import { bestiary, bestiaryEntry } from './bestiary.ts';
@@ -27,6 +27,7 @@ import {
 	setMember,
 	updateGroup
 } from './groups.ts';
+import { REBUILT, REBUILT_HEALER } from './rebuilt-veterans.data.ts';
 import { rebuildVeteran } from './rebuilt-veterans.ts';
 import { rules, rulesetFor } from './ruleset.ts';
 import { section16 } from './section-16.test-data.ts';
@@ -339,10 +340,12 @@ describe('veterans saved before they were rebuilt', () => {
 			const c = getCharacter(db, will, id!);
 			// Exactly what adding the veteran afresh gives.
 			expect(c.doc, veteranId).toEqual(veteran(veteranId)!.doc);
-			expect([c.version, c.settledVersion, c.status]).toEqual([2, 2, 'draft']);
+			// The healer was rebuilt twice.
+			const v = veteranId === 'blessed-healer' ? 3 : 2;
+			expect([c.version, c.settledVersion, c.status]).toEqual([v, v, 'draft']);
 			expect(evaluate(c.doc, rules).ok).toBe(true);
 			// Its player can go on, or go back.
-			saveCharacter(db, will, c.id, 2, { ...c.doc, concept: 'Mine' });
+			saveCharacter(db, will, c.id, v, { ...c.doc, concept: 'Mine' });
 			const { build } = restoreVersion(db, will, c.id, 1).doc;
 			// The note on where a build came from is not the player's to change.
 			const { note } = c.doc.build as { note?: string };
@@ -360,7 +363,7 @@ describe('veterans saved before they were rebuilt', () => {
 		saveCharacter(db, will, id, 1, { ...section16('blessed-healer'), ...mine, gear });
 		migrate(db);
 		const { doc, version } = getCharacter(db, will, id);
-		expect(version).toBe(3);
+		expect(version).toBe(4);
 		expect(doc).toEqual({ ...veteran('blessed-healer')!.doc, ...mine, gear });
 	});
 
@@ -406,6 +409,74 @@ describe('veterans saved before they were rebuilt', () => {
 			const was = JSON.parse(JSON.stringify(section16(id))) as CharacterDoc;
 			expect(rebuildVeteran(id, rebuildVeteran(id, was))).toBeUndefined();
 		}
+	});
+});
+
+describe('healers saved before the Hero Lab file was read', () => {
+	const id = 'blessed-healer';
+	/** The healer as the app offered them on 22 December 2026, with twelve Advances. */
+	const twelve = (change: (d: CharacterDoc) => void = () => {}) => {
+		const { build, augmentations, worn, gear, approvals } = REBUILT[id]!.now;
+		const doc = CharacterDoc.parse(
+			structuredClone({ ...veteran(id)!.doc, build, augmentations, worn, gear, approvals })
+		);
+		change(doc);
+		return doc;
+	};
+	const ledger = (d: CharacterDoc) => {
+		if (d.build.mode !== 'ledger') throw new Error('not a ledger');
+		return d.build;
+	};
+
+	it('get the recorded Advances where nobody has changed the build', () => {
+		const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+		const db = withUsers(openDb(':memory:', 10));
+		expect(ledger(twelve()).advances).toHaveLength(12);
+		const a = createCharacter(db, will, twelve(), { veteran: id });
+		const mine = { name: 'Sister Ruth', notes: 'Owes $5' };
+		const b = createCharacter(db, will, { ...twelve(), ...mine }, { veteran: id });
+		const don = createCharacter(db, will, veteran('don-wulf')!.doc, { veteran: 'don-wulf' });
+		log.mockClear();
+		migrate(db);
+		expect(log).toHaveBeenCalledTimes(2);
+		const c = getCharacter(db, will, a);
+		expect(c.doc).toEqual(veteran(id)!.doc);
+		expect([c.version, c.settledVersion, c.status]).toEqual([2, 2, 'draft']);
+		const ev = evaluate(c.doc, rules);
+		expect([ev.ok, ev.derived.arcane?.powerPoints]).toEqual([true, 20]);
+		expect(ledger(c.doc).advances).toHaveLength(14);
+		expect(getCharacter(db, will, b).doc).toEqual({ ...veteran(id)!.doc, ...mine });
+		expect(getCharacter(db, will, don).version).toBe(1);
+	});
+
+	it('are left alone if anyone has changed the build, or it is past a draft', () => {
+		vi.spyOn(console, 'log').mockImplementation(() => {});
+		const db = withUsers(openDb(':memory:', 10));
+		const opts = { ownerId: will.id, veteran: id };
+		const add = (change?: (d: CharacterDoc) => void) =>
+			createCharacter(db, gm, twelve(change), opts);
+		const kept = [
+			add((d) => ledger(d).advances.push({ edge: 'power-points' })),
+			add((d) => (ledger(d).creation.coreSkill = 'riding')),
+			add((d) => (d.targetAdvances = 20)),
+			add((d) => (d.setAdvances = 12))
+		];
+		const approved = add();
+		approveCharacter(db, gm, approved);
+		const submitted = add();
+		submitCharacter(db, will, submitted);
+		const before = [...kept, approved, submitted].map((x) => getCharacter(db, gm, x));
+		const removed = add();
+		removeCharacter(db, will, removed);
+		migrate(db);
+		expect(before.map((c) => getCharacter(db, gm, c.id))).toEqual(before);
+		unremoveCharacter(db, gm, removed);
+		expect(getCharacter(db, gm, removed).version).toBe(1);
+	});
+
+	it('are not touched twice', () => {
+		const now = JSON.parse(JSON.stringify(veteran(id)!.doc)) as CharacterDoc;
+		expect(rebuildVeteran(id, now, REBUILT_HEALER)).toBeUndefined();
 	});
 });
 
