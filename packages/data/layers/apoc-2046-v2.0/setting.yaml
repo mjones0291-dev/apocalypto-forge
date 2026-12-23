@@ -1,0 +1,240 @@
+# GM rulings of 22 December 2026: options that do not suit Missouri in 2046, options that wait for
+# the GM, and Deadlands wording put in this setting's terms. These go past Sections 5 and 6 of v2.0.
+layer: apoc-2046-v2.0
+
+ops:
+  # ---- Not used
+  - op: ban
+    id: mcgyver
+    kind: edge
+    reason: GM ruling (December 2026). McGyver is not used in this campaign.
+  - op: ban
+    id: beast-bond
+    kind: edge
+    reason: GM ruling (December 2026). Beast Bond is not used in this campaign.
+  - op: ban
+    id: beast-master
+    kind: edge
+    reason: GM ruling (December 2026). Beast Master is not used in this campaign.
+  - op: ban
+    id: chi
+    kind: edge
+    reason: GM ruling (December 2026). Chi is not used in this campaign.
+  - op: ban
+    id: rich
+    kind: edge
+    reason: GM ruling (December 2026). Nobody starts with extra silver.
+  - op: ban
+    id: filthy-rich
+    kind: edge
+    reason: GM ruling (December 2026). Nobody starts with extra silver.
+  - op: ban
+    id: tale-teller
+    kind: edge
+    reason: GM ruling (December 2026). It only lowers the Fear Level, and there are no Fear Levels here (Section 4).
+  # The witch's Edge of the same name is devils-touch-apoc.
+  - op: ban
+    id: devils-touch
+    kind: edge
+    reason: GM ruling (December 2026). It only affects gizmos and infernal devices, which do not exist here.
+  - op: ban
+    id: doubting-thomas
+    kind: hindrance
+    reason: GM ruling (December 2026). The dead walk, and everyone knows it.
+  - op: ban
+    id: cyber-side-effect
+    kind: hindrance
+    reason: GM ruling (December 2026). Implants come only from the Sixth Republic's surgeons, in play.
+  - op: ban
+    id: night-terrors-hc
+    kind: hindrance
+    reason: GM ruling (December 2026). Night Terrors is the DLWW Hindrance.
+  - op: ban
+    id: suppress-transformation
+    kind: power
+    reason: GM ruling (December 2026). Only pure silver affects a lycanthrope (Section 7).
+  - op: patch
+    id: blessed
+    kind: arcane-background
+    reason: GM ruling (December 2026). Resurrection is not used.
+    remove: { powerList: [resurrection] }
+  - op: patch
+    id: shaman
+    kind: arcane-background
+    reason: GM ruling (December 2026). Resurrection is not used.
+    remove: { powerList: [resurrection] }
+  - op: ban
+    id: resurrection
+    kind: power
+    reason: GM ruling (December 2026). The dead come back only as Harrowed, or raised by a necromancer.
+
+  # ---- With the GM's agreement
+  - op: patch
+    id: harrowed
+    kind: edge
+    reason: GM ruling (December 2026). Few people have seen one (Section 6).
+    set:
+      access: gm
+      summary: Undead host to a demon; +2 Toughness and to recover from Shaken, ignores 1 Wound penalty, slain only by destroying the brain; gains Harrowed Edges.
+  - op: patch
+    id: right-hand-of-the-devil
+    kind: edge
+    reason: GM ruling (December 2026). It makes a relic, and the GM introduces those (Section 6).
+    set: { access: gm }
+  - op: patch
+    id: aristocrat
+    kind: edge
+    reason: GM ruling (December 2026). There is little high society in 2046.
+    set: { access: gm }
+  - op: patch
+    id: cyber-resistant
+    kind: hindrance
+    reason: GM ruling (December 2026). Only for someone who has implants or is getting them (Section 5).
+    set: { access: gm }
+  - op: patch
+    id: cyber-sensitive
+    kind: hindrance
+    reason: GM ruling (December 2026). Only for someone who has implants or is getting them (Section 5).
+    set: { access: gm }
+  - op: patch
+    id: gifted
+    kind: arcane-background
+    reason: Section 6. The player and the GM choose the powers together.
+    set: { gmPowers: true }
+
+  # The blessed's powers are miracles, so the book's limit on this Hindrance is met.
+  - op: patch
+    id: cursed-hc
+    kind: hindrance
+    reason: GM ruling (December 2026). Named apart from the DLWW Hindrance, which does something else.
+    set: { name: Cursed (Dark Power), requirements: [] }
+  - op: patch
+    id: corruption
+    kind: hindrance
+    reason: GM ruling (December 2026). A witch's background already brings Corruption (DLWC p. 21).
+    append: { requirements: ['!ab:witch'] }
+  - op: patch
+    id: material-components
+    kind: hindrance
+    reason: GM ruling (December 2026). A voodooist already depends on her gris-gris bag (DLWC p. 17).
+    append: { requirements: ['!ab:voodooist'] }
+
+  # ---- Horror Companion Edges (allowed in companions.yaml). Their book backgrounds do not exist
+  # here, so each names the background that may take it. Relentless, Courage, Monster Hunter and
+  # Silent Caster are as printed.
+  - op: patch
+    id: favored-power
+    kind: edge
+    reason: GM ruling (December 2026). Of the book's three backgrounds, only the witch exists here.
+    set:
+      requirements: [rank>=seasoned, ab:witch, arcane>=d8]
+      summary: Pick one power; ignore up to 2 points of penalties (Multi-Action, Wounds, Fatigue…) when activating it. The iron-and-electron modifier still applies in full.
+  - op: patch
+    id: visions
+    kind: edge
+    reason: GM ruling (December 2026). The GM prepares each vision.
+    set:
+      access: gm
+  - op: patch
+    id: aura-of-courage
+    kind: edge
+    reason: GM ruling (December 2026). The blessed stand in for the book's priests.
+    set:
+      requirements: [rank>=novice, ab:blessed, spirit>=d8]
+  - op: patch
+    id: mercy
+    kind: edge
+    reason: GM ruling (December 2026). The blessed stand in for the book's priests.
+    set:
+      requirements: [rank>=novice, ab:blessed]
+  - op: patch
+    id: this-house-is-clean
+    kind: edge
+    reason: GM ruling (December 2026). The Faith backgrounds stand in for the book's mediums.
+    set:
+      requirements: [rank>=seasoned, 'ab:blessed | ab:shaman | ab:voodooist', power:banish]
+  - op: patch
+    id: spirit-friend
+    kind: edge
+    reason: GM ruling (December 2026). The shaman stands in for the book's medium; the GM agrees who the spirit is.
+    set:
+      access: gm
+      requirements: [rank>=novice, ab:shaman]
+  - op: patch
+    id: the-witching-hour
+    kind: edge
+    reason: GM ruling (December 2026). The witch is DLWC's.
+    set:
+      requirements: [rank>=seasoned, ab:witch]
+  - op: patch
+    id: consort
+    kind: edge
+    reason: GM ruling (December 2026). The witch is DLWC's; the GM agrees to the Edge and to each spell.
+    set:
+      access: gm
+      requirements: [rank>=veteran, ab:witch]
+      summary: Spend a Benny to cast any spell the GM approves as a ritual, ignoring Requirements and Rank; a failed ritual counts as a Critical Failure and brings Corruption.
+  - op: patch
+    id: forewarning
+    kind: edge
+    reason: GM ruling (December 2026). The voodooist, who reads signs, stands in for the book's fortune teller.
+    set:
+      requirements: [rank>=seasoned, ab:voodooist]
+  - op: patch
+    id: sixth-sense
+    kind: edge
+    reason: GM ruling (December 2026). The Gifted stand in for the book's fortune teller, when it suits the theme agreed.
+    set:
+      access: gm
+      requirements: [rank>=veteran, ab:gifted]
+  - op: patch
+    id: tower-of-will
+    kind: edge
+    reason: GM ruling (December 2026). Any caster may take it, not only the book's psychic investigator.
+    set:
+      requirements: [rank>=seasoned, ab:any, smarts>=d8]
+  - op: patch
+    id: hells-wrath
+    kind: edge
+    reason: GM ruling (December 2026). Only for the GM's black magicians.
+    set:
+      visibility: gm
+      requirements: [rank>=seasoned, ab:black-magic]
+  - op: patch
+    id: infernal-armor
+    kind: edge
+    reason: GM ruling (December 2026). Only for the GM's black magicians.
+    set:
+      visibility: gm
+      requirements: [rank>=novice, ab:black-magic]
+
+  # ---- Wording: this setting has demons, tainted and hellish places, and no hucksters (Section 6)
+  - op: patch
+    id: witch
+    kind: arcane-background
+    reason: Section 6. Tainted and hellish places stand in for Fear Levels; there are no Whateleys.
+    set:
+      summary: Black magic rolled with Spellcasting; rerolls a failure in a tainted place, and any roll in a hellish one. Critical Failure brings Fatigue, ends powers and adds Corruption.
+  - op: patch
+    id: dread
+    kind: power
+    reason: Section 6. It raises a place one step toward hellish instead of raising a Fear Level.
+    set:
+      summary: An ordinary place 25" across is tainted for the Duration; with a raise, a tainted place becomes hellish.
+  - op: patch
+    id: spirit-sight
+    kind: edge
+    reason: Section 6. Demons for manitous, tainted and hellish places for Fear Levels.
+    set:
+      summary: Free action to view the spirit world (demons, tainted and hellish places, magic, possession) and follow a monster's trail by Notice; Distracted afterward.
+  - op: patch
+    id: speak-with-the-dead
+    kind: edge
+    reason: Section 6. Where Deadlands says manitou, read a demon.
+    set:
+      summary: Touching a corpse dead no more months than his Smarts die lets him question its spirit; on a d6 roll of 1 a lying demon answers.
+  - op: patch
+    id: card-sharp
+    kind: edge
+    reason: Section 5. There are no hucksters.
+    set: { summary: Free reroll on Gambling rolls. }

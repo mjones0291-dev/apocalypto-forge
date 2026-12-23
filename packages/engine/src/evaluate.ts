@@ -300,7 +300,13 @@ export class Checker {
 			if (p.access === 'gm')
 				report.add('approval', 'off-list', `${p.name} is not on the ${ab.name} list.`, { ref, at });
 			else report.add('error', 'off-list', `${p.name} is not on the ${ab.name} list.`, { ref, at });
-		}
+		} else if (ab.gmPowers && p.access !== 'gm')
+			report.add(
+				'approval',
+				'gm-powers',
+				`${p.name}: the GM and a ${ab.name} character's player choose each power together.`,
+				{ ref, at }
+			);
 		if (!ab?.gmSets && rankIndex(p.rank) > rankIndex(rank))
 			report.add('error', 'power-rank', `${p.name} is a ${RANK_NAMES[p.rank]} power.`, { ref, at });
 		this.requirements('power', id, p.requirements, state, rank, at);

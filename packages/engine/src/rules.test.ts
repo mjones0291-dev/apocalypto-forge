@@ -163,6 +163,51 @@ describe('powers (Section 6)', () => {
 		);
 	});
 
+	it('holds each power of a Gifted player character until the GM agrees', () => {
+		const b = structuredClone(don.build) as Ledger;
+		b.creation.edges = [{ id: 'arcane-background', choice: 'gifted', powers: ['bolt'] }];
+		const doc: CharacterDoc = { ...don, build: b, approvals: [] };
+		const bolt = (d: CharacterDoc) =>
+			evaluate(d, rules).issues.find((i) => i.code === 'gm-powers' && i.ref === 'power:bolt');
+		expect(bolt(doc)?.severity).toBe('approval');
+		const agreed = { ref: 'power:bolt', reason: 'Fey fire.' };
+		expect(bolt({ ...doc, approvals: [agreed] })?.severity).toBe('info');
+		expect(bolt({ ...doc, kind: 'npc' })?.severity).toBe('info');
+	});
+
+	it('refuses a Hindrance that repeats what the background brings', () => {
+		const refused = (edge: string, hindrance: string) => {
+			const b = structuredClone(don.build) as Ledger;
+			b.creation.edges = [{ id: 'arcane-background', choice: edge, powers: [] }];
+			b.creation.hindrances.push({ id: hindrance });
+			return evaluate({ ...don, build: b }, rules).issues.some(
+				(i) => i.severity === 'error' && i.ref === `hindrance:${hindrance}`
+			);
+		};
+		expect(refused('witch', 'corruption')).toBe(true);
+		expect(refused('voodooist', 'corruption')).toBe(false);
+		expect(refused('voodooist', 'material-components')).toBe(true);
+		expect(refused('witch', 'material-components')).toBe(false);
+	});
+
+	it('holds a Horror Companion Edge to the background the GM chose for it', () => {
+		const status = (background: string, id: string, kind: CharacterDoc['kind'] = 'pc') => {
+			const b = structuredClone(don.build) as Ledger;
+			b.creation.edges = [{ id: 'arcane-background', choice: background, powers: ['banish'] }];
+			b.advances[17] = { edge: id };
+			return evaluate({ ...don, kind, build: b, approvals: [] }, rules)
+				.issues.filter((i) => i.ref === `edge:${id}`)
+				.map((i) => i.severity);
+		};
+		expect(status('blessed', 'mercy')).toEqual([]);
+		expect(status('witch', 'mercy')).toContain('error');
+		expect(status('shaman', 'this-house-is-clean')).toEqual([]);
+		expect(status('witch', 'this-house-is-clean')).toContain('error');
+		expect(status('witch', 'consort')).toEqual(['approval']);
+		expect(status('gifted', 'sixth-sense')).toEqual(['approval']);
+		expect(status('voodooist', 'forewarning')).toEqual([]);
+	});
+
 	it('gives 2 Power Points, not 5, for Power Points taken at Legendary (SWADE p. 47)', () => {
 		const anathema = fixture('anathema-vice');
 		const doc = withAdvances(anathema, (a) => [

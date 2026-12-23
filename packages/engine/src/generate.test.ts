@@ -114,7 +114,7 @@ describe('a seed', () => {
 		const { seed, doc } = make('rancher', 'radio hill', { advances: 6 });
 		expect(seed).toBe('oz6b-1no8-vpwg-szhv');
 		expect(compactStatBlock(doc, evaluate(doc, rules), rules)).toMatchInlineSnapshot(
-			`"**Harlan Lawson (WC).** d8/d8/d8/d6/d4. Athletics d4, Craft (farming) d6, Fighting (Unarmed) d6, Notice d10, Persuasion d6, Riding d6, Shooting (Long Gun, Manual) d8, Stealth d6, Survival d10. Pace 8 (d8); Parry 5; Toughness 4. Edges: Alertness, Fleet-Footed, Level Headed, Quick, Woodsman. Hindrances: Trouble Magnet (Major), Secret (a false name), Ruthless. Gear: lever-action rifle (40 rounds); a horse and tack; cold-weather kit; pack, bedroll, mess kit and canteen; knife; three days' rations; $220 in silver."`
+			`"**Harlan Lawson (WC).** d6/d8/d8/d8/d4. Athletics d6, Craft (farming) d4, Fighting (Short Blade; Unarmed) d6, Notice d4, Persuasion d6, Riding d8, Shooting (Long Gun, Manual) d6, Stealth d6, Survival d10. Pace 8 (d8); Parry 5; Toughness 5 (1). Edges: Alertness, Brave, Combat Reflexes, Fleet-Footed, Level Headed, Woodsman. Hindrances: Trouble Magnet (Major), Secret (a false name), Ruthless. Gear: lever-action rifle (40 rounds); a horse and tack; cold-weather kit; pack, bedroll, mess kit and canteen; knife; three days' rations; $120 in silver."`
 		);
 	});
 

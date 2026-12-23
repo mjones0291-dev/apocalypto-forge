@@ -222,6 +222,92 @@ describe('the Apocalypto 2026 v2.0 ruleset', () => {
 		expect(get('edge', 'cyborg')).toMatchObject({ access: 'gm' });
 	});
 
+	it('carries the GM rulings of 22 December 2026', () => {
+		for (const id of [
+			'mcgyver',
+			'beast-bond',
+			'beast-master',
+			'chi',
+			'rich',
+			'filthy-rich',
+			'tale-teller',
+			'devils-touch',
+			'doubting-thomas',
+			'cyber-side-effect',
+			'night-terrors-hc',
+			'suppress-transformation',
+			'resurrection'
+		])
+			expect(isBanned(id), id).toBe(true);
+		// What shares a name with something cut stays.
+		expect(get('edge', 'devils-touch-apoc')).toMatchObject({ access: 'open' });
+		expect(get('hindrance', 'night-terrors')).toMatchObject({ access: 'open' });
+		expect(get('hindrance', 'cursed')).toMatchObject({ name: 'Cursed', access: 'open' });
+		expect(get('hindrance', 'cursed-hc')).toMatchObject({
+			name: 'Cursed (Dark Power)',
+			access: 'gm',
+			requirements: []
+		});
+		for (const id of ['harrowed', 'right-hand-of-the-devil', 'aristocrat'])
+			expect(get('edge', id), id).toMatchObject({ access: 'gm' });
+		for (const id of ['cyber-resistant', 'cyber-sensitive'])
+			expect(get('hindrance', id), id).toMatchObject({ access: 'gm' });
+	});
+
+	// Who may take each Horror Companion Edge: the GM's decisions of 22 December 2026.
+	it.each([
+		['relentless', 'open', ['rank>=novice', 'spirit>=d8']],
+		['courage', 'open', ['rank>=seasoned', 'edge:command', 'skill:persuasion>=d8']],
+		['monster-hunter', 'open', ['rank>=seasoned', 'spirit>=d6']],
+		['silent-caster', 'open', ['rank>=novice', 'ab:any', 'skill:occult>=d8']],
+		['tower-of-will', 'open', ['rank>=seasoned', 'ab:any', 'smarts>=d8']],
+		['favored-power', 'open', ['rank>=seasoned', 'ab:witch', 'arcane>=d8']],
+		['the-witching-hour', 'open', ['rank>=seasoned', 'ab:witch']],
+		['consort', 'gm', ['rank>=veteran', 'ab:witch']],
+		['aura-of-courage', 'open', ['rank>=novice', 'ab:blessed', 'spirit>=d8']],
+		['mercy', 'open', ['rank>=novice', 'ab:blessed']],
+		[
+			'this-house-is-clean',
+			'open',
+			['rank>=seasoned', 'ab:blessed | ab:shaman | ab:voodooist', 'power:banish']
+		],
+		['spirit-friend', 'gm', ['rank>=novice', 'ab:shaman']],
+		['forewarning', 'open', ['rank>=seasoned', 'ab:voodooist']],
+		['sixth-sense', 'gm', ['rank>=veteran', 'ab:gifted']],
+		['visions', 'gm', ['rank>=novice']],
+		['hells-wrath', 'open', ['rank>=seasoned', 'ab:black-magic']],
+		['infernal-armor', 'open', ['rank>=novice', 'ab:black-magic']]
+	])('gives %s to the characters the GM chose', (id, access, requirements) => {
+		expect(get('edge', id)).toMatchObject({ layer: 'hc', access, requirements });
+	});
+
+	it('uses no other Horror Companion Edge, and hides the black magicians’ two from players', () => {
+		expect(ruleset.items.filter((i) => i.kind === 'edge' && i.layer === 'hc')).toHaveLength(17);
+		for (const id of [
+			'veteran-of-the-dark-world',
+			'scream-queen-king',
+			'final-girl-guy',
+			'scan',
+			'universal-ward',
+			'eldritch-inspiration',
+			'chemist',
+			'discerning',
+			'aggravated-damage',
+			'fear-2',
+			'old',
+			'savagery'
+		])
+			expect(isBanned(id), id).toBe(true);
+		const player = JSON.stringify(forAudience(ruleset, 'player'));
+		expect(player).toContain('"tower-of-will"');
+		expect(player).not.toMatch(/hells-wrath|infernal-armor|Hell's Wrath|Infernal Armor/);
+	});
+
+	it('describes nothing in Deadlands terms this setting does not use', () => {
+		const words = /fear level|manitou|huckster|gizmo|infernal device|whateley|ghost rock/i;
+		expect(ruleset.items.filter((i) => words.test(i.summary)).map((i) => i.id)).toEqual([]);
+	});
+
 	it('limits divination to the blessed and voodooists, and lists no Open Portal (Section 6)', () => {
 		const list = (id: string) => {
 			const ab = get('arcane-background', id)!;

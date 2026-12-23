@@ -5,8 +5,26 @@ ops:
   - op: restrict
     kind: edge
     layer: hc
-    reason: Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed.
-    allow: []
+    reason: GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes.
+    # Who may take each of them is set in setting.yaml.
+    allow:
+      - aura-of-courage
+      - consort
+      - courage
+      - favored-power
+      - forewarning
+      - hells-wrath
+      - infernal-armor
+      - mercy
+      - monster-hunter
+      - relentless
+      - silent-caster
+      - sixth-sense
+      - spirit-friend
+      - the-witching-hour
+      - this-house-is-clean
+      - tower-of-will
+      - visions
   # Reprints of Deadlands material already in force.
   - op: ban
     id: aspect-of-the-rada-loa-hc

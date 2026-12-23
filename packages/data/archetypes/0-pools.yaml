@@ -34,7 +34,6 @@ pools:
       code-of-honor: 1.4
       curious: 1.4
       death-wish: 0.6
-      doubting-thomas: 1.2
       driven:
         weight: 1.8
         text:
@@ -194,13 +193,11 @@ pools:
     edges:
       woodsman: 4
       scout: 3
-      beast-bond: 1
-      beast-master: 0.5
       free-runner: 0.8
 
   rider:
     skills: { riding: 4 }
-    edges: { born-in-the-saddle: 2.4, beast-bond: 1.6, steady-hands: 1.2 }
+    edges: { born-in-the-saddle: 2.4, steady-hands: 1.2 }
 
   talker:
     attributes: { spirit: 4, smarts: 3 }
@@ -215,7 +212,6 @@ pools:
       retort: 0.8
       streetwise: 2
       strong-willed: 1.6
-      tale-teller: 1
       work-the-room: 1.4
       work-the-crowd: 0.8
 
@@ -225,7 +221,6 @@ pools:
     edges:
       investigator: 0.8
       jack-of-all-trades: 1
-      mcgyver: 1.6
       mr-fix-it: 2.6
       scholar: { weight: 0.8, choices: [academics, science] }
 
@@ -320,7 +315,6 @@ apart:
   - [hindrance:heavy-sleeper, edge:danger-sense]
   - [hindrance:hard-of-hearing, edge:alertness]
   - [hindrance:all-thumbs, edge:mr-fix-it]
-  - [hindrance:all-thumbs, edge:mcgyver]
   - [hindrance:ugly, edge:attractive]
   - [hindrance:mean, edge:charismatic]
   - [hindrance:bad-eyes, edge:marksman]

@@ -196,7 +196,6 @@ people:
       connections:
         weight: 2.4
         choices: [river captains, the Cairo market, Memphis traders, the levee gangs]
-      rich: 0.8
     hindrances: { greedy: 5, cant-swim: 0.3, big-mouth: 1.6, lyin-eyes: 0.3 }
     loadouts:
       - weight: 2
@@ -312,7 +311,6 @@ people:
       connections:
         weight: 2.4
         choices: [the Springfield market, the Commonwealth's clerks, the workshops, the schools]
-      rich: 0.8
     loadouts:
       - weight: 2
         specializations: { shooting: 'Pistol, Self-loading' }

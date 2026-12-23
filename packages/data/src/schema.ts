@@ -192,7 +192,9 @@ export const ArcaneBackground = z.strictObject({
 	/** Powers every member starts with, counted in startingPowers (holy symbol). */
 	requiredPowers: z.array(Id).default([]),
 	/** The GM sets how many powers and Power Points such a caster has (Black Magic, DLWW p. 83). */
-	gmSets: z.boolean().optional()
+	gmSets: z.boolean().optional(),
+	/** The GM agrees to each power a player character learns (the Gifted, Section 6). */
+	gmPowers: z.boolean().optional()
 });
 
 /**

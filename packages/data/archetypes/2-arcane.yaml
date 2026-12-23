@@ -41,7 +41,6 @@ people:
       arcane-protection: 2
       smite: 1.5
       divination: 1
-      resurrection: 0.5
       warriors-gift: 1
       light-darkness: 1
       havoc: 0
@@ -53,7 +52,6 @@ people:
       greedy: 0
       lyin-eyes: 0
       wanted: 0
-      doubting-thomas: 0
     loadouts:
       - specializations: { shooting: 'Long Gun, Manual' }
         gear: [holy symbol, a much-mended Bible, 'single-shot shotgun (40 shells)', a mule]
@@ -77,7 +75,7 @@ people:
       shooting: [Bow, 'Long Gun, Manual']
       fighting: [Axe and Club, Short Blade]
       science: [Biology]
-    edges: { fetish: 2.4, beast-bond: 1.6 }
+    edges: { fetish: 2.4 }
     powers:
       beast-friend: 4
       healing: 4
@@ -94,7 +92,6 @@ people:
       vow: { weight: 5, text: [the spirits of the place, a taboo] }
       outsider: { weight: 2, as: minor }
       night-terrors: 2
-      doubting-thomas: 0
     loadouts:
       - specializations: { shooting: Bow }
         gear: [bow and 40 arrows, medicine bundle]
@@ -134,7 +131,6 @@ people:
     hindrances:
       vow: { weight: 5, text: [the loa, a promise made at the crossroads] }
       suspicious: 1
-      doubting-thomas: 0
     loadouts:
       - specializations: { shooting: 'Pistol, Manual' }
         gear: [gris-gris bag, 'revolver (40 rounds)', rum and tobacco for the loa]
@@ -178,7 +174,6 @@ people:
         text: [the black book under the floor, who taught the craft]
       outsider: { weight: 3, as: minor }
       curious: 3
-      doubting-thomas: 0
     loadouts:
       - specializations: { shooting: 'Pistol, Manual' }
         gear: ['revolver (40 rounds)', dried herbs and candles, a book of charms]

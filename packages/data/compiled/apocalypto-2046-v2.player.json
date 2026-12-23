@@ -75,7 +75,6 @@
 				"numb",
 				"protection",
 				"relief",
-				"resurrection",
 				"sanctify",
 				"sloth-speed",
 				"smite",
@@ -109,6 +108,7 @@
 			"startingPp": 15,
 			"powerList": "any",
 			"requiredPowers": [],
+			"gmPowers": true,
 			"layer": "swade"
 		},
 		{
@@ -163,7 +163,6 @@
 				"numb",
 				"protection",
 				"relief",
-				"resurrection",
 				"sanctify",
 				"shape-change",
 				"sloth-speed",
@@ -255,7 +254,7 @@
 				"skill:spellcasting>=d4"
 			],
 			"effects": [],
-			"summary": "Black magic rolled with Spellcasting; free rerolls at Fear Level 4+. Critical Failure brings Fatigue, ends powers and adds Corruption. May take Whateley Blood.",
+			"summary": "Black magic rolled with Spellcasting; rerolls a failure in a tainted place, and any roll in a hellish one. Critical Failure brings Fatigue, ends powers and adds Corruption.",
 			"needsReview": false,
 			"kind": "arcane-background",
 			"skill": "spellcasting",
@@ -2484,7 +2483,7 @@
 			},
 			"provenance": "SWADE",
 			"visibility": "player",
-			"access": "open",
+			"access": "gm",
 			"creationOnly": false,
 			"requirements": [
 				"rank>=novice"
@@ -2569,49 +2568,28 @@
 			"layer": "swade"
 		},
 		{
-			"id": "beast-bond",
-			"name": "Beast Bond",
+			"id": "aura-of-courage",
+			"name": "Aura of Courage",
 			"source": {
-				"book": "SWADE",
-				"page": 51
+				"book": "HC",
+				"page": 64
 			},
-			"provenance": "SWADE",
-			"visibility": "player",
-			"access": "open",
-			"creationOnly": false,
-			"requirements": [
-				"rank>=novice"
-			],
-			"effects": [],
-			"summary": "Can spend her own Bennies on animals she controls (mounts, pets, familiars).",
-			"needsReview": false,
-			"kind": "edge",
-			"category": "weird",
-			"repeatable": false,
-			"layer": "swade"
-		},
-		{
-			"id": "beast-master",
-			"name": "Beast Master",
-			"source": {
-				"book": "SWADE",
-				"page": 51
-			},
-			"provenance": "SWADE",
+			"provenance": "HC",
 			"visibility": "player",
 			"access": "open",
 			"creationOnly": false,
 			"requirements": [
 				"rank>=novice",
+				"ab:blessed",
 				"spirit>=d8"
 			],
 			"effects": [],
-			"summary": "Animals won't attack unprovoked and he has a loyal Size 0 or smaller pet; repeats add a pet or improve one.",
+			"summary": "Allies within 10\" get +1 to Fear checks and −1 to Fear Table results.",
 			"needsReview": false,
 			"kind": "edge",
-			"category": "weird",
-			"repeatable": true,
-			"layer": "swade"
+			"category": "power",
+			"repeatable": false,
+			"layer": "hc"
 		},
 		{
 			"id": "been-to-the-crossroads",
@@ -2966,7 +2944,7 @@
 				"skill:gambling>=d6"
 			],
 			"effects": [],
-			"summary": "Free reroll on Gambling rolls, including a huckster's Deal with the Devil.",
+			"summary": "Free reroll on Gambling rolls.",
 			"needsReview": false,
 			"kind": "edge",
 			"category": "professional",
@@ -3088,29 +3066,6 @@
 			"category": "harrowed",
 			"repeatable": false,
 			"layer": "dlwc"
-		},
-		{
-			"id": "chi",
-			"name": "Chi",
-			"source": {
-				"book": "SWADE",
-				"page": 52
-			},
-			"provenance": "SWADE",
-			"visibility": "player",
-			"access": "open",
-			"creationOnly": false,
-			"requirements": [
-				"rank>=veteran",
-				"edge:martial-warrior"
-			],
-			"effects": [],
-			"summary": "One Chi Point per fight to reroll her failed attack, force a foe to reroll one at her, or add +d6 to unarmed damage.",
-			"needsReview": false,
-			"kind": "edge",
-			"category": "weird",
-			"repeatable": false,
-			"layer": "swade"
 		},
 		{
 			"id": "chill-o-the-grave",
@@ -3322,6 +3277,29 @@
 			"layer": "swade"
 		},
 		{
+			"id": "consort",
+			"name": "Consort",
+			"source": {
+				"book": "HC",
+				"page": 69
+			},
+			"provenance": "HC",
+			"visibility": "player",
+			"access": "gm",
+			"creationOnly": false,
+			"requirements": [
+				"rank>=veteran",
+				"ab:witch"
+			],
+			"effects": [],
+			"summary": "Spend a Benny to cast any spell the GM approves as a ritual, ignoring Requirements and Rank; a failed ritual counts as a Critical Failure and brings Corruption.",
+			"needsReview": false,
+			"kind": "edge",
+			"category": "power",
+			"repeatable": false,
+			"layer": "hc"
+		},
+		{
 			"id": "contortion",
 			"name": "Contortion",
 			"source": {
@@ -3366,6 +3344,30 @@
 			"category": "combat",
 			"repeatable": false,
 			"layer": "swade"
+		},
+		{
+			"id": "courage",
+			"name": "Courage",
+			"source": {
+				"book": "HC",
+				"page": 9
+			},
+			"provenance": "HC",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [
+				"rank>=seasoned",
+				"edge:command",
+				"skill:persuasion>=d8"
+			],
+			"effects": [],
+			"summary": "Allies within Command Range may reroll a failed Fear check once for free.",
+			"needsReview": false,
+			"kind": "edge",
+			"category": "leadership",
+			"repeatable": false,
+			"layer": "hc"
 		},
 		{
 			"id": "crack-shot",
@@ -3599,29 +3601,6 @@
 			],
 			"effects": [],
 			"summary": "Action to look alive, ignoring the Harrowed −2 Persuasion and Unfriendly reactions; Spirit −2 to keep it when Shaken, Stunned or Wounded.",
-			"needsReview": false,
-			"kind": "edge",
-			"category": "harrowed",
-			"repeatable": false,
-			"layer": "dlwc"
-		},
-		{
-			"id": "devils-touch",
-			"name": "Devil's Touch",
-			"source": {
-				"book": "DLWC",
-				"page": 7
-			},
-			"provenance": "DL",
-			"visibility": "player",
-			"access": "open",
-			"creationOnly": false,
-			"requirements": [
-				"rank>=seasoned",
-				"edge:harrowed"
-			],
-			"effects": [],
-			"summary": "Touch and a Spirit roll make any failure with a gizmo or infernal device a Critical Failure for 3 rounds (5 on a raise).",
 			"needsReview": false,
 			"kind": "edge",
 			"category": "harrowed",
@@ -4012,6 +3991,31 @@
 			"layer": "dlwc"
 		},
 		{
+			"id": "favored-power",
+			"name": "Favored Power",
+			"source": {
+				"book": "HC",
+				"page": 9
+			},
+			"provenance": "HC",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [
+				"rank>=seasoned",
+				"ab:witch",
+				"arcane>=d8"
+			],
+			"effects": [],
+			"summary": "Pick one power; ignore up to 2 points of penalties (Multi-Action, Wounds, Fatigue…) when activating it. The iron-and-electron modifier still applies in full.",
+			"needsReview": false,
+			"kind": "edge",
+			"category": "power",
+			"repeatable": false,
+			"takes": "power",
+			"layer": "hc"
+		},
+		{
 			"id": "feint",
 			"name": "Feint",
 			"source": {
@@ -4081,30 +4085,6 @@
 			"category": "power",
 			"repeatable": false,
 			"layer": "dlww"
-		},
-		{
-			"id": "filthy-rich",
-			"name": "Filthy Rich",
-			"source": {
-				"book": "SWADE",
-				"page": 40
-			},
-			"provenance": "SWADE",
-			"visibility": "player",
-			"access": "open",
-			"creationOnly": false,
-			"requirements": [
-				"rank>=novice",
-				"edge:rich"
-			],
-			"effects": [],
-			"summary": "Starting funds become five times normal; yearly income around $500,000 where relevant.",
-			"needsReview": false,
-			"kind": "edge",
-			"category": "background",
-			"improves": "rich",
-			"repeatable": false,
-			"layer": "swade"
 		},
 		{
 			"id": "first-strike",
@@ -4201,6 +4181,29 @@
 			"category": "legendary",
 			"repeatable": true,
 			"layer": "swade"
+		},
+		{
+			"id": "forewarning",
+			"name": "Forewarning",
+			"source": {
+				"book": "HC",
+				"page": 61
+			},
+			"provenance": "HC",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [
+				"rank>=seasoned",
+				"ab:voodooist"
+			],
+			"effects": [],
+			"summary": "Spend a Benny to make a foe (or one card's group) discard and redraw its Action Card; never a Joker.",
+			"needsReview": false,
+			"kind": "edge",
+			"category": "power",
+			"repeatable": false,
+			"layer": "hc"
 		},
 		{
 			"id": "free-runner",
@@ -4446,7 +4449,7 @@
 			},
 			"provenance": "DL",
 			"visibility": "player",
-			"access": "open",
+			"access": "gm",
 			"creationOnly": true,
 			"requirements": [
 				"wildcard",
@@ -4456,7 +4459,7 @@
 			"effects": [
 				"toughness +2"
 			],
-			"summary": "Undead host to a manitou; +2 Toughness and to recover from Shaken, ignores 1 Wound penalty, slain only by destroying the brain; gains Harrowed Edges.",
+			"summary": "Undead host to a demon; +2 Toughness and to recover from Shaken, ignores 1 Wound penalty, slain only by destroying the brain; gains Harrowed Edges.",
 			"needsReview": false,
 			"kind": "edge",
 			"category": "weird",
@@ -5516,31 +5519,6 @@
 			"layer": "swade"
 		},
 		{
-			"id": "mcgyver",
-			"name": "McGyver",
-			"source": {
-				"book": "SWADE",
-				"page": 49
-			},
-			"provenance": "SWADE",
-			"visibility": "player",
-			"access": "open",
-			"creationOnly": false,
-			"requirements": [
-				"rank>=novice",
-				"smarts>=d6",
-				"skill:notice>=d8",
-				"skill:repair>=d6"
-			],
-			"effects": [],
-			"summary": "A full turn and a Repair roll improvise a short-lived weapon, explosive or tool from scraps; a raise makes it better.",
-			"needsReview": false,
-			"kind": "edge",
-			"category": "professional",
-			"repeatable": false,
-			"layer": "swade"
-		},
-		{
 			"id": "menacing",
 			"name": "Menacing",
 			"source": {
@@ -5562,6 +5540,29 @@
 			"category": "social",
 			"repeatable": false,
 			"layer": "swade"
+		},
+		{
+			"id": "mercy",
+			"name": "Mercy",
+			"source": {
+				"book": "HC",
+				"page": 64
+			},
+			"provenance": "HC",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [
+				"rank>=novice",
+				"ab:blessed"
+			],
+			"effects": [],
+			"summary": "As an action, spend 1 PP to remove Distracted, Vulnerable, or Shaken from one character within Spirit range.",
+			"needsReview": false,
+			"kind": "edge",
+			"category": "power",
+			"repeatable": false,
+			"layer": "hc"
 		},
 		{
 			"id": "mighty-blow",
@@ -5609,6 +5610,30 @@
 			"category": "harrowed",
 			"repeatable": false,
 			"layer": "dlwc"
+		},
+		{
+			"id": "monster-hunter",
+			"name": "Monster Hunter",
+			"source": {
+				"book": "HC",
+				"page": 9
+			},
+			"provenance": "HC",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [
+				"rank>=seasoned",
+				"spirit>=d6"
+			],
+			"effects": [],
+			"summary": "Immune to Fear checks caused by one chosen type of creature (not the fear power). Repeatable for other types.",
+			"needsReview": false,
+			"kind": "edge",
+			"category": "professional",
+			"repeatable": true,
+			"takes": "text",
+			"layer": "hc"
 		},
 		{
 			"id": "mr-fix-it",
@@ -5988,6 +6013,29 @@
 			"layer": "swade"
 		},
 		{
+			"id": "relentless",
+			"name": "Relentless",
+			"source": {
+				"book": "HC",
+				"page": 8
+			},
+			"provenance": "HC",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [
+				"rank>=novice",
+				"spirit>=d8"
+			],
+			"effects": [],
+			"summary": "Can act once at −2 even while Shaken.",
+			"needsReview": false,
+			"kind": "edge",
+			"category": "background",
+			"repeatable": false,
+			"layer": "hc"
+		},
+		{
 			"id": "reliable",
 			"name": "Reliable",
 			"source": {
@@ -6056,28 +6104,6 @@
 			"layer": "swade"
 		},
 		{
-			"id": "rich",
-			"name": "Rich",
-			"source": {
-				"book": "SWADE",
-				"page": 40
-			},
-			"provenance": "SWADE",
-			"visibility": "player",
-			"access": "open",
-			"creationOnly": false,
-			"requirements": [
-				"rank>=novice"
-			],
-			"effects": [],
-			"summary": "Triple starting funds; where income matters, about $150,000 a year in modern terms.",
-			"needsReview": false,
-			"kind": "edge",
-			"category": "background",
-			"repeatable": false,
-			"layer": "swade"
-		},
-		{
 			"id": "right-hand-of-the-devil",
 			"name": "Right Hand of the Devil",
 			"source": {
@@ -6086,7 +6112,7 @@
 			},
 			"provenance": "DL",
 			"visibility": "player",
-			"access": "open",
+			"access": "gm",
 			"creationOnly": false,
 			"requirements": [
 				"rank>=legendary",
@@ -6267,6 +6293,30 @@
 			"layer": "swade"
 		},
 		{
+			"id": "silent-caster",
+			"name": "Silent Caster",
+			"source": {
+				"book": "HC",
+				"page": 9
+			},
+			"provenance": "HC",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [
+				"rank>=novice",
+				"ab:any",
+				"skill:occult>=d8"
+			],
+			"effects": [],
+			"summary": "Casts without speaking, so gags, silence, vacuum, or water do not stop her.",
+			"needsReview": false,
+			"kind": "edge",
+			"category": "power",
+			"repeatable": false,
+			"layer": "hc"
+		},
+		{
 			"id": "silent-as-a-corpse",
 			"name": "Silent as a Corpse",
 			"source": {
@@ -6289,6 +6339,29 @@
 			"category": "harrowed",
 			"repeatable": false,
 			"layer": "dlwc"
+		},
+		{
+			"id": "sixth-sense",
+			"name": "Sixth Sense",
+			"source": {
+				"book": "HC",
+				"page": 61
+			},
+			"provenance": "HC",
+			"visibility": "player",
+			"access": "gm",
+			"creationOnly": false,
+			"requirements": [
+				"rank>=veteran",
+				"ab:gifted"
+			],
+			"effects": [],
+			"summary": "Spend up to 4 PP after rolling to add to an Evasion total or subtract from damage against her.",
+			"needsReview": false,
+			"kind": "edge",
+			"category": "power",
+			"repeatable": false,
+			"layer": "hc"
 		},
 		{
 			"id": "sleep-o-the-dead",
@@ -6378,7 +6451,7 @@
 				"edge:harrowed"
 			],
 			"effects": [],
-			"summary": "Touching a corpse dead no more months than his Smarts die lets him question its spirit; on a d6 roll of 1 a lying manitou answers.",
+			"summary": "Touching a corpse dead no more months than his Smarts die lets him question its spirit; on a d6 roll of 1 a lying demon answers.",
 			"needsReview": false,
 			"kind": "edge",
 			"category": "harrowed",
@@ -6409,6 +6482,29 @@
 			"layer": "dlwc"
 		},
 		{
+			"id": "spirit-friend",
+			"name": "Spirit Friend",
+			"source": {
+				"book": "HC",
+				"page": 62
+			},
+			"provenance": "HC",
+			"visibility": "player",
+			"access": "gm",
+			"creationOnly": false,
+			"requirements": [
+				"rank>=novice",
+				"ab:shaman"
+			],
+			"effects": [],
+			"summary": "Gains a spirit that works as a witch's familiar but has human intelligence and is Ethereal.",
+			"needsReview": false,
+			"kind": "edge",
+			"category": "power",
+			"repeatable": false,
+			"layer": "hc"
+		},
+		{
 			"id": "spirit-sight",
 			"name": "Spirit Sight",
 			"source": {
@@ -6424,7 +6520,7 @@
 				"edge:harrowed"
 			],
 			"effects": [],
-			"summary": "Free action to view the spirit world (manitous, Fear Level, magic, possession) and follow abomination trails by Notice; Distracted afterward.",
+			"summary": "Free action to view the spirit world (demons, tainted and hellish places, magic, possession) and follow a monster's trail by Notice; Distracted afterward.",
 			"needsReview": false,
 			"kind": "edge",
 			"category": "harrowed",
@@ -6668,27 +6764,27 @@
 			"layer": "swade"
 		},
 		{
-			"id": "tale-teller",
-			"name": "Tale-Teller",
+			"id": "the-witching-hour",
+			"name": "The Witching Hour",
 			"source": {
-				"book": "DLWW",
-				"page": 21
+				"book": "HC",
+				"page": 69
 			},
-			"provenance": "DL",
+			"provenance": "HC",
 			"visibility": "player",
 			"access": "open",
 			"creationOnly": false,
 			"requirements": [
-				"rank>=novice",
-				"skill:performance>=d8 | skill:persuasion>=d8"
+				"rank>=seasoned",
+				"ab:witch"
 			],
 			"effects": [],
-			"summary": "+2 to Performance or Persuasion to lower the Fear Level; a raise that lowers it earns Conviction for the teller and helpers.",
+			"summary": "From midnight to 1 am, Critical Failures become plain failures and she gets a free Soak roll on each Wound.",
 			"needsReview": false,
 			"kind": "edge",
-			"category": "professional",
+			"category": "power",
 			"repeatable": false,
-			"layer": "dlww"
+			"layer": "hc"
 		},
 		{
 			"id": "thief",
@@ -6714,6 +6810,30 @@
 			"category": "professional",
 			"repeatable": false,
 			"layer": "swade"
+		},
+		{
+			"id": "this-house-is-clean",
+			"name": "This House Is Clean",
+			"source": {
+				"book": "HC",
+				"page": 62
+			},
+			"provenance": "HC",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [
+				"rank>=seasoned",
+				"ab:blessed | ab:shaman | ab:voodooist",
+				"power:banish"
+			],
+			"effects": [],
+			"summary": "Banish is cast at +2.",
+			"needsReview": false,
+			"kind": "edge",
+			"category": "power",
+			"repeatable": false,
+			"layer": "hc"
 		},
 		{
 			"id": "tough-as-nails",
@@ -6762,6 +6882,30 @@
 			"improves": "tough-as-nails",
 			"repeatable": false,
 			"layer": "swade"
+		},
+		{
+			"id": "tower-of-will",
+			"name": "Tower of Will",
+			"source": {
+				"book": "HC",
+				"page": 65
+			},
+			"provenance": "HC",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [
+				"rank>=seasoned",
+				"ab:any",
+				"smarts>=d8"
+			],
+			"effects": [],
+			"summary": "+4 to oppose, resist, or recover from mental intrusion such as mind reading, mind wipe, or puppet.",
+			"needsReview": false,
+			"kind": "edge",
+			"category": "power",
+			"repeatable": false,
+			"layer": "hc"
 		},
 		{
 			"id": "trackin-teeth",
@@ -6952,6 +7096,28 @@
 			"improves": "attractive",
 			"repeatable": false,
 			"layer": "swade"
+		},
+		{
+			"id": "visions",
+			"name": "Visions",
+			"source": {
+				"book": "HC",
+				"page": 9
+			},
+			"provenance": "HC",
+			"visibility": "player",
+			"access": "gm",
+			"creationOnly": false,
+			"requirements": [
+				"rank>=novice"
+			],
+			"effects": [],
+			"summary": "Receives one vision per session, resolved with the Signs and Portents rules.",
+			"needsReview": false,
+			"kind": "edge",
+			"category": "weird",
+			"repeatable": false,
+			"layer": "hc"
 		},
 		{
 			"id": "weapon-master",
@@ -7432,7 +7598,8 @@
 			"access": "gm",
 			"creationOnly": false,
 			"requirements": [
-				"ab:any"
+				"ab:any",
+				"!ab:witch"
 			],
 			"effects": [],
 			"summary": "Each arcane Critical Failure adds a Minor Hindrance or upgrades one to Major; each Advance may shed or downgrade one as a bonus.",
@@ -7481,7 +7648,7 @@
 		},
 		{
 			"id": "cursed-hc",
-			"name": "Cursed",
+			"name": "Cursed (Dark Power)",
 			"source": {
 				"book": "HC",
 				"page": 6
@@ -7490,9 +7657,7 @@
 			"visibility": "player",
 			"access": "gm",
 			"creationOnly": false,
-			"requirements": [
-				"gm:only in a setting that allows Arcane Background (Miracles)"
-			],
+			"requirements": [],
 			"effects": [],
 			"summary": "Helpful powers on her are at −2 to cast, and a Critical Failure Stuns the caster; hostile powers are unaffected.",
 			"needsReview": false,
@@ -7509,7 +7674,7 @@
 			},
 			"provenance": "SFC",
 			"visibility": "player",
-			"access": "open",
+			"access": "gm",
 			"creationOnly": false,
 			"requirements": [],
 			"effects": [
@@ -7530,7 +7695,7 @@
 			},
 			"provenance": "SFC",
 			"visibility": "player",
-			"access": "open",
+			"access": "gm",
 			"creationOnly": false,
 			"requirements": [],
 			"effects": [],
@@ -7538,25 +7703,6 @@
 			"needsReview": false,
 			"kind": "hindrance",
 			"severity": "minor",
-			"layer": "sfc"
-		},
-		{
-			"id": "cyber-side-effect",
-			"name": "Cyber Side Effect",
-			"source": {
-				"book": "SFC",
-				"page": 113
-			},
-			"provenance": "SFC",
-			"visibility": "player",
-			"access": "open",
-			"creationOnly": false,
-			"requirements": [],
-			"effects": [],
-			"summary": "Up to $10K of implants at the start, at the price of one permanent cyberware side effect (Internal Bleeding is rerolled).",
-			"needsReview": false,
-			"kind": "hindrance",
-			"severity": "major",
 			"layer": "sfc"
 		},
 		{
@@ -7635,25 +7781,6 @@
 			"kind": "hindrance",
 			"severity": "major",
 			"layer": "hc"
-		},
-		{
-			"id": "doubting-thomas",
-			"name": "Doubting Thomas",
-			"source": {
-				"book": "SWADE",
-				"page": 24
-			},
-			"provenance": "SWADE",
-			"visibility": "player",
-			"access": "open",
-			"creationOnly": false,
-			"requirements": [],
-			"effects": [],
-			"summary": "Denies the supernatural and explains it away, even after seeing it.",
-			"needsReview": false,
-			"kind": "hindrance",
-			"severity": "minor",
-			"layer": "swade"
 		},
 		{
 			"id": "dread-hc",
@@ -8001,7 +8128,8 @@
 			"access": "gm",
 			"creationOnly": false,
 			"requirements": [
-				"ab:any"
+				"ab:any",
+				"!ab:voodooist"
 			],
 			"effects": [],
 			"summary": "Powers need components; without them arcane rolls are at −4. A Critical Failure also uses them up until restocked.",
@@ -8085,25 +8213,6 @@
 			"kind": "hindrance",
 			"severity": "major",
 			"layer": "dlww"
-		},
-		{
-			"id": "night-terrors-hc",
-			"name": "Night Terrors",
-			"source": {
-				"book": "HC",
-				"page": 7
-			},
-			"provenance": "HC",
-			"visibility": "player",
-			"access": "gm",
-			"creationOnly": false,
-			"requirements": [],
-			"effects": [],
-			"summary": "−1 to all Spirit rolls; disturbs the sleep of anyone nearby.",
-			"needsReview": false,
-			"kind": "hindrance",
-			"severity": "major",
-			"layer": "hc"
 		},
 		{
 			"id": "obese",
@@ -9362,7 +9471,7 @@
 			"creationOnly": false,
 			"requirements": [],
 			"effects": [],
-			"summary": "Raises the Fear Level by 1 (2 on a raise) across an area 25\" across.",
+			"summary": "An ordinary place 25\" across is tainted for the Duration; with a raise, a tainted place becomes hellish.",
 			"needsReview": false,
 			"kind": "power",
 			"rank": "seasoned",
@@ -10111,29 +10220,6 @@
 			"layer": "swade"
 		},
 		{
-			"id": "resurrection",
-			"name": "Resurrection",
-			"source": {
-				"book": "SWADE",
-				"page": 166
-			},
-			"provenance": "SWADE",
-			"visibility": "player",
-			"access": "open",
-			"creationOnly": false,
-			"requirements": [],
-			"effects": [],
-			"summary": "Four hours of work, then a roll at −8, revives a corpse up to a year dead with three Wounds and Exhausted (only Exhausted on a raise).",
-			"needsReview": false,
-			"kind": "power",
-			"rank": "heroic",
-			"pp": 30,
-			"range": "Touch",
-			"duration": "I",
-			"modifiers": [],
-			"layer": "swade"
-		},
-		{
 			"id": "sanctify",
 			"name": "Sanctify",
 			"source": {
@@ -10475,29 +10561,6 @@
 			"pp": "special",
 			"range": "Sm",
 			"duration": "up to 1 week",
-			"modifiers": [],
-			"layer": "hc"
-		},
-		{
-			"id": "suppress-transformation",
-			"name": "Suppress Transformation",
-			"source": {
-				"book": "HC",
-				"page": 83
-			},
-			"provenance": "HC",
-			"visibility": "player",
-			"access": "gm",
-			"creationOnly": false,
-			"requirements": [],
-			"effects": [],
-			"summary": "Halts lycanthropy or a similar transforming curse for 24 hours; as a ritual with a rare organ, cures it permanently.",
-			"needsReview": false,
-			"kind": "power",
-			"rank": "veteran",
-			"pp": 3,
-			"range": "Touch",
-			"duration": "1 night",
 			"modifiers": [],
 			"layer": "hc"
 		},
@@ -13286,7 +13349,7 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
 			"id": "alchemy",
@@ -13304,7 +13367,7 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
 			"id": "animal-form",
@@ -13313,7 +13376,7 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
 			"id": "armored-hide",
@@ -13322,16 +13385,25 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
-			"id": "aura-of-courage",
-			"name": "Aura of Courage",
+			"id": "beast-bond",
+			"name": "Beast Bond",
 			"kind": "edge",
 			"visibility": "player",
-			"from": "hc",
+			"from": "swade",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Beast Bond is not used in this campaign."
+		},
+		{
+			"id": "beast-master",
+			"name": "Beast Master",
+			"kind": "edge",
+			"visibility": "player",
+			"from": "swade",
+			"by": "apoc-2046-v2.0",
+			"reason": "GM ruling (December 2026). Beast Master is not used in this campaign."
 		},
 		{
 			"id": "been-to-the-crossroads-hc",
@@ -13340,7 +13412,7 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
 			"id": "bite",
@@ -13349,7 +13421,7 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
 			"id": "bite-claws",
@@ -13358,7 +13430,7 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
 			"id": "burrow-hc",
@@ -13367,7 +13439,7 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
 			"id": "celestial-kung-fu",
@@ -13385,7 +13457,7 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
 			"id": "chemist",
@@ -13394,7 +13466,16 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
+		},
+		{
+			"id": "chi",
+			"name": "Chi",
+			"kind": "edge",
+			"visibility": "player",
+			"from": "swade",
+			"by": "apoc-2046-v2.0",
+			"reason": "GM ruling (December 2026). Chi is not used in this campaign."
 		},
 		{
 			"id": "children-of-the-night",
@@ -13403,7 +13484,7 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
 			"id": "chilling-touch",
@@ -13412,7 +13493,7 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
 			"id": "claws-demon",
@@ -13421,7 +13502,7 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
 			"id": "claws-vampire",
@@ -13430,25 +13511,7 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
-		},
-		{
-			"id": "consort",
-			"name": "Consort",
-			"kind": "edge",
-			"visibility": "player",
-			"from": "hc",
-			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
-		},
-		{
-			"id": "courage",
-			"name": "Courage",
-			"kind": "edge",
-			"visibility": "player",
-			"from": "hc",
-			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
 			"id": "crossover",
@@ -13457,7 +13520,7 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
 			"id": "daywalker",
@@ -13466,7 +13529,7 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
 			"id": "death-touch",
@@ -13475,7 +13538,7 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
 			"id": "demonic-immortality",
@@ -13484,7 +13547,7 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
 			"id": "detachable-parts",
@@ -13493,7 +13556,16 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
+		},
+		{
+			"id": "devils-touch",
+			"name": "Devil's Touch",
+			"kind": "edge",
+			"visibility": "player",
+			"from": "dlwc",
+			"by": "apoc-2046-v2.0",
+			"reason": "GM ruling (December 2026). It only affects gizmos and infernal devices, which do not exist here."
 		},
 		{
 			"id": "discerning",
@@ -13502,7 +13574,7 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
 			"id": "discharge",
@@ -13511,7 +13583,7 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
 			"id": "divine-blade",
@@ -13520,7 +13592,7 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
 			"id": "divine-toughness",
@@ -13529,7 +13601,7 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
 			"id": "duelist",
@@ -13547,7 +13619,7 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
 			"id": "favored-hc",
@@ -13556,16 +13628,7 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
-		},
-		{
-			"id": "favored-power",
-			"name": "Favored Power",
-			"kind": "edge",
-			"visibility": "player",
-			"from": "hc",
-			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
 			"id": "fear-2",
@@ -13574,7 +13637,16 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
+		},
+		{
+			"id": "filthy-rich",
+			"name": "Filthy Rich",
+			"kind": "edge",
+			"visibility": "player",
+			"from": "swade",
+			"by": "apoc-2046-v2.0",
+			"reason": "GM ruling (December 2026). Nobody starts with extra silver."
 		},
 		{
 			"id": "final-girl-guy",
@@ -13583,7 +13655,7 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
 			"id": "flashbacks",
@@ -13592,16 +13664,7 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
-		},
-		{
-			"id": "forewarning",
-			"name": "Forewarning",
-			"kind": "edge",
-			"visibility": "player",
-			"from": "hc",
-			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
 			"id": "gadgeteer",
@@ -13619,7 +13682,7 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
 			"id": "gorge",
@@ -13628,7 +13691,7 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
 			"id": "hardy-hc",
@@ -13637,16 +13700,7 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
-		},
-		{
-			"id": "hells-wrath",
-			"name": "Hell's Wrath",
-			"kind": "edge",
-			"visibility": "player",
-			"from": "hc",
-			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
 			"id": "hellfire-hc",
@@ -13655,7 +13709,7 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
 			"id": "hexslinging",
@@ -13682,7 +13736,7 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
 			"id": "immortality",
@@ -13691,7 +13745,7 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
 			"id": "improved-high-roller",
@@ -13709,16 +13763,7 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
-		},
-		{
-			"id": "infernal-armor",
-			"name": "Infernal Armor",
-			"kind": "edge",
-			"visibility": "player",
-			"from": "hc",
-			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
 			"id": "invisibility-hc",
@@ -13727,7 +13772,7 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
 			"id": "iron-bound",
@@ -13757,6 +13802,15 @@
 			"reason": "Section 5. Only the listed DLWW Edges are used; not Agent, Duelist, Territorial Ranger, Veteran o' the Weird West, DLWW's Soldier or Quick Draw, or the huckster, mad-scientist and chi-master Edges."
 		},
 		{
+			"id": "mcgyver",
+			"name": "McGyver",
+			"kind": "edge",
+			"visibility": "player",
+			"from": "swade",
+			"by": "apoc-2046-v2.0",
+			"reason": "GM ruling (December 2026). McGyver is not used in this campaign."
+		},
+		{
 			"id": "mentalist",
 			"name": "Mentalist",
 			"kind": "edge",
@@ -13764,15 +13818,6 @@
 			"from": "swade",
 			"by": "apoc-2046-v2.0",
 			"reason": "Section 6. Needs Arcane Background (Psionics), which is not used."
-		},
-		{
-			"id": "mercy",
-			"name": "Mercy",
-			"kind": "edge",
-			"visibility": "player",
-			"from": "hc",
-			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
 		},
 		{
 			"id": "metal-mage",
@@ -13790,16 +13835,7 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
-		},
-		{
-			"id": "monster-hunter",
-			"name": "Monster Hunter",
-			"kind": "edge",
-			"visibility": "player",
-			"from": "hc",
-			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
 			"id": "mummy-rot",
@@ -13808,7 +13844,7 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
 			"id": "mystic-powers-angel",
@@ -13817,7 +13853,7 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
 			"id": "mystic-powers-demon",
@@ -13826,7 +13862,7 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
 			"id": "mystic-powers-mummy",
@@ -13835,7 +13871,7 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
 			"id": "mystic-powers-phantom",
@@ -13844,7 +13880,7 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
 			"id": "old",
@@ -13853,7 +13889,7 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
 			"id": "old-hand",
@@ -13898,7 +13934,7 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
 			"id": "regeneration-fast-vampire",
@@ -13907,7 +13943,7 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
 			"id": "regeneration-fast-werewolf",
@@ -13916,7 +13952,7 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
 			"id": "regeneration-slow",
@@ -13925,16 +13961,7 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
-		},
-		{
-			"id": "relentless",
-			"name": "Relentless",
-			"kind": "edge",
-			"visibility": "player",
-			"from": "hc",
-			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
 			"id": "relentless-tracker",
@@ -13943,7 +13970,16 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
+		},
+		{
+			"id": "rich",
+			"name": "Rich",
+			"kind": "edge",
+			"visibility": "player",
+			"from": "swade",
+			"by": "apoc-2046-v2.0",
+			"reason": "GM ruling (December 2026). Nobody starts with extra silver."
 		},
 		{
 			"id": "roar",
@@ -13952,7 +13988,7 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
 			"id": "savagery",
@@ -13961,7 +13997,7 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
 			"id": "scan",
@@ -13970,7 +14006,7 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
 			"id": "scorch",
@@ -13979,7 +14015,7 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
 			"id": "scream-queen-king",
@@ -13988,7 +14024,7 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
 			"id": "searing-blast",
@@ -13997,7 +14033,7 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
 			"id": "sense-supernatural",
@@ -14006,16 +14042,7 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
-		},
-		{
-			"id": "silent-caster",
-			"name": "Silent Caster",
-			"kind": "edge",
-			"visibility": "player",
-			"from": "hc",
-			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
 			"id": "sire",
@@ -14024,16 +14051,7 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
-		},
-		{
-			"id": "sixth-sense",
-			"name": "Sixth Sense",
-			"kind": "edge",
-			"visibility": "player",
-			"from": "hc",
-			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
 			"id": "soldier-dlww",
@@ -14060,7 +14078,7 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
 			"id": "speed",
@@ -14069,16 +14087,7 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
-		},
-		{
-			"id": "spirit-friend",
-			"name": "Spirit Friend",
-			"kind": "edge",
-			"visibility": "player",
-			"from": "hc",
-			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
 			"id": "stench",
@@ -14087,7 +14096,7 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
 			"id": "summon-great-swarm",
@@ -14096,7 +14105,7 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
 			"id": "summon-storm",
@@ -14105,7 +14114,7 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
 			"id": "summon-swarm",
@@ -14114,7 +14123,7 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
 			"id": "superior-kung-fu",
@@ -14126,6 +14135,15 @@
 			"reason": "Section 5. Only the listed DLWW Edges are used; not Agent, Duelist, Territorial Ranger, Veteran o' the Weird West, DLWW's Soldier or Quick Draw, or the huckster, mad-scientist and chi-master Edges."
 		},
 		{
+			"id": "tale-teller",
+			"name": "Tale-Teller",
+			"kind": "edge",
+			"visibility": "player",
+			"from": "dlww",
+			"by": "apoc-2046-v2.0",
+			"reason": "GM ruling (December 2026). It only lowers the Fear Level, and there are no Fear Levels here (Section 4)."
+		},
+		{
 			"id": "territorial-ranger",
 			"name": "Territorial Ranger",
 			"kind": "edge",
@@ -14135,31 +14153,13 @@
 			"reason": "Section 5. Only the listed DLWW Edges are used; not Agent, Duelist, Territorial Ranger, Veteran o' the Weird West, DLWW's Soldier or Quick Draw, or the huckster, mad-scientist and chi-master Edges."
 		},
 		{
-			"id": "the-witching-hour",
-			"name": "The Witching Hour",
-			"kind": "edge",
-			"visibility": "player",
-			"from": "hc",
-			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
-		},
-		{
-			"id": "this-house-is-clean",
-			"name": "This House Is Clean",
-			"kind": "edge",
-			"visibility": "player",
-			"from": "hc",
-			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
-		},
-		{
 			"id": "thought-eater",
 			"name": "Thought Eater",
 			"kind": "edge",
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
 			"id": "thrall",
@@ -14168,7 +14168,7 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
 			"id": "tongues",
@@ -14177,7 +14177,7 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
 			"id": "tough",
@@ -14186,7 +14186,7 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
 			"id": "toughness-hc",
@@ -14195,16 +14195,7 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
-		},
-		{
-			"id": "tower-of-will",
-			"name": "Tower of Will",
-			"kind": "edge",
-			"visibility": "player",
-			"from": "hc",
-			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
 			"id": "true-demon",
@@ -14213,7 +14204,7 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
 			"id": "true-genius",
@@ -14240,7 +14231,7 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
 			"id": "veteran-o-the-weird-west",
@@ -14258,16 +14249,7 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
-		},
-		{
-			"id": "visions",
-			"name": "Visions",
-			"kind": "edge",
-			"visibility": "player",
-			"from": "hc",
-			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
 			"id": "wall-walker-hc",
@@ -14276,7 +14258,7 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
 			"id": "whateley-blood",
@@ -14303,7 +14285,7 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
 			"id": "wings",
@@ -14312,7 +14294,7 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
 		},
 		{
 			"id": "wizard",
@@ -14330,7 +14312,25 @@
 			"visibility": "player",
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
-			"reason": "Sections 4–5. The Horror Companion is used for ritual magic, its Hindrances, powers and creatures; its Edges are not listed."
+			"reason": "GM ruling (December 2026). Only the listed Horror Companion Edges are used, and there are no monstrous heroes."
+		},
+		{
+			"id": "cyber-side-effect",
+			"name": "Cyber Side Effect",
+			"kind": "hindrance",
+			"visibility": "player",
+			"from": "sfc",
+			"by": "apoc-2046-v2.0",
+			"reason": "GM ruling (December 2026). Implants come only from the Sixth Republic's surgeons, in play."
+		},
+		{
+			"id": "doubting-thomas",
+			"name": "Doubting Thomas",
+			"kind": "hindrance",
+			"visibility": "player",
+			"from": "swade",
+			"by": "apoc-2046-v2.0",
+			"reason": "GM ruling (December 2026). The dead walk, and everyone knows it."
 		},
 		{
 			"id": "heavy-sleeper-hc",
@@ -14340,6 +14340,15 @@
 			"from": "hc",
 			"by": "apoc-2046-v2.0",
 			"reason": "Section 5. Heavy Sleeper is the DLWW Hindrance."
+		},
+		{
+			"id": "night-terrors-hc",
+			"name": "Night Terrors",
+			"kind": "hindrance",
+			"visibility": "player",
+			"from": "hc",
+			"by": "apoc-2046-v2.0",
+			"reason": "GM ruling (December 2026). Night Terrors is the DLWW Hindrance."
 		},
 		{
 			"id": "ammo-whammy",
@@ -14403,6 +14412,24 @@
 			"from": "dlwc",
 			"by": "apoc-2046-v2.0",
 			"reason": "GM ruling (December 2026). Open Portal is not used; Shadow Roads is the way through the spirit world."
+		},
+		{
+			"id": "resurrection",
+			"name": "Resurrection",
+			"kind": "power",
+			"visibility": "player",
+			"from": "swade",
+			"by": "apoc-2046-v2.0",
+			"reason": "GM ruling (December 2026). The dead come back only as Harrowed, or raised by a necromancer."
+		},
+		{
+			"id": "suppress-transformation",
+			"name": "Suppress Transformation",
+			"kind": "power",
+			"visibility": "player",
+			"from": "hc",
+			"by": "apoc-2046-v2.0",
+			"reason": "GM ruling (December 2026). Only pure silver affects a lycanthrope (Section 7)."
 		},
 		{
 			"id": "trinkets",
