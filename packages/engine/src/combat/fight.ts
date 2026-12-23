@@ -77,7 +77,8 @@ export type StepBody =
 	  } & Jokers)
 	| ({ type: 'card'; unit: string; card: Card; used: Card[]; paidBy?: string } & Jokers)
 	| ({ type: 'give'; from: string; card: Card; unit?: string } & Jokers)
-	| { type: 'next' }
+	/** `unit` is the turn that ends, or whoever's it is; `by` is whose player ended it. */
+	| { type: 'next'; unit?: string; by?: string }
 	| { type: 'hold'; unit: string }
 	| { type: 'go'; unit: string }
 	| { type: 'change'; id: string; patch: StatePatch }
@@ -167,8 +168,13 @@ const MOVES_ON = ['next', 'hold', 'go', 'deal', 'leave', 'sheet', 'session', 'en
 
 export function apply(f: Fight, step: StepBody): Fight {
 	const next = applyStep(f, step);
-	return next.matter && MOVES_ON.includes(step.type) ? { ...next, matter: null } : next;
+	return next.matter && movesOn(f, step) ? { ...next, matter: null } : next;
 }
+
+/** A turn that ends beneath one that interrupted it, or is over already, leaves the table alone. */
+const movesOn = (f: Fight, step: StepBody | Ask): boolean =>
+	MOVES_ON.includes(step.type) &&
+	!(step.type === 'next' && step.unit !== undefined && step.unit !== f.turns.at(-1));
 
 function applyStep(f: Fight, step: StepBody): Fight {
 	switch (step.type) {
@@ -314,11 +320,11 @@ function applyStep(f: Fight, step: StepBody): Fight {
 			return reorder(setUnit(next, step.unit, { card: step.card, hold: false, done: false }));
 		}
 		case 'next': {
-			const unit = f.turns.at(-1);
-			if (!unit) return f;
+			const unit = step.unit ?? f.turns.at(-1);
+			if (!unit || !f.turns.includes(unit)) return f;
 			return settle({
 				...setUnit(f, unit, { done: true, hold: false }),
-				turns: f.turns.slice(0, -1),
+				turns: f.turns.filter((t) => t !== unit),
 				combatants: f.combatants.map((c) => (c.unit === unit ? endTurn(c) : c))
 			});
 		}
@@ -440,7 +446,11 @@ export type Ask =
 	| RollAsk
 	/** A Tactician's card, to a turn or to the discards. */
 	| { type: 'give'; from: string; card: Card; unit?: string }
-	| { type: 'next' }
+	/**
+	 * End a turn: `unit` is the one meant, so that a late press never ends the one after it. With `by`,
+	 * a player ends their own, whatever has become of it since they looked: see `playerAsk`.
+	 */
+	| { type: 'next'; unit?: string; by?: string }
 	| { type: 'hold'; unit: string }
 	| { type: 'go'; unit: string }
 	/** `said` is what it was done for, when that is known. */
@@ -523,7 +533,7 @@ function traitsOf(f: Fight, unit: string): CardTraits {
 /** Turn what is asked for into a step, or say why it cannot be. */
 export function plan(f: Fight, ask: Ask, chance: Chances): Step {
 	if (f.ended && ask.type !== 'note') throw new FightError('This fight is over.');
-	if (MOVES_ON.includes(ask.type) && unsettled(f.matter))
+	if (movesOn(f, ask) && unsettled(f.matter))
 		throw new FightError('Finish what is on the table first, or close it.');
 	const body = planBody(f, ask, chance);
 	return { ...body, text: body.text ?? '' };
@@ -612,8 +622,12 @@ function planBody(f: Fight, ask: Ask, chance: Chances): StepBody & { text: strin
 			};
 		}
 		case 'next': {
-			const unit = currentUnit(f);
+			const unit = ask.by && ask.unit ? unitOf(f, ask.unit) : currentUnit(f);
 			if (!unit) throw new FightError('Nobody is acting: deal the next round.');
+			if (ask.unit && ask.unit !== unit.id)
+				throw new FightError(`${unitOf(f, ask.unit).name} is not acting now.`);
+			if (!f.turns.includes(unit.id))
+				return { ...ask, text: `${unit.name} finished: that turn had passed already.` };
 			const after = apply(f, ask);
 			const ends = membersOf(f, unit.id).flatMap((c) => {
 				const text = describeChange(c.state, combatantOf(after, c.id).state, c.profile);

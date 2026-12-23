@@ -5,7 +5,9 @@
  */
 import { isJoker, type Card } from './cards.ts';
 import { apply, type StepBody } from './fight.ts';
-import { FLAG_NAMES, isOut, type Flag, type PlayProfile, type PlayState } from './state.ts';
+import { follow, seenDeeds, type Deed, type SeenDeed } from './deeds.ts';
+import { nameOf, seen, type SeenCombatant } from './seen.ts';
+import { isOut, type PlayProfile, type PlayState } from './state.ts';
 import {
 	countdown,
 	emptyFight,
@@ -14,44 +16,39 @@ import {
 	type Combatant,
 	type Fight,
 	type Posture,
-	type Side,
 	type Unit
 } from './table.ts';
 
-/** A fight, with the turns that have come up this round, and who in each was up to acting then. */
+/**
+ * A fight, with the turns that have come up this round, who in each was up to acting then, and
+ * whether a player has ended it; and what has been done in this round and the last.
+ */
 export interface Watched {
 	fight: Fight;
-	turns: { unit: string; up: string[] }[];
+	turns: { unit: string; up: string[]; ended?: true }[];
+	deeds: Deed[];
 }
 
 export function replayWatched(steps: readonly StepBody[]): Watched {
 	let fight = emptyFight();
 	let turns: Watched['turns'] = [];
+	let deeds: Deed[] = [];
 	for (const step of steps) {
+		const before = fight;
 		fight = apply(fight, step);
+		deeds = follow(deeds, before, step, fight);
 		if (step.type === 'deal') turns = [];
+		if (step.type === 'next' && step.by) {
+			const at = turns.findLastIndex((t) => t.unit === step.unit);
+			turns = turns.map((t, i) => (i === at ? { ...t, ended: true } : t));
+		}
 		const now = fight.turns.at(-1);
-		if (now && now !== turns.at(-1)?.unit)
+		if (now && (now !== turns.at(-1)?.unit || turns.at(-1)?.ended))
 			turns = [...turns, { unit: now, up: upIn(fight, now).map((c) => c.id) }];
 	}
-	return { fight, turns };
+	return { fight, turns, deeds };
 }
 
-export interface SeenCombatant {
-	id: string;
-	name: string;
-	side: Side;
-	/** The viewer's own. */
-	mine: boolean;
-	/** A foe that is down, whether dead or not; a player character's own words are in `signs`. */
-	down: boolean;
-	/** Conditions anyone can see, in the rules' own words. */
-	signs: string[];
-	wounds?: number;
-	fatigue?: number;
-	parry?: string;
-	toughness?: string;
-}
 export interface SeenTurn {
 	id: string;
 	card: Card | null;
@@ -74,6 +71,11 @@ export interface SeenMine {
 	posture: Posture[];
 	/** A Tactician's cards still to give. */
 	spare: Card[];
+	/**
+	 * It is their turn; or it is, on a card that others act on too, which the GM ends; or it still
+	 * stands at theirs, though they have ended it.
+	 */
+	turn?: 'now' | 'shared' | 'ended';
 	/** What a Benny can be spent on now. */
 	uses: BennyUse[];
 }
@@ -84,30 +86,20 @@ export interface PlayerView {
 	/** Everyone the viewer can see has acted. */
 	over: boolean;
 	turns: SeenTurn[];
+	/** What was done in this round and the last, the newest first. */
+	deeds: SeenDeed[];
 	mine: SeenMine[];
 }
-
-/** What shows on a foe. Whether one that is down is dead is not among them. */
-const PLAIN: Flag[] = [
-	'shaken',
-	'stunned',
-	'distracted',
-	'vulnerable',
-	'prone',
-	'entangled',
-	'bound'
-];
-const OF_HEROES: Flag[] = ['dead', 'incapacitated', 'bleedingOut', ...PLAIN];
 
 /**
  * A new card is bought before anyone acts, which is judged by what the player can see: a refusal
  * would tell of somebody hidden who has.
  */
-function bennyUses(c: Combatant, turns: readonly SeenTurn[]): BennyUse[] {
+function bennyUses(c: Combatant, turns: readonly SeenTurn[], ended: boolean): BennyUse[] {
 	const s = c.state;
 	if (!s.bennies || s.dead) return [];
 	const card = turns.find((t) => t.id === c.unit)?.card;
-	const early = Boolean(card && !isJoker(card)) && turns.every((t) => !t.done);
+	const early = !ended && Boolean(card && !isJoker(card)) && turns.every((t) => !t.done);
 	return [
 		...(s.shaken ? (['shaken'] as const) : []),
 		...(early && !s.incapacitated ? (['card'] as const) : []),
@@ -116,36 +108,16 @@ function bennyUses(c: Combatant, turns: readonly SeenTurn[]): BennyUse[] {
 	];
 }
 
-/** A name the GM gave it for the fight is the GM's, so a player character goes by its own. */
-const nameOf = (c: Combatant) => c.alias ?? (c.profile.kind === 'pc' ? c.profile.name : 'Someone');
-
-function seen(c: Combatant, mine: boolean): SeenCombatant {
-	const pc = c.profile.kind === 'pc';
-	const s = c.state;
-	const shows = (what: Combatant['reveal'][number]) => c.reveal.includes(what);
-	return {
-		id: c.id,
-		name: nameOf(c),
-		side: c.side,
-		mine,
-		down: s.dead || s.incapacitated,
-		signs: [
-			...(pc ? OF_HEROES : PLAIN).filter((f) => s[f]).map((f) => FLAG_NAMES[f]),
-			...(pc ? c.posture.map((p) => (p === 'aim' ? 'Aiming' : 'Defending')) : [])
-		],
-		...(pc || shows('wounds') ? { wounds: s.wounds, fatigue: s.fatigue } : {}),
-		...(shows('parry') ? { parry: c.profile.parry } : {}),
-		...(shows('toughness') ? { toughness: c.profile.toughness } : {})
-	};
-}
-
 /**
  * The fight for someone whose characters these are, as it would look without whoever is hidden from
  * them. While one of those acts, the turn stays where they last saw it, or is already on the first
  * they can see: an empty place in the turn order would give it away. A turn in which nobody they can
  * see is up has no card, though someone hidden may still act on it.
  */
-export function playerView({ fight: f, turns }: Watched, own: ReadonlySet<string>): PlayerView {
+export function playerView(
+	{ fight: f, turns, deeds }: Watched,
+	own: ReadonlySet<string>
+): PlayerView {
 	const isMine = (c: Combatant) => c.profile.kind === 'pc' && own.has(c.characterId);
 	const visible = (c: Combatant) => c.shown || isMine(c);
 	const inSight = (u: Unit) => membersOf(f, u.id).filter(visible);
@@ -173,11 +145,19 @@ export function playerView({ fight: f, turns }: Watched, own: ReadonlySet<string
 		interrupted: live(u) && f.turns.includes(u.id) && u.id !== now,
 		who: inSight(u).map((c) => seen(c, isMine(c)))
 	}));
+	/** Whether the GM or someone hidden has moved on since is not told: it would give them away. */
+	const turnOf = (c: Combatant): SeenMine['turn'] => {
+		if (c.unit !== now) return undefined;
+		if (turns.findLast((t) => t.unit === now)?.ended) return 'ended';
+		const others = upIn(f, now).some((x) => !isMine(x) && visible(x));
+		return others ? 'shared' : 'now';
+	};
 	return {
 		round: f.round,
 		light: f.light,
 		over: f.round > 0 && now === undefined && !next,
 		turns: seenTurns,
+		deeds: seenDeeds(f, deeds, isMine),
 		mine: f.combatants.filter(isMine).map((c) => ({
 			id: c.id,
 			characterId: c.characterId,
@@ -186,7 +166,8 @@ export function playerView({ fight: f, turns }: Watched, own: ReadonlySet<string
 			state: c.state,
 			posture: c.posture,
 			spare: f.spare.filter((s) => s.from === c.id).map((s) => s.card),
-			uses: bennyUses(c, seenTurns)
+			...(turnOf(c) ? { turn: turnOf(c) } : {}),
+			uses: bennyUses(c, seenTurns, turnOf(c) === 'ended')
 		}))
 	};
 }

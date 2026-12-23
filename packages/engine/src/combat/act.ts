@@ -80,6 +80,13 @@ import { fire, gearName, loadedIn } from './state.ts';
 import { fighterOf, FightError, list, type Combatant, type Fight } from './table.ts';
 
 export function planRoll(f: Fight, ask: RollAsk, roll: Roller): ActStep & { text: string } {
+	const step = work(f, ask, roll);
+	if (ask.type === 'finish') return { ...step, finished: { by: ask.by, to: ask.to } };
+	const begins = ask.type === 'attack' || ask.type === 'check' || ask.type === 'cast';
+	return begins ? { ...step, begins } : step;
+}
+
+function work(f: Fight, ask: RollAsk, roll: Roller): ActStep & { text: string } {
 	const d = new Draft(f, roll);
 	const begins = ['attack', 'check', 'cast', 'finish', 'forgo'].includes(ask.type);
 	if (begins && unsettled(f.matter))

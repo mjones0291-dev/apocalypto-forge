@@ -143,7 +143,6 @@ export {
 	playerView,
 	replayWatched,
 	type PlayerView,
-	type SeenCombatant,
 	type SeenMine,
 	type SeenTurn,
 	type Watched
@@ -210,3 +209,5 @@ export { plusses, plusText, readDamage, signed, type Plus, type TypedRoll } from
 export { isCold, LIGHTS, lightName, lightNote } from './combat/light.ts';
 export { cannotReload, gunTrouble, playerAsk, PlayerRequest, sameLoad } from './combat/player.ts';
 export type { BennyUse } from './combat/watch.ts';
+export type { SeenCombatant } from './combat/seen.ts';
+export type { SeenDeed, SeenOutcome } from './combat/deeds.ts';

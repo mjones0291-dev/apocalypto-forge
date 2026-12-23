@@ -22,6 +22,10 @@ export interface ActStep {
 	changes: Change[];
 	/** The GM's Bennies, when one was spent. */
 	pool?: number;
+	/** An attack or a roll began with it, and does not go on from the one before. */
+	begins?: true;
+	/** A Finishing Move, which leaves nothing on the table. */
+	finished?: { by: string; to: string };
 }
 
 /** The fight as the ask changes it, with what it did on the way. */

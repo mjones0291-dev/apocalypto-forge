@@ -356,7 +356,11 @@
 					</button>
 					<label class="tick"><input type="checkbox" bind:checked={byHand} /> Type cards</label>
 				{:else}
-					<button type="button" onclick={() => ask({ type: 'next' })} disabled={waiting > 0}>
+					<button
+						type="button"
+						onclick={() => ask({ type: 'next', ...(now ? { unit: now.id } : {}) })}
+						disabled={waiting > 0}
+					>
 						Turn done
 					</button>
 				{/if}

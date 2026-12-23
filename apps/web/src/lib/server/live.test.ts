@@ -334,6 +334,61 @@ describe('players acting in a fight', () => {
 		expect(message(() => act(id, { type: 'undo', seq: mine }))).toMatch(/^409/);
 	});
 
+	it('lets a player end their own turn, once, whatever the GM presses just after', () => {
+		const { db, ambush, idOf, act } = table();
+		const id = ambush();
+		act(id, { type: 'share', on: true });
+		act(id, { type: 'show', who: [{ ids: [idOf(id, 'Sergeant')], name: 'a big man' }] });
+		const unitOf = (name: string) =>
+			getFight(db, gm, id).fight.combatants.find((c) => c.name.includes(name))!.unit;
+		const acting = () => getFight(db, gm, id).fight.turns;
+		const cards = { Don: 'AS', Sergeant: 'KS', Waylon: 'QS', Regular: 'JS' };
+		const typed = Object.fromEntries(Object.entries(cards).map(([n, card]) => [unitOf(n), card]));
+		act(id, { type: 'deal', typed });
+		const don = idOf(id, 'Don');
+		const play = (ask: unknown) => playInFight(db, will, don, liveFight(db, will).stamps[don], ask);
+		expect(acting()).toEqual([unitOf('Don')]);
+		const had = getFight(db, gm, id);
+		play({ do: 'end' });
+		expect(acting()).toEqual([unitOf('Sergeant')]);
+		expect(getFight(db, gm, id).log.at(-1)).toMatchObject({ by: 'will', type: 'next' });
+		expect(message(() => play({ do: 'end' }))).toBe('400 It is not your turn.');
+		// The GM pressed at the same moment: the page asks again for the same turn, and is refused.
+		const next = { type: 'next', unit: unitOf('Don') } as const;
+		const press = (at: typeof had) => actInFight(db, gm, id, at.revision, next, at.log.at(-1)!.seq);
+		expect(() => press(had)).toThrow(MovedOn);
+		expect(message(() => press(getFight(db, gm, id)))).toBe('400 Don Wulf is not acting now.');
+		expect(acting()).toEqual([unitOf('Sergeant')]);
+		act(id, { type: 'undo' });
+		expect(acting()).toEqual([unitOf('Don')]);
+	});
+
+	it('tells of an attack without anything of the GM’s, and not at all when it is out of sight', () => {
+		const { db, id, idOf, act } = open();
+		const { fight } = getFight(db, gm, id);
+		const by = idOf(id, 'Sergeant');
+		const arm = fight.fighters[`${fight.combatants.find((c) => c.id === by)!.characterId}@1`]!.arms;
+		const attack = (to: string) =>
+			act(id, {
+				type: 'attack',
+				by: [by],
+				arm: arm[0]!.key,
+				at: [{ id: to }]
+			});
+		const { key } = liveFight(db, will);
+		attack(idOf(id, 'Regular 2'));
+		act(id, { type: 'close' });
+		expect(liveFight(db, will).key).toBe(key);
+		attack(idOf(id, 'Don'));
+		const live = liveFight(db, will);
+		expect(live.view!.deeds).toMatchObject([
+			{ text: expect.stringMatching(/^Someone unseen (shot at|attacked) Don Wulf$/), atMine: true }
+		]);
+		expect(JSON.stringify(live)).not.toMatch(/SECRET/);
+		expect(JSON.stringify(live.view!.deeds)).not.toContain(arm[0]!.name);
+		expect(JSON.stringify(live)).not.toContain(by);
+	});
+
 	it('refuses in words for players when the GM has renamed them', () => {
 		const { id, donIn, play, act } = open();
 		act(id, { type: 'rename', id: donIn, name: 'SECRET traitor' });

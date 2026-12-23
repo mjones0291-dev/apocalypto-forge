@@ -5,6 +5,7 @@
 		lightName,
 		type PlayerRequest,
 		type SeenCombatant,
+		type SeenOutcome,
 		type SeenTurn
 	} from '@sw-char/engine';
 	import { untrack } from 'svelte';
@@ -32,7 +33,16 @@
 			? `${all.slice(0, 2).join(', ')} and ${all.length - 2} more`
 			: all.join(', ');
 	};
-	const myTurn = $derived(Boolean(now?.who.some((c) => c.mine)));
+	/** The viewer's own whose turn it is; one press ends it for all of theirs on that card. */
+	const acting = $derived(view?.mine.find((m) => m.turn));
+	const myTurn = $derived(Boolean(acting && acting.turn !== 'ended'));
+	/** What has been done, by round, the newest first. */
+	const account = $derived(
+		[...new Set(view?.deeds.map((d) => d.round))].map((round) => ({
+			round,
+			deeds: view!.deeds.filter((d) => d.round === round)
+		}))
+	);
 
 	/** Why the page may be behind, when it is. */
 	let trouble = $state<'' | 'lost' | 'signed out'>('');
@@ -41,6 +51,7 @@
 
 	let busy = $state(false);
 	/** What was refused, and for whom. */
+	const BAR = 'bar';
 	let problem = $state({ id: '', text: '' });
 	/** Goes up as something is asked and again when it is answered: a look begun before is behind. */
 	let acts = 0;
@@ -52,7 +63,9 @@
 		if (busy) return false;
 		busy = true;
 		acts++;
-		problem = { id, text: '' };
+		// The button that ends a turn is in the bar, and so is what comes of it.
+		const at = what.do === 'end' ? BAR : id;
+		problem = { id: at, text: '' };
 		try {
 			const res = await fetch(resolve('/fight/live'), {
 				method: 'PUT',
@@ -69,9 +82,9 @@
 			if (res.status === 401) trouble = 'signed out';
 			const said = body && !('key' in body) ? body : undefined;
 			if (said?.live) live = said.live;
-			problem = { id, text: said?.message ?? 'That did not work.' };
+			problem = { id: at, text: said?.message ?? 'That did not work.' };
 		} catch {
-			problem = { id, text: 'The server did not answer. Check below whether it was done.' };
+			problem = { id: at, text: 'The server did not answer. Check below whether it was done.' };
 		} finally {
 			acts++;
 			busy = false;
@@ -136,6 +149,11 @@
 		].join(' · ');
 </script>
 
+{#snippet outcome(o: SeenOutcome)}
+	{#if o.text}<strong>{o.text}.</strong>{/if}
+	{#if o.open}<span class="muted">Still being worked out.</span>{/if}
+{/snippet}
+
 <svelte:head><title>The fight · Character Forge</title></svelte:head>
 
 {#if data.of}
@@ -162,7 +180,9 @@
 			<strong>The fight is about to begin.</strong>
 		{:else}
 			<strong>Round {view.round}.</strong>
-			{#if myTurn}
+			{#if acting?.turn === 'ended'}
+				You have ended your turn.
+			{:else if myTurn}
 				<strong>Your turn: {names(now!)}.</strong>
 			{:else if now}
 				{names(now)}{now.card ? `, ${cardText(now.card)}` : ''}.
@@ -170,6 +190,16 @@
 				Everyone has acted.
 			{/if}
 			{#if next}<span class="muted">Next: {names(next)}.</span>{/if}
+		{/if}
+		{#if acting?.turn === 'now'}
+			<button type="button" disabled={busy} onclick={() => ask(acting.id, { do: 'end' })}>
+				End your turn
+			</button>
+		{:else if acting?.turn === 'shared'}
+			<span class="muted">Others act on this card too, so the GM ends the turn.</span>
+		{/if}
+		{#if acting && problem.id === BAR && problem.text}
+			<span class="error">{problem.text}</span>
 		{/if}
 		{#if view.light}<span class="muted">Light: {lightName(view.light)}.</span>{/if}
 	</div>
@@ -203,7 +233,35 @@
 				{/each}
 			</ol>
 		</section>
-		<div>
+		{#if account.length}
+			<section class="card">
+				<h2>What has happened</h2>
+				<div class="account" aria-live="polite">
+					{#each account as r, n (r.round)}
+						<details open={n === 0}>
+							<summary>{r.round ? `Round ${r.round}` : 'Before the first round'}</summary>
+							<ul>
+								{#each r.deeds as d, i (r.deeds.length - i)}
+									<li class={{ me: d.atMine }}>
+										{d.text}{d.to.length === 1 && (d.to[0]!.text || d.to[0]!.open) ? ':' : '.'}
+										{#if d.to.length === 1}
+											{@render outcome(d.to[0]!)}
+										{:else}
+											<ul>
+												{#each d.to.filter((o) => o.text || o.open) as o, k (k)}
+													<li>{o.name}: {@render outcome(o)}</li>
+												{/each}
+											</ul>
+										{/if}
+									</li>
+								{/each}
+							</ul>
+						</details>
+					{/each}
+				</div>
+			</section>
+		{/if}
+		<div class="own">
 			{#each view.mine as m (m.id)}
 				<Mine
 					{m}
@@ -224,11 +282,35 @@
 		margin: 0;
 		font-size: 1.2rem;
 	}
-	.columns {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
-		gap: 0 1rem;
-		align-items: start;
+	summary {
+		margin: 0.75rem 0 0.25rem;
+		font-weight: 700;
+		cursor: pointer;
+	}
+	.account li {
+		padding: 0.35rem 0 0.35rem 0.6rem;
+		border-left: 4px solid transparent;
+	}
+	.account .me {
+		border-left-color: var(--accent);
+		background: #fff;
+	}
+	.account li li {
+		padding: 0.1rem 0;
+	}
+	/* The player's own beside the rest, or after it on a phone. */
+	@media (min-width: 50rem) {
+		.columns {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			grid-template-rows: auto 1fr;
+			gap: 0 1rem;
+			align-items: start;
+		}
+		.own {
+			grid-column: 2;
+			grid-row: 1 / span 2;
+		}
 	}
 	section,
 	.bar {
@@ -244,6 +326,10 @@
 		padding: 0.75rem 1rem;
 		font-size: 1.1rem;
 		box-shadow: 0 2px 6px rgb(0 0 0 / 12%);
+	}
+	.bar button {
+		margin: 0 0.5rem;
+		min-height: 2.5rem;
 	}
 	.mine {
 		border-color: var(--ok);

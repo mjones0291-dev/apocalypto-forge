@@ -274,7 +274,9 @@ function playing(c: Chance, f: Fight, steps: readonly Step[]): (() => Ask) | und
 		{ do: 'swap', gun, mag: c.between(0, 2) },
 		{ do: 'fill', gun, mag: c.between(0, 2) },
 		{ do: 'benny', on: c.pick(['shaken', 'power', 'card']) },
-		{ do: 'benny', on: 'story', why: 'luck' }
+		{ do: 'benny', on: 'story', why: 'luck' },
+		{ do: 'end' },
+		{ do: 'end' }
 	]);
 	return () => {
 		try {
@@ -401,6 +403,10 @@ function leaks(steps: Step[], own: string): string[] {
 		if (u.card && view.turns.some((t) => t.card === u.card)) out.push(`the card of ${u.name}`);
 	}
 	if (view.turns.filter((t) => t.now).length > 1) out.push('two turns at once');
+	// A foe's weapon is never named, though a player's own may be of the same make.
+	const told = JSON.stringify(view.deeds);
+	if (/undefined|null|NaN/.test(told)) out.push(`an account that makes no sense: ${told}`);
+	if (view.deeds.some((d) => !d.to.length)) out.push('something done to nobody');
 	return out;
 }
 

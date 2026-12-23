@@ -92,7 +92,7 @@ const FightRequest = z.discriminatedUnion('type', [
 		typed: CardId.optional()
 	}),
 	z.strictObject({ type: z.literal('give'), from: Id, card: CardId, unit: Id.optional() }),
-	z.strictObject({ type: z.literal('next') }),
+	z.strictObject({ type: z.literal('next'), unit: Id.optional() }),
 	z.strictObject({ type: z.literal('hold'), unit: Id }),
 	z.strictObject({ type: z.literal('go'), unit: Id }),
 	z.strictObject({ type: z.literal('change'), id: Id, patch: z.unknown() }),
