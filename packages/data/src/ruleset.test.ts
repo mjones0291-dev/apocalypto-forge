@@ -223,6 +223,8 @@ describe('the Apocalypto 2026 v2.0 ruleset', () => {
 		])
 			expect(isBanned(id), id).toBe(true);
 		expect(get('edge', 'cyborg')).toMatchObject({ access: 'gm' });
+		expect(get('edge', 'cyber-samurai')).toMatchObject({ access: 'gm' });
+		expect(get('edge', 'cyber-tolerant')).toMatchObject({ access: 'open' });
 	});
 
 	it('carries the GM rulings of 22 December 2026', () => {

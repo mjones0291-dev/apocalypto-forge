@@ -87,6 +87,11 @@ ops:
     reason: GM ruling (December 2026). There is little high society in 2046.
     set: { access: gm }
   - op: patch
+    id: cyber-samurai
+    kind: edge
+    reason: GM ruling (December 2026).
+    set: { access: gm }
+  - op: patch
     id: cyber-resistant
     kind: hindrance
     reason: GM ruling (December 2026). Only for someone who has implants or is getting them (Section 5).
