@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { creationBudget, priceSkill, type Die } from '@sw-char/engine';
-	import { ATTRIBUTE_NAMES } from '#lib/format.ts';
+	import { ATTRIBUTE_NAMES, describeAdvance } from '#lib/format.ts';
 	import type { Builder } from './builder.svelte.ts';
 
 	let { b }: { b: Builder } = $props();
@@ -54,6 +54,23 @@
 			? [...s.specializations, spec]
 			: s.specializations.filter((x) => x !== spec);
 	}
+	/** What Advances do to a skill after creation, in words, with the specialization each one buys. */
+	const later = (id: string) =>
+		b.build.advances.flatMap((adv, i) => {
+			const before = b.steps[i + 1]?.state;
+			if (!('skills' in adv) || !before) return [];
+			return adv.skills
+				.filter((r) => (typeof r === 'string' ? r : r.id) === id)
+				.map((r) => ({
+					n: i + 1,
+					spec: typeof r === 'string' ? undefined : r.specialization,
+					text: describeAdvance({ skills: [r] }, before, b.rules)
+				}));
+		});
+	function openAdvance(n: number) {
+		b.slot = n;
+		b.step = 'advances';
+	}
 	/** Craft's specializations are the player's own words, one per line of the field. */
 	const setSpecs = (id: string, text: string) =>
 		(own(id).specializations = text
@@ -75,6 +92,7 @@
 		{budget.because.smartsSkills.join(' and ')} gives {budget.smartsSkills} of them for skills linked
 		to Smarts only: {elsewhere} of {budget.skills} are in other skills.
 	{/if}
+	What Advances add later is noted beside each skill.
 	{#if budget.because.skills.length}
 		<span class="muted">{budget.because.skills.join(' and ')} lowers what you start with.</span>
 	{/if}
@@ -99,6 +117,7 @@
 		{#each all as s (s.id)}
 			{const die = $derived(dieOf(s.id))}
 			{const cost = $derived(nextCost(s.id))}
+			{const more = $derived(later(s.id))}
 			<tr class={{ has: die > 0 }}>
 				<td>
 					<strong>{s.name}</strong>
@@ -135,13 +154,16 @@
 							<fieldset disabled={b.creationLocked}>
 								<legend>Specializations: the first is free, each other one costs a point</legend>
 								{#each s.specializations as spec (spec)}
+									{const has = $derived(entry(s.id)?.specializations.includes(spec) ?? false)}
+									{const by = $derived(more.find((m) => m.spec === spec)?.n)}
 									<label class="spec">
 										<input
 											type="checkbox"
-											checked={entry(s.id)?.specializations.includes(spec) ?? false}
+											checked={has}
+											disabled={!has && by !== undefined}
 											onchange={(e) => toggleSpec(s.id, spec, e.currentTarget.checked)}
 										/>
-										{spec}
+										{spec}{by ? ` (Advance ${by})` : ''}
 									</label>
 								{/each}
 							</fieldset>
@@ -158,6 +180,13 @@
 							/>
 						{/if}
 					{/if}
+					{#each more as m, i (i)}
+						<span class="small under">
+							<button class="link" type="button" onclick={() => openAdvance(m.n)}>
+								Advance {m.n}
+							</button>: {m.text}
+						</span>
+					{/each}
 					{#if die && s.id === 'language'}
 						<label for="text-{s.id}">Which language</label>
 						<input
