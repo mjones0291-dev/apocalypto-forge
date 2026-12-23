@@ -121,7 +121,7 @@ export class StepOptions {
 		const { check, issues } = this.checker();
 		const tracker = {
 			...this.step.tracker,
-			attributeRanks: new Set(this.step.tracker.attributeRanks)
+			attributeRanks: new Map(this.step.tracker.attributeRanks)
 		};
 		takeAdvance(adv, this.n, cloneState(this.state), tracker, check);
 		return option('', this.settle(issues), this.doc.kind);
@@ -261,7 +261,7 @@ export function sheetOptions(doc: CharacterDoc, rules: Rules): StepOptions | und
 		n: 0,
 		rank: state.rank,
 		state,
-		tracker: { attributeRanks: new Set(), lastAttribute: -1 }
+		tracker: { attributeRanks: new Map(), lastAttribute: -1 }
 	};
 	return new StepOptions(step, doc, rules);
 }

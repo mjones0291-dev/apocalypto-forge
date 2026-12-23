@@ -56,6 +56,25 @@ describe('Advances (SWADE p. 55)', () => {
 		expect(codes(doc)).toContain('attribute-once-per-rank @Advance 2');
 	});
 
+	it('names the Advance an attribute raise clashes with, counting the 12th as Heroic', () => {
+		const at = (n: number) =>
+			evaluate(
+				withAdvances(don, (a) => {
+					const list = [...a];
+					list.splice(n - 1, 0, { attribute: 'spirit' });
+					return list;
+				}),
+				rules
+			).issues.filter((i) => i.code === 'attribute-once-per-rank');
+		expect(at(15)).toMatchObject([
+			{
+				at: 'Advance 15',
+				message: 'Only one attribute raise per Rank: Advance 12 already raised Strength at Heroic.'
+			}
+		]);
+		expect(at(17)).toEqual([]);
+	});
+
 	it('raises an attribute only every other Advance at Legendary', () => {
 		const doc = withAdvances(don, (a) => [...a, { attribute: 'agility' }, { attribute: 'smarts' }]);
 		expect(codes(doc)).toContain('attribute-every-other @Advance 18');

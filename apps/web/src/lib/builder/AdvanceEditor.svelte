@@ -169,6 +169,12 @@
 				</button>
 			{/if}
 		</div>
+		{#if adv && n < b.build.advances.length}
+			<p class="muted">
+				To swap this Advance, choose something else here. Removing it moves every later Advance up
+				one, which can put it in a different Rank.
+			</p>
+		{/if}
 
 		{#if kind === 'edge'}
 			{#if edge}

@@ -105,7 +105,7 @@ const skillCap = (weight: number): number =>
 class Maker {
 	readonly pool: Pool;
 	state!: State;
-	tracker: Tracker = { attributeRanks: new Set(), lastAttribute: -1 };
+	tracker: Tracker = { attributeRanks: new Map(), lastAttribute: -1 };
 	/** The Edges this one would like, the dearest first. */
 	wanted: string[] = [];
 
@@ -343,7 +343,7 @@ class Maker {
 	private attempt(adv: Advance, n: number): boolean {
 		const { check, clean } = this.check();
 		const state = cloneState(this.state);
-		const tracker = { ...this.tracker, attributeRanks: new Set(this.tracker.attributeRanks) };
+		const tracker = { ...this.tracker, attributeRanks: new Map(this.tracker.attributeRanks) };
 		takeAdvance(adv, n, state, tracker, check);
 		if (!clean()) return false;
 		this.state = state;

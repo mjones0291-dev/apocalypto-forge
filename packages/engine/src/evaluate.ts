@@ -2,7 +2,7 @@
  * Evaluate a character: rebuild its state (replaying a ledger Advance by Advance), derive the
  * sheet, and report every rule it breaks. Citations are to SWADE and the Apocalypto reference.
  */
-import { ATTRIBUTE_IDS, type ItemKind, type RankId } from '@sw-char/data';
+import { ATTRIBUTE_IDS, type AttributeId, type ItemKind, type RankId } from '@sw-char/data';
 import type { Advance, CharacterDoc, EdgeEntry, HindranceEntry, SkillEntry } from './character.ts';
 import {
 	formatTrait,
@@ -348,7 +348,8 @@ export function edgeState(e: EdgeEntry, at: string, rank: RankId): EdgeState {
 
 /** What the attribute rule needs to remember between Advances. */
 export interface Tracker {
-	attributeRanks: Set<RankId>;
+	/** The Advance that raised an attribute at each Rank below Legendary, and which one. */
+	attributeRanks: Map<RankId, { n: number; attribute: AttributeId }>;
 	lastAttribute: number;
 }
 
@@ -389,14 +390,20 @@ export function takeAdvance(
 		const a = adv.attribute;
 		// SWADE p. 55: once per Rank; at Legendary, every other Advance.
 		if (rank !== 'legendary') {
-			if (tracker.attributeRanks.has(rank))
-				report.add('error', 'attribute-once-per-rank', `An attribute rises once per Rank.`, { at });
-			tracker.attributeRanks.add(rank);
+			const before = tracker.attributeRanks.get(rank);
+			if (before)
+				report.add(
+					'error',
+					'attribute-once-per-rank',
+					`Only one attribute raise per Rank: Advance ${before.n} already raised ${cap(before.attribute)} at ${RANK_NAMES[rank]}.`,
+					{ at }
+				);
+			else tracker.attributeRanks.set(rank, { n, attribute: a });
 		} else if (tracker.lastAttribute === n - 1 && rankForAdvances(n - 1) === 'legendary')
 			report.add(
 				'error',
 				'attribute-every-other',
-				`At Legendary, attributes rise every other Advance.`,
+				`At Legendary, attributes rise every other Advance, and Advance ${n - 1} raised one.`,
 				{ at }
 			);
 		tracker.lastAttribute = n;
@@ -562,13 +569,13 @@ export function replay(
 		skillPointsSpent: allowedPoints
 	};
 
-	const tracker: Tracker = { attributeRanks: new Set(), lastAttribute: -1 };
+	const tracker: Tracker = { attributeRanks: new Map(), lastAttribute: -1 };
 	const step = (n: number, rank: RankId) =>
 		onStep?.({
 			n,
 			rank,
 			state: cloneState(state),
-			tracker: { ...tracker, attributeRanks: new Set(tracker.attributeRanks) }
+			tracker: { ...tracker, attributeRanks: new Map(tracker.attributeRanks) }
 		});
 	step(0, 'novice');
 	const enter = (n: number) => {
