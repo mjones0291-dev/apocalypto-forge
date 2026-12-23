@@ -46,6 +46,8 @@ export interface Combatant {
 	alias?: string;
 	/** What else the GM lets players see of it. */
 	reveal: Reveal[];
+	/** The GM's word on whether thermal sights find it; if not given, its sheet decides. */
+	cold?: boolean;
 }
 
 export const REVEALS = ['wounds', 'parry', 'toughness'] as const;
@@ -97,6 +99,8 @@ export interface Fight {
 	matter: Matter | null;
 	/** Players may follow it. */
 	shared: boolean;
+	/** The Illumination penalty everywhere in it: 0, −2, −4 or −6. */
+	light: number;
 	ended: boolean;
 }
 
@@ -112,6 +116,7 @@ export const emptyFight = (): Fight => ({
 	fighters: {},
 	matter: null,
 	shared: false,
+	light: 0,
 	ended: false
 });
 

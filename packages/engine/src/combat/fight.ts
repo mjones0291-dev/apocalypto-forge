@@ -5,6 +5,7 @@
  * `plan` turns what the GM asks for into a step. Whatever chance decides (the cards) is settled
  * there and written into the step; `apply` only reads it, so a replay never draws again.
  */
+import { isCold, LIGHTS, lightName } from './light.ts';
 import {
 	cardText,
 	cardValue,
@@ -84,6 +85,8 @@ export type StepBody =
 	| { type: 'session'; pool: number }
 	| ActStep
 	| { type: 'share'; on: boolean }
+	| { type: 'light'; light: number }
+	| { type: 'cold'; ids: string[]; cold: boolean }
 	| { type: 'seen'; who: Seen[] }
 	| { type: 'note' }
 	| { type: 'end' };
@@ -342,6 +345,15 @@ function applyStep(f: Fight, step: StepBody): Fight {
 			};
 		case 'share':
 			return { ...f, shared: step.on };
+		case 'light':
+			return { ...f, light: step.light };
+		case 'cold':
+			return {
+				...f,
+				combatants: f.combatants.map((c) =>
+					step.ids.includes(c.id) ? { ...c, cold: step.cold } : c
+				)
+			};
 		case 'seen':
 			return {
 				...f,
@@ -436,6 +448,10 @@ export type Ask =
 	| { type: 'session'; pool: number }
 	/** Let players follow the fight, or stop. */
 	| { type: 'share'; on: boolean }
+	/** The light everyone fights in. */
+	| { type: 'light'; light: number }
+	/** Whether thermal sights find them. */
+	| { type: 'cold'; ids: string[]; cold: boolean }
 	/** Show these to players, each lot under the name the GM gives it. */
 	| { type: 'show'; who: { ids: string[]; name?: string }[] }
 	| { type: 'hide'; ids: string[] }
@@ -651,6 +667,21 @@ function planBody(f: Fight, ask: Ask, chance: Chances): StepBody & { text: strin
 				...ask,
 				text: ask.on ? 'Players can follow the fight.' : 'Players can no longer follow the fight.'
 			};
+		case 'light': {
+			if (!LIGHTS.some((l) => l.value === ask.light)) throw new FightError('Pick a light.');
+			if (f.light === ask.light) throw new FightError('Nothing changed.');
+			return { ...ask, text: `The light is now: ${lightName(ask.light)}.` };
+		}
+		case 'cold': {
+			const who = ask.ids.map((id) => combatantOf(f, id)).filter((c) => isCold(f, c) !== ask.cold);
+			if (!who.length) throw new FightError('Nothing changed.');
+			return {
+				type: 'cold',
+				ids: who.map((c) => c.id),
+				cold: ask.cold,
+				text: `${list(who.map((c) => c.name))}: ${ask.cold ? 'cold' : 'warm'} to thermal sights.`
+			};
+		}
 		case 'show':
 			return planShow(f, ask.who);
 		case 'hide': {

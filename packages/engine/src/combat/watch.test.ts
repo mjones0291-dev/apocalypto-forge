@@ -284,7 +284,7 @@ describe('what is sent', () => {
 		x.do({ type: 'show', who: [{ ids: x.ids('Vampire Lord') }] });
 		x.do({ type: 'reveal', ids: x.ids('Vampire Lord'), what: ['wounds', 'parry', 'toughness'] });
 		const v = x.view('Ada');
-		expect(Object.keys(v).sort()).toEqual(['mine', 'over', 'round', 'turns']);
+		expect(Object.keys(v).sort()).toEqual(['light', 'mine', 'over', 'round', 'turns']);
 		expect(Object.keys(v.turns[0]!).sort()).toEqual(
 			['card', 'done', 'hold', 'id', 'interrupted', 'now', 'who'].sort()
 		);

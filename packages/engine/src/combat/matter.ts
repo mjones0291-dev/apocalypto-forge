@@ -181,6 +181,7 @@ export const Target = z.strictObject({
 });
 export type Target = z.infer<typeof Target>;
 
+const Light = z.number().int().min(-6).max(0).optional();
 const tick = z.boolean().default(false);
 export const AttackOptions = z.strictObject({
 	/** Rate of Fire used in this action. */
@@ -209,7 +210,8 @@ export const AttackOptions = z.strictObject({
 	scope: tick,
 	sight: tick,
 	bipod: tick,
-	light: z.number().int().min(-6).max(0).default(0),
+	/** Illumination for this attack alone; if not given, the fight's. */
+	light: Light,
 	/** Firing at someone within reach: against Parry (SWADE p. 104). */
 	close: tick,
 	/** Firing past someone within reach. */
@@ -287,6 +289,7 @@ export const CheckAsk = z.strictObject({
 	fear: z.number().int().min(-10).max(10).optional(),
 	/** Without a first aid kit. */
 	bare: tick,
+	light: Light,
 	actions: z.number().int().min(1).max(4).default(1),
 	flip: Flip,
 	extra: Extra,
@@ -308,7 +311,7 @@ export const CastAsk = z.strictObject({
 	at: z.array(Target).max(20).default([]),
 	damage: z.string().max(40).optional(),
 	ap: z.number().int().min(0).max(20).default(0),
-	light: z.number().int().min(-6).max(0).default(0),
+	light: Light,
 	/** Anything else: who it is on, what to call it, and for how many of their turns. */
 	on: z.array(Id).max(60).default([]),
 	condition: Words.optional(),

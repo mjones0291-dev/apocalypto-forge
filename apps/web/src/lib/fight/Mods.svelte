@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { signed, type Mod, type Plus } from '@sw-char/engine';
+	import { counts, signed, type Mod, type Plus } from '@sw-char/engine';
 
 	/**
 	 * What will be added to a roll, each with a tick the GM may change, and one more of the GM's
@@ -28,10 +28,11 @@
 
 <div class="mods">
 	{#each shown as m, i (`${m.key}:${i}`)}
-		<label class={{ off: m.on === flip.includes(m.key) }}>
+		<label class={{ off: !counts(mods, m, flip) }}>
 			<input
 				type="checkbox"
-				checked={m.on !== flip.includes(m.key)}
+				checked={counts(mods, m, flip)}
+				disabled={Boolean(m.needs) && !mods.some((x) => x.key === m.needs && counts(mods, x, flip))}
 				onchange={() => toggle(m.key)}
 			/>
 			{m.value ? `${signed(m.value)} ` : ''}{m.reason}

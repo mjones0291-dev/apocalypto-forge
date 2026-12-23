@@ -9,7 +9,9 @@
 		fighterKey,
 		hasTrait,
 		isActive,
+		isCold,
 		isJoker,
+		LIGHTS,
 		isOut,
 		membersOf,
 		readCard,
@@ -311,6 +313,18 @@
 				Undo
 			</button>
 			{#if !f.ended}
+				<label class="light">
+					Light
+					<select
+						value={f.light}
+						disabled={waiting > 0}
+						onchange={(e) => ask({ type: 'light', light: Number(e.currentTarget.value) })}
+					>
+						{#each LIGHTS as l (l.value)}
+							<option value={l.value}>{l.name}{l.value ? `, −${-l.value}` : ''}</option>
+						{/each}
+					</select>
+				</label>
 				<span class="pool">
 					GM Bennies
 					<button
@@ -578,6 +592,18 @@
 					{/if}
 				{/if}
 
+				{#if f.light && !f.ended}
+					<label class="tick">
+						<input
+							type="checkbox"
+							checked={!isCold(f, shown)}
+							disabled={waiting > 0}
+							onchange={() => ask({ type: 'cold', ids: [shown.id], cold: !isCold(f, shown) })}
+						/>
+						Warm: thermal sights and Infravision can find it
+					</label>
+				{/if}
+
 				{#key shown.id}
 					<Tracker profile={shown.profile} state={shown.state} {change} disabled={f.ended} />
 				{/key}
@@ -797,6 +823,16 @@
 	}
 	.back {
 		margin: 0 0 0.25rem;
+	}
+	.light {
+		display: flex;
+		gap: 0.4rem;
+		align-items: center;
+		margin: 0;
+		font-weight: 400;
+	}
+	.light select {
+		width: auto;
 	}
 	section,
 	.spare,

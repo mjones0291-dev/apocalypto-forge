@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { cardText, isJoker, type SeenCombatant, type SeenTurn } from '@sw-char/engine';
+	import { cardText, isJoker, lightName, type SeenCombatant, type SeenTurn } from '@sw-char/engine';
 	import { untrack } from 'svelte';
 	import { resolve } from '$app/paths';
 	import Mine from '#lib/fight/Mine.svelte';
@@ -121,6 +121,7 @@
 			{/if}
 			{#if next}<span class="muted">Next: {names(next)}.</span>{/if}
 		{/if}
+		{#if view.light}<span class="muted">Light: {lightName(view.light)}.</span>{/if}
 	</div>
 
 	<div class={{ columns: view.mine.length > 0 }}>

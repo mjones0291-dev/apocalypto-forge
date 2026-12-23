@@ -74,6 +74,8 @@ export interface SeenMine {
 }
 export interface PlayerView {
 	round: number;
+	/** Everyone there can see how light it is. */
+	light: number;
 	/** Everyone the viewer can see has acted. */
 	over: boolean;
 	turns: SeenTurn[];
@@ -142,6 +144,7 @@ export function playerView({ fight: f, turns }: Watched, own: ReadonlySet<string
 	const idle = f.units.filter((u) => inSight(u).length && !live(u));
 	return {
 		round: f.round,
+		light: f.light,
 		over: f.round > 0 && now === undefined && !next,
 		turns: [...order.filter(live), ...idle].map((u) => ({
 			id: u.id,

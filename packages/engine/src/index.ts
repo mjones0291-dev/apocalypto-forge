@@ -180,6 +180,7 @@ export {
 	type TableDice
 } from './combat/matter.ts';
 export {
+	counts,
 	active as activeMods,
 	attackerMods,
 	checkMods,
@@ -205,3 +206,4 @@ export { cannotAttack, castMods, damageText, planRoll } from './combat/act.ts';
 export { rollText } from './combat/draft.ts';
 export { POWERS, type PowerRule } from './combat/powers.ts';
 export { plusses, plusText, readDamage, signed, type Plus, type TypedRoll } from './combat/roll.ts';
+export { isCold, LIGHTS, lightName, lightNote } from './combat/light.ts';

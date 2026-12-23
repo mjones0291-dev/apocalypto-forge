@@ -166,7 +166,7 @@ function rolls(c: Chance, f: Fight): Ask {
 								frenzy: yes(0.1),
 								sweep: yes(0.05),
 								aim: yes(0.2),
-								light: c.pick([0, 0, -2, -4, -6]),
+								...(yes(0.5) ? {} : { light: c.pick([0, 0, -2, -4, -6]) }),
 								actions: c.between(1, 3),
 								gang: c.between(0, 5)
 							}
@@ -251,6 +251,8 @@ function watching(c: Chance, f: Fight): Ask {
 		() => ({ type: 'known', id: who.id, name: 'Drifter' }),
 		() => ({ type: 'reveal', ids: [who.id], what: REVEALS.filter(() => c.next() < 0.5) }),
 		() => ({ type: 'share', on: !f.shared }),
+		() => ({ type: 'light', light: c.pick([0, -2, -4, -6]) }),
+		() => ({ type: 'cold', ids: [who.id], cold: c.next() < 0.5 }),
 		() => ({ type: 'rename', id: who.id, name: `GMNAME ${who.id}` }),
 		() => ({
 			type: 'change',

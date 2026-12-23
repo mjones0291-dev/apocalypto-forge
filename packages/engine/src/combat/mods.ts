@@ -18,6 +18,7 @@ import {
 	type Fighter
 } from './fighter.ts';
 import { itemScale, owedAt } from './hands.ts';
+import { lightMods, optic } from './light.ts';
 import type { AttackOptions, Called, CheckAsk, Purpose, Range, Target } from './matter.ts';
 import type { z } from 'zod';
 import { plusses, type Plus } from './roll.ts';
@@ -28,14 +29,21 @@ import { fighterOf, type Combatant, type Fight } from './table.ts';
 export interface Mod extends Plus {
 	key: string;
 	on: boolean;
+	/** It only makes up for this other one, and counts for nothing without it. */
+	needs?: string;
 }
 const mod = (key: string, value: number, reason: string, on = true): Mod[] =>
 	value || !on ? [{ key, value, reason, on }] : [];
 
+/** Whether one of these counts, once the GM has switched some over. */
+export const counts = (mods: readonly Mod[], m: Mod, flip: readonly string[]): boolean =>
+	m.on !== flip.includes(m.key) &&
+	(!m.needs || mods.some((x) => x.key === m.needs && counts(mods, x, flip)));
+
 /** Those that count, once the GM has switched some over and added others. */
 export function active(mods: readonly Mod[], flip: readonly string[], extra: readonly Plus[]) {
 	const on = mods
-		.filter((m) => m.value && m.on !== flip.includes(m.key))
+		.filter((m) => m.value && counts(mods, m, flip))
 		.map(({ value, reason }) => ({ value, reason }));
 	return [...on, ...extra.filter((e) => e.value)];
 }
@@ -143,7 +151,6 @@ export const scaleOf = (size: number) =>
 
 export const SHOT = /^1[–-]3d6$/;
 export const isShot = (arm: Arm, o: AttackOptions) => SHOT.test(arm.damage) && !o.slugs;
-const optic = (arm: Arm) => /integral optic/.test(arm.notes ?? '');
 const snapfire = (arm: Arm) => /snapfire/i.test(`${arm.notes ?? ''} ${arm.range ?? ''}`);
 /** A hand weapon, or anything at all swung or fired at arm's reach. */
 export const inMelee = (arm: Arm, o: AttackOptions) => arm.skill === 'fighting' || o.close;
@@ -300,21 +307,6 @@ export function targetMods(
 	const scale = scaleOf(y.size) - scaleOf(x.size);
 	const speed = o.speed;
 
-	const lit: [number, string][] = [
-		[
-			has(x, 'improved-cat-eyes')
-				? -o.light
-				: (has(x, 'cat-eyes') || has(x, 'low-light-vision')) && o.light >= -4
-					? -o.light
-					: 0,
-			has(x, 'low-light-vision') ? 'Low Light Vision' : 'Cat Eyes'
-		],
-		[has(x, 'infravision') ? Math.ceil(-o.light / 2) : 0, 'Infravision'],
-		[has(x, 'enhanced-vision') ? Math.min(4, -o.light) : 0, 'Enhanced Vision'],
-		[optic(arm) ? Math.min(4, -o.light) : 0, 'its optic']
-	];
-	const eyes = lit.reduce((a, b) => (b[0] > a[0] ? b : a));
-
 	const block = has(y, 'improved-block') ? 2 : has(y, 'block') ? 1 : 0;
 	const gang = melee ? Math.max(0, Math.min(4, o.gang) - block - timesOf(y, 'combat-vision')) : 0;
 	const bonus = Math.max(at.drop ? 4 : 0, isVulnerable(t.state) ? 2 : 0);
@@ -346,8 +338,7 @@ export function targetMods(
 		...(called ? mod('called', called.value, `Called Shot, ${called.name}`) : []),
 		...mod('scale', scale, 'Scale'),
 		...mod('speed', speed, 'its speed'),
-		...mod('light', o.light, 'Illumination'),
-		...mod('eyes', eyes[0], eyes[1]),
+		...lightMods(f, c, o.light ?? f.light, { arm, at: t }),
 		...mod('swat', swat, 'Swat'),
 		...mod('guided', guided, 'Targeting System'),
 		...aim,
@@ -482,11 +473,42 @@ export function checkMods(f: Fight, c: Combatant, ask: Check, trait: string): Mo
 		const why = as === 'footing' ? 'pushed hard' : `hit in the ${value === -4 ? 'hand' : 'arm'}`;
 		out.push(...mod('owed', value, why));
 	}
+	const sees = needsEyes(as, trait);
+	if (sees !== undefined)
+		out.push(
+			...lightMods(f, c, ask.light ?? f.light, {
+				on: sees,
+				at: f.combatants.find((t) => t.id === ask.to)
+			})
+		);
 	// Whatever is done to the Vulnerable is done at +2 (p. 100). Breaking free is left to the GM.
 	const foe = ask.to ? f.combatants.find((t) => t.id === ask.to) : undefined;
 	if (foe && AGAINST.includes(as) && isVulnerable(foe.state))
 		out.push(...mod('exposed', 2, 'Vulnerable', as !== 'free'));
 	return out;
+}
+/** Skills that are no use in the dark. */
+const BY_EYE = [
+	'notice',
+	'shooting',
+	'fighting',
+	'athletics',
+	'thievery',
+	'driving',
+	'riding',
+	'piloting',
+	'boating',
+	'repair',
+	'healing'
+];
+/**
+ * Whether a roll is made by sight, and so in whatever light there is; nothing at all for one the
+ * light has no bearing on, such as getting over being Shaken.
+ */
+function needsEyes(as: Purpose, trait: string): boolean | undefined {
+	if (as === 'trait' || as === 'test' || as === 'support') return BY_EYE.includes(trait);
+	if (as === 'grapple' || as === 'push' || as === 'heal' || as === 'patch') return true;
+	return as === 'unjam' ? false : undefined;
 }
 const AGAINST: Purpose[] = ['test', 'grapple', 'crush', 'free', 'push'];
 

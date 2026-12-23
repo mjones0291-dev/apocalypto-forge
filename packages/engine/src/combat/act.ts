@@ -75,6 +75,7 @@ import {
 	type Plus,
 	type Roller
 } from './roll.ts';
+import { isCold, lightMods } from './light.ts';
 import { fire, gearName, loadedIn } from './state.ts';
 import { fighterOf, FightError, list, type Combatant, type Fight } from './table.ts';
 
@@ -1064,7 +1065,7 @@ function cast(d: Draft, ask: AskOf<'cast'>): Matter {
 			ap: ask.ap,
 			rof: ask.at.length
 		};
-		const options = AttackOptions.parse({ light: ask.light });
+		const options = AttackOptions.parse(ask.light === undefined ? {} : { light: ask.light });
 		const template = readDamage(ask.damage).template;
 		const aim = ask.at.map((t): Shot => ({
 			by: c.id,
@@ -1155,10 +1156,12 @@ function cast(d: Draft, ask: AskOf<'cast'>): Matter {
 export function castMods(
 	f: Fight,
 	c: Combatant,
-	ask: Pick<AskOf<'cast'>, 'power' | 'place' | 'military' | 'short' | 'actions'>
+	ask: Pick<AskOf<'cast'>, 'power' | 'place' | 'military' | 'short' | 'actions'> &
+		Partial<Pick<AskOf<'cast'>, 'light' | 'at' | 'on'>>
 ) {
 	const x = fighterOf(f, c);
 	const magic = x.caster!;
+	const others = f.combatants.filter((t) => t.id !== c.id && ask.on?.includes(t.id));
 	const place = magic.places[ask.place];
 	const on = (key: string, value: number, reason: string) =>
 		value ? [{ key, value, reason, on: true }] : [];
@@ -1167,6 +1170,14 @@ export function castMods(
 		...on('unskilled', magic.untrained ? -2 : 0, 'unskilled'),
 		...on('place', place?.modifier ?? 0, place?.place.toLowerCase() ?? ''),
 		...on('military', ask.military ? magic.military : 0, 'a military system close by'),
+		// Powers are used in the light there is, as attacks are (p. 102). A power that attacks counts it
+		// against each target; one on the caster alone, or on nobody, needs no eyes unless the GM says so.
+		...(ask.at?.length
+			? []
+			: lightMods(f, c, ask.light ?? f.light, {
+					on: others.length > 0,
+					at: others.find((t) => isCold(f, t)) ?? others[0]
+				})),
 		...on('short', -ask.short, 'short of Power Points'),
 		...on(
 			'house',

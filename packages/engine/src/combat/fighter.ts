@@ -10,6 +10,7 @@ import type { Rules } from '../rules.ts';
 import { characterSheet } from '../sheet.ts';
 import { abilityText, Names, stated } from '../statblock.ts';
 import { offSpecialization, type AttackSkill, type WeaponLine } from '../weapons.ts';
+import { sightIn, type Sight } from './light.ts';
 import type { Plus } from './roll.ts';
 import { gearKey } from './state.ts';
 
@@ -103,6 +104,8 @@ export interface Fighter {
 	shield?: { key: string; name: string; parry: number; cover: number };
 	arms: Arm[];
 	traits: FightTrait[];
+	/** What it carries to see in the dark with. One saved before fights had a light has none. */
+	sights?: Sight[];
 	caster?: Caster;
 }
 
@@ -399,6 +402,10 @@ export function fighter(doc: CharacterDoc, ev: Evaluation, rules: Rules): Fighte
 		arms: s.weapons.map((w) => armOf(w, doc)),
 		traits
 	};
+	// A sight on a weapon is that weapon's: its entry says so.
+	const armed = new Set(s.weapons.map((w) => w.from));
+	const sights = doc.gear.flatMap((g) => (armed.has(g) ? [] : (sightIn(g, gearKey(g)) ?? [])));
+	if (sights.length) out.sights = sights;
 	out.arms.push(
 		...bareHands(out, d.skills.find((k) => k.id === 'fighting')?.specializations ?? [])
 	);

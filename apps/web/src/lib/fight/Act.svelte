@@ -20,6 +20,9 @@
 		isAttribute,
 		isOut,
 		isShot,
+		lightName,
+		lightNote,
+		LIGHTS,
 		loadedIn,
 		magsFor,
 		magsText,
@@ -99,6 +102,7 @@
 	/** Send it, and start afresh: nothing carries over unseen to the next roll. */
 	function send(what: RollInput) {
 		ask($state.snapshot(what) as RollInput);
+		light = null;
 		clear();
 	}
 
@@ -147,12 +151,15 @@
 	};
 
 	type Tick = {
-		[K in keyof AttackOptions]: AttackOptions[K] extends boolean ? K : never;
+		[K in keyof AttackOptions]-?: AttackOptions[K] extends boolean ? K : never;
 	}[keyof AttackOptions];
 	let ticks = $state<Partial<Record<Tick, boolean>>>({});
 	let rof = $state(1);
 	let actions = $state(1);
-	let light = $state(0);
+	/** For the next roll alone; otherwise it is made in the fight's light. */
+	let light = $state<number | null>(null);
+	const lit = $derived(light === null ? {} : { light });
+	const dark = $derived(lightNote(light ?? f.light));
 	let gang = $state(0);
 	let speed = $state(0);
 	let free = $state<AttackOptions['free']>('no');
@@ -206,7 +213,7 @@
 			aim: !melee && c.posture.includes('aim'),
 			rof: Math.min(Math.max(1, rof || 1), arm.rof),
 			actions,
-			light,
+			...lit,
 			gang,
 			speed: -Math.abs(speed || 0),
 			free
@@ -331,7 +338,7 @@
 		place,
 		military,
 		actions,
-		light,
+		...lit,
 		at: harm ? struck : [],
 		...(harm.trim() ? { damage: harm.trim(), ap: ap || 0 } : {}),
 		on: harm ? [] : on,
@@ -350,7 +357,7 @@
 			...castAsk.at.flatMap((t) => {
 				const y = f.combatants.find((o) => o.id === t.id)!;
 				return f.fighters[fighterKey(y)]
-					? targetMods(f, c, y, bolt, AttackOptions.parse({ light }), t)
+					? targetMods(f, c, y, bolt, AttackOptions.parse(lit), t)
 					: [];
 			})
 		];
@@ -433,6 +440,7 @@
 		...(as === 'support' && forTrait ? { forTrait } : {}),
 		...(as === 'fear' && fear !== null ? { fear } : {}),
 		...(as === 'heal' ? { bare } : {}),
+		...lit,
 		...(as === 'push' ? { ran, trait: rolled, ...(braced ? { resist: braced } : {}) } : {}),
 		actions
 	});
@@ -530,12 +538,6 @@
 		return out;
 	});
 
-	const LIGHT: [number, string][] = [
-		[0, 'Light'],
-		[-2, 'Dim, −2'],
-		[-4, 'Dark, −4'],
-		[-6, 'Pitch dark, −6']
-	];
 	const COVER: [number, string][] = [
 		[0, 'No cover'],
 		[-2, 'Light cover, −2'],
@@ -606,7 +608,7 @@
 	</div>
 {/snippet}
 
-{#snippet common(which: Tab)}
+{#snippet common()}
 	<label class="field">
 		Actions this turn
 		<select bind:value={actions}>
@@ -615,14 +617,15 @@
 			<option value={3}>Three, −4</option>
 		</select>
 	</label>
-	{#if which !== 'roll'}
-		<label class="field">
-			Light
-			<select bind:value={light}>
-				{#each LIGHT as [n, name] (n)}<option value={n}>{name}</option>{/each}
-			</select>
-		</label>
-	{/if}
+	<label class="field">
+		Light
+		<select bind:value={light}>
+			<option value={null}>As the fight: {lightName(f.light)}</option>
+			{#each LIGHTS.filter((l) => l.value !== f.light) as l (l.value)}
+				<option value={l.value}>{l.name}{l.value ? `, ${signed(l.value)}` : ''}, this once</option>
+			{/each}
+		</select>
+	</label>
 {/snippet}
 
 {#snippet dieBoxes(names: { name: string; dice: string[]; wild: boolean }[])}
@@ -656,6 +659,8 @@
 			{/if}
 		</div>
 	{/if}
+
+	{#if dark}<p class="muted">{dark}</p>{/if}
 
 	<div class="tabs">
 		{#each [['attack', 'Attack'], ...(magic ? [['power', 'Power']] : []), ['roll', 'Other roll']] as [k, name] (k)}
@@ -719,7 +724,7 @@
 					</select>
 				</label>
 			{/if}
-			{@render common('attack')}
+			{@render common()}
 			{#if inMelee(arm, options)}
 				<label class="field">
 					Gang Up
@@ -837,7 +842,7 @@
 					{/each}
 				</select>
 			</label>
-			{@render common('power')}
+			{@render common()}
 			<label class="field">
 				Damage, if it does any
 				<input bind:value={harm} maxlength="40" placeholder="2d6" />
@@ -1023,7 +1028,7 @@
 					</select>
 				</label>
 			{:else}
-				{@render common('roll')}
+				{@render common()}
 			{/if}
 		</div>
 		{#if as === 'push'}

@@ -97,6 +97,8 @@ const FightRequest = z.discriminatedUnion('type', [
 	z.strictObject({ type: z.literal('change'), id: Id, patch: z.unknown() }),
 	z.strictObject({ type: z.literal('pool'), n: z.number().int().min(0).max(99) }),
 	z.strictObject({ type: z.literal('share'), on: z.boolean() }),
+	z.strictObject({ type: z.literal('light'), light: z.number().int() }),
+	z.strictObject({ type: z.literal('cold'), ids: z.array(Id).min(1), cold: z.boolean() }),
 	z.strictObject({
 		type: z.literal('show'),
 		who: z
