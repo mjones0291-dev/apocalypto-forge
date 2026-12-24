@@ -17,6 +17,8 @@
 	import { tick, untrack } from 'svelte';
 	import { resolve } from '$app/paths';
 	import Mine from '#lib/fight/Mine.svelte';
+	import Board from '#lib/map/Board.svelte';
+	import type { Token } from '#lib/map/draw.ts';
 	import type { Live } from '#lib/server/live.ts';
 	import type { PageProps } from './$types';
 
@@ -73,6 +75,22 @@
 	let chosen = $state<Record<string, string>>({});
 	const inHand = (id: string, o: SeenOwed) =>
 		(o.things?.find((x) => x.key === chosen[id]) ?? o.things?.[0])?.key;
+
+	/** Everyone on the map, under the names players know them by. */
+	const tokens = $derived(
+		(view?.map?.tokens ?? []).flatMap((t): Token[] => {
+			const turn = view!.turns.find((u) => u.who.some((c) => c.id === t.id));
+			const who = turn?.who.find((c) => c.id === t.id);
+			return who ? [{ ...t, name: who.name, side: who.side, down: who.down, now: turn!.now }] : [];
+		})
+	);
+	/** Distances are from their own, or from anybody when none of theirs is on the map. */
+	let measured = $state<string>();
+	const theirs = $derived(tokens.filter((t) => view?.mine.some((m) => m.id === t.id)));
+	const from = $derived((theirs.find((t) => t.id === measured) ?? theirs[0])?.id ?? measured);
+	const measure = (id: string | undefined) => {
+		if (!theirs.length || theirs.some((t) => t.id === id)) measured = id;
+	};
 
 	/** Why the page may be behind, when it is. */
 	let trouble = $state<'' | 'lost' | 'signed out'>('');
@@ -401,6 +419,15 @@
 		</section>
 	{/each}
 
+	{#if view.map}
+		<section class="card map">
+			<h2>Map</h2>
+			{#key `${view.map.w}|${view.map.h}`}
+				<Board map={view.map} {tokens} bind:selected={() => from, measure} />
+			{/key}
+		</section>
+	{/if}
+
 	<div class={{ columns: view.mine.length > 0 }}>
 		<section class="card">
 			<h2>Turn order</h2>
@@ -539,6 +566,9 @@
 			grid-column: 2;
 			grid-row: 1 / span 2;
 		}
+	}
+	.map h2 {
+		margin-bottom: 0.5rem;
 	}
 	section,
 	.bar {

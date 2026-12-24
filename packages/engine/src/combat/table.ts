@@ -4,6 +4,7 @@
  */
 import { cardValue, type Card } from './cards.ts';
 import type { Fighter } from './fighter.ts';
+import type { FightMap, Spot } from './map.ts';
 import type { Matter, Purpose } from './matter.ts';
 import type { Plus } from './roll.ts';
 import { isOut, type PlayProfile, type PlayState } from './state.ts';
@@ -52,6 +53,8 @@ export interface Combatant {
 	reveal: Reveal[];
 	/** The GM's word on whether thermal sights find it; if not given, its sheet decides. */
 	cold?: boolean;
+	/** Where it is on the map, once it has been put there. */
+	at?: Spot;
 }
 
 export interface Acts {
@@ -122,6 +125,10 @@ export interface Fight {
 	shared: boolean;
 	/** The Illumination penalty everywhere in it: 0, −2, −4 or −6. */
 	light: number;
+	/** The map it is fought on, if there is one. A fight never needs it. */
+	map?: FightMap;
+	/** Players see the map. */
+	mapShown?: boolean;
 	ended: boolean;
 }
 

@@ -160,6 +160,7 @@ export {
 	type SeenMine,
 	type SeenTrait,
 	type SeenTry,
+	type SeenToken,
 	type SeenTurn,
 	type Watched
 } from './combat/watch.ts';
@@ -223,6 +224,27 @@ export { cannotAttack, castMods, damageText, planRoll } from './combat/act.ts';
 export { rollText } from './combat/draft.ts';
 export { leastCost, POWERS, turnsOf, type PowerRule } from './combat/powers.ts';
 export { plusses, plusText, readDamage, signed, type Plus, type TypedRoll } from './combat/roll.ts';
+export {
+	blankMap,
+	COVERS,
+	distance,
+	FightMap,
+	fits,
+	Ground,
+	groundAt,
+	groundText,
+	MAX_SIDE,
+	Paint,
+	paintMap,
+	resizeMap,
+	Runs,
+	sizeOf,
+	Spot,
+	squaresOf,
+	YARDS,
+	type Run,
+	type SeenMap
+} from './combat/map.ts';
 export { isCold, LIGHTS, lightName, lightNote } from './combat/light.ts';
 export {
 	actsOf,

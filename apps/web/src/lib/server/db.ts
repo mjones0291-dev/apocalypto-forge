@@ -141,6 +141,14 @@ const migrations: (string | ((db: DatabaseSync) => void))[] = [
 	CREATE TABLE fight_characters (
 		character_id TEXT PRIMARY KEY REFERENCES characters(id),
 		fight_id TEXT NOT NULL REFERENCES fights(id) ON DELETE CASCADE
+	);`,
+	// 13: the GM's maps; a fight has its own copy of one, in its steps
+	`CREATE TABLE maps (
+		id TEXT PRIMARY KEY,
+		name TEXT NOT NULL,
+		map TEXT NOT NULL,
+		revision INTEGER NOT NULL DEFAULT 1,
+		updated_at INTEGER NOT NULL
 	);`
 ];
 

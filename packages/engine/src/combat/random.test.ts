@@ -21,8 +21,9 @@ import {
 import { linkedTo } from './mods.ts';
 import { loadedIn, playProfile } from './state.ts';
 import { emptyFight, FightError, fighterOf, REVEALS, type Combatant, type Fight } from './table.ts';
+import { blankMap, fits, paintMap, type Paint } from './map.ts';
 import { playerAsk, PlayerRequest } from './player.ts';
-import { playerView, replayWatched } from './watch.ts';
+import { playerView, replayWatched, watch, type Watched } from './watch.ts';
 
 const { rules, profiles } = testData();
 const veterans = testVeterans();
@@ -59,7 +60,7 @@ function needs(f: Fight, o: Combatant): Exclude<Purpose, 'cast'>[] {
 			: []),
 		// These follow only the rarest mishaps.
 		...o.owes.flatMap(({ roll: r }) =>
-			r === 'stumble' || r === 'grip' || r === 'fumble' ? Array.from({ length: 4 }, () => r) : []
+			r === 'stumble' || r === 'grip' || r === 'fumble' ? Array.from({ length: 8 }, () => r) : []
 		),
 		...(s.bound || s.entangled ? (['free'] as const) : []),
 		...(s.bound ? (['crush'] as const) : []),
@@ -278,6 +279,36 @@ function watching(c: Chance, f: Fight): Ask {
 		() => ({ type: 'reveal', ids: [who.id], what: REVEALS.filter(() => c.next() < 0.5) }),
 		() => ({ type: 'share', on: !f.shared }),
 		() => ({ type: 'light', light: c.pick([0, -2, -4, -6]) }),
+		...(f.map
+			? [
+					() => ({ type: 'mapseen' as const, on: !f.mapShown }),
+					...[1, 2, 3].map(() => (): Ask => ({
+						type: 'paint',
+						runs: [[c.between(0, 11), c.between(0, 7), c.between(1, 12)]],
+						paint: c.pick<Paint>([
+							{ hidden: true },
+							{ secret: true, cover: -4, hardness: 9 },
+							{ note: 'GMTEXT here' },
+							{ hazard: 'GMTEXT mines', secret: true },
+							{ difficult: true, height: 2 },
+							{ clear: true }
+						])
+					})),
+					...[1, 2, 3].map(() => (): Ask => ({
+						type: 'place',
+						ids: c.next() < 0.7 ? [who.id] : f.combatants.map((x) => x.id),
+						at: { x: c.between(0, 12), y: c.between(0, 7) }
+					})),
+					() => ({ type: 'unplace' as const, ids: [who.id] })
+				]
+			: []),
+		() =>
+			c.next() < 0.1
+				? { type: 'map', map: null }
+				: {
+						type: 'map',
+						map: paintMap(blankMap(12, 8, 'GMNAME map'), [[2, 2, 3]], { hidden: true })
+					},
 		() => ({ type: 'cold', ids: [who.id], cold: c.next() < 0.5 }),
 		() => ({ type: 'rename', id: who.id, name: `GMNAME ${who.id}` }),
 		() => ({
@@ -289,12 +320,13 @@ function watching(c: Chance, f: Fight): Ask {
 }
 
 /** Something a player tries with their own character; a refusal must not have the GM's words in it. */
-function playing(c: Chance, f: Fight, steps: readonly Step[]) {
+function playing(c: Chance, watched: Watched) {
+	const f = watched.fight;
 	const pcs = f.combatants.filter((x) => x.profile.kind === 'pc');
 	if (!pcs.length) return undefined;
 	const who = c.pick(pcs);
 	const gun = c.pick(who.profile.gear.guns)?.key ?? 'none';
-	const seen = playerView(replayWatched(steps), new Set([who.characterId]));
+	const seen = playerView(watched, new Set([who.characterId]));
 	const mine = seen.mine.find((m) => m.id === who.id)!;
 	const others = seen.turns.flatMap((t) => t.who).filter((o) => o.id !== who.id);
 	const near = others.length ? c.pick(others) : who;
@@ -374,12 +406,7 @@ function playing(c: Chance, f: Fight, steps: readonly Step[]) {
 		what: what.do,
 		ask: () => {
 			try {
-				return playerAsk(
-					replayWatched(steps),
-					new Set([who.characterId]),
-					who.id,
-					PlayerRequest.parse(what)
-				);
+				return playerAsk(watched, new Set([who.characterId]), who.id, PlayerRequest.parse(what));
 			} catch (err) {
 				if (err instanceof Error && /GMNAME|GMTEXT/.test(err.message))
 					throw new Error(`a player is told ${err.message}`, { cause: err });
@@ -467,6 +494,8 @@ function problems(f: Fight): string[] {
 			'Support'
 		);
 	}
+	for (const c of f.combatants)
+		must(!c.at || Boolean(f.map && fits(f.map, c.at)), `${c.name}: off the map`);
 	const m = f.matter;
 	if (m) {
 		const numbers =
@@ -483,8 +512,7 @@ function problems(f: Fight): string[] {
 }
 
 /** What a player with this character is sent that is the GM's to keep. */
-function leaks(steps: Step[], own: string): string[] {
-	const watched = replayWatched(steps);
+function leaks(watched: Watched, own: string): string[] {
 	const f = watched.fight;
 	const view = playerView(watched, new Set([own]));
 	const { mine, ...rest } = view;
@@ -498,6 +526,9 @@ function leaks(steps: Step[], own: string): string[] {
 		if (!open.includes(c) && all.includes(`"${c.id}"`)) out.push(`hidden ${c.name}`);
 		if (c.profile.kind !== 'pc' && all.includes(c.profile.name)) out.push(c.profile.name);
 	}
+	if (view.map && !f.mapShown) out.push('the map');
+	for (const t of view.map?.tokens ?? [])
+		if (!view.turns.some((u) => u.who.some((c) => c.id === t.id))) out.push('a token of nobody');
 	for (const u of f.units) {
 		if (open.some((c) => c.unit === u.id)) continue;
 		if (all.includes(`"${u.id}"`)) out.push(`the turn of ${u.name}`);
@@ -509,6 +540,14 @@ function leaks(steps: Step[], own: string): string[] {
 	if (/undefined|null|NaN/.test(told)) out.push(`an account that makes no sense: ${told}`);
 	if (view.deeds.some((d) => !d.to.length)) out.push('something done to nobody');
 	return out;
+}
+
+/** All of it, for good; what is frozen already is so all the way down. */
+function frozen<T>(x: T): T {
+	if (typeof x !== 'object' || x === null || Object.isFrozen(x)) return x;
+	Object.freeze(x);
+	Object.values(x).forEach(frozen);
+	return x;
 }
 
 describe('any fight at all, with everything rolled', () => {
@@ -536,13 +575,14 @@ describe('any fight at all, with everything rolled', () => {
 			};
 			const done: Step[] = [plan(emptyFight(), { type: 'join', who: cast }, chance)];
 			const stood: Fight[] = [emptyFight(), apply(emptyFight(), done[0]!)];
+			let watched = replayWatched(done);
 			for (let i = 0; i < 60 && stood.at(-1)!.combatants.length; i++) {
-				const f = stood.at(-1)!;
-				const was = JSON.stringify(f);
+				// Planning looks at the fight and leaves it as it was: to change it is an error.
+				const f = frozen(stood.at(-1)!);
 				let a = i % 4 === 3 ? watching(w, f) : ask(c, f);
 				let step: Step;
 				try {
-					const own = w.next() < 0.35 ? playing(w, f, done) : undefined;
+					const own = w.next() < 0.35 ? playing(w, watched) : undefined;
 					if (own) {
 						a = own.ask();
 						const did = `player ${own.what}`;
@@ -553,18 +593,19 @@ describe('any fight at all, with everything rolled', () => {
 					if (err instanceof FightError) continue;
 					throw new Error(`seed ${seed}, step ${i}, ${JSON.stringify(a)}`, { cause: err });
 				}
-				// Planning looks at the fight and leaves it as it was.
-				if (JSON.stringify(f) !== was) wrong.push(`seed ${seed}, step ${i}: ${a.type} changed it`);
 				const next = apply(f, step);
 				done.push(step);
+				watched = frozen(watch(watched, step));
 				stood.push(next);
 				const kind = a.type === 'check' ? `check ${a.as}` : a.type;
 				seen[kind] = (seen[kind] ?? 0) + 1;
 				if (!step.text) wrong.push(`seed ${seed}, step ${i}: ${kind} says nothing`);
-				for (const x of leaks(done, i % 2 ? cast[0]!.characterId : 'nobody'))
+				for (const x of leaks(watched, i % 2 ? cast[0]!.characterId : 'nobody'))
 					wrong.push(`seed ${seed}, step ${i}: a player is sent ${x}`);
 				for (const x of problems(next)) wrong.push(`seed ${seed}, step ${i}: ${kind}, ${x}`);
 			}
+			// Followed step by step, it is what it is when replayed at once.
+			expect(replayWatched(done)).toEqual(watched);
 			for (const cut of [done.length, done.length - 1, c.between(0, done.length)])
 				expect(replay(done.slice(0, cut))).toEqual(stood[cut]);
 		}
@@ -575,6 +616,7 @@ describe('any fight at all, with everything rolled', () => {
 			...['attack', 'damage', 'soak', 'take', 'waive', 'catch', 'mishap', 'reroll', 'redamage'],
 			...['conviction', 'swap', 'close', 'accept', 'cast', 'posture', 'unshake', 'forewarn'],
 			...['finish', 'forgo', 'show', 'hide', 'known', 'reveal', 'share', 'actions'],
+			...['map', 'mapseen', 'paint', 'place', 'unplace'],
 			...[
 				'attack',
 				'damage',
@@ -599,7 +641,7 @@ describe('any fight at all, with everything rolled', () => {
 			...['reload', 'benny', 'soak', 'roll'].map((k) => `player ${k}`)
 		];
 		expect(kinds.filter((k) => !((seen[k] ?? 0) >= 5)).map((k) => `${k} ${seen[k]}`)).toEqual([]);
-	}, 60_000);
+	}, 120_000);
 });
 
 describe('Edges, Hindrances and abilities in a fight', () => {

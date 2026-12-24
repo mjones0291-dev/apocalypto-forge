@@ -382,7 +382,7 @@ describe('migration 12', () => {
 		const before = old();
 		migrate(db);
 		expect(old()).toBe(before);
-		expect(schemaVersion).toBe(12);
+		expect(schemaVersion).toBe(13);
 		expect(conditionOf(db, will, don)!.state.wounds).toBe(0);
 	});
 });

@@ -15,6 +15,7 @@ import { active, checkMods, TRAIT_FOR, traitDie, traitName } from './mods.ts';
 import { plusses } from './roll.ts';
 import { follow, seenDeeds, type Deed, type SeenDeed } from './deeds.ts';
 import { nameOf, seen, type SeenCombatant } from './seen.ts';
+import { inView, seenMap, type SeenMap, type Spot } from './map.ts';
 import { gearName, isOut, type PlayProfile, type PlayState } from './state.ts';
 import type { Trait } from '../dice.ts';
 import {
@@ -42,25 +43,24 @@ export interface Watched {
 	deeds: Deed[];
 }
 
-export function replayWatched(steps: readonly StepBody[]): Watched {
-	let fight = emptyFight();
-	let turns: Watched['turns'] = [];
-	let deeds: Deed[] = [];
-	for (const step of steps) {
-		const before = fight;
-		fight = apply(fight, step);
-		deeds = follow(deeds, before, step, fight);
-		if (step.type === 'deal') turns = [];
-		if ((step.type === 'next' || step.type === 'hold') && step.by) {
-			const at = turns.findLastIndex((t) => t.unit === step.unit);
-			turns = turns.map((t, i) => (i === at ? { ...t, ended: true } : t));
-		}
-		const now = fight.turns.at(-1);
-		if (now && (now !== turns.at(-1)?.unit || turns.at(-1)?.ended))
-			turns = [...turns, { unit: now, up: upIn(fight, now).map((c) => c.id) }];
+const unwatched = (): Watched => ({ fight: emptyFight(), turns: [], deeds: [] });
+
+/** One step more. */
+export function watch(w: Watched, step: StepBody): Watched {
+	const fight = apply(w.fight, step);
+	let turns = step.type === 'deal' ? [] : w.turns;
+	if ((step.type === 'next' || step.type === 'hold') && step.by) {
+		const at = turns.findLastIndex((t) => t.unit === step.unit);
+		turns = turns.map((t, i) => (i === at ? { ...t, ended: true } : t));
 	}
-	return { fight, turns, deeds };
+	const now = fight.turns.at(-1);
+	if (now && (now !== turns.at(-1)?.unit || turns.at(-1)?.ended))
+		turns = [...turns, { unit: now, up: upIn(fight, now).map((c) => c.id) }];
+	return { fight, turns, deeds: follow(w.deeds, w.fight, step, fight) };
 }
+
+export const replayWatched = (steps: readonly StepBody[]): Watched =>
+	steps.reduce(watch, unwatched());
 
 export interface SeenTurn {
 	id: string;
@@ -194,10 +194,16 @@ export interface SeenRoll {
 	/** They may let it stand; if not, the GM does. */
 	settle: boolean;
 }
+/** Somebody on the map, by the same id as in the turn order. */
+export interface SeenToken extends Spot {
+	id: string;
+}
 export interface PlayerView {
 	round: number;
 	/** Everyone there can see how light it is. */
 	light: number;
+	/** The map, once the GM shows it, and those they can see on it. */
+	map?: SeenMap & { tokens: SeenToken[] };
 	/** Everyone the viewer can see has acted. */
 	over: boolean;
 	turns: SeenTurn[];
@@ -473,6 +479,19 @@ export function playerView(
 	return {
 		round: f.round,
 		light: f.light,
+		...(f.map && f.mapShown
+			? {
+					map: {
+						...seenMap(f.map),
+						tokens: f.combatants.flatMap((c) =>
+							// Whoever stands on hidden ground is out of sight, but for the players' own.
+							c.at && visible(c) && (c.profile.kind === 'pc' || inView(f.map!, c.at))
+								? [{ id: c.id, ...c.at }]
+								: []
+						)
+					}
+				}
+			: {}),
 		over: f.round > 0 && now === undefined && !next,
 		turns: seenTurns,
 		deeds: seenDeeds(f, deeds, isMine),

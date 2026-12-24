@@ -20,6 +20,7 @@
 				<a href={resolve('/bestiary')}>Bestiary</a>
 				<a href={resolve('/groups')}>Groups</a>
 				<a href={resolve('/fights')}>Fights</a>
+				<a href={resolve('/maps')}>Maps</a>
 				<a href={resolve('/gm/players')}>Players</a>
 				<a href={resolve('/gm/roll20')}>Roll20</a>
 				<a href={resolve('/gm/ai')}>AI</a>

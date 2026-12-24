@@ -6,6 +6,7 @@
  * there and written into the step; `apply` only reads it, so a replay never draws again.
  */
 import { isCold, LIGHTS, lightName } from './light.ts';
+import { fits, paintMap, roomFor, type FightMap, type Paint, type Run, type Spot } from './map.ts';
 import {
 	cardText,
 	cardValue,
@@ -94,6 +95,12 @@ export type StepBody =
 	| { type: 'light'; light: number }
 	| { type: 'cold'; ids: string[]; cold: boolean }
 	| { type: 'seen'; who: Seen[] }
+	/** Another map, or none; nobody is on it yet. */
+	| { type: 'map'; map: FightMap | null }
+	| { type: 'mapseen'; on: boolean }
+	| { type: 'paint'; runs: Run[]; paint: Paint }
+	/** Who is where from now on; without a place it is off the map. */
+	| { type: 'place'; who: Placed[] }
 	| { type: 'note' }
 	| { type: 'end' };
 /** A combatant as a step has it: one saved before fights rolled attacks lacks what is newer. */
@@ -106,6 +113,11 @@ export interface Seen {
 	shown?: boolean;
 	alias?: string;
 	reveal?: Reveal[];
+}
+
+export interface Placed {
+	id: string;
+	at?: Spot;
 }
 
 /** A step as saved, with what it did in words. */
@@ -170,6 +182,12 @@ function endTurn(c: Combatant): Combatant {
 
 /** Steps that move the fight on, and so clear whatever attack or roll was on the table. */
 const MOVES_ON = ['next', 'hold', 'go', 'deal', 'leave', 'sheet', 'session', 'end'];
+
+function offMap(c: Combatant): Combatant {
+	if (!c.at) return c;
+	const { at: _, ...rest } = c;
+	return rest;
+}
 
 /** With none of its actions used. */
 function rested(c: Combatant): Combatant {
@@ -394,6 +412,27 @@ function applyStep(f: Fight, step: StepBody): Fight {
 					return to ? { ...c, ...to } : c;
 				})
 			};
+		case 'map': {
+			const { map: _, mapShown: __, ...rest } = f;
+			return {
+				...rest,
+				...(step.map ? { map: step.map } : {}),
+				combatants: f.combatants.map(offMap)
+			};
+		}
+		case 'mapseen':
+			return { ...f, mapShown: step.on };
+		case 'paint':
+			return f.map ? { ...f, map: paintMap(f.map, step.runs, step.paint) } : f;
+		case 'place':
+			return {
+				...f,
+				combatants: f.combatants.map((c) => {
+					const to = step.who.find((x) => x.id === c.id);
+					if (!to) return c;
+					return to.at ? { ...c, at: to.at } : offMap(c);
+				})
+			};
 		case 'pool':
 			return { ...f, pool: step.n };
 		case 'session':
@@ -511,6 +550,14 @@ export type Ask =
 	| { type: 'known'; id: string; name: string }
 	/** What else players see of them: this and no more. */
 	| { type: 'reveal'; ids: string[]; what: Reveal[] }
+	/** Fight on this map from now on, or on none. */
+	| { type: 'map'; map: FightMap | null }
+	/** Let players see the map, or stop. */
+	| { type: 'mapseen'; on: boolean }
+	| { type: 'paint'; runs: Run[]; paint: Paint }
+	/** Put these on the map or move them there. More than one spread out from the square. */
+	| { type: 'place'; ids: string[]; at: Spot }
+	| { type: 'unplace'; ids: string[] }
 	| { type: 'note'; text: string }
 	| { type: 'end' };
 
@@ -767,6 +814,39 @@ function planBody(f: Fight, ask: Ask, chance: Chances): StepBody & { text: strin
 				text: `${list(who.map((c) => c.name))}: ${ask.cold ? 'cold' : 'warm'} to thermal sights.`
 			};
 		}
+		case 'map': {
+			if (!ask.map) {
+				if (!f.map) throw new FightError('There is no map.');
+				return { type: 'map', map: null, text: 'The map was put away.' };
+			}
+			const { name, w, h } = ask.map;
+			return {
+				type: 'map',
+				map: ask.map,
+				text: `The map${name ? ` “${name}”` : ''} was laid out: ${w} × ${h} squares.`
+			};
+		}
+		case 'mapseen':
+			if (!f.map) throw new FightError('There is no map.');
+			if (Boolean(f.mapShown) === ask.on) throw new FightError('Nothing changed.');
+			return { ...ask, text: ask.on ? 'Players see the map.' : 'Players no longer see the map.' };
+		case 'paint': {
+			if (!f.map) throw new FightError('There is no map.');
+			const next = paintMap(f.map, ask.runs, ask.paint);
+			if (JSON.stringify(next) === JSON.stringify(f.map)) throw new FightError('Nothing changed.');
+			return { ...ask, text: 'The ground on the map was changed.' };
+		}
+		case 'place':
+			return planPlace(f, ask.ids, ask.at);
+		case 'unplace': {
+			const who = ask.ids.map((id) => combatantOf(f, id)).filter((c) => c.at);
+			if (!who.length) throw new FightError('They are not on the map.');
+			return {
+				type: 'place',
+				who: who.map((c) => ({ id: c.id })),
+				text: `${list(who.map((c) => c.name))} ${who.length > 1 ? 'were' : 'was'} taken off the map.`
+			};
+		}
 		case 'show':
 			return planShow(f, ask.who);
 		case 'hide': {
@@ -869,6 +949,36 @@ function planShow(f: Fight, lots: { ids: string[]; name?: string }[]): StepBody 
 	}
 	if (!who.size) throw new FightError('Players see them already.');
 	return { type: 'seen', who: [...who.values()], text: `Players now see ${list(said)}.` };
+}
+
+function planPlace(f: Fight, ids: string[], at: Spot): StepBody & { text: string } {
+	if (!f.map) throw new FightError('There is no map.');
+	const who = [...new Set(ids)].map((id) => combatantOf(f, id));
+	if (!who.length) throw new FightError('Say who.');
+	const names = list(who.map((c) => c.name));
+	const [only, ...more] = who;
+	if (!more.length) {
+		const had = only!.at;
+		// It is as large as it was, unless that is what changes.
+		const size = at.size ?? had?.size ?? 1;
+		const to: Spot = { x: at.x, y: at.y, ...(size > 1 ? { size } : {}) };
+		if (!fits(f.map, to)) throw new FightError('That is off the map.');
+		if (had && had.x === to.x && had.y === to.y && had.size === to.size)
+			throw new FightError('Nothing changed.');
+		return {
+			type: 'place',
+			who: [{ id: only!.id, at: to }],
+			text: `${names} ${had ? 'moved' : 'was put'} on the map.`
+		};
+	}
+	const taken = f.combatants.flatMap((c) => (c.at && !who.includes(c) ? [c.at] : []));
+	const room = roomFor(f.map, taken, { x: at.x, y: at.y }, who.length);
+	if (room.length < who.length) throw new FightError('There is no room for all of them.');
+	return {
+		type: 'place',
+		who: who.map((c, i) => ({ id: c.id, at: room[i]! })),
+		text: `${names} were put on the map.`
+	};
 }
 
 function planJoin(f: Fight, who: Joiner[], chance: Chances): StepBody & { text: string } {

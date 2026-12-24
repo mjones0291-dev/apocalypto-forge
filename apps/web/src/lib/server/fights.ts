@@ -5,10 +5,13 @@ import {
 	DECK,
 	emptyFight,
 	FightError,
+	Paint,
 	planStep,
 	replayFight,
 	REVEALS,
 	RollAsks,
+	Runs,
+	Spot,
 	type Ask,
 	type Card,
 	type Fight,
@@ -21,6 +24,7 @@ import type { SessionUser } from './auth.ts';
 import { CharacterError, getCharacter, gmOnly, listCharacters } from './characters.ts';
 import { transaction, type Db } from './db.ts';
 import { getGroup } from './groups.ts';
+import { blankFrom, getMap } from './maps.ts';
 import {
 	broughtBy,
 	openFightOf,
@@ -126,6 +130,27 @@ const FightRequest = z.discriminatedUnion('type', [
 		ids: z.array(Id).min(1),
 		what: z.array(z.enum(REVEALS))
 	}),
+	/** A saved map, by its id; or a blank one made on the spot. */
+	z.strictObject({
+		type: z.literal('map'),
+		id: Id.optional(),
+		blank: z
+			.strictObject({
+				name: z.string().max(120),
+				w: z.number(),
+				h: z.number(),
+				unit: z.enum(['squares', 'yards'])
+			})
+			.optional()
+	}),
+	z.strictObject({ type: z.literal('mapseen'), on: z.boolean() }),
+	z.strictObject({ type: z.literal('paint'), runs: Runs, paint: Paint }),
+	z.strictObject({
+		type: z.literal('place'),
+		ids: z.array(Id).min(1).max(MAX_COMBATANTS),
+		at: Spot
+	}),
+	z.strictObject({ type: z.literal('unplace'), ids: z.array(Id).min(1) }),
 	z.strictObject({ type: z.literal('note'), text: z.string() }),
 	z.strictObject({ type: z.literal('end') }),
 	/** The last step, or an earlier one of a player's. */
@@ -348,7 +373,9 @@ function standsAlone(steps: SavedStep[], at: number, now: Fight, without: Fight)
 		JSON.stringify(replayFight(steps.slice(0, n).map((s) => s.step)).matter);
 	if (step.type === 'act' && table(at) !== table(at + 1)) return false;
 	const left = replayFight(steps.slice(0, at + 1).map((s) => s.step));
-	const as = (f: Fight) => JSON.stringify(f.combatants.find((c) => c.id === id));
+	// Where they stand on the map rests on nothing else, and nothing on it.
+	const as = (f: Fight) =>
+		JSON.stringify({ ...f.combatants.find((c) => c.id === id), at: undefined });
 	let f = left;
 	for (const s of steps.slice(at + 1)) {
 		f = applyStep(f, s.step);
@@ -444,6 +471,14 @@ export function actInFight(
 		else if (ask.type === 'sheet') {
 			const c = getCharacter(db, user, ask.characterId);
 			take(db, user, id, { ...ask, version: c.version, ...broughtBy(c.doc) });
+		} else if (ask.type === 'map') {
+			const { blank } = ask;
+			const map = ask.id
+				? getMap(db, user, ask.id).map
+				: blank
+					? blankFrom(blank.name || 'Map', blank.w, blank.h, blank.unit)
+					: null;
+			take(db, user, id, { type: 'map', map });
 		} else take(db, user, id, ask);
 	});
 	return getFight(db, user, id);

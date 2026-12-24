@@ -30,6 +30,7 @@
 	import { resolve } from '$app/paths';
 	import type { FightRequest, FightView } from '#lib/server/fights.ts';
 	import Act from '#lib/fight/Act.svelte';
+	import MapPanel from '#lib/fight/MapPanel.svelte';
 	import Matter from '#lib/fight/Matter.svelte';
 	import Owed from '#lib/fight/Owed.svelte';
 	import Watchers from '#lib/fight/Watchers.svelte';
@@ -477,6 +478,10 @@
 		{#each owing as { c, nth } (`${c.id}:${nth}:${c.owes.length}`)}
 			<Owed {f} {c} {nth} ask={act} busy={waiting > 0} />
 		{/each}
+	{/if}
+
+	{#if !f.ended}
+		<MapPanel {f} maps={data.maps} {ask} busy={waiting > 0} {pick} />
 	{/if}
 
 	<div class="columns">
