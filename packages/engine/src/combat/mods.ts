@@ -409,6 +409,7 @@ export const TRAIT_FOR: Partial<Record<Purpose, string>> = {
 	stumble: 'agility',
 	heal: 'healing',
 	unjam: 'shooting',
+	load: 'agility',
 	patch: 'repair'
 };
 
@@ -468,6 +469,7 @@ export function checkMods(f: Fight, c: Combatant, ask: Check, trait: string): Mo
 		if (has(x, 'healer')) out.push(...mod('healer', 2, 'Healer'));
 		if (ask.bare) out.push(...mod('bare', -1, 'no first aid kit'));
 	}
+	if (as === 'load') out.push(...mod('running', has(x, 'steady-hands') ? -1 : -2, 'Running'));
 	if (as === 'patch') out.push(...mod('hasty', -2, 'a Hasty Repair'));
 	if (as === 'grapple' && ask.to) out.push(...grappleScale(f, c, ask.to));
 	if (as === 'push') {

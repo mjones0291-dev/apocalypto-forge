@@ -160,6 +160,11 @@
 		[K in keyof AttackOptions]-?: AttackOptions[K] extends boolean ? K : never;
 	}[keyof AttackOptions];
 	let ticks = $state<Partial<Record<Tick, boolean>>>({});
+	/** Until the GM says otherwise it has moved as its player said. */
+	const ticked = (k: Tick): boolean => {
+		const how = actsOf(c).move;
+		return ticks[k] ?? (k === 'running' ? how === 'ran' : k === 'moved' ? Boolean(how) : false);
+	};
 	let rof = $state(1);
 	/** For the next roll; until it is chosen, as many as were declared. */
 	let chosen = $state<number | null>(null);
@@ -231,7 +236,7 @@
 	]);
 	const options = $derived(
 		AttackOptions.parse({
-			...Object.fromEntries([...offers, ...more].map(([k]) => [k, Boolean(ticks[k])] as const)),
+			...Object.fromEntries([...offers, ...more].map(([k]) => [k, ticked(k)] as const)),
 			bipod: !melee && Boolean(ticks.bipod),
 			aim: !melee && c.posture.includes('aim'),
 			rof: Math.min(Math.max(1, rof || 1), arm.rof),
@@ -796,7 +801,10 @@
 		{/if}
 		<div class="ticks">
 			{#each offers as [k, name] (k)}
-				<label class="tick"><input type="checkbox" bind:checked={ticks[k]} /> {name}</label>
+				<label class="tick">
+					<input type="checkbox" bind:checked={() => ticked(k), (v) => (ticks[k] = v)} />
+					{name}
+				</label>
 			{/each}
 			{#if band.length > 1 && !template}
 				<label class="tick">
@@ -808,14 +816,17 @@
 			<summary>
 				More <span class="muted">
 					{more
-						.filter(([k]) => ticks[k])
+						.filter(([k]) => ticked(k))
 						.map(([, name]) => name)
 						.join(', ')}
 				</span>
 			</summary>
 			<div class="ticks">
 				{#each more as [k, name] (k)}
-					<label class="tick"><input type="checkbox" bind:checked={ticks[k]} /> {name}</label>
+					<label class="tick">
+						<input type="checkbox" bind:checked={() => ticked(k), (v) => (ticks[k] = v)} />
+						{name}
+					</label>
 				{/each}
 			</div>
 			<div class="fields">

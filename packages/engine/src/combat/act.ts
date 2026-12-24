@@ -75,7 +75,7 @@ import {
 	type Plus,
 	type Roller
 } from './roll.ts';
-import { attackCost, checkCost } from './actions.ts';
+import { attackCost, cannotLoad, checkCost } from './actions.ts';
 import { isCold, lightMods } from './light.ts';
 import { fire, gearName, loadedIn } from './state.ts';
 import { fighterOf, FightError, list, type Combatant, type Fight } from './table.ts';
@@ -327,7 +327,7 @@ function attack(d: Draft, ask: AskOf<'attack'>): AttackMatter {
 		if (o.sweep) d.use(id, 'sweep');
 		if (o.rapidFire) d.use(id, 'rapid-fire');
 		const cost = attackCost(d.sheet(id), o);
-		d.act(id, cost, Math.max(o.actions, cost));
+		d.act(id, cost, Math.max(o.actions, cost), ask.counted);
 		if (gun && c.loading?.[gun.key]) {
 			const { [gun.key]: _, ...loading } = c.loading;
 			d.set({ id, loading });
@@ -880,6 +880,7 @@ const CHECKS: Record<CheckMatter['as'], string> = {
 	heal: 'treated',
 	regenerate: 'regenerated',
 	unjam: 'tried to clear a jam',
+	load: 'tried to reload on the run',
 	patch: 'made a Hasty Repair',
 	cast: 'cast'
 };
@@ -922,7 +923,7 @@ function check(d: Draft, ask: AskOf<'check'>): CheckMatter {
 					)
 				)
 			: undefined;
-	for (const id of ask.who) d.act(id, checkCost(ask), ask.actions);
+	for (const id of ask.who) d.act(id, checkCost(ask), ask.actions, ask.counted);
 	const at = owedAt(d.get(first), ask.as, ask.owed);
 	const owed = isOwed(ask.as) ? d.get(first).owes[at] : undefined;
 	if (owed?.tn) for (const r of rolls) r.tn = owed.tn;
@@ -939,6 +940,7 @@ function check(d: Draft, ask: AskOf<'check'>): CheckMatter {
 			? { for: ask.for, ...(ask.forTrait ? { forTrait: ask.forTrait } : {}) }
 			: {}),
 		...(gear ? { gear } : {}),
+		...(ask.as === 'load' && ask.load ? { load: ask.load } : {}),
 		...(owed ? { owed: at } : {}),
 		...(ask.as === 'fear' ? { fear: fearOf(d.f, ask) } : {}),
 		notes: []
@@ -1003,6 +1005,14 @@ function fits(d: Draft, ask: AskOf<'check'>, id: string): void {
 		case 'unjam':
 			if (s.faults[ask.gear ?? ''] !== 'jammed') no('has no jam there to clear.');
 			break;
+		case 'load': {
+			const g = c.profile.gear.guns.find((o) => o.key === ask.gear);
+			if (ask.who.length > 1) no('loads its gun alone.');
+			if (!g || !ask.load) return no('has no such gun to load.');
+			const why = cannotLoad(s, g, ask.load);
+			if (why) no(`cannot load that: ${why}`);
+			break;
+		}
 		case 'patch':
 			if (!c.gained[ask.gear ?? '']) no('has nothing there that this fight wore.');
 			break;
@@ -1027,7 +1037,7 @@ function fits(d: Draft, ask: AskOf<'check'>, id: string): void {
 			break;
 		default:
 	}
-	if ([...DONE_TO, 'support', 'free', 'unjam', 'patch'].includes(ask.as)) ableToAct(c);
+	if ([...DONE_TO, 'support', 'free', 'unjam', 'load', 'patch'].includes(ask.as)) ableToAct(c);
 }
 
 export function tellCheck(d: Draft, m: CheckMatter): string {

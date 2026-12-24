@@ -152,7 +152,9 @@ export {
 	playerView,
 	replayWatched,
 	type PlayerView,
+	type SeenAttack,
 	type SeenHit,
+	type SeenShot,
 	type SeenOwed,
 	type SeenRoll,
 	type SeenMine,
@@ -228,9 +230,10 @@ export {
 	loadAll,
 	loadLeft,
 	MOST_ACTIONS,
+	sameLoad,
 	type Load
 } from './combat/actions.ts';
-export { gunTrouble, playerAsk, PlayerRequest, sameLoad } from './combat/player.ts';
+export { gunTrouble, playerAsk, PlayerRequest } from './combat/player.ts';
 export type { BennyUse } from './combat/watch.ts';
 export type { SeenCombatant } from './combat/seen.ts';
 export type { SeenDeed, SeenOutcome } from './combat/deeds.ts';

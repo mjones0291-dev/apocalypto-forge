@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { cannotAct } from './actions.ts';
 import { playerAsk, PlayerRequest } from './player.ts';
 import { magsFor, type Gun } from './state.ts';
-import { extra, joins, m4gun, Table } from './test-table.ts';
+import { extra, hatchet, joins, m4, m4gun, Table, trait } from './test-table.ts';
 import { playerView, replayWatched } from './watch.ts';
 
 const gun = 'M4|M4';
@@ -231,6 +231,198 @@ describe('what a player may do', () => {
 			t.do({ type: 'change', id: t.id('Ada'), patch: { wounds: 1 }, cost: 2 });
 			expect(t.who('Ada').acts!.spent).toBe(9);
 			expect(() => t.do({ type: 'actions', id: t.id('Ben'), used: 1 })).toThrow(/not Ben's turn/);
+		});
+	});
+	describe('its attacks', () => {
+		const arm = 'M4|';
+		/** Ada's turn; the Raider is shown as "a rider", and the Lurker is not. */
+		const turn = (fighter: Parameters<typeof joins>[1] = {}, foe = {}) => {
+			const t = new Table(
+				joins('Ada', fighter, {
+					gear: { guns: [{ ...m4gun, mag: true }], wear: [], spare: {} }
+				}),
+				joins('Raider', foe, extra),
+				joins('Lurker', {}, extra)
+			);
+			const card = (name: string) => t.who(name).unit;
+			t.do({
+				type: 'deal',
+				typed: { [card('Ada')]: 'KS', [card('Raider')]: 'QS', [card('Lurker')]: 'JS' }
+			});
+			t.do({ type: 'show', who: [{ ids: [t.id('Raider')], name: 'a rider' }] });
+			return t;
+		};
+		const mine = (t: Table) => playerView(replayWatched(t.steps), new Set(['Ada'])).mine[0]!;
+		const rolls = (t: Table, what: PlayerRequest, ...dice: number[]) => {
+			t.dice = dice;
+			return play(t, what);
+		};
+		type Shoot = Extract<PlayerRequest, { do: 'attack' }>;
+		const at = (t: Table, more: object = {}, options: Shoot['options'] = {}, key = arm): Shoot => ({
+			do: 'attack',
+			arm: key,
+			at: [{ id: t.id('Raider'), ...more }],
+			options
+		});
+
+		it('are rolled, and their damage, and each can be bought again', () => {
+			const t = turn();
+			rolls(t, at(t, { range: 'medium', cover: -2 }), 6, 2);
+			expect(t.attack.shots[0]).toMatchObject({ tn: 4, total: 2, raises: -1 });
+			expect(mine(t).attack).toMatchObject({
+				arm: 'M4',
+				again: true,
+				roll: false,
+				shots: [{ to: 'a rider', how: 'cover', total: 2 }]
+			});
+			expect(() => play(t, { do: 'damage' })).toThrow('You have no hit to roll damage for.');
+			rolls(t, { do: 'reroll' }, 8, 7, 1);
+			expect(t.state('Ada').bennies).toBe(2);
+			expect(mine(t).attack).toMatchObject({ tries: 2, shots: [{ how: 'raise', total: 11 }] });
+			expect(() => play(t, { do: 'end' })).toThrow('Roll your damage first.');
+			rolls(t, { do: 'damage' }, 2, 1, 1);
+			expect(mine(t).attack).toMatchObject({
+				again: false,
+				roll: false,
+				shots: [{ damage: 4, again: true, done: false }]
+			});
+			expect(() => play(t, { do: 'reroll' })).toThrow('It is too late to roll that again.');
+			expect(() => play(t, { do: 'damage' })).toThrow(/no hit/);
+			rolls(t, { do: 'redamage', hit: 0 }, 5, 6, 2);
+			expect(mine(t).attack!.shots[0]).toMatchObject({ damage: 13 });
+			expect(t.state('Ada').bennies).toBe(1);
+			// Taking it is for the GM, and then there is nothing more to do about it.
+			t.roll({ type: 'take', shots: [0] });
+			expect(mine(t).attack).toBeUndefined();
+			expect(() => play(t, { do: 'redamage', hit: 0 })).toThrow(/no such damage/);
+			play(t, { do: 'end' });
+		});
+		it('tell nothing of what the GM keeps', () => {
+			const t = turn({}, { parry: 9, toughness: 11 });
+			rolls(t, at(t, {}, {}, 'Hatchet|'), 7, 2);
+			const sent = JSON.stringify(mine(t).attack);
+			expect(sent).toContain('"miss"');
+			expect(sent).not.toMatch(/Raider|"tn"|9/);
+			for (const id of [t.id('Lurker'), t.id('Ada'), 'nobody'])
+				expect(() => play(t, { ...at(t), at: [{ id }] })).toThrow(
+					'There is nobody like that to attack.'
+				);
+		});
+		it('take one of the actions chosen, with its penalty, and no more than those', () => {
+			const t = turn();
+			play(t, { do: 'declare', n: 2 });
+			rolls(t, at(t), 3, 3);
+			expect(t.attack.shots[0]!.total).toBe(1);
+			expect(mine(t).acts).toEqual({ of: 2, spent: 1, fixed: true });
+			rolls(t, at(t), 2, 2);
+			expect(() => play(t, at(t))).toThrow(/Only the GM can allow another/);
+		});
+		it('are counted while someone hidden is really acting', () => {
+			const t = turn();
+			t.do({ type: 'go', unit: t.who('Lurker').unit });
+			expect(mine(t).turn).toBe('now');
+			rolls(t, at(t), 2, 2);
+			expect(mine(t).acts).toMatchObject({ spent: 1 });
+			expect(() => play(t, at(t))).toThrow(/used all your actions/);
+		});
+		it('wait for their turn, for what is on the table, and for whoever is Shaken', () => {
+			const t = turn();
+			t.change('Ada', { shaken: true });
+			expect(() => play(t, at(t))).toThrow(/only free actions/);
+			t.change('Ada', { shaken: false });
+			t.roll({ type: 'attack', by: [t.id('Lurker')], arm, at: [{ id: t.id('Raider') }] }, 5);
+			expect(() => play(t, at(t))).toThrow('Not just yet. Try again in a moment.');
+			expect(mine(t).attack).toBeUndefined();
+			t.roll({ type: 'close' });
+			play(t, { do: 'end' });
+			expect(() => play(t, at(t))).toThrow('It is not your turn.');
+		});
+		it('spread their dice, all of them, and fire no more than is loaded', () => {
+			const t = turn();
+			expect(() => play(t, at(t, {}, { rof: 3 }))).toThrow('Share out all 3 dice');
+			expect(() => play(t, at(t, {}, { rof: 4, burst: true }))).toThrow(/Rate of Fire of 3/);
+			t.change('Ada', { guns: { [gun]: { loaded: 4 } } });
+			expect(() => play(t, at(t, { dice: 3 }, { rof: 3 }))).toThrow(/this takes 10/);
+			t.change('Ada', { guns: { [gun]: { loaded: 30 } } });
+			t.do({ type: 'show', who: [{ ids: [t.id('Lurker')], name: 'another' }] });
+			const both = [{ id: t.id('Raider'), dice: 2 }, { id: t.id('Lurker') }];
+			rolls(t, { ...at(t), at: both, options: { rof: 3 } }, 7, 7, 1, 1);
+			expect(mine(t).attack!.shots.map((s) => [s.to, s.how])).toEqual([
+				['a rider', 'hit'],
+				['a rider', 'hit'],
+				['another', 'miss']
+			]);
+			expect(t.state('Ada').guns[gun]).toEqual({ loaded: 20 });
+			rolls(t, { do: 'damage' }, 1, 2, 3, 4);
+			expect(mine(t).attack!.shots.map((s) => s.damage)).toEqual([3, 7, undefined]);
+		});
+		it('need the Edge, and no more often than it allows', () => {
+			const plain = turn();
+			const swing = (t: Table, options: Shoot['options']) => at(t, {}, options, 'Hatchet|');
+			expect(() => play(plain, swing(plain, { sweep: true }))).toThrow('You do not have Sweep.');
+			expect(() => play(plain, at(plain, {}, { doubleTap: true }))).toThrow(
+				'You do not have Double Tap.'
+			);
+			const t = turn({ traits: [trait('first-strike')], arms: [m4, hatchet] });
+			play(t, { do: 'end' });
+			expect(() => play(t, at(t, {}, { free: 'first-strike' }))).toThrow(/hand weapon/);
+			rolls(t, swing(t, { free: 'first-strike' }), 2, 2);
+			expect(mine(t).edges).toEqual({});
+			// It is missed out of turn, and may be bought again all the same.
+			expect(mine(t).attack).toMatchObject({ again: true });
+			expect(() => play(t, swing(t, { free: 'first-strike' }))).toThrow(/already/);
+			expect(() => play(t, swing(t, { free: 'counterattack' }))).toThrow(/do not have/);
+			expect(t.who('Ada').acts).toBeUndefined();
+		});
+		it('leave a template to the GM, and tell nothing of anyone hidden under it', () => {
+			const grenade = {
+				...m4,
+				key: 'G|',
+				name: 'Grenade',
+				damage: '3d6 MBT',
+				rof: 1,
+				gun: undefined
+			};
+			const t = turn({ arms: [grenade] });
+			rolls(t, at(t, {}, {}, 'G|'), 5, 2);
+			expect(mine(t).attack).toMatchObject({ wait: true, roll: false, again: true });
+			t.roll({ type: 'catch', who: [t.id('Raider'), t.id('Lurker')] });
+			expect(mine(t).attack).toMatchObject({ wait: false, roll: true, shots: [{ to: 'a rider' }] });
+			rolls(t, { do: 'damage' }, 1, 2, 3);
+			expect(t.attack.shots.map((s) => Boolean(s.damage))).toEqual([true, false]);
+		});
+		it('are hindered by running, as reloading is', () => {
+			const t = turn();
+			play(t, { do: 'declare', n: 3 });
+			play(t, { do: 'move', how: 'ran' });
+			expect(last(t)).toBe('Ada ran this turn: 0 of 3 used.');
+			play(t, { do: 'move', how: 'no' });
+			play(t, { do: 'move', how: 'ran' });
+			rolls(t, at(t), 7, 2);
+			// Three actions, and running.
+			expect(t.attack.shots[0]!.total).toBe(1);
+			expect(() => play(t, { do: 'move', how: 'moved' })).toThrow(/Only the GM/);
+			t.change('Ada', { ammo: { '5.56mm': 20 } });
+			const was = t.state('Ada').guns[gun]!.loaded;
+			rolls(t, { do: 'reload', gun }, 8, 1, 1);
+			expect(mine(t)).toMatchObject({
+				acts: { spent: 2, move: 'ran' },
+				roll: { trait: 'Agility', plus: -6, raises: -1, again: true, settle: true }
+			});
+			play(t, { do: 'settle' });
+			expect(t.state('Ada').guns[gun]!.loaded).toBe(was);
+			rolls(t, { do: 'reload', gun }, 8, 3, 1);
+			play(t, { do: 'settle' });
+			expect(last(t)).toBe('Ada loaded a round into the M4.');
+			expect(t.state('Ada').guns[gun]!.loaded).toBe(was + 1);
+			expect(mine(t).acts!.spent).toBe(3);
+		});
+		it('are not there to be made in a fight from before sheets were kept in it', () => {
+			const t = turn();
+			const steps = JSON.parse(JSON.stringify(t.steps)) as typeof t.steps;
+			for (const s of steps) if (s.type === 'join') delete (s as { fighters?: unknown }).fighters;
+			const w = replayWatched(steps);
+			expect(playerView(w, new Set(['Ada'])).mine[0]).toMatchObject({ arms: [], edges: {} });
 		});
 	});
 	it('spend its own Bennies, on what they can be spent on', () => {

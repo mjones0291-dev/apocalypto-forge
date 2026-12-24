@@ -115,6 +115,7 @@ export interface CheckMatter {
 	for?: string[];
 	forTrait?: string;
 	gear?: string;
+	load?: LoadAsk;
 	/** Which of the rolls it owes this is. */
 	owed?: number;
 	/** A power being cast, its cost, and the condition it leaves. */
@@ -225,8 +226,12 @@ export const AttackOptions = z.strictObject({
 });
 export type AttackOptions = z.infer<typeof AttackOptions>;
 
+/** Its actions are counted though the turn has gone on, to somebody its player cannot see. */
+const Counted = z.boolean().optional();
+
 export const AttackAsk = z.strictObject({
 	type: z.literal('attack'),
+	counted: Counted,
 	/** Several of a kind attack together, each with its own dice. */
 	by: z.array(Id).min(1).max(60),
 	arm: Key,
@@ -239,6 +244,16 @@ export const AttackAsk = z.strictObject({
 });
 
 const Shots = z.array(z.number().int().min(0).max(999)).min(1).max(200);
+
+const Rounds = z.string().trim().min(1).max(120);
+const Mag = z.number().int().min(0).max(49);
+/** Loose rounds into the gun, another magazine, or loose rounds into a magazine. */
+export const LoadAsk = z.discriminatedUnion('do', [
+	z.strictObject({ do: z.literal('reload'), kind: Rounds }),
+	z.strictObject({ do: z.literal('swap'), mag: Mag }),
+	z.strictObject({ do: z.literal('fill'), mag: Mag, kind: Rounds })
+]);
+export type LoadAsk = z.infer<typeof LoadAsk>;
 
 export const PURPOSES = [
 	'trait',
@@ -261,6 +276,7 @@ export const PURPOSES = [
 	'heal',
 	'regenerate',
 	'unjam',
+	'load',
 	'patch',
 	'cast'
 ] as const;
@@ -268,6 +284,7 @@ export type Purpose = (typeof PURPOSES)[number];
 
 export const CheckAsk = z.strictObject({
 	type: z.literal('check'),
+	counted: Counted,
 	who: z.array(Id).min(1).max(60),
 	as: z.enum(PURPOSES).exclude(['cast']),
 	/** One roll with a Wild Die for all of them (SWADE p. 89). */
@@ -284,6 +301,8 @@ export const CheckAsk = z.strictObject({
 	forTrait: z.string().min(1).max(64).optional(),
 	/** The jammed gun, the armor being patched, or the weapon it may drop. */
 	gear: Key.optional(),
+	/** How the gun in `gear` is loaded, on the run. */
+	load: LoadAsk.optional(),
 	/** Pushing after a run of 2″ or more (SWADE p. 104). */
 	ran: tick,
 	/** Which of the rolls it owes this is. */

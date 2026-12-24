@@ -249,6 +249,8 @@ describe('a player ending their turn', () => {
 	it('waits for what is on the table', () => {
 		const t = open();
 		shoot(t, 'Ada', 'SECRET Lord', 5);
+		expect(() => end(t, 'Ada')).toThrow('Roll your damage first.');
+		t.roll({ type: 'damage', shots: [0], typed: [9] });
 		expect(() => end(t, 'Ada')).toThrow(/still working something out/);
 		t.roll({ type: 'waive', shots: [0] });
 		end(t, 'Ada');

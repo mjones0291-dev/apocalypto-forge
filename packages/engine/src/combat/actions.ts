@@ -2,10 +2,10 @@
  * Actions in a turn (SWADE p. 103): how many somebody means to take, how many are used, and what
  * reloading takes of them (p. 105). They bind players; the GM is only told when there are too many.
  */
-import type { AttackOptions, CheckAsk, Purpose } from './matter.ts';
+import type { AttackOptions, CheckAsk, LoadAsk, Purpose } from './matter.ts';
 import type { z } from 'zod';
-import { has, type Fighter } from './fighter.ts';
-import { fillMag, loadedIn, magsFor, reload, swapMag } from './state.ts';
+import { has, type AutoTrait, type Fighter } from './fighter.ts';
+import { fillMag, gearName, kindsFor, loadedIn, magsFor, reload, swapMag } from './state.ts';
 import type { Gun, GunState, PlayState, StatePatch } from './state.ts';
 import type { Acts, Combatant, Fight, Loading } from './table.ts';
 
@@ -28,11 +28,56 @@ const ACTIONS: Purpose[] = [
 	'free',
 	'heal',
 	'unjam',
+	'load',
 	'patch'
 ];
 /** Recovering and resisting are free. A plain Trait roll may be either, so the GM says. */
 export const checkCost = (ask: Pick<z.output<typeof CheckAsk>, 'as' | 'act'>): number =>
 	(ask.act ?? ACTIONS.includes(ask.as)) ? 1 : 0;
+
+/** Attacks an Edge gives so many times: in a turn, or out of it (SWADE pp. 41–45). */
+export const EDGE_USES: [string, [AutoTrait, number][]][] = [
+	[
+		'frenzy',
+		[
+			['improved-frenzy', 2],
+			['frenzy', 1]
+		]
+	],
+	[
+		'sweep',
+		[
+			['improved-sweep', 1],
+			['sweep', 1]
+		]
+	],
+	[
+		'rapid-fire',
+		[
+			['improved-rapid-fire', 2],
+			['rapid-fire', 1]
+		]
+	],
+	[
+		'first-strike',
+		[
+			['improved-first-strike', 3],
+			['first-strike', 1]
+		]
+	],
+	[
+		'counterattack',
+		[
+			['improved-counterattack', 3],
+			['counterattack', 1]
+		]
+	]
+];
+/** How many more times it can, this round; none without the Edge. */
+export function usesLeft(x: Fighter, c: Combatant, what: string): number {
+	const best = EDGE_USES.find(([k]) => k === what)?.[1].find(([id]) => has(x, id));
+	return best ? Math.max(0, best[1] - (c.used[what] ?? 0)) : 0;
+}
 
 /** Drawing the weapon fast is an action as well (Section 7), but for Quick Draw. */
 export const attackCost = (x: Fighter, o: Pick<AttackOptions, 'free' | 'draw'>): number =>
@@ -48,12 +93,12 @@ export const cannotAct = (s: PlayState): string | undefined =>
 				? 'You are Shaken, and have only free actions.'
 				: undefined;
 
+/** Changing one of these for the other would do nothing. */
+export const sameLoad = (a: GunState, b: GunState) => a.loaded === b.loaded && a.ammo === b.ammo;
+
 // ---- reloading --------------------------------------------------------------------
 
-export type Load =
-	| { do: 'reload'; kind: string }
-	| { do: 'swap'; mag: number }
-	| { do: 'fill'; mag: number; kind: string };
+export type Load = LoadAsk;
 
 const loadKey = (l: Load) => [l.do, 'mag' in l ? l.mag : '', 'kind' in l ? l.kind : ''].join(':');
 
@@ -98,6 +143,31 @@ export function loadOnce(
 		left: 0
 	};
 }
+
+/** Why it cannot be loaded so, or nothing. */
+export function cannotLoad(s: PlayState, g: Gun, l: Load): string | undefined {
+	const have = l.do === 'reload' ? loadedIn(s, g) : magsFor(s, g)[l.mag];
+	if (!have) return 'There is no such magazine.';
+	if (l.do === 'swap')
+		return sameLoad(have, loadedIn(s, g))
+			? 'That magazine has just what is in the gun.'
+			: undefined;
+	if (!kindsFor(s, g).includes(l.kind)) return 'It does not take those.';
+	if (have.loaded >= g.capacity && l.kind === (have.ammo ?? g.ammo)) return 'It is full.';
+	return s.ammo[l.kind] === 0 ? `You have no loose ${l.kind} left.` : undefined;
+}
+
+/** What one action of loading did, after a name: "changed magazines in the M4". */
+export const loadText = (g: Gun, l: Load, left: number): string => {
+	const name = gearName(g.name);
+	if (left)
+		return `is loading the ${name}, ${left} more ${left === 1 ? 'action' : 'actions'} to go`;
+	return l.do === 'swap'
+		? `changed magazines in the ${name}`
+		: l.do === 'fill'
+			? `put a round in a magazine for the ${name}`
+			: `loaded a round into the ${name}`;
+};
 
 /** What it takes to do all of it at once, as the GM may. */
 export function loadAll(s: PlayState, g: Gun, l: Load): number {

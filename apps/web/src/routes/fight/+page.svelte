@@ -5,14 +5,16 @@
 		lightName,
 		signed,
 		type PlayerRequest,
+		type SeenAttack,
 		type SeenCombatant,
 		type SeenOutcome,
 		type SeenMine,
 		type SeenOwed,
 		type SeenRoll,
+		type SeenShot,
 		type SeenTurn
 	} from '@sw-char/engine';
-	import { untrack } from 'svelte';
+	import { tick, untrack } from 'svelte';
 	import { resolve } from '$app/paths';
 	import Mine from '#lib/fight/Mine.svelte';
 	import type { Live } from '#lib/server/live.ts';
@@ -47,6 +49,25 @@
 			deeds: view!.deeds.filter((d) => d.round === round)
 		}))
 	);
+
+	/** Whom one of theirs could attack: foes first, and those who are down last. */
+	const targets = (id: string) => {
+		const all = view?.turns.flatMap((t) => t.who) ?? [];
+		const side = all.find((c) => c.id === id)?.side;
+		return all
+			.filter((c) => c.id !== id)
+			.sort(
+				(a, b) =>
+					Number(a.down) - Number(b.down) || Number(a.side === side) - Number(b.side === side)
+			);
+	};
+	const HOW: Record<SeenShot['how'], string> = {
+		miss: 'a miss',
+		cover: 'stopped by the cover',
+		hit: 'a hit',
+		raise: 'a hit with a raise',
+		clear: 'got clear'
+	};
 
 	/** What was in the hand that was hit, by character. */
 	let chosen = $state<Record<string, string>>({});
@@ -86,6 +107,8 @@
 				Live | { message?: string; live?: Live } | null;
 			if (res.ok && body && 'key' in body) {
 				live = body;
+				// What was rolled is at the top, and the button may have been far below it.
+				if (['attack', 'reload', 'swap', 'fill'].includes(what.do)) void showRoll(id);
 				return true;
 			}
 			if (res.status === 401) trouble = 'signed out';
@@ -99,6 +122,13 @@
 			busy = false;
 		}
 		return false;
+	}
+
+	async function showRoll(id: string) {
+		const m = view?.mine.find((o) => o.id === id);
+		if (!m?.attack && !m?.roll) return;
+		await tick();
+		document.getElementById(`roll-${id}`)?.scrollIntoView({ block: 'start' });
 	}
 
 	/** Ask for what has changed, for as long as anybody is looking. */
@@ -206,6 +236,56 @@
 	</div>
 {/snippet}
 
+{#snippet attacked(m: SeenMine, a: SeenAttack)}
+	<div class="hit">
+		<p>
+			<strong>{m.name} attacked with {a.arm}{a.crit ? ': a Critical Failure' : ''}.</strong>
+			<span class="muted">{a.dice}.</span>
+			{#if a.tries > 1 && !a.crit}<span class="muted">The best of {a.tries} rolls.</span>{/if}
+			{#if a.crit}<span class="muted">The GM takes it from here.</span>{/if}
+			{#if a.wait}<span class="muted">The GM says who is caught in it.</span>{/if}
+		</p>
+		<ul class="shots">
+			{#each a.shots as s, i (i)}
+				<li>
+					{s.to}: {s.how === 'clear'
+						? ''
+						: `${String(s.total).replace('-', '−')}${s.plus ? ` with ${signed(s.plus)}` : ''}, `}{HOW[
+						s.how
+					]}{s.damage === undefined ? '' : `, ${s.damage} damage`}.
+					{#if s.again}
+						<button
+							type="button"
+							class="secondary"
+							disabled={busy}
+							onclick={() => ask(m.id, { do: 'redamage', hit: i })}
+						>
+							Roll its damage again with a Benny ({m.state.bennies} left)
+						</button>
+					{/if}
+				</li>
+			{/each}
+		</ul>
+		{#if a.roll}
+			<button type="button" disabled={busy} onclick={() => ask(m.id, { do: 'damage' })}>
+				Roll the damage
+			</button>
+		{:else if a.shots.some((s) => s.damage !== undefined && !s.done)}
+			<span class="muted">The GM says what it does.</span>
+		{/if}
+		{#if a.again}
+			<button
+				type="button"
+				class="secondary"
+				disabled={busy}
+				onclick={() => ask(m.id, { do: 'reroll' })}
+			>
+				Roll the attack again with a Benny ({m.state.bennies} left)
+			</button>
+		{/if}
+	</div>
+{/snippet}
+
 <svelte:head><title>The fight · Character Forge</title></svelte:head>
 
 {#if data.of}
@@ -256,8 +336,13 @@
 		{#if view.light}<span class="muted">Light: {lightName(view.light)}.</span>{/if}
 	</div>
 
-	{#each view.mine.filter((m) => m.hits.length || m.owed.length || m.roll) as m (m.id)}
-		<section class="card hits" aria-label="For {m.name} to decide" aria-live="polite">
+	{#each view.mine.filter((m) => m.hits.length || m.owed.length || m.roll || m.attack) as m (m.id)}
+		<section
+			id="roll-{m.id}"
+			class="card hits"
+			aria-label="For {m.name} to decide"
+			aria-live="polite"
+		>
 			{#if m.roll}
 				{@render rolled(m, m.roll)}
 			{:else}
@@ -289,6 +374,7 @@
 					</div>
 				{/each}
 			{/if}
+			{#if m.attack}{@render attacked(m, m.attack)}{/if}
 			{#each m.hits as h, i (i)}
 				<div class="hit">
 					<p>
@@ -369,6 +455,7 @@
 				<Mine
 					{m}
 					round={view.round}
+					targets={targets(m.id)}
 					{busy}
 					ask={(what) => ask(m.id, what)}
 					problem={problem.id === m.id ? problem.text : ''}
@@ -387,6 +474,8 @@
 		font-size: 1.2rem;
 	}
 	.hits {
+		/* Clear of the bar, which stays at the top. */
+		scroll-margin-top: 7rem;
 		border-color: var(--accent);
 	}
 	.hit {
@@ -403,6 +492,12 @@
 	.hit p,
 	.hit button {
 		margin: 0;
+	}
+	.shots {
+		flex: 1 1 100%;
+	}
+	.shots li {
+		padding: 0.15rem 0;
 	}
 	.hit + .hit {
 		margin-top: 0.6rem;

@@ -42,7 +42,17 @@ function toLive(view: PlayerView | null): Live {
 			const turn = view!.turns.find((t) => t.who.some((c) => c.id === m.id));
 			return [
 				m.id,
-				digest([view!.round, turn?.card, m.state, m.hits, m.owed, m.roll, m.acts, m.loading])
+				digest([
+					view!.round,
+					turn?.card,
+					m.state,
+					m.hits,
+					m.owed,
+					m.roll,
+					m.acts,
+					m.loading,
+					m.attack
+				])
 			];
 		})
 	);

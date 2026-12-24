@@ -60,6 +60,8 @@ export interface Acts {
 	spent: number;
 	/** A roll has been made with that many, so a player cannot change it. */
 	rolled?: true;
+	/** How it has gone this turn, as its player says: running hinders all it does. */
+	move?: 'moved' | 'ran';
 }
 /** What is being loaded into each gun, and the actions already spent on it. */
 export type Loading = Record<string, { what: string; n: number }>;

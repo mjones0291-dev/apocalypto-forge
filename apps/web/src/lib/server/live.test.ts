@@ -229,7 +229,22 @@ describe('players acting in a fight', () => {
 	});
 
 	it('does nothing twice, nor to a character that is no longer as it was', () => {
-		const { db, donIn, stamp, play, state, act, id } = open();
+		// The turn that goes on below is neither from Don nor to him.
+		const others = () => {
+			for (;;) {
+				const t = open();
+				const acting = () => {
+					const { fight } = getFight(t.db, gm, t.id);
+					return fight.combatants.some((c) => c.id === t.donIn && fight.turns.includes(c.unit));
+				};
+				const first = acting();
+				t.act(t.id, { type: 'next' });
+				const second = acting();
+				t.act(t.id, { type: 'undo' });
+				if (!first && !second) return t;
+			}
+		};
+		const { db, donIn, stamp, play, state, act, id } = others();
 		const seen = stamp();
 		play(story);
 		expect(() => playInFight(db, will, donIn, seen, story)).toThrow(Stale);
@@ -470,7 +485,7 @@ describe('players acting in a fight', () => {
 	});
 
 	it('counts a player’s actions, once a press, and lets the GM give one back', () => {
-		const { db, id, donIn, idOf, stamp, play, act } = open();
+		const { db, id, donIn, stamp, play, act } = open();
 		const { fight } = getFight(db, gm, id);
 		const { unit } = fight.combatants.find((c) => c.id === donIn)!;
 		if (fight.turns.at(-1) !== unit) act(id, { type: 'go', unit });
@@ -489,9 +504,46 @@ describe('players acting in a fight', () => {
 		act(id, { type: 'undo' });
 		act(id, { type: 'undo' });
 		expect(acts()).toMatchObject({ of: 2, spent: 0 });
-		expect(message(() => act(id, { type: 'actions', id: idOf(id, 'Waylon'), used: 1 }))).toMatch(
-			/not Waylon Hamrick's turn/
+		// Whoever Don broke in on is still in a turn, and is counted too.
+		const now = getFight(db, gm, id).fight;
+		const idle = now.combatants.find((c) => !now.turns.includes(c.unit))!;
+		expect(message(() => act(id, { type: 'actions', id: idle.id, used: 1 }))).toBe(
+			`400 It is not ${idle.name}'s turn.`
 		);
+	});
+
+	it('lets a player attack and roll the damage, once a press, and only whom they can see', () => {
+		const { db, id, donIn, idOf, stamp, play, act } = open();
+		const { fight } = getFight(db, gm, id);
+		const { unit } = fight.combatants.find((c) => c.id === donIn)!;
+		if (fight.turns.at(-1) !== unit) act(id, { type: 'go', unit });
+		act(id, { type: 'change', id: donIn, patch: { shaken: false } });
+		const now = () => liveFight(db, will).view!.mine[0]!;
+		const foe = idOf(id, 'Sergeant');
+		const arm = now().arms[0]!.key;
+		const what = { do: 'attack', arm, at: [{ id: foe }] };
+		expect(message(() => play(what))).toBe('400 There is nobody like that to attack.');
+		act(id, { type: 'show', who: [{ ids: [foe], name: 'a big man' }] });
+		play({ do: 'declare', n: 3 });
+		// Again until it hits: the dice are real here.
+		let seen = stamp();
+		for (;;) {
+			seen = stamp();
+			play(what);
+			expect(() => playInFight(db, will, donIn, seen, what)).toThrow(Stale);
+			if (now().attack!.roll) break;
+			act(id, { type: 'undo' });
+		}
+		expect(getFight(db, gm, id).log.at(-1)).toMatchObject({ by: 'will', type: 'act' });
+		expect(now().acts).toMatchObject({ of: 3, spent: 1, fixed: true });
+		expect(JSON.stringify(liveFight(db, will))).not.toMatch(/SECRET/);
+		expect(JSON.stringify(liveFight(db, ann))).not.toMatch(/"attack":/);
+		seen = stamp();
+		play({ do: 'damage' });
+		expect(() => playInFight(db, will, donIn, seen, { do: 'damage' })).toThrow(Stale);
+		expect(now().attack!.shots[0]!.damage).toBeGreaterThan(0);
+		act(id, { type: 'take', shots: [0] });
+		expect(now().attack).toBeUndefined();
 	});
 
 	it('refuses in words for players when the GM has renamed them', () => {

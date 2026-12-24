@@ -1,4 +1,5 @@
 /** What a roll does once the GM accepts it (SWADE pp. 93–109, 124; Sections 7 and 9). */
+import { cannotLoad, loadOnce, loadText } from './actions.ts';
 import { backlash } from './mishap.ts';
 import { contest, makeRoll, rollText, type Draft } from './draft.ts';
 import { isAttribute, SKILLS, type Arm } from './fighter.ts';
@@ -188,6 +189,18 @@ export function accept(d: Draft, m: CheckMatter, typed: TableDice): Matter {
 								? 'jams it fast: a point of Wear, and it needs a Repair roll'
 								: 'does not clear the jam'
 					);
+					break;
+				}
+				case 'load': {
+					// A failure leaves it as it was, and the action is gone (SWADE p. 105).
+					const g = c.profile.gear.guns.find((o) => o.key === m.gear);
+					if (!ok || !g || !m.load || cannotLoad(s, g, m.load)) {
+						tell(id, 'gets nowhere with it');
+						break;
+					}
+					const { patch, loading, left } = loadOnce(c, g, m.load);
+					d.set({ id, patch, loading });
+					tell(id, loadText(g, m.load, left));
 					break;
 				}
 				case 'patch': {

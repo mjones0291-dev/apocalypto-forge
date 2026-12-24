@@ -63,16 +63,17 @@ export class Draft {
 		this.set({ id, used: { ...used, [what]: (used[what] ?? 0) + 1 } });
 	}
 	/** Use up actions, of so many meant. What is done out of turn is not counted. */
-	act(id: string, n: number, of?: number) {
+	act(id: string, n: number, of?: number, counted?: boolean) {
 		const c = this.get(id);
-		if (!n || !isCounted(this.f, c)) return;
+		if (!n || !(counted || isCounted(this.f, c))) return;
 		const had = actsOf(c);
 		this.set({
 			id,
 			acts: {
+				...had,
 				of: of ?? had.of,
 				spent: had.spent + n,
-				...(of !== undefined || had.rolled ? { rolled: true } : {})
+				...(of !== undefined ? { rolled: true } : {})
 			}
 		});
 	}

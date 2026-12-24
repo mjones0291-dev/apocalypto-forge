@@ -23,14 +23,17 @@
 		type GunState,
 		type Load,
 		type PlayerRequest,
+		type SeenCombatant,
 		type SeenMine
 	} from '@sw-char/engine';
 	import { resolve } from '$app/paths';
+	import Strike from './Strike.svelte';
 
 	/** A player's own character in the fight, and what the player may do with it. */
 	let {
 		m,
 		round,
+		targets,
 		ask,
 		busy,
 		problem
@@ -38,6 +41,8 @@
 		m: SeenMine;
 		/** 0 before the first deal, when there is time for anything. */
 		round: number;
+		/** Everyone else they can see, foes first. */
+		targets: SeenCombatant[];
 		/** Whether it was done. */
 		ask: (what: PlayerRequest) => Promise<boolean>;
 		busy: boolean;
@@ -54,7 +59,7 @@
 				: m.turn === 'ended'
 					? 'You have ended your turn.'
 					: !m.acts
-						? 'Reloading takes an action, so it waits for your turn.'
+						? 'That takes an action, so it waits for your turn.'
 						: m.acts.spent >= m.acts.of
 							? 'You have used all your actions.'
 							: undefined)
@@ -152,6 +157,23 @@
 				</div>
 				<p class="muted">Choose before you roll. The penalty is on every action.</p>
 			{/if}
+			<label class="move">
+				This turn you
+				<select
+					value={a.move ?? 'no'}
+					disabled={busy}
+					onchange={async (e) => {
+						const box = e.currentTarget;
+						await ask({ do: 'move', how: box.value as 'no' | 'moved' | 'ran' });
+						// Refused, it goes back to how it is.
+						box.value = m.acts?.move ?? 'no';
+					}}
+				>
+					<option value="no">have not moved</option>
+					<option value="moved">moved</option>
+					<option value="ran">ran, −2 on what you do</option>
+				</select>
+			</label>
 			<div class="do">
 				<button
 					type="button"
@@ -172,6 +194,9 @@
 			</div>
 			<p class="muted">Each of these uses one action. Tell the GM what you do.</p>
 		</div>
+	{/if}
+	{#if round && !cannotAct(s) && !m.roll && !m.attack?.roll && !m.attack?.wait}
+		<Strike {m} {targets} {stopped} {ask} {busy} />
 	{/if}
 	{#if m.uses.length}
 		<div class="do">
@@ -299,7 +324,7 @@
 		<p class="muted">
 			{stopped ??
 				(round
-					? 'Changing magazines takes an action, and so does each loose round (SWADE p. 105). If you ran this turn, tell the GM first: it takes an Agility roll.'
+					? 'Changing magazines takes an action, and so does each loose round (SWADE p. 105). On the run it takes an Agility roll as well.'
 					: 'Until the first round, loading takes no actions.')}
 		</p>
 	{/if}
@@ -390,6 +415,17 @@
 	}
 	.acts p {
 		margin: 0.3rem 0 0;
+	}
+	.move {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem 0.6rem;
+		align-items: center;
+		margin: 0.5rem 0 0;
+	}
+	.move select {
+		width: auto;
+		font-weight: 400;
 	}
 	.spend {
 		padding: 0.6rem;

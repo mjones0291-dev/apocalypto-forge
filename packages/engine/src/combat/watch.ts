@@ -3,21 +3,24 @@
  * nothing the GM keeps back is ever sent and then hidden, and a field added to a combatant later
  * stays with the GM until it is added here too.
  */
-import { actsOf } from './actions.ts';
+import { actsOf, EDGE_USES, usesLeft } from './actions.ts';
 import { isJoker, type Card } from './cards.ts';
 import { apply, type StepBody } from './fight.ts';
 import { outcomeOf } from './damage.ts';
 import { rollText } from './draft.ts';
+import { has, type Arm } from './fighter.ts';
 import { held, owedText } from './hands.ts';
-import { CheckAsk, type Purpose } from './matter.ts';
+import { CheckAsk, type Purpose, type Shot } from './matter.ts';
 import { active, checkMods, TRAIT_FOR, traitName } from './mods.ts';
 import { plusses } from './roll.ts';
 import { follow, seenDeeds, type Deed, type SeenDeed } from './deeds.ts';
 import { nameOf, seen, type SeenCombatant } from './seen.ts';
 import { isOut, type PlayProfile, type PlayState } from './state.ts';
 import {
+	combatantOf,
 	countdown,
 	emptyFight,
+	fighterKey,
 	fighterOf,
 	membersOf,
 	upIn,
@@ -86,7 +89,13 @@ export interface SeenMine {
 	 */
 	turn?: 'now' | 'shared' | 'ended';
 	/** Actions meant and used, in their own turn; `fixed` once a roll was made with so many. */
-	acts?: { of: number; spent: number; fixed: boolean };
+	acts?: { of: number; spent: number; fixed: boolean; move?: 'moved' | 'ran' };
+	/** What they can attack with. */
+	arms: Arm[];
+	/** Attacks their Edges give, and how many times more this round. */
+	edges: Record<string, number>;
+	/** Their own attack on the table, for as long as there is something for them to do about it. */
+	attack?: SeenAttack;
 	/** Reloading begun, by gun. */
 	loading: Loading;
 	/** Hits with Wounds in them, which wait to be Soaked or taken. */
@@ -105,6 +114,35 @@ export interface SeenHit {
 	soaked: number;
 	/** Another Benny could still help. */
 	open: boolean;
+}
+/**
+ * The viewer's own attack. Neither what had to be reached nor how the damage compares is told, for
+ * a foe's Parry and Toughness are the GM's; nor is anyone hidden who was caught in it.
+ */
+export interface SeenAttack {
+	arm: string;
+	dice: string;
+	crit: boolean;
+	tries: number;
+	/** A Benny would buy the roll again. */
+	again: boolean;
+	/** Who is under the template is for the GM to say. */
+	wait: boolean;
+	/** There are hits whose damage they can roll. */
+	roll: boolean;
+	shots: SeenShot[];
+}
+export interface SeenShot {
+	to: string;
+	how: 'miss' | 'cover' | 'hit' | 'raise' | 'clear';
+	/** What the modifiers come to: the names of some would tell of the target. */
+	plus: number;
+	total: number;
+	damage?: number;
+	/** A Benny would buy the damage again. */
+	again: boolean;
+	/** The GM has settled it. */
+	done: boolean;
 }
 export interface SeenOwed {
 	/** What it is for, and the Trait it takes. */
@@ -175,7 +213,8 @@ const REACTIONS: Partial<Record<Purpose, string>> = {
 	fumble: 'to keep hold of a weapon',
 	stumble: 'to stay standing',
 	free: 'to break free',
-	unjam: 'to clear the jam'
+	unjam: 'to clear the jam',
+	load: 'to reload on the run'
 };
 
 /** This one's own such roll on the table, and where it stands there. */
@@ -208,8 +247,74 @@ export function rollOf(f: Fight, c: Combatant): { at: number; roll: SeenRoll } |
 /** The count lasts till the next deal, so it tells nothing of when the GM ended the turn. */
 function actsIn(turn: SeenMine['turn'], c: Combatant): Pick<SeenMine, 'acts'> {
 	if (turn !== 'now' && turn !== 'shared') return {};
-	const { of, spent, rolled } = actsOf(c);
-	return { acts: { of, spent, fixed: Boolean(rolled) } };
+	const { of, spent, rolled, move } = actsOf(c);
+	return { acts: { of, spent, fixed: Boolean(rolled), ...(move ? { move } : {}) } };
+}
+
+/** A fight from before sheets were kept in it has nothing to say of this. */
+function fightsWith(f: Fight, c: Combatant): Pick<SeenMine, 'arms' | 'edges'> {
+	const x = f.fighters[fighterKey(c)];
+	if (!x) return { arms: [], edges: {} };
+	const edges: Record<string, number> = has(x, 'double-tap') ? { 'double-tap': 1 } : {};
+	for (const [what] of EDGE_USES) {
+		const left = usesLeft(x, c, what);
+		if (left) edges[what] = left;
+	}
+	return { arms: x.arms, edges };
+}
+
+/** This one's own attack, and the places in it of the shots that are told. */
+export function attackOf(
+	f: Fight,
+	c: Combatant,
+	turn: SeenMine['turn'],
+	sees: (id: string) => boolean
+): { at: number[]; seen: SeenAttack } | undefined {
+	const m = f.matter;
+	if (m?.kind !== 'attack' || m.rolls.length !== 1 || m.rolls[0]!.by !== c.id) return undefined;
+	const { roll, tries } = m.rolls[0]!;
+	const at = m.shots.flatMap((s, i) => (sees(s.to) ? [i] : []));
+	const aim = m.area && sees(m.area.aim.to) ? m.area.aim : undefined;
+	if (!at.length && !aim) return undefined;
+	const early = !m.area?.caught && !m.shots.some((s) => s.damage || s.done);
+	const paid = c.state.bennies > 0;
+	const tell = (s: Shot): SeenShot => ({
+		to: nameOf(combatantOf(f, s.to)),
+		how: s.evaded
+			? 'clear'
+			: s.raises < 0
+				? s.cover
+					? 'cover'
+					: 'miss'
+				: s.raises
+					? 'raise'
+					: 'hit',
+		plus: plusses(s.mods),
+		total: s.total,
+		...(s.damage ? { damage: s.damage.total } : {}),
+		again: Boolean(s.damage && !s.done && paid),
+		done: Boolean(s.done)
+	});
+	const shots = at.map((i) => m.shots[i]!);
+	const waiting = shots.some((s) => !s.done && !s.evaded && s.raises >= 0);
+	const wait = Boolean(aim && aim.raises >= 0 && !m.area!.caught);
+	const again = early && paid && !roll.crit;
+	const inTurn = turn === 'now' || turn === 'shared' || m.options.free !== 'no';
+	// Once it is over, and the turn with it, the account tells of it.
+	if (!waiting && !wait && !(inTurn && early)) return undefined;
+	return {
+		at,
+		seen: {
+			arm: m.arm.name,
+			dice: rollText(roll),
+			crit: roll.crit,
+			tries,
+			again,
+			wait,
+			roll: shots.some((s) => !s.done && !s.evaded && s.raises >= 0 && !s.damage),
+			shots: (at.length ? shots : [aim!]).map(tell)
+		}
+	};
 }
 
 function owedBy(f: Fight, c: Combatant): SeenOwed[] {
@@ -291,6 +396,11 @@ export function playerView(
 		const others = upIn(f, now).some((x) => !isMine(x) && visible(x));
 		return others ? 'shared' : 'now';
 	};
+	const sees = (id: string) => f.combatants.some((c) => c.id === id && visible(c));
+	const attackIn = (c: Combatant): Pick<SeenMine, 'attack'> => {
+		const found = attackOf(f, c, turnOf(c), sees);
+		return found ? { attack: found.seen } : {};
+	};
 	return {
 		round: f.round,
 		light: f.light,
@@ -307,6 +417,8 @@ export function playerView(
 			spare: f.spare.filter((s) => s.from === c.id).map((s) => s.card),
 			...actsIn(turnOf(c), c),
 			loading: c.loading ?? {},
+			...fightsWith(f, c),
+			...attackIn(c),
 			hits: hitsOn(f, c).map((x) => x.hit),
 			owed: owedBy(f, c),
 			...(rollOf(f, c) ? { roll: rollOf(f, c)!.roll } : {}),

@@ -721,7 +721,8 @@ function planBody(f: Fight, ask: Ask, chance: Chances): StepBody & { text: strin
 				of: ask.of ?? had.of,
 				spent: Math.max(0, had.spent + (ask.used ?? 0))
 			};
-			if (acts.of === had.of && acts.spent === had.spent) throw new FightError('Nothing changed.');
+			if (acts.of === had.of && acts.spent === had.spent && acts.move === had.move)
+				throw new FightError('Nothing changed.');
 			return {
 				type: 'actions',
 				id: ask.id,

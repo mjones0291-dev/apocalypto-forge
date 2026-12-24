@@ -288,6 +288,8 @@ describe('what is sent', () => {
 		expect(Object.keys(v.mine[0]!).sort()).toEqual(
 			[
 				'acts',
+				'arms',
+				'edges',
 				'characterId',
 				'hits',
 				'loading',

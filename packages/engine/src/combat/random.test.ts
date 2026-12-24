@@ -18,7 +18,7 @@ import {
 	type Purpose,
 	type RollInput
 } from './matter.ts';
-import { playProfile } from './state.ts';
+import { loadedIn, playProfile } from './state.ts';
 import { emptyFight, FightError, fighterOf, REVEALS, type Combatant, type Fight } from './table.ts';
 import { playerAsk, PlayerRequest } from './player.ts';
 import { playerView, replayWatched } from './watch.ts';
@@ -58,7 +58,7 @@ function needs(f: Fight, o: Combatant): Exclude<Purpose, 'cast'>[] {
 			: []),
 		// These follow only the rarest mishaps.
 		...o.owes.flatMap(({ roll: r }) =>
-			r === 'stumble' || r === 'grip' ? Array.from({ length: 4 }, () => r) : []
+			r === 'stumble' || r === 'grip' || r === 'fumble' ? Array.from({ length: 4 }, () => r) : []
 		),
 		...(s.bound || s.entangled ? (['free'] as const) : []),
 		...(s.bound ? (['crush'] as const) : []),
@@ -94,7 +94,7 @@ function rolls(c: Chance, f: Fight): Ask {
 	const m = f.matter;
 	const next = usual(f);
 	// The ends of the Critical Failure table are rare, and a roll follows from them.
-	if (next?.type === 'mishap' && yes(0.7))
+	if (next?.type === 'mishap' && yes(0.9))
 		return readRollAsk({ ...next, typed: { table: c.pick([11, 12]) } })!;
 	if (next && yes(0.6)) return readRollAsk(next)!;
 	const input = c.pick<() => RollInput>(
@@ -189,6 +189,19 @@ function rolls(c: Chance, f: Fight): Ask {
 						const wants = f.combatants.flatMap((o) => needs(f, o).map((p) => [o, p] as const));
 						const [someone, need] = wants.length && yes(0.8) ? c.pick(wants) : [who, undefined];
 						const as = need ?? c.pick(PURPOSES.filter((p) => p !== 'cast'));
+						if (as === 'load') {
+							// Somebody with a gun that is not full, if there is one.
+							const open = f.combatants.flatMap((o) =>
+								o.state.incapacitated || o.state.dead
+									? []
+									: o.profile.gear.guns
+											.filter((g) => loadedIn(o.state, g).loaded < g.capacity)
+											.map((g) => [o, g] as const)
+							);
+							const [m, g] = open.length ? c.pick(open) : [who, undefined];
+							const load = { do: 'reload' as const, kind: g?.ammo ?? 'none' };
+							return { type: 'check', who: [m.id], as, gear: g?.key ?? 'none', load };
+						}
 						const gear = as === 'unjam' ? someone.state.faults : someone.gained;
 						return {
 							type: 'check',
@@ -275,12 +288,36 @@ function watching(c: Chance, f: Fight): Ask {
 }
 
 /** Something a player tries with their own character; a refusal must not have the GM's words in it. */
-function playing(c: Chance, f: Fight, steps: readonly Step[]): (() => Ask) | undefined {
+function playing(c: Chance, f: Fight, steps: readonly Step[]) {
 	const pcs = f.combatants.filter((x) => x.profile.kind === 'pc');
 	if (!pcs.length) return undefined;
 	const who = c.pick(pcs);
 	const gun = c.pick(who.profile.gear.guns)?.key ?? 'none';
+	const seen = playerView(replayWatched(steps), new Set([who.characterId]));
+	const mine = seen.mine.find((m) => m.id === who.id)!;
+	const others = seen.turns.flatMap((t) => t.who).filter((o) => o.id !== who.id);
+	const near = others.length ? c.pick(others) : who;
+	const arm = mine.arms.length ? c.pick(mine.arms) : undefined;
+	const shoot = (): PlayerRequest => ({
+		do: 'attack',
+		arm: arm?.key ?? 'none',
+		at: [{ id: c.next() < 0.95 ? near.id : c.pick(f.combatants).id, range: c.pick(RANGES) }],
+		options: {
+			...(c.next() < 0.2 ? { suppress: true } : {}),
+			...(c.next() < 0.1 ? { free: c.pick(['first-strike', 'counterattack']) } : {})
+		}
+	});
 	const what = c.pick<PlayerRequest>([
+		// What is waiting to be done about an attack is mostly done.
+		...(mine.attack
+			? Array.from({ length: 8 }, () =>
+					c.pick<PlayerRequest>([{ do: 'damage' }, { do: 'redamage', hit: 0 }, { do: 'reroll' }])
+				)
+			: []),
+		shoot(),
+		shoot(),
+		shoot(),
+		{ do: 'move', how: c.pick(['no', 'moved', 'ran', 'ran']) },
 		{ do: 'reload', gun },
 		{ do: 'swap', gun, mag: c.between(0, 2) },
 		{ do: 'fill', gun, mag: c.between(0, 2) },
@@ -296,18 +333,21 @@ function playing(c: Chance, f: Fight, steps: readonly Step[]): (() => Ask) | und
 		{ do: 'reroll' },
 		{ do: 'settle' }
 	]);
-	return () => {
-		try {
-			return playerAsk(
-				replayWatched(steps),
-				new Set([who.characterId]),
-				who.id,
-				PlayerRequest.parse(what)
-			);
-		} catch (err) {
-			if (err instanceof Error && /GMNAME|GMTEXT/.test(err.message))
-				throw new Error(`a player is told ${err.message}`, { cause: err });
-			throw err;
+	return {
+		what: what.do,
+		ask: () => {
+			try {
+				return playerAsk(
+					replayWatched(steps),
+					new Set([who.characterId]),
+					who.id,
+					PlayerRequest.parse(what)
+				);
+			} catch (err) {
+				if (err instanceof Error && /GMNAME|GMTEXT/.test(err.message))
+					throw new Error(`a player is told ${err.message}`, { cause: err });
+				throw err;
+			}
 		}
 	};
 }
@@ -465,10 +505,11 @@ describe('any fight at all, with everything rolled', () => {
 				let a = i % 4 === 3 ? watching(w, f) : ask(c, f);
 				let step: Step;
 				try {
-					const own = playing(w, f, done);
-					if (own && w.next() < 0.15) {
-						a = own();
-						seen.player = (seen.player ?? 0) + 1;
+					const own = w.next() < 0.35 ? playing(w, f, done) : undefined;
+					if (own) {
+						a = own.ask();
+						const did = `player ${own.what}`;
+						seen[did] = (seen[did] ?? 0) + 1;
 					}
 					step = JSON.parse(JSON.stringify(plan(f, a, chance)));
 				} catch (err) {
@@ -496,7 +537,11 @@ describe('any fight at all, with everything rolled', () => {
 			...PURPOSES.filter((p) => p !== 'cast').map((p) => `check ${p}`),
 			...['attack', 'damage', 'soak', 'take', 'waive', 'catch', 'mishap', 'reroll', 'redamage'],
 			...['conviction', 'swap', 'close', 'accept', 'cast', 'posture', 'unshake', 'forewarn'],
-			...['finish', 'forgo', 'show', 'hide', 'known', 'reveal', 'share', 'player', 'actions']
+			...['finish', 'forgo', 'show', 'hide', 'known', 'reveal', 'share', 'actions'],
+			...['attack', 'damage', 'redamage', 'reroll', 'settle', 'move', 'declare', 'act', 'end'].map(
+				(k) => `player ${k}`
+			),
+			...['reload', 'benny', 'soak', 'roll'].map((k) => `player ${k}`)
 		];
 		expect(kinds.filter((k) => !((seen[k] ?? 0) >= 5)).map((k) => `${k} ${seen[k]}`)).toEqual([]);
 	}, 60_000);
