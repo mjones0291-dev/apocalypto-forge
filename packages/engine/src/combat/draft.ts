@@ -1,5 +1,6 @@
 /** What every roll in a fight is worked out on: the fight as it changes, and what was said. */
 import { formatTrait } from '../dice.ts';
+import { actsOf, isCounted } from './actions.ts';
 import { change, type Change } from './change.ts';
 import type { Fighter } from './fighter.ts';
 import type { Matter, Rolled } from './matter.ts';
@@ -60,6 +61,20 @@ export class Draft {
 	use(id: string, what: string) {
 		const used = this.get(id).used;
 		this.set({ id, used: { ...used, [what]: (used[what] ?? 0) + 1 } });
+	}
+	/** Use up actions, of so many meant. What is done out of turn is not counted. */
+	act(id: string, n: number, of?: number) {
+		const c = this.get(id);
+		if (!n || !isCounted(this.f, c)) return;
+		const had = actsOf(c);
+		this.set({
+			id,
+			acts: {
+				of: of ?? had.of,
+				spent: had.spent + n,
+				...(of !== undefined || had.rolled ? { rolled: true } : {})
+			}
+		});
 	}
 	/** Take a Benny from whoever pays; 'free' is a reroll that an Edge or the GM gives. */
 	pay(payer: string, forWhom: string): string {

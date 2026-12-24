@@ -238,7 +238,8 @@ export function attackerMods(f: Fight, c: Combatant, arm: Arm, o: AttackOptions)
 			? mod('other-hand', -second, melee ? 'Two-Fisted' : 'Two-Gun Kid')
 			: []),
 		...(o.otherHand && !has(x, 'ambidextrous') ? mod('off-hand', -2, 'Off-Hand') : []),
-		...(o.draw && !readied ? mod('draw', -2, 'drawing the weapon') : []),
+		// Among the actions declared when there are more than one: a single −2 (Section 7).
+		...(o.draw && !readied && o.actions === 1 ? mod('draw', -2, 'drawing the weapon') : []),
 		...(o.running ? mod('running', steady ? -1 : -2, 'Running') : []),
 		...(o.unstable && ranged && !steady ? mod('unstable', -2, 'Unstable Platform') : []),
 		...(automatic

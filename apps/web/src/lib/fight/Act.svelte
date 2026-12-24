@@ -1,5 +1,10 @@
 <script lang="ts">
 	import {
+		actsOf,
+		attackCost,
+		cannotAct,
+		checkCost,
+		isCounted,
 		activeMods,
 		attackerMods,
 		canHurt,
@@ -156,7 +161,21 @@
 	}[keyof AttackOptions];
 	let ticks = $state<Partial<Record<Tick, boolean>>>({});
 	let rof = $state(1);
-	let actions = $state(1);
+	/** For the next roll; until it is chosen, as many as were declared. */
+	let chosen = $state<number | null>(null);
+	const actions = $derived(chosen ?? actsOf(c).of);
+	const counted = $derived(isCounted(f, c));
+	/** What the GM is told before a roll that this turn has no action left for. It never stops one. */
+	const tooMany = (who: Combatant[], cost: number) => {
+		for (const m of cost && counted ? who : []) {
+			const [why, a] = [cannotAct(m.state), actsOf(m)];
+			if (why)
+				return `${m.name} is ${m.state.shaken && !m.state.stunned ? 'Shaken' : 'not up to it'}, and has only free actions.`;
+			if (a.spent + cost > Math.max(actions, cost))
+				return `${m.name} has used ${a.spent} of ${a.of} ${a.of === 1 ? 'action' : 'actions'}, and this takes ${cost}.`;
+		}
+		return '';
+	};
 	/** For the next roll alone; otherwise it is made in the fight's light. */
 	let light = $state<number | null>(null);
 	const lit = $derived(light === null ? {} : { light });
@@ -282,6 +301,7 @@
 		ticks = { ...ticks, frenzy: false, sweep: false, suppress: false, engaged: false, draw: false };
 		aims = [{ ...aims[0]!, called: '', drop: false }];
 		free = 'no';
+		chosen = null;
 	}
 
 	// ---- powers ----------------------------------------------------------------------
@@ -374,6 +394,7 @@
 			typed: hand(typed, 1),
 			...(resist ? { typedAgainst: hand(typedAgainst, on.length) } : {})
 		});
+		chosen = null;
 	}
 
 	// ---- every other roll -----------------------------------------------------------
@@ -401,6 +422,8 @@
 	let fear = $state<number | null>(null);
 	let bare = $state(false);
 	let ran = $state(false);
+	/** Whether the roll takes an action, when the GM says otherwise than its purpose. */
+	let act = $state<boolean | null>(null);
 	/** Strength or Athletics in a Push; empty is whichever suits it better. */
 	let pushing = $state('');
 	let braced = $state('');
@@ -446,6 +469,7 @@
 		...(as === 'heal' ? { bare } : {}),
 		...lit,
 		...(as === 'push' ? { ran, trait: rolled, ...(braced ? { resist: braced } : {}) } : {}),
+		...(act === null ? {} : { act }),
 		actions
 	});
 	const checkFull = $derived(CheckAsk.parse(checkAsk));
@@ -472,6 +496,8 @@
 			...(answered ? { typedAgainst: hand(typedAgainst, n) } : {})
 		});
 		ran = false;
+		chosen = null;
+		act = null;
 	}
 
 	// ---- a Finishing Move ------------------------------------------------------------
@@ -536,9 +562,10 @@
 		if ((s.wounds || s.incapacitated) && x.traits.some((t) => t.id.startsWith('regeneration-fast')))
 			one('Vigor, to regenerate', 'regenerate');
 		for (const [key, fault] of Object.entries(s.faults))
-			if (fault === 'jammed') one(`Shooting, to clear ${gearName(key)}`, 'unjam', { gear: key });
+			if (fault === 'jammed')
+				one(`Shooting, to clear ${gearName(key)}`, 'unjam', { gear: key, actions });
 		for (const [key, n] of Object.entries(c.gained))
-			if (n) one(`Hasty Repair of ${gearName(key)}`, 'patch', { gear: key });
+			if (n) one(`Hasty Repair of ${gearName(key)}`, 'patch', { gear: key, actions });
 		return out;
 	});
 
@@ -612,13 +639,18 @@
 	</div>
 {/snippet}
 
+{#snippet warning(text: string)}
+	{#if text}<p class="warn" role="status">{text}</p>{/if}
+{/snippet}
+
 {#snippet common()}
 	<label class="field">
 		Actions this turn
-		<select bind:value={actions}>
+		<select value={actions} onchange={(e) => (chosen = Number(e.currentTarget.value))}>
 			<option value={1}>One</option>
 			<option value={2}>Two, −2</option>
 			<option value={3}>Three, −4</option>
+			{#if actions > 3}<option value={4}>Four, −6</option>{/if}
 		</select>
 	</label>
 	<label class="field">
@@ -837,6 +869,7 @@
 			{#if isShot(arm, options)}<span class="muted">+2 for shot is counted.</span>{/if}
 		</p>
 		{#if stops}<p class="error">{stops}</p>{/if}
+		{@render warning(tooMany(by, attackCost(x, options)))}
 		<button type="button" disabled={busy || Boolean(stops) || !at.length} onclick={roll}>
 			Roll the attack
 		</button>
@@ -958,6 +991,7 @@
 				</span>
 			{/if}
 		</p>
+		{@render warning(tooMany([c], 1))}
 		<button type="button" disabled={busy || (Boolean(harm) && !struck.length)} onclick={castIt}>
 			Cast {power.name}
 		</button>
@@ -965,7 +999,7 @@
 		<div class="fields">
 			<label class="field">
 				What for
-				<select bind:value={as} onchange={clear}>
+				<select bind:value={as} onchange={() => ((act = null), clear())}>
 					{#each ROLLS as [k, name] (k)}<option value={k}>{name}</option>{/each}
 					<option value="finish">Finishing Move (no roll)</option>
 				</select>
@@ -1064,6 +1098,7 @@
 				(SWADE p. 101).
 			</p>
 			{#each blunt ? [blunt] : doubts as d (d)}<p class="error">{d}</p>{/each}
+			{@render warning(tooMany([c], 1))}
 			<button type="button" disabled={busy || !patient || !ender || Boolean(blunt)} onclick={kill}>
 				Kill {patient?.name}
 			</button>
@@ -1125,6 +1160,16 @@
 					bind:typed={() => typedAgainst[0] ?? {}, (v) => (typedAgainst[0] = v)}
 				/>
 			{/if}
+			{#if counted}
+				<label class="tick">
+					<input
+						type="checkbox"
+						checked={checkCost(checkFull) > 0}
+						onchange={(e) => (act = e.currentTarget.checked)}
+					/> It takes an action
+				</label>
+			{/if}
+			{@render warning(tooMany(rollers, checkCost(checkFull)))}
 			<button
 				type="button"
 				disabled={busy || Boolean(unread) || (as === 'support' && !forId)}
@@ -1219,6 +1264,10 @@
 	}
 	.num {
 		width: 4rem;
+	}
+	.warn {
+		color: var(--accent);
+		font-weight: 600;
 	}
 	.sum {
 		margin-bottom: 0;

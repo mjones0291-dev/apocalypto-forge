@@ -290,6 +290,8 @@ export const CheckAsk = z.strictObject({
 	owed: z.number().int().min(0).max(99).optional(),
 	/** The modifier to a Fear check, when no creature gives one. */
 	fear: z.number().int().min(-10).max(10).optional(),
+	/** Whether it takes an action, where that is not as its purpose has it. */
+	act: z.boolean().optional(),
 	/** Without a first aid kit. */
 	bare: tick,
 	light: Light,

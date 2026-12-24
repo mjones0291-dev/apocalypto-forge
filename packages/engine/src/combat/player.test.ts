@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { cannotReload, playerAsk, PlayerRequest } from './player.ts';
-import { magsFor } from './state.ts';
+import { cannotAct } from './actions.ts';
+import { playerAsk, PlayerRequest } from './player.ts';
+import { magsFor, type Gun } from './state.ts';
 import { extra, joins, m4gun, Table } from './test-table.ts';
 import { playerView, replayWatched } from './watch.ts';
 
@@ -61,7 +62,7 @@ describe('what a player may do', () => {
 	it('not reload while Shaken or worse, nor a gun that was dropped', () => {
 		const t = table();
 		t.change('Ada', { guns: { [gun]: { loaded: 4 } }, shaken: true });
-		expect(cannotReload(t.state('Ada'))).toMatch(/Shaken/);
+		expect(cannotAct(t.state('Ada'))).toMatch(/Shaken/);
 		expect(() => play(t, { do: 'reload', gun })).toThrow(/Shaken/);
 		t.change('Ada', { shaken: false, faults: { M4: 'dropped' } });
 		expect(() => play(t, { do: 'reload', gun })).toThrow('M4 is dropped.');
@@ -69,20 +70,168 @@ describe('what a player may do', () => {
 		expect(() => play(t, { do: 'reload', gun })).toThrow('You are out of action.');
 		expect(uses(t)).toEqual([]);
 	});
-	it('tells the GM when it was not on its turn', () => {
-		const t = table();
-		const card = (name: string) => t.fight.combatants.find((c) => c.name === name)!.unit;
-		t.do({
-			type: 'deal',
-			typed: { [card('Ada')]: 'KS', [card('Ben')]: 'QS', [card('Raider')]: 'JS' }
+	describe('its actions', () => {
+		const loose = { guns: { [gun]: { loaded: 4 } }, ammo: { '5.56mm': 20 } };
+		/** Ada's turn, with a gun as given. */
+		const turn = (g: Partial<Gun> = {}) => {
+			const guns = [{ ...m4gun, ...g }];
+			const t = table({ gear: { guns, wear: [], spare: {} } });
+			const card = (name: string) => t.who(name).unit;
+			t.do({
+				type: 'deal',
+				typed: { [card('Ada')]: 'KS', [card('Ben')]: 'QS', [card('Raider')]: 'JS' }
+			});
+			t.change('Ada', loose);
+			return t;
+		};
+		const mine = (t: Table) => playerView(replayWatched(t.steps), new Set(['Ada'])).mine[0]!;
+		const shoot = (t: Table, options: object = {}, ...dice: number[]) =>
+			t.roll(
+				{ type: 'attack', by: [t.id('Ada')], arm: 'M4|', at: [{ id: t.id('Raider') }], options },
+				...(dice.length ? dice : [2, 2])
+			);
+
+		it('are one until more are chosen, and each loose round takes one', () => {
+			const t = turn();
+			expect(mine(t).acts).toEqual({ of: 1, spent: 0, fixed: false });
+			play(t, { do: 'reload', gun });
+			expect(t.state('Ada').guns[gun]).toEqual({ loaded: 5 });
+			expect(t.state('Ada').ammo['5.56mm']).toBe(19);
+			expect(() => play(t, { do: 'reload', gun })).toThrow(/Choose to take more/);
+			play(t, { do: 'declare', n: 3 });
+			expect(last(t)).toBe('Ada takes 3 actions this turn: 1 of 3 used.');
+			play(t, { do: 'act', on: 'other' });
+			expect(() => play(t, { do: 'declare', n: 1 })).toThrow('You have used 2 already.');
+			play(t, { do: 'act', on: 'draw' });
+			expect(() => play(t, { do: 'act', on: 'other' })).toThrow(/Only the GM can allow/);
+			t.do({ type: 'actions', id: t.id('Ada'), used: -1 });
+			play(t, { do: 'act', on: 'other' });
+			expect(mine(t).acts).toEqual({ of: 3, spent: 3, fixed: false });
 		});
-		t.change('Ada', { guns: { [gun]: { loaded: 4 } } });
-		play(t, { do: 'reload', gun });
-		expect(last(t)).toMatch(/^Ada reloaded the M4: /);
-		t.do({ type: 'next' });
-		t.change('Ada', { guns: { [gun]: { loaded: 4 } } });
-		play(t, { do: 'reload', gun });
-		expect(last(t)).toMatch(/^Ada reloaded the M4, not on its turn: /);
+		it('are not to be changed once a roll was made, but by the GM', () => {
+			const t = turn();
+			play(t, { do: 'declare', n: 2 });
+			shoot(t, { actions: 2 });
+			expect(mine(t).acts).toEqual({ of: 2, spent: 1, fixed: true });
+			expect(() => play(t, { do: 'declare', n: 3 })).toThrow(/Only the GM can change it/);
+			play(t, { do: 'reload', gun });
+			expect(() => play(t, { do: 'reload', gun })).toThrow(/Only the GM can allow/);
+			t.do({ type: 'actions', id: t.id('Ada'), of: 3 });
+			play(t, { do: 'reload', gun });
+		});
+		it('wait for its own turn, and start again with the next deal', () => {
+			const t = turn();
+			play(t, { do: 'reload', gun });
+			play(t, { do: 'end' });
+			for (const what of [
+				{ do: 'reload', gun },
+				{ do: 'declare', n: 2 },
+				{ do: 'act', on: 'other' }
+			] as const)
+				expect(() => play(t, what)).toThrow('It is not your turn.');
+			expect(mine(t).acts).toBeUndefined();
+			t.do({ type: 'next' });
+			t.do({ type: 'next' });
+			t.deal('KS', 'QS', 'JS');
+			expect(t.who('Ada').acts).toBeUndefined();
+			expect(mine(t).acts).toEqual({ of: 1, spent: 0, fixed: false });
+		});
+		it('are the same to look at when someone hidden acts after it', () => {
+			const t = turn();
+			play(t, { do: 'declare', n: 2 });
+			play(t, { do: 'reload', gun });
+			// No player has seen the Raider.
+			t.do({ type: 'go', unit: t.who('Raider').unit });
+			expect(mine(t)).toMatchObject({ turn: 'now', acts: { of: 2, spent: 1 } });
+			play(t, { do: 'reload', gun });
+			expect(mine(t).acts).toMatchObject({ spent: 2 });
+			expect(() => play(t, { do: 'reload', gun })).toThrow(/Choose to take more/);
+		});
+		it('start again for a card paid for after the turn, and not for one before', () => {
+			const t = turn();
+			const card = () => t.do({ type: 'card', unit: t.who('Ada').unit });
+			play(t, { do: 'reload', gun });
+			card();
+			expect(t.who('Ada').acts).toMatchObject({ spent: 1 });
+			play(t, { do: 'end' });
+			card();
+			expect(t.who('Ada').acts).toBeUndefined();
+		});
+		it('none for the Shaken', () => {
+			const t = turn();
+			t.change('Ada', { shaken: true });
+			for (const what of [
+				{ do: 'declare', n: 2 },
+				{ do: 'act', on: 'draw' }
+			] as const)
+				expect(() => play(t, what)).toThrow(/only free actions/);
+		});
+		it('load a belt in two, kept from turn to turn', () => {
+			const t = turn({ mag: true, load: 2 });
+			t.change('Ada', { mags: { [gun]: [{ loaded: 30 }] } });
+			play(t, { do: 'swap', gun, mag: 0 });
+			expect(last(t)).toBe('Ada is loading the M4, 1 more action to go.');
+			expect(t.state('Ada').guns[gun]).toEqual({ loaded: 4 });
+			for (let i = 0; i < 3; i++) t.do({ type: 'next' });
+			t.deal('KS', 'QS', 'JS');
+			expect(Object.values(mine(t).loading)).toMatchObject([{ n: 1 }]);
+			play(t, { do: 'swap', gun, mag: 0 });
+			expect(t.state('Ada').guns[gun]).toEqual({ loaded: 30 });
+			expect(mine(t).loading).toEqual({});
+		});
+		it('load what it does not know in one more, and not for every round', () => {
+			const t = turn({ foreign: true });
+			play(t, { do: 'declare', n: 3 });
+			play(t, { do: 'reload', gun });
+			expect(t.state('Ada').guns[gun]!.loaded).toBe(4);
+			play(t, { do: 'reload', gun });
+			play(t, { do: 'reload', gun });
+			expect(t.state('Ada').guns[gun]!.loaded).toBe(6);
+			// Fired, it has to be opened again.
+			shoot(t);
+			expect(t.who('Ada').loading).toEqual({});
+		});
+		it('do not load powder and ball into a cylinder, but change it', () => {
+			const t = turn({ mag: true, slow: true });
+			t.change('Ada', { mags: { [gun]: [{ loaded: 6 }] } });
+			expect(() => play(t, { do: 'reload', gun })).toThrow(/takes a minute/);
+			expect(mine(t).acts!.spent).toBe(0);
+			play(t, { do: 'swap', gun, mag: 0 });
+			expect(t.state('Ada').guns[gun]!.loaded).toBe(6);
+		});
+		it('are only counted for the GM, who may go past them', () => {
+			const t = turn();
+			t.change('Ada', { guns: { [gun]: { loaded: 30 } } });
+			shoot(t);
+			t.roll({ type: 'close' });
+			shoot(t);
+			t.roll({ type: 'close' });
+			expect(t.who('Ada').acts).toEqual({ of: 1, spent: 2, rolled: true });
+			// Drawing fast is an action in it, with one −2; a free attack is none.
+			shoot(t, { draw: true, actions: 1 }, 7, 2);
+			expect(t.attack.shots[0]!.total).toBe(5);
+			t.roll({ type: 'close' });
+			expect(t.who('Ada').acts).toMatchObject({ of: 2, spent: 4 });
+			shoot(t, { draw: true, actions: 2 }, 7, 2);
+			expect(t.attack.shots[0]!.total).toBe(5);
+			t.roll({ type: 'close' });
+			shoot(t, { free: 'other' });
+			t.roll({ type: 'close' });
+			expect(t.who('Ada').acts!.spent).toBe(6);
+			// Nor is what others do out of their turn, or what is no action.
+			t.roll({ type: 'attack', by: [t.id('Ben')], arm: 'M4|', at: [{ id: t.id('Raider') }] }, 2, 2);
+			expect(t.who('Ben').acts).toBeUndefined();
+			t.roll({ type: 'close' });
+			const check = (more: object = {}) =>
+				t.roll({ type: 'check', who: [t.id('Ada')], as: 'trait', trait: 'notice', ...more }, 3, 2);
+			check();
+			expect(t.who('Ada').acts!.spent).toBe(6);
+			check({ act: true });
+			expect(t.who('Ada').acts!.spent).toBe(7);
+			t.do({ type: 'change', id: t.id('Ada'), patch: { wounds: 1 }, cost: 2 });
+			expect(t.who('Ada').acts!.spent).toBe(9);
+			expect(() => t.do({ type: 'actions', id: t.id('Ben'), used: 1 })).toThrow(/not Ben's turn/);
+		});
 	});
 	it('spend its own Bennies, on what they can be spent on', () => {
 		const t = table({ powerPoints: 10 });
@@ -283,6 +432,7 @@ describe('what a player may do', () => {
 			{ do: 'benny', on: 'shaken', paidBy: 'free' },
 			{ do: 'reload', gun, patch: { bennies: 9 } },
 			{ do: 'swap', gun, mag: -1 },
+			{ do: 'declare', n: 4 },
 			{ type: 'change', id: 'x', patch: {} }
 		])
 			expect(PlayerRequest.safeParse(bad).success).toBe(false);

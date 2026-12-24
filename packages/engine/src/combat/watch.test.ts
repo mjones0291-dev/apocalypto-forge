@@ -287,8 +287,10 @@ describe('what is sent', () => {
 		expect(Object.keys(v).sort()).toEqual(['deeds', 'light', 'mine', 'over', 'round', 'turns']);
 		expect(Object.keys(v.mine[0]!).sort()).toEqual(
 			[
+				'acts',
 				'characterId',
 				'hits',
+				'loading',
 				'owed',
 				'id',
 				'name',

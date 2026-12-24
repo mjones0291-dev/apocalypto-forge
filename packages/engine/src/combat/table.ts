@@ -30,6 +30,10 @@ export interface Combatant {
 	state: PlayState;
 	/** Distracted or Vulnerable since its own turn began, so it lasts through the next one. */
 	fresh: string[];
+	/** Actions this round: none kept is one meant and none used. */
+	acts?: Acts;
+	/** Reloading begun, by gun. */
+	loading?: Loading;
 	/** What it can do only so often, and how many times it has this round. */
 	used: Record<string, number>;
 	/** Defending or Aiming since its last turn. */
@@ -49,6 +53,16 @@ export interface Combatant {
 	/** The GM's word on whether thermal sights find it; if not given, its sheet decides. */
 	cold?: boolean;
 }
+
+export interface Acts {
+	/** How many it means to take in its turn. */
+	of: number;
+	spent: number;
+	/** A roll has been made with that many, so a player cannot change it. */
+	rolled?: true;
+}
+/** What is being loaded into each gun, and the actions already spent on it. */
+export type Loading = Record<string, { what: string; n: number }>;
 
 export const REVEALS = ['wounds', 'parry', 'toughness'] as const;
 export type Reveal = (typeof REVEALS)[number];

@@ -368,6 +368,7 @@
 			{#each view.mine as m (m.id)}
 				<Mine
 					{m}
+					round={view.round}
 					{busy}
 					ask={(what) => ask(m.id, what)}
 					problem={problem.id === m.id ? problem.text : ''}

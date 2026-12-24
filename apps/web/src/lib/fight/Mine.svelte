@@ -1,6 +1,8 @@
 <script lang="ts">
 	import {
-		cannotReload,
+		cannotAct,
+		loadLeft,
+		MOST_ACTIONS,
 		cardText,
 		FAULT_NAMES,
 		gearName,
@@ -19,6 +21,7 @@
 		type BennyUse,
 		type Gun,
 		type GunState,
+		type Load,
 		type PlayerRequest,
 		type SeenMine
 	} from '@sw-char/engine';
@@ -27,11 +30,14 @@
 	/** A player's own character in the fight, and what the player may do with it. */
 	let {
 		m,
+		round,
 		ask,
 		busy,
 		problem
 	}: {
 		m: SeenMine;
+		/** 0 before the first deal, when there is time for anything. */
+		round: number;
 		/** Whether it was done. */
 		ask: (what: PlayerRequest) => Promise<boolean>;
 		busy: boolean;
@@ -40,7 +46,24 @@
 	const s = $derived(m.state);
 	const p = $derived(m.profile);
 	const guns = $derived(p.gear.guns.map((g) => ({ g, has: loadedIn(s, g), mags: magsFor(s, g) })));
-	const stopped = $derived(cannotReload(s));
+	/** Why nothing that takes an action can be done now. The server has the last word. */
+	const stopped = $derived(
+		cannotAct(s) ??
+			(!round
+				? undefined
+				: m.turn === 'ended'
+					? 'You have ended your turn.'
+					: !m.acts
+						? 'Reloading takes an action, so it waits for your turn.'
+						: m.acts.spent >= m.acts.of
+							? 'You have used all your actions.'
+							: undefined)
+	);
+	/** How many more actions it takes, when that is not one. */
+	const work = (g: Gun, l: Load) => {
+		const left = round ? loadLeft(m.loading, g, l) : 1;
+		return left > 1 ? ` (${left} actions)` : '';
+	};
 
 	/** The kinds of loose round that would go into a gun or a magazine as it is now. */
 	const fits = (g: Gun, now: GunState) =>
@@ -107,6 +130,49 @@
 		</div>
 	</dl>
 	{#if problem}<p class="error" role="alert">{problem}</p>{/if}
+	{#if m.acts && !cannotAct(s)}
+		{@const a = m.acts}
+		<div class="acts">
+			<p><strong>Actions this turn: {a.spent} of {a.of} used.</strong></p>
+			{#if a.fixed}
+				<p class="muted">You have rolled, so only the GM can change how many you take.</p>
+			{:else}
+				<div class="do" role="group" aria-label="How many actions you take this turn">
+					{#each Array.from({ length: MOST_ACTIONS }, (_, i) => i + 1) as n (n)}
+						<button
+							type="button"
+							class={{ secondary: n !== a.of }}
+							aria-pressed={n === a.of}
+							disabled={busy || n < a.spent}
+							onclick={() => n !== a.of && ask({ do: 'declare', n })}
+						>
+							{['One', 'Two, −2', 'Three, −4'][n - 1]}
+						</button>
+					{/each}
+				</div>
+				<p class="muted">Choose before you roll. The penalty is on every action.</p>
+			{/if}
+			<div class="do">
+				<button
+					type="button"
+					class="secondary"
+					disabled={busy || Boolean(stopped)}
+					onclick={() => ask({ do: 'act', on: 'draw' })}
+				>
+					Draw a weapon fast
+				</button>
+				<button
+					type="button"
+					class="secondary"
+					disabled={busy || Boolean(stopped)}
+					onclick={() => ask({ do: 'act', on: 'other' })}
+				>
+					Something else
+				</button>
+			</div>
+			<p class="muted">Each of these uses one action. Tell the GM what you do.</p>
+		</div>
+	{/if}
 	{#if m.uses.length}
 		<div class="do">
 			<button
@@ -178,7 +244,7 @@
 						<p class="warn">{gunTrouble(s, g)}</p>
 					{:else}
 						<div class="do">
-							{#each fits(g, has) as k (k)}
+							{#each g.slow && round ? [] : fits(g, has) as k (k)}
 								<button
 									type="button"
 									class="secondary"
@@ -189,7 +255,10 @@
 									)}"
 									onclick={() => ask({ do: 'reload', gun: g.key, kind: k })}
 								>
-									{g.mag ? 'Fill from loose' : 'Reload'}{withKind(g, k)}
+									{g.mag ? 'Fill from loose' : 'Reload'}{withKind(g, k)}{work(g, {
+										do: 'reload',
+										kind: k
+									})}
 								</button>
 							{/each}
 						</div>
@@ -197,7 +266,8 @@
 					{#each mags as x, i (i)}
 						<div class="row mag">
 							<span class="grow">
-								Magazine {i + 1}{x.ammo ? `, ${x.ammo}` : ''}: <strong>{x.loaded}</strong>
+								{g.slow ? 'Cylinder' : 'Magazine'}
+								{i + 1}{x.ammo ? `, ${x.ammo}` : ''}: <strong>{x.loaded}</strong>
 							</span>
 							{#if !gunTrouble(s, g) && !sameLoad(x, has)}
 								<button
@@ -207,10 +277,10 @@
 									aria-label="Put magazine {i + 1} in {g.name}"
 									onclick={() => ask({ do: 'swap', gun: g.key, mag: i })}
 								>
-									Put in the gun
+									Put in the gun{work(g, { do: 'swap', mag: i })}
 								</button>
 							{/if}
-							{#each fits(g, x) as k (k)}
+							{#each g.slow && round ? [] : fits(g, x) as k (k)}
 								<button
 									type="button"
 									class="secondary"
@@ -228,7 +298,9 @@
 		</ul>
 		<p class="muted">
 			{stopped ??
-				'Tell the GM: changing magazines takes an action, and so does each loose round (SWADE p. 105).'}
+				(round
+					? 'Changing magazines takes an action, and so does each loose round (SWADE p. 105). If you ran this turn, tell the GM first: it takes an Agility roll.'
+					: 'Until the first round, loading takes no actions.')}
 		</p>
 	{/if}
 	{#each roundsKept(s, p) as r (r.kind)}<p>{roundsText(r)}</p>{/each}
@@ -309,6 +381,15 @@
 	button {
 		margin: 0;
 		min-height: 2.5rem;
+	}
+	.acts {
+		margin-top: 0.75rem;
+		padding: 0.6rem;
+		border: 1px solid var(--rule);
+		border-radius: var(--radius);
+	}
+	.acts p {
+		margin: 0.3rem 0 0;
 	}
 	.spend {
 		padding: 0.6rem;

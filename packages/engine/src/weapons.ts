@@ -48,6 +48,8 @@ export interface WeaponLine extends Profile {
 	dice: string;
 	/** Too weak for a hand weapon: its Reach and Parry bonuses are lost (SWADE p. 67). */
 	weak?: boolean;
+	/** A firearm whose loading system the character has not learned (Section 4). */
+	foreign?: boolean;
 	/** A machine gun, and what is added to its roll on a bipod, a tripod or a vehicle's mount. */
 	mounted?: number;
 	/** It cannot be fired any other way: its Min Str is "NA" (SWADE p. 75). */
@@ -94,6 +96,14 @@ export function offSpecialization(spec: string, own: readonly string[]): number 
 		return !!l && (f === formName || l === loadingName);
 	});
 	return shares ? -2 : -4;
+}
+
+/** A firearm loaded in no way that is among the character's Shooting specializations. */
+export function isForeign(spec: string, own: readonly string[]): boolean {
+	const [skill, , loading] = spec.split('/');
+	if (skill !== 'shooting' || !loading || !own.length) return false;
+	const name = specName(spec)!.split(', ')[1];
+	return !own.some((o) => o.split(', ')[1] === name);
 }
 
 const flat = (s: string) =>
@@ -360,6 +370,7 @@ export function weaponLines(doc: CharacterDoc, ev: Evaluation, rules: Rules): We
 			modifier: sum(penalties),
 			...(machine ? { mounted: sum(penalties.filter((x) => x.reason !== 'Min Str')) } : {}),
 			...(machine && !p.minStr ? { mountOnly: true } : {}),
+			...(p.spec && skill && isForeign(p.spec, skill.specializations) ? { foreign: true } : {}),
 			capped,
 			dice,
 			...(short && p.skill === 'fighting' ? { weak: true } : {})

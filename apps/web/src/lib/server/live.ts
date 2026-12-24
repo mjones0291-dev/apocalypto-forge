@@ -40,7 +40,10 @@ function toLive(view: PlayerView | null): Live {
 	const stamps = Object.fromEntries(
 		(view?.mine ?? []).map((m) => {
 			const turn = view!.turns.find((t) => t.who.some((c) => c.id === m.id));
-			return [m.id, digest([view!.round, turn?.card, m.state, m.hits, m.owed, m.roll])];
+			return [
+				m.id,
+				digest([view!.round, turn?.card, m.state, m.hits, m.owed, m.roll, m.acts, m.loading])
+			];
 		})
 	);
 	return { key: digest(view), view, stamps };

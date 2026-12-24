@@ -3,6 +3,7 @@ import type { CharacterDoc } from './character.ts';
 import { evaluate } from './evaluate.ts';
 import { netDice } from './sheet.ts';
 import { testData, testVeterans } from './test-data.ts';
+import { playProfile } from './combat/state.ts';
 import { isAdvanced, offSpecialization, specName, weaponLines, weaponsIn } from './weapons.ts';
 
 const data = testData();
@@ -44,6 +45,29 @@ describe('weapons from the gear list', () => {
 		expect(pk!.mountOnly).toBeUndefined();
 		expect(m2).toMatchObject({ mountOnly: true });
 		expect(law!.mounted).toBeUndefined();
+	});
+	it('knows how long each gun takes to load', () => {
+		const waylon = veterans.find((v) => v.name.includes('Waylon'))!;
+		const doc = {
+			...waylon,
+			gear: [
+				'PK',
+				'RPK',
+				'Browning BAR',
+				'Kentucky rifle',
+				'Cap-and-ball revolver, .36',
+				'M4',
+				'Revolver'
+			]
+		};
+		const { guns } = playProfile(doc, evaluate(doc, rules), rules).gear;
+		const of = (name: string) => guns.find((g) => g.name.startsWith(name))!;
+		expect([of('PK').load, of('RPK').load, of('Browning').load]).toEqual([2, undefined, undefined]);
+		expect(of('Kentucky')).toMatchObject({ load: 4, foreign: true });
+		expect(of('Kentucky').mag).toBeUndefined();
+		expect(of('Cap')).toMatchObject({ mag: true, slow: true });
+		expect(of('Revolver').foreign).toBe(true);
+		expect(of('M4').foreign).toBeUndefined();
 	});
 	it('has every price in Section 13, and none for what is never sold', () => {
 		const cost = (id: string) => rules.get('weapon', id)!.cost;

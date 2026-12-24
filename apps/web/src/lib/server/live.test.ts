@@ -469,6 +469,31 @@ describe('players acting in a fight', () => {
 		expect(now().owed).toHaveLength(1);
 	});
 
+	it('counts a player’s actions, once a press, and lets the GM give one back', () => {
+		const { db, id, donIn, idOf, stamp, play, act } = open();
+		const { fight } = getFight(db, gm, id);
+		const { unit } = fight.combatants.find((c) => c.id === donIn)!;
+		if (fight.turns.at(-1) !== unit) act(id, { type: 'go', unit });
+		act(id, { type: 'change', id: donIn, patch: { shaken: false } });
+		const acts = () => liveFight(db, will).view!.mine[0]!.acts;
+		play({ do: 'declare', n: 2 });
+		const seen = stamp();
+		play({ do: 'act', on: 'other' });
+		expect(() => playInFight(db, will, donIn, seen, { do: 'act', on: 'other' })).toThrow(Stale);
+		expect(acts()).toEqual({ of: 2, spent: 1, fixed: false });
+		play({ do: 'act', on: 'draw' });
+		expect(message(() => play({ do: 'act', on: 'other' }))).toMatch(/^400 You have used all/);
+		act(id, { type: 'actions', id: donIn, used: -1 });
+		expect(acts()).toMatchObject({ spent: 1 });
+		act(id, { type: 'undo' });
+		act(id, { type: 'undo' });
+		act(id, { type: 'undo' });
+		expect(acts()).toMatchObject({ of: 2, spent: 0 });
+		expect(message(() => act(id, { type: 'actions', id: idOf(id, 'Waylon'), used: 1 }))).toMatch(
+			/not Waylon Hamrick's turn/
+		);
+	});
+
 	it('refuses in words for players when the GM has renamed them', () => {
 		const { id, donIn, play, act } = open();
 		act(id, { type: 'rename', id: donIn, name: 'SECRET traitor' });

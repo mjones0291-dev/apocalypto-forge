@@ -1,25 +1,24 @@
 /**
- * What a player may do in a fight with a character of their own: end their turn, reload, change magazines,
- * Soak a hit, make the rolls that are forced on them and spend Bennies otherwise. They ask for one
- * of these by name and the rules work out what it does, so nothing else can be asked for. Whatever is said here goes to the player: it never names anyone as the GM does.
+ * What a player may do in a fight with a character of their own: say how many actions they take,
+ * end their turn, reload, change magazines, Soak a hit, make the rolls that are forced on them and
+ * spend Bennies otherwise. They ask for one of these by name and the rules work out what it does,
+ * so nothing else can be asked for. Whatever is said here goes to the player: it never names
+ * anyone as the GM does.
  */
 import { z } from 'zod';
+import { actsOf, cannotAct, loadOnce, loadPatch, MOST_ACTIONS, type Load } from './actions.ts';
 import type { Ask } from './fight.ts';
 import { CheckAsk, unsettled } from './matter.ts';
 import {
-	fillMag,
 	gearName,
 	kindsFor,
 	loadedIn,
 	magsFor,
-	reload,
-	swapMag,
 	type Gun,
 	type GunState,
-	type PlayState,
-	type StatePatch
+	type PlayState
 } from './state.ts';
-import { currentUnit, FightError, type Combatant, type Fight } from './table.ts';
+import { currentUnit, FightError, type Acts, type Combatant, type Fight } from './table.ts';
 import { hitsOn, playerView, rollOf, type BennyUse, type SeenMine, type Watched } from './watch.ts';
 
 const GunKey = z.string().min(1).max(500);
@@ -28,6 +27,10 @@ const Mag = z.number().int().min(0).max(49);
 export const PlayerRequest = z.union([
 	/** End their turn. */
 	z.strictObject({ do: z.literal('end') }),
+	/** How many actions they mean to take in their turn. */
+	z.strictObject({ do: z.literal('declare'), n: z.number().int().min(1).max(MOST_ACTIONS) }),
+	/** Use one on a weapon drawn fast, or on what is done only at the table. */
+	z.strictObject({ do: z.literal('act'), on: z.enum(['draw', 'other']) }),
 	/** Spend a Benny to Soak (SWADE p. 96): which of the hits they are shown. */
 	z.strictObject({ do: z.literal('soak'), hit: z.number().int().min(0).max(199) }),
 	/** Make a roll they owe; for a hit in the hand, with what was in it. */
@@ -39,11 +42,11 @@ export const PlayerRequest = z.union([
 	/** Spend a Benny to make the roll on the table again, or let it stand. */
 	z.strictObject({ do: z.literal('reroll') }),
 	z.strictObject({ do: z.literal('settle') }),
-	/** Fill the gun from loose rounds. */
+	/** One action of loading loose rounds into the gun. */
 	z.strictObject({ do: z.literal('reload'), gun: GunKey, kind: Kind }),
-	/** Put another magazine in it. */
+	/** One action of putting another magazine in it. */
 	z.strictObject({ do: z.literal('swap'), gun: GunKey, mag: Mag }),
-	/** Fill a magazine from loose rounds. */
+	/** Press a loose round into a magazine. */
 	z.strictObject({ do: z.literal('fill'), gun: GunKey, mag: Mag, kind: Kind }),
 	/** Spend a Benny (SWADE p. 90). */
 	z.strictObject({ do: z.literal('benny'), on: z.enum(['shaken', 'power', 'card']) }),
@@ -54,16 +57,6 @@ export const PlayerRequest = z.union([
 	})
 ]);
 export type PlayerRequest = z.input<typeof PlayerRequest>;
-
-/** Why it cannot reload now: it takes an action (SWADE p. 105), which nobody Shaken or worse has. */
-export const cannotReload = (s: PlayState): string | undefined =>
-	s.dead || s.incapacitated
-		? 'You are out of action.'
-		: s.stunned
-			? 'You are Stunned, and cannot reload.'
-			: s.shaken
-				? 'You are Shaken, and reloading takes an action.'
-				: undefined;
 
 /** Changing one of these for the other would do nothing. */
 export const sameLoad = (a: GunState, b: GunState) => a.loaded === b.loaded && a.ammo === b.ammo;
@@ -95,7 +88,9 @@ export function playerAsk(
 	if (ask.do === 'end') return end(w.fight, c, mine.turn);
 	if (ask.do === 'roll') return roll(w.fight, c, mine, ask.owed, ask.thing);
 	if (ask.do === 'reroll' || ask.do === 'settle') return decide(w.fight, c, ask.do);
-	return ask.do === 'benny' ? spend(c, mine.uses, ask) : load(w.fight, c, ask);
+	if (ask.do === 'declare') return declare(c, mine.turn, ask.n);
+	if (ask.do === 'act') return other(c, mine.turn, ask.on);
+	return ask.do === 'benny' ? spend(c, mine.uses, ask) : load(w.fight, c, mine.turn, ask);
 }
 
 /**
@@ -182,26 +177,25 @@ function spend(
 function load(
 	f: Fight,
 	c: Combatant,
+	turn: SeenMine['turn'],
 	ask: Exclude<
 		z.output<typeof PlayerRequest>,
-		{ do: 'benny' | 'end' | 'soak' | 'roll' | 'reroll' | 'settle' }
+		{ do: 'benny' | 'end' | 'soak' | 'roll' | 'reroll' | 'settle' | 'declare' | 'act' }
 	>
 ): Ask {
 	const s = c.state;
 	const g = c.profile.gear.guns.find((x) => x.key === ask.gun);
 	if (!g) throw new FightError('You have no such gun.');
-	const why = cannotReload(s) ?? (ask.do === 'fill' ? undefined : gunTrouble(s, g));
+	const why = cannotAct(s) ?? (ask.do === 'fill' ? undefined : gunTrouble(s, g));
 	if (why) throw new FightError(why);
 	const name = gearName(g.name);
-	let patch: StatePatch;
-	let said: string;
+	let l: Load;
 	if (ask.do === 'swap') {
 		const next = magsFor(s, g)[ask.mag];
 		if (!next) throw new FightError('There is no such magazine.');
 		if (sameLoad(next, loadedIn(s, g)))
 			throw new FightError('That magazine has just what is in the gun.');
-		patch = swapMag(s, g, ask.mag);
-		said = `changed magazines in the ${name}`;
+		l = { do: 'swap', mag: ask.mag };
 	} else {
 		const have = ask.do === 'fill' ? magsFor(s, g)[ask.mag] : loadedIn(s, g);
 		if (!have) throw new FightError('There is no such magazine.');
@@ -210,10 +204,58 @@ function load(
 		if (have.loaded >= g.capacity && kind === (have.ammo ?? g.ammo))
 			throw new FightError('It is full.');
 		if (s.ammo[kind] === 0) throw new FightError(`You have no loose ${kind} left.`);
-		patch = ask.do === 'fill' ? fillMag(s, g, ask.mag, kind) : reload(s, g, kind);
-		said = ask.do === 'fill' ? `filled a magazine for the ${name}` : `reloaded the ${name}`;
+		l = ask.do === 'fill' ? { do: 'fill', mag: ask.mag, kind } : { do: 'reload', kind };
 	}
-	// Whether that was allowed is for the GM, who is told.
-	const late = f.round > 0 && currentUnit(f)?.id !== c.unit;
-	return { type: 'change', id: c.id, patch, said: `${said}${late ? ', not on its turn' : ''}` };
+	const words = {
+		swap: `changed magazines in the ${name}`,
+		fill: `filled a magazine for the ${name}`,
+		reload: `reloaded the ${name}`
+	};
+	// Before the first round there is all the time in the world.
+	if (!f.round) return { type: 'change', id: c.id, patch: loadPatch(s, g, l), said: words[l.do] };
+	if (g.slow && l.do !== 'swap')
+		throw new FightError('Loading a cylinder takes a minute, which is longer than a fight allows.');
+	const acts = pay(c, turn);
+	const { patch, loading, left } = loadOnce(c, g, l);
+	const round = l.do === 'reload' ? `loaded a round into the ${name}` : words[l.do];
+	const said = left
+		? `is loading the ${name}, ${left} more ${left === 1 ? 'action' : 'actions'} to go`
+		: l.do === 'fill'
+			? `put a round in a magazine for the ${name}`
+			: round;
+	return { type: 'change', id: c.id, patch, said, acts, loading };
+}
+
+/** One action of those declared, or a refusal. It goes by the turn the player sees. */
+function pay(c: Combatant, turn: SeenMine['turn']): Acts {
+	if (turn === 'ended') throw new FightError('You have ended your turn.');
+	if (!turn) throw new FightError('It is not your turn.');
+	const had = actsOf(c);
+	if (had.spent >= had.of)
+		throw new FightError(
+			had.rolled || had.of >= MOST_ACTIONS
+				? 'You have used all your actions. Only the GM can allow another.'
+				: 'You have used all your actions. Choose to take more, or end your turn.'
+		);
+	return { ...had, spent: had.spent + 1 };
+}
+
+/** They may change their mind until a roll is made: its penalty depends on it. */
+function declare(c: Combatant, turn: SeenMine['turn'], n: number): Ask {
+	const why = cannotAct(c.state);
+	if (why) throw new FightError(why);
+	if (turn === 'ended') throw new FightError('You have ended your turn.');
+	if (!turn) throw new FightError('It is not your turn.');
+	const had = actsOf(c);
+	if (had.rolled)
+		throw new FightError('You have made a roll already. Only the GM can change it now.');
+	if (n < had.spent) throw new FightError(`You have used ${had.spent} already.`);
+	return { type: 'actions', id: c.id, acts: { ...had, of: n } };
+}
+
+function other(c: Combatant, turn: SeenMine['turn'], on: 'draw' | 'other'): Ask {
+	const why = cannotAct(c.state);
+	if (why) throw new FightError(why);
+	const said = on === 'draw' ? 'drew a weapon fast' : 'used an action on something else';
+	return { type: 'actions', id: c.id, acts: pay(c, turn), said };
 }

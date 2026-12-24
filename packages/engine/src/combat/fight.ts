@@ -17,6 +17,7 @@ import {
 } from './cards.ts';
 import { planRoll } from './act.ts';
 import type { ActStep } from './draft.ts';
+import { actsOf, isCounted } from './actions.ts';
 import { change, setUnit } from './change.ts';
 import { has, type Fighter } from './fighter.ts';
 import { unsettled, type RollAsk } from './matter.ts';
@@ -47,8 +48,10 @@ import {
 	unitOf,
 	upIn,
 	upNext,
+	type Acts,
 	type Combatant,
 	type Fight,
+	type Loading,
 	type Reveal,
 	type Side
 } from './table.ts';
@@ -81,7 +84,8 @@ export type StepBody =
 	| { type: 'next'; unit?: string; by?: string }
 	| { type: 'hold'; unit: string }
 	| { type: 'go'; unit: string }
-	| { type: 'change'; id: string; patch: StatePatch }
+	| { type: 'change'; id: string; patch: StatePatch; acts?: Acts; loading?: Loading }
+	| { type: 'actions'; id: string; acts: Acts }
 	| { type: 'pool'; n: number }
 	| { type: 'session'; pool: number }
 	| ActStep
@@ -165,6 +169,13 @@ function endTurn(c: Combatant): Combatant {
 
 /** Steps that move the fight on, and so clear whatever attack or roll was on the table. */
 const MOVES_ON = ['next', 'hold', 'go', 'deal', 'leave', 'sheet', 'session', 'end'];
+
+/** With none of its actions used. */
+function rested(c: Combatant): Combatant {
+	if (!c.acts) return c;
+	const { acts: _, ...rest } = c;
+	return rest;
+}
 
 export function apply(f: Fight, step: StepBody): Fight {
 	const next = applyStep(f, step);
@@ -282,7 +293,9 @@ function applyStep(f: Fight, step: StepBody): Fight {
 				turns: [],
 				spare: step.spare,
 				// What can be done once a round can be done again.
-				combatants: f.combatants.map((c) => (Object.keys(c.used).length ? { ...c, used: {} } : c)),
+				combatants: f.combatants
+					.map(rested)
+					.map((c) => (Object.keys(c.used).length ? { ...c, used: {} } : c)),
 				units: f.units.map((u) => ({
 					...u,
 					card: step.cards[u.id] ?? null,
@@ -295,15 +308,19 @@ function applyStep(f: Fight, step: StepBody): Fight {
 		}
 		case 'card': {
 			const paid = step.paidBy;
+			/** Dealt in again after its turn, it has another. */
+			const again = unitOf(f, step.unit).done;
 			const next = giveBennies(
 				{
 					...setUnit(f, step.unit, { card: step.card, hold: false, done: false }),
 					used: step.used,
 					shuffle: f.shuffle || isJoker(step.card),
 					pool: paid === 'pool' ? f.pool - 1 : f.pool,
-					combatants: f.combatants.map((c) =>
-						c.id === paid ? { ...c, state: { ...c.state, bennies: c.state.bennies - 1 } } : c
-					)
+					combatants: f.combatants
+						.map((c) =>
+							c.id === paid ? { ...c, state: { ...c.state, bennies: c.state.bennies - 1 } } : c
+						)
+						.map((c) => (again && c.unit === step.unit ? rested(c) : c))
 				},
 				step
 			);
@@ -342,7 +359,14 @@ function applyStep(f: Fight, step: StepBody): Fight {
 				step.unit
 			);
 		case 'change':
-			return change(f, { id: step.id, patch: step.patch });
+			return change(f, {
+				id: step.id,
+				patch: step.patch,
+				...(step.acts ? { acts: step.acts } : {}),
+				...(step.loading ? { loading: step.loading } : {})
+			});
+		case 'actions':
+			return change(f, { id: step.id, acts: step.acts });
 		case 'act':
 			return {
 				...step.changes.reduce((g, c) => change(g, c, true), f),
@@ -454,7 +478,21 @@ export type Ask =
 	| { type: 'hold'; unit: string }
 	| { type: 'go'; unit: string }
 	/** `said` is what it was done for, when that is known. */
-	| { type: 'change'; id: string; patch: StatePatch; said?: string }
+	| {
+			type: 'change';
+			id: string;
+			patch: StatePatch;
+			said?: string;
+			/** How many actions it took, if it is done in a turn; or how the count is afterwards. */
+			cost?: number;
+			acts?: Acts;
+			loading?: Loading;
+	  }
+	/**
+	 * How many actions it means to take, and one used or handed back. A player's comes with `acts`,
+	 * worked out from the turn they see.
+	 */
+	| { type: 'actions'; id: string; of?: number; used?: 1 | -1; acts?: Acts; said?: string }
 	| { type: 'pool'; n: number }
 	| { type: 'session'; pool: number }
 	/** Let players follow the fight, or stop. */
@@ -660,12 +698,35 @@ function planBody(f: Fight, ask: Ask, chance: Chances): StepBody & { text: strin
 		case 'change': {
 			const c = combatantOf(f, ask.id);
 			const text = describeChange(c.state, changeState(c.state, ask.patch, c.profile), c.profile);
-			if (!text) throw new FightError('Nothing changed.');
+			if (!text && !ask.acts) throw new FightError('Nothing changed.');
+			const had = actsOf(c);
+			const acts =
+				ask.acts ??
+				(ask.cost && isCounted(f, c) ? { ...had, spent: had.spent + ask.cost } : undefined);
 			return {
 				type: 'change',
 				id: ask.id,
 				patch: ask.patch,
-				text: `${c.name}${ask.said ? ` ${ask.said}` : ''}: ${text}.`
+				...(acts ? { acts } : {}),
+				...(ask.loading ? { loading: ask.loading } : {}),
+				text: `${c.name}${ask.said ? ` ${ask.said}` : ''}${text ? `: ${text}` : ''}.`
+			};
+		}
+		case 'actions': {
+			const c = combatantOf(f, ask.id);
+			if (!ask.acts && !isCounted(f, c)) throw new FightError(`It is not ${c.name}'s turn.`);
+			const had = actsOf(c);
+			const acts = ask.acts ?? {
+				...had,
+				of: ask.of ?? had.of,
+				spent: Math.max(0, had.spent + (ask.used ?? 0))
+			};
+			if (acts.of === had.of && acts.spent === had.spent) throw new FightError('Nothing changed.');
+			return {
+				type: 'actions',
+				id: ask.id,
+				acts,
+				text: `${c.name} ${ask.said ?? (acts.of === had.of ? (acts.spent > had.spent ? 'used an action' : 'got an action back') : `takes ${acts.of} ${acts.of === 1 ? 'action' : 'actions'} this turn`)}: ${acts.spent} of ${acts.of} used.`
 			};
 		}
 		case 'pool':

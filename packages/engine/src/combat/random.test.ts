@@ -56,6 +56,10 @@ function needs(f: Fight, o: Combatant): Exclude<Purpose, 'cast'>[] {
 		...(o.owes.some((x) => x.roll === 'incapacitated')
 			? Array.from({ length: 6 }, () => 'incapacitated' as const)
 			: []),
+		// These follow only the rarest mishaps.
+		...o.owes.flatMap(({ roll: r }) =>
+			r === 'stumble' || r === 'grip' ? Array.from({ length: 4 }, () => r) : []
+		),
 		...(s.bound || s.entangled ? (['free'] as const) : []),
 		...(s.bound ? (['crush'] as const) : []),
 		...(s.wounds && fighterOf(f, o).traits.some((t) => t.id.startsWith('regeneration'))
@@ -282,6 +286,8 @@ function playing(c: Chance, f: Fight, steps: readonly Step[]): (() => Ask) | und
 		{ do: 'fill', gun, mag: c.between(0, 2) },
 		{ do: 'benny', on: c.pick(['shaken', 'power', 'card']) },
 		{ do: 'benny', on: 'story', why: 'luck' },
+		{ do: 'declare', n: c.between(1, 3) },
+		{ do: 'act', on: c.pick(['draw', 'other']) },
 		{ do: 'end' },
 		{ do: 'end' },
 		{ do: 'soak', hit: 0 },
@@ -310,7 +316,7 @@ function ask(c: Chance, f: Fight): Ask {
 	const who = c.pick(f.combatants);
 	const unit = c.pick(f.units).id;
 	return c.pick<() => Ask>([
-		...Array.from({ length: 14 }, () => () => rolls(c, f)),
+		...Array.from({ length: 16 }, () => () => rolls(c, f)),
 		() => ({ type: 'deal' }),
 		() => ({ type: 'next' }),
 		() => ({ type: 'next' }),
@@ -320,6 +326,7 @@ function ask(c: Chance, f: Fight): Ask {
 		() => ({ type: 'card', unit, paidBy: who.id }),
 		() => ({ type: 'forewarn', by: f.combatants[0]!.id, unit }),
 		() => ({ type: 'pool', n: c.between(1, 5) }),
+		() => ({ type: 'actions', id: who.id, of: c.between(1, 3), used: c.pick([1, -1]) }),
 		() => ({
 			type: 'change',
 			id: who.id,
@@ -354,7 +361,12 @@ function problems(f: Fight): string[] {
 		if (!ok) out.push(what);
 	};
 	must(f.pool >= 0, 'pool below zero');
-	for (const { name, state: s, profile: p, boosts, gained } of f.combatants) {
+	for (const { name, state: s, profile: p, boosts, gained, acts, loading } of f.combatants) {
+		must(!acts || (acts.spent >= 0 && acts.of >= 1 && acts.of <= 4), `${name}: actions`);
+		must(
+			Object.values(loading ?? {}).every((l) => l.n > 0),
+			`${name}: loading`
+		);
 		must(s.bennies >= 0, `${name}: Bennies below zero`);
 		must(s.conviction >= 0, `${name}: Conviction below zero`);
 		must(s.wounds >= 0 && s.wounds <= p.maxWounds, `${name}: Wounds`);
@@ -484,7 +496,7 @@ describe('any fight at all, with everything rolled', () => {
 			...PURPOSES.filter((p) => p !== 'cast').map((p) => `check ${p}`),
 			...['attack', 'damage', 'soak', 'take', 'waive', 'catch', 'mishap', 'reroll', 'redamage'],
 			...['conviction', 'swap', 'close', 'accept', 'cast', 'posture', 'unshake', 'forewarn'],
-			...['finish', 'forgo', 'show', 'hide', 'known', 'reveal', 'share', 'player']
+			...['finish', 'forgo', 'show', 'hide', 'known', 'reveal', 'share', 'player', 'actions']
 		];
 		expect(kinds.filter((k) => !((seen[k] ?? 0) >= 5)).map((k) => `${k} ${seen[k]}`)).toEqual([]);
 	}, 60_000);

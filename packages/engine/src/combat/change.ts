@@ -3,8 +3,10 @@ import { changeState, type PlayState, type StatePatch } from './state.ts';
 import {
 	combatantOf,
 	upIn,
+	type Acts,
 	type Boost,
 	type Fight,
+	type Loading,
 	type Owed,
 	type Posture,
 	type Unit
@@ -19,6 +21,8 @@ export interface Change {
 	boosts?: Boost[];
 	owes?: Owed[];
 	gained?: Record<string, number>;
+	acts?: Acts;
+	loading?: Loading;
 }
 
 export const setUnit = (f: Fight, id: string, to: Partial<Unit>): Fight => ({

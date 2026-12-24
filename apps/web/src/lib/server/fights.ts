@@ -95,7 +95,19 @@ const FightRequest = z.discriminatedUnion('type', [
 	z.strictObject({ type: z.literal('next'), unit: Id.optional() }),
 	z.strictObject({ type: z.literal('hold'), unit: Id }),
 	z.strictObject({ type: z.literal('go'), unit: Id }),
-	z.strictObject({ type: z.literal('change'), id: Id, patch: z.unknown() }),
+	z.strictObject({
+		type: z.literal('change'),
+		id: Id,
+		patch: z.unknown(),
+		cost: z.number().int().min(0).max(9999).optional()
+	}),
+	/** Actions meant this turn, and one used or handed back. */
+	z.strictObject({
+		type: z.literal('actions'),
+		id: Id,
+		of: z.number().int().min(1).max(4).optional(),
+		used: z.union([z.literal(1), z.literal(-1)]).optional()
+	}),
 	z.strictObject({ type: z.literal('pool'), n: z.number().int().min(0).max(99) }),
 	z.strictObject({ type: z.literal('share'), on: z.boolean() }),
 	z.strictObject({ type: z.literal('light'), light: z.number().int() }),

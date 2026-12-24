@@ -1,5 +1,6 @@
 <script lang="ts">
 	import {
+		actsOf,
 		cardText,
 		countdown,
 		currentUnit,
@@ -10,6 +11,7 @@
 		hasTrait,
 		isActive,
 		isCold,
+		isCounted,
 		isJoker,
 		LIGHTS,
 		isOut,
@@ -71,7 +73,7 @@
 			}
 		});
 	}
-	const ONCE = ['undo', 'soak', 'reroll', 'forgo'];
+	const ONCE = ['undo', 'actions', 'soak', 'reroll', 'forgo'];
 	/** When only players have acted since, it is worked out again from how things are now. */
 	async function send(what: FightRequest | ((now: Fight) => FightRequest), tries = 3) {
 		problem = '';
@@ -177,13 +179,13 @@
 		if (panel && panel.getBoundingClientRect().top > innerHeight / 2) panel.scrollIntoView();
 	}
 
-	const change: Change = (work) => {
+	const change: Change = (work, cost) => {
 		const id = shown?.id;
 		if (!id) return;
 		ask((g) => {
 			const c = g.combatants.find((x) => x.id === id);
 			if (!c) throw new Error('That combatant is no longer in the fight.');
-			return { type: 'change', id, patch: work(c.state) };
+			return { type: 'change', id, patch: work(c.state), ...(cost ? { cost: cost(c.state) } : {}) };
 		});
 	};
 
@@ -659,6 +661,43 @@
 					{/if}
 				{/if}
 
+				{#if !f.ended && isCounted(f, shown)}
+					{@const a = actsOf(shown)}
+					<div class="acts">
+						<span class={{ over: a.spent > a.of }}>
+							Actions: <strong>{a.spent} of {a.of}</strong> used
+						</span>
+						<label>
+							Takes
+							<select
+								value={a.of}
+								disabled={waiting > 0}
+								onchange={(e) =>
+									ask({ type: 'actions', id: shown.id, of: Number(e.currentTarget.value) })}
+							>
+								{#each [1, 2, 3] as n (n)}<option value={n}>{n}</option>{/each}
+								{#if a.of > 3}<option value={a.of}>{a.of}</option>{/if}
+							</select>
+						</label>
+						<button
+							type="button"
+							class="link"
+							disabled={waiting > 0}
+							onclick={() => ask({ type: 'actions', id: shown.id, used: 1 })}
+						>
+							Use one
+						</button>
+						<button
+							type="button"
+							class="link"
+							disabled={waiting > 0 || !a.spent}
+							onclick={() => ask({ type: 'actions', id: shown.id, used: -1 })}
+						>
+							Hand one back
+						</button>
+					</div>
+				{/if}
+
 				{#if !f.ended}
 					{#if ready}
 						{#key `${shown.id}@${shown.version}`}
@@ -900,6 +939,25 @@
 </div>
 
 <style>
+	.acts {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem 0.9rem;
+		align-items: center;
+		margin: 0.6rem 0;
+	}
+	.acts label {
+		display: flex;
+		gap: 0.4rem;
+		align-items: center;
+		margin: 0;
+	}
+	.acts select {
+		width: auto;
+	}
+	.acts .over {
+		color: var(--accent);
+	}
 	h1 {
 		margin: 0 0 0.75rem;
 	}

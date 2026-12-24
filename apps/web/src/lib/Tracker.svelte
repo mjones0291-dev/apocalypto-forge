@@ -2,9 +2,12 @@
 	import type { PlayState, StatePatch } from '@sw-char/engine';
 	/**
 	 * A change worked out from the state as it is when its turn comes, so two quick clicks count
-	 * as two.
+	 * as two. `cost` is how many actions it takes in a fight.
 	 */
-	export type Change = (work: (s: PlayState) => StatePatch) => void;
+	export type Change = (
+		work: (s: PlayState) => StatePatch,
+		cost?: (s: PlayState) => number
+	) => void;
 </script>
 
 <script lang="ts">
@@ -20,6 +23,7 @@
 		fire,
 		healedTo,
 		kindsFor,
+		loadAll,
 		loadedIn,
 		magsFor,
 		moveGun,
@@ -175,7 +179,11 @@
 				disabled={disabled ||
 					s.ammo[k] === 0 ||
 					(now.loaded >= g.capacity && k === (now.ammo ?? g.ammo))}
-				onclick={() => change((x) => reload(x, g, k))}
+				onclick={() =>
+					change(
+						(x) => reload(x, g, k),
+						(x) => loadAll(x, g, { do: 'reload', kind: k })
+					)}
 			>
 				{g.mag ? 'Fill from loose' : 'Reload'}{kinds(g).length > 1
 					? `, ${k === g.ammo ? 'ordinary' : k}`
@@ -189,14 +197,15 @@
 				disabled={disabled || magsFor(s, g).length >= 50}
 				onclick={() => change((x) => addMag(x, g))}
 			>
-				Add a magazine
+				Add a {g.slow ? 'cylinder' : 'magazine'}
 			</button>
 		{/if}
 	</div>
 	{#each magsFor(s, g) as m, i (i)}
 		<div class="line mag">
 			<label class="grow" for="{id}-m-{g.key}-{i}">
-				Magazine {i + 1}{#if m.ammo}<span class="muted">, {m.ammo}</span>{/if}
+				{g.slow ? 'Cylinder' : 'Magazine'}
+				{i + 1}{#if m.ammo}<span class="muted">, {m.ammo}</span>{/if}
 			</label>
 			<input
 				id="{id}-m-{g.key}-{i}"
@@ -215,7 +224,11 @@
 				type="button"
 				class="secondary"
 				{disabled}
-				onclick={() => change((x) => swapMag(x, g, i))}
+				onclick={() =>
+					change(
+						(x) => swapMag(x, g, i),
+						(x) => loadAll(x, g, { do: 'swap', mag: i })
+					)}
 			>
 				Put in the gun
 			</button>
@@ -226,7 +239,11 @@
 					disabled={disabled ||
 						s.ammo[k] === 0 ||
 						(m.loaded >= g.capacity && k === (m.ammo ?? g.ammo))}
-					onclick={() => change((x) => fillMag(x, g, i, k))}
+					onclick={() =>
+						change(
+							(x) => fillMag(x, g, i, k),
+							(x) => loadAll(x, g, { do: 'fill', mag: i, kind: k })
+						)}
 				>
 					Fill{kinds(g).length > 1 ? `, ${k === g.ammo ? 'ordinary' : k}` : ''}
 				</button>

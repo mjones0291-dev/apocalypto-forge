@@ -139,6 +139,12 @@ export interface Gun {
 	capacity: number;
 	/** It takes magazines, or a belt or drum; any other gun is loaded with loose rounds. */
 	mag?: true;
+	/** Actions to load it, where that is not one: a belt, or powder and ball. */
+	load?: number;
+	/** Its loading system is not one the character has learned: one more action (Section 4). */
+	foreign?: true;
+	/** Loose rounds take a minute: a cap-and-ball cylinder. Changing it is one action. */
+	slow?: true;
 	/** The kind of round it takes: its caliber, or its own name for one of its own. */
 	ammo: string;
 }
@@ -189,9 +195,18 @@ const wearOf = (entry: string) => {
 	return n === undefined ? undefined : Number(n);
 };
 
+/** Section 8: a cap-and-ball revolver's cylinder. */
+const isSlow = (w: WeaponLine) => w.spec === 'shooting/pistol/muzzle-loading' && capacityOf(w) > 1;
+/** "Reload 3"; and a belt takes 2, but a machine gun fed from magazines 1 (SWADE p. 75). */
+function loadOf(w: WeaponLine, capacity: number): number {
+	const said = /\bReload (\d+)/.exec(w.notes ?? '')?.[1];
+	return said ? Number(said) : w.mounted !== undefined && capacity >= 50 ? 2 : 1;
+}
 /** Section 4: self-loading guns are fed from magazines, clips or belts; a launcher is not. */
 const takesMags = (w: WeaponLine, capacity: number) =>
-	/\/self-loading$/.test(w.spec ?? '') || (w.spec === 'shooting/support' && capacity > 2);
+	isSlow(w) ||
+	/\/self-loading$/.test(w.spec ?? '') ||
+	(w.spec === 'shooting/support' && capacity > 2);
 const capacityOf = (w: WeaponLine) => Number(/^\d+/.exec(w.shots ?? '')?.[0] ?? 0);
 
 export function gearbox(doc: CharacterDoc, weapons: readonly WeaponLine[], rules: Rules): Gearbox {
@@ -208,6 +223,9 @@ export function gearbox(doc: CharacterDoc, weapons: readonly WeaponLine[], rules
 			name,
 			capacity,
 			...(takesMags(w, capacity) ? { mag: true } : {}),
+			...(loadOf(w, capacity) > 1 ? { load: loadOf(w, capacity) } : {}),
+			...(w.foreign ? { foreign: true } : {}),
+			...(isSlow(w) ? { slow: true } : {}),
 			ammo: ammoOf(w)
 		});
 	}
@@ -438,7 +456,7 @@ export function fire(s: PlayState, g: Gun, rounds: number): StatePatch {
  * Put loose rounds of a kind into a magazine, as many as fit; without limit when they have not been
  * counted. Changing to another kind puts back what was in it.
  */
-function fill(s: PlayState, g: Gun, have: GunState, kind: string) {
+function fill(s: PlayState, g: Gun, have: GunState, kind: string, most = Infinity) {
 	const old = have.ammo ?? g.ammo;
 	const ammo: Record<string, number> = {};
 	let loaded = have.loaded;
@@ -447,7 +465,7 @@ function fill(s: PlayState, g: Gun, have: GunState, kind: string) {
 		loaded = 0;
 	}
 	const loose = s.ammo[kind];
-	const take = Math.min(Math.max(0, g.capacity - loaded), loose ?? Infinity);
+	const take = Math.min(Math.max(0, g.capacity - loaded), loose ?? Infinity, most);
 	if (loose !== undefined) ammo[kind] = loose - take;
 	const now: GunState = { loaded: loaded + take, ...(kind === g.ammo ? {} : { ammo: kind }) };
 	return { now, ammo };
@@ -455,8 +473,13 @@ function fill(s: PlayState, g: Gun, have: GunState, kind: string) {
 const withMags = (g: Gun, mags: GunState[]) => ({ [g.key]: mags.length ? mags : null });
 
 /** Fill the gun from loose rounds: every gun that takes no magazine is loaded so. */
-export function reload(s: PlayState, g: Gun, kind: string = loadedIn(s, g).ammo ?? g.ammo) {
-	const { now, ammo } = fill(s, g, loadedIn(s, g), kind);
+export function reload(
+	s: PlayState,
+	g: Gun,
+	kind: string = loadedIn(s, g).ammo ?? g.ammo,
+	most?: number
+) {
+	const { now, ammo } = fill(s, g, loadedIn(s, g), kind, most);
 	const patch: StatePatch = { guns: { [g.key]: now }, ammo };
 	return patch;
 }
@@ -471,11 +494,11 @@ export function swapMag(s: PlayState, g: Gun, i: number): StatePatch {
 	};
 }
 /** Fill a magazine that is not in the gun, from loose rounds. */
-export function fillMag(s: PlayState, g: Gun, i: number, kind?: string): StatePatch {
+export function fillMag(s: PlayState, g: Gun, i: number, kind?: string, most?: number): StatePatch {
 	const mags = magsFor(s, g);
 	const have = mags[i];
 	if (!have) return {};
-	const { now, ammo } = fill(s, g, have, kind ?? have.ammo ?? g.ammo);
+	const { now, ammo } = fill(s, g, have, kind ?? have.ammo ?? g.ammo, most);
 	return { mags: withMags(g, mags.with(i, now)), ammo };
 }
 /** One more magazine for a gun, empty. */

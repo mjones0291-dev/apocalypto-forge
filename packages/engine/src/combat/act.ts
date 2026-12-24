@@ -75,6 +75,7 @@ import {
 	type Plus,
 	type Roller
 } from './roll.ts';
+import { attackCost, checkCost } from './actions.ts';
 import { isCold, lightMods } from './light.ts';
 import { fire, gearName, loadedIn } from './state.ts';
 import { fighterOf, FightError, list, type Combatant, type Fight } from './table.ts';
@@ -325,6 +326,12 @@ function attack(d: Draft, ask: AskOf<'attack'>): AttackMatter {
 		if (o.frenzy) d.use(id, 'frenzy');
 		if (o.sweep) d.use(id, 'sweep');
 		if (o.rapidFire) d.use(id, 'rapid-fire');
+		const cost = attackCost(d.sheet(id), o);
+		d.act(id, cost, Math.max(o.actions, cost));
+		if (gun && c.loading?.[gun.key]) {
+			const { [gun.key]: _, ...loading } = c.loading;
+			d.set({ id, loading });
+		}
 		if (o.free === 'first-strike' || o.free === 'counterattack') d.use(id, o.free);
 	});
 	score(m);
@@ -714,6 +721,7 @@ function finish(d: Draft, ask: AskOf<'finish'>): null {
 	if (no) throw new FightError(no);
 	const gun = arm.gun && c.profile.gear.guns.find((g) => g.key === arm.gun);
 	if (gun) d.patch(c.id, fire(c.state, gun, roundsFor(arm, o)));
+	d.act(c.id, 1);
 	d.set({ id: t.id, owes: [], patch: { incapacitated: true, dead: true } });
 	d.say(`${c.name} dispatched ${t.name} with ${arm.name}: a Finishing Move.`);
 	return null;
@@ -914,6 +922,7 @@ function check(d: Draft, ask: AskOf<'check'>): CheckMatter {
 					)
 				)
 			: undefined;
+	for (const id of ask.who) d.act(id, checkCost(ask), ask.actions);
 	const at = owedAt(d.get(first), ask.as, ask.owed);
 	const owed = isOwed(ask.as) ? d.get(first).owes[at] : undefined;
 	if (owed?.tn) for (const r of rolls) r.tn = owed.tn;
@@ -1059,6 +1068,7 @@ function cast(d: Draft, ask: AskOf<'cast'>): Matter {
 	const roll = rollTrait(magic.die, 1, c.profile.wildCard ? 6 : 0, d.roll, ask.typed?.[0]);
 	const spent = { by: c.id, cost, spent: 0 };
 	d.spendBoosts(c.id, trait);
+	d.act(c.id, 1, ask.actions);
 	const where = place?.modifier ? ` ${place.place}` : '';
 
 	if (ask.damage) {

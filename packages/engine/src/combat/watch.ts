@@ -3,6 +3,7 @@
  * nothing the GM keeps back is ever sent and then hidden, and a field added to a combatant later
  * stays with the GM until it is added here too.
  */
+import { actsOf } from './actions.ts';
 import { isJoker, type Card } from './cards.ts';
 import { apply, type StepBody } from './fight.ts';
 import { outcomeOf } from './damage.ts';
@@ -22,6 +23,7 @@ import {
 	upIn,
 	type Combatant,
 	type Fight,
+	type Loading,
 	type Posture,
 	type Unit
 } from './table.ts';
@@ -83,6 +85,10 @@ export interface SeenMine {
 	 * stands at theirs, though they have ended it.
 	 */
 	turn?: 'now' | 'shared' | 'ended';
+	/** Actions meant and used, in their own turn; `fixed` once a roll was made with so many. */
+	acts?: { of: number; spent: number; fixed: boolean };
+	/** Reloading begun, by gun. */
+	loading: Loading;
 	/** Hits with Wounds in them, which wait to be Soaked or taken. */
 	hits: SeenHit[];
 	/** Rolls that something done to them, or a Critical Failure, calls for. */
@@ -199,6 +205,13 @@ export function rollOf(f: Fight, c: Combatant): { at: number; roll: SeenRoll } |
 	};
 }
 
+/** The count lasts till the next deal, so it tells nothing of when the GM ended the turn. */
+function actsIn(turn: SeenMine['turn'], c: Combatant): Pick<SeenMine, 'acts'> {
+	if (turn !== 'now' && turn !== 'shared') return {};
+	const { of, spent, rolled } = actsOf(c);
+	return { acts: { of, spent, fixed: Boolean(rolled) } };
+}
+
 function owedBy(f: Fight, c: Combatant): SeenOwed[] {
 	if (c.state.dead || !c.owes.length) return [];
 	const x = fighterOf(f, c);
@@ -292,6 +305,8 @@ export function playerView(
 			state: c.state,
 			posture: c.posture,
 			spare: f.spare.filter((s) => s.from === c.id).map((s) => s.card),
+			...actsIn(turnOf(c), c),
+			loading: c.loading ?? {},
 			hits: hitsOn(f, c).map((x) => x.hit),
 			owed: owedBy(f, c),
 			...(rollOf(f, c) ? { roll: rollOf(f, c)!.roll } : {}),
