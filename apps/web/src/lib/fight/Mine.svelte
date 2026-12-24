@@ -4,20 +4,11 @@
 		loadLeft,
 		MOST_ACTIONS,
 		cardText,
-		FAULT_NAMES,
-		gearName,
 		gunTrouble,
 		kindsFor,
 		loadedIn,
 		magsFor,
-		roundsKept,
-		roundsText,
-		plateName,
 		sameLoad,
-		signedNumber,
-		startOfTurn,
-		traitPenalty,
-		wearNow,
 		type BennyUse,
 		type Gun,
 		type GunState,
@@ -29,7 +20,10 @@
 	} from '@sw-char/engine';
 	import { resolve } from '$app/paths';
 	import Cast from './Cast.svelte';
+	import Marks from './Marks.svelte';
+	import Numbers from './Numbers.svelte';
 	import Other from './Other.svelte';
+	import Stores from './Stores.svelte';
 	import Strike from './Strike.svelte';
 
 	/** A player's own character in the fight, and what the player may do with it. */
@@ -131,42 +125,7 @@
 		<h2>{m.name}</h2>
 		<a href={resolve('/characters/[id]/sheet', { id: m.characterId })} target="_blank">Sheet</a>
 	</div>
-	<dl>
-		<div>
-			<dt>Wounds</dt>
-			<dd>{s.wounds} / {p.maxWounds}</dd>
-		</div>
-		<div>
-			<dt>Fatigue</dt>
-			<dd>{s.fatigue}</dd>
-		</div>
-		<div>
-			<dt>Bennies</dt>
-			<dd>{s.bennies}</dd>
-		</div>
-		{#if s.conviction}<div>
-				<dt>Conviction</dt>
-				<dd>{s.conviction}</dd>
-			</div>{/if}
-		{#if p.powerPoints}
-			<div>
-				<dt>Power Points</dt>
-				<dd>{s.powerPoints} / {p.powerPoints}</dd>
-			</div>
-		{/if}
-		<div>
-			<dt>Pace</dt>
-			<dd>{p.pace}</dd>
-		</div>
-		<div>
-			<dt>Parry</dt>
-			<dd>{p.parry}</dd>
-		</div>
-		<div>
-			<dt>Toughness</dt>
-			<dd>{p.toughness}</dd>
-		</div>
-	</dl>
+	<Numbers {m} />
 	{#if problem}<p class="error" role="alert">{problem}</p>{/if}
 	{#if m.hold && m.turn !== 'now'}
 		<div class="acts">
@@ -366,25 +325,7 @@
 			</div>
 		{/if}
 	{/if}
-	{#each startOfTurn(s) as x (x)}<p class="warn">{x}</p>{/each}
-	{#if traitPenalty(s, p)}
-		<p class="warn">
-			Trait rolls {signedNumber(traitPenalty(s, p))} for Wounds, Fatigue and distraction.
-		</p>
-	{/if}
-	{#if s.injuries.length}
-		<p><strong>Injuries:</strong> {s.injuries.map((x) => x.name).join('; ')}</p>
-	{/if}
-	{#if s.conditions.length}
-		<p>
-			<strong>Also:</strong>
-			{s.conditions
-				.map((x) =>
-					x.turns ? `${x.name} (${x.turns} ${x.turns === 1 ? 'turn' : 'turns'})` : x.name
-				)
-				.join('; ')}
-		</p>
-	{/if}
+	<Marks {m} />
 	{#each m.spare as card (card)}
 		<p><strong>Tactician:</strong> you have the {cardText(card)} to give to an allied Extra.</p>
 	{/each}
@@ -459,19 +400,7 @@
 					: 'Until the first round, loading takes no actions.')}
 		</p>
 	{/if}
-	{#each roundsKept(s, p) as r (r.kind)}<p>{roundsText(r)}</p>{/each}
-	{#each Object.entries(s.faults) as [k, x] (k)}
-		<p class="warn">{gearName(k)}: {FAULT_NAMES[x]}</p>
-	{/each}
-	{#each s.plates as k (k)}<p class="warn">{plateName(k)} ruined</p>{/each}
-	{#if p.gear.wear.some((w) => wearNow(s, w))}
-		<p class="muted">
-			Wear: {p.gear.wear
-				.filter((w) => wearNow(s, w))
-				.map((w) => `${w.name} ${wearNow(s, w)}`)
-				.join(', ')}
-		</p>
-	{/if}
+	<Stores {m} />
 </section>
 
 <style>
@@ -494,21 +423,6 @@
 		justify-content: space-between;
 		align-items: baseline;
 		gap: 1rem;
-	}
-	dl {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr));
-		gap: 0.5rem 0.75rem;
-		margin: 0.75rem 0 0;
-	}
-	dt {
-		font-size: 0.85rem;
-		color: var(--muted);
-	}
-	dd {
-		margin: 0;
-		font-size: 1.15rem;
-		font-weight: 700;
 	}
 	.guns {
 		margin-top: 0.75rem;

@@ -9,7 +9,8 @@ import type { RequestHandler } from './$types';
 export const GET: RequestHandler = ({ locals, url }) => {
 	const user = requireUser(locals.user);
 	const of = url.searchParams.get('of') ?? undefined;
-	const live = orError(() => liveFight(getDb(), user, of));
+	const as = url.searchParams.get('as') ?? undefined;
+	const live = orError(() => liveFight(getDb(), user, of, as));
 	const headers = { 'Cache-Control': 'private, no-store' };
 	if (live.key === url.searchParams.get('seen'))
 		return new Response(null, { status: 204, headers });

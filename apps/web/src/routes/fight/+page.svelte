@@ -11,12 +11,13 @@
 		type SeenMine,
 		type SeenOwed,
 		type SeenRoll,
-		type SeenShot,
 		type SeenTurn
 	} from '@sw-char/engine';
 	import { tick, untrack } from 'svelte';
 	import { resolve } from '$app/paths';
+	import Fellow from '#lib/fight/Fellow.svelte';
 	import Mine from '#lib/fight/Mine.svelte';
+	import { SHOT } from '#lib/fight/words.ts';
 	import Board from '#lib/map/Board.svelte';
 	import type { Token } from '#lib/map/draw.ts';
 	import type { Live } from '#lib/server/live.ts';
@@ -27,9 +28,14 @@
 	/** Slower while there is nothing to follow. */
 	const every = () => (live.view ? 2000 : 10_000);
 
+	/** What was refused, and for whom. */
+	const BAR = 'bar';
+	let problem = $state({ id: '', text: '' });
+
 	let live = $state.raw(untrack(() => data.live));
 	$effect.pre(() => {
 		live = data.live;
+		problem = { id: '', text: '' };
 	});
 	const view = $derived(live.view);
 	const now = $derived(view?.turns.find((t) => t.now));
@@ -62,13 +68,6 @@
 				(a, b) =>
 					Number(a.down) - Number(b.down) || Number(a.side === side) - Number(b.side === side)
 			);
-	};
-	const HOW: Record<SeenShot['how'], string> = {
-		miss: 'a miss',
-		cover: 'stopped by the cover',
-		hit: 'a hit',
-		raise: 'a hit with a raise',
-		clear: 'got clear'
 	};
 
 	/** What was in the hand that was hit, by character. */
@@ -103,9 +102,6 @@
 		...(['attack', 'cast', 'try', 'test', 'support', 'grapple', 'push', 'heal'] as const),
 		...(['reload', 'swap', 'fill'] as const)
 	];
-	/** What was refused, and for whom. */
-	const BAR = 'bar';
-	let problem = $state({ id: '', text: '' });
 	/** Goes up as something is asked and again when it is answered: a look begun before is behind. */
 	let acts = 0;
 	/**
@@ -114,6 +110,13 @@
 	 */
 	async function ask(id: string, what: PlayerRequest): Promise<boolean> {
 		if (busy) return false;
+		if (data.of) {
+			problem = {
+				id: what.do === 'end' ? BAR : id,
+				text: 'Only the player can do this. You are looking at their page.'
+			};
+			return false;
+		}
 		busy = true;
 		acts++;
 		// The button that ends a turn is in the bar, and so is what comes of it.
@@ -156,7 +159,7 @@
 
 	/** Ask for what has changed, for as long as anybody is looking. */
 	$effect(() => {
-		const of = data.of;
+		const { of, as } = data;
 		let timer: ReturnType<typeof setTimeout> | undefined;
 		let asking = false;
 		let over = false;
@@ -166,7 +169,7 @@
 			asking = true;
 			const before = acts;
 			try {
-				const query = `seen=${encodeURIComponent(live.key)}${of ? `&of=${encodeURIComponent(of)}` : ''}`;
+				const query = `seen=${encodeURIComponent(live.key)}${of ? `&of=${encodeURIComponent(of)}` : ''}${as ? `&as=${encodeURIComponent(as)}` : ''}`;
 				const res = await fetch(`${resolve('/fight/live')}?${query}`, {
 					// Signed out, the answer is the way to the login page and not a fight.
 					redirect: 'manual',
@@ -276,7 +279,7 @@
 				<li>
 					{s.to}: {s.how === 'clear'
 						? ''
-						: `${String(s.total).replace('-', '−')}${s.plus ? ` with ${signed(s.plus)}` : ''}, `}{HOW[
+						: `${String(s.total).replace('-', '−')}${s.plus ? ` with ${signed(s.plus)}` : ''}, `}{SHOT[
 						s.how
 					]}{s.damage === undefined ? '' : `, ${s.damage} damage`}.
 					{#if s.again}
@@ -315,7 +318,37 @@
 <svelte:head><title>The fight · Character Forge</title></svelte:head>
 
 {#if data.of}
-	<p class="muted">This is what a player with nobody in the fight sees.</p>
+	{@const who = data.watchers.find((w) => w.id === data.as)}
+	<section class="card preview" aria-label="Preview for the GM">
+		{#if who}
+			<p>
+				This is the page exactly as <strong>{who.name}</strong> sees it ({who.characters.join(
+					', '
+				)}). Nothing you press here is done.
+			</p>
+			{#if data.watchers.length > 1}
+				<nav aria-label="Whose page to see">
+					{#each data.watchers as w (w.id)}
+						<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+						<a
+							href="{resolve('/fight')}?of={data.of}&as={w.id}"
+							aria-current={w.id === data.as ? 'page' : undefined}
+						>
+							{w.name}
+						</a>
+					{/each}
+				</nav>
+			{/if}
+		{:else}
+			<p>No player has a character in this fight. This is what one without any would see.</p>
+		{/if}
+		{#if !live.follows}
+			<p class="warn">
+				Their own page does not show this fight now: it is not open to players yet, or it shows
+				another one.
+			</p>
+		{/if}
+	</section>
 {/if}
 {#if trouble}
 	<p class="error" role="alert">
@@ -428,7 +461,7 @@
 		</section>
 	{/if}
 
-	<div class={{ columns: view.mine.length > 0 }}>
+	<div class={{ columns: view.mine.length + view.party.length > 0 }}>
 		<section class="card">
 			<h2>Turn order</h2>
 			<ol>
@@ -496,6 +529,12 @@
 					problem={problem.id === m.id ? problem.text : ''}
 				/>
 			{/each}
+			{#if view.party.length}
+				<h2 class="party">{view.mine.length ? 'The rest of your party' : 'The party'}</h2>
+				{#each view.party as m (m.id)}
+					<Fellow {m} sheet={live.sheets.includes(m.characterId)} />
+				{/each}
+			{/if}
 		</div>
 	</div>
 {/if}
@@ -566,6 +605,30 @@
 			grid-column: 2;
 			grid-row: 1 / span 2;
 		}
+	}
+	.party {
+		margin: 0 0 0.5rem;
+	}
+	.preview {
+		border-style: dashed;
+	}
+	.preview p {
+		margin: 0;
+	}
+	.preview .warn {
+		margin-top: 0.5rem;
+		color: var(--accent);
+		font-weight: 600;
+	}
+	.preview nav {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem 1rem;
+		margin-top: 0.5rem;
+	}
+	.preview [aria-current] {
+		font-weight: 700;
+		text-decoration: none;
 	}
 	.map h2 {
 		margin-bottom: 0.5rem;

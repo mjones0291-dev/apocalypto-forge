@@ -233,7 +233,7 @@ function shotsText(shots: Shot[]): string {
 	return `${count(hits.length, 'hit')} of ${rest.length}${raised ? `, ${raised} with a raise` : ''}`;
 }
 
-function attackText(m: AttackMatter, d: Deed, id: string, mine: boolean): string {
+function attackText(m: AttackMatter, d: Deed, id: string, party: boolean): string {
 	const shots = m.shots.filter((s) => s.to === id);
 	const { pc } = d.who[id]!;
 	const hits = shots.filter((s) => s.raises >= 0 && !s.evaded && s.done !== 'let go');
@@ -246,7 +246,9 @@ function attackText(m: AttackMatter, d: Deed, id: string, mine: boolean): string
 	const wide = m.area && !m.area.caught && m.area.aim.raises < 0 && m.area.aim.to === id;
 	return [
 		wide ? 'off the mark' : shotsText(shots),
-		...(mine && waiting.length ? [`${list(waiting.map((s) => `${s.damage!.total}`))} damage`] : []),
+		...(party && waiting.length
+			? [`${list(waiting.map((s) => `${s.damage!.total}`))} damage`]
+			: []),
 		...(soaked ? [`Soaked ${soaked}`] : []),
 		...marks,
 		...(harmless ? ['no harm'] : [])
@@ -314,9 +316,12 @@ const MOST = 30;
 export function seenDeeds(
 	f: Fight,
 	deeds: readonly Deed[],
-	isMine: (c: Combatant) => boolean
+	isMine: (c: Combatant) => boolean,
+	/** The rest of the party, of whom as much is told. */
+	isFellow: (c: Combatant) => boolean
 ): SeenDeed[] {
 	const own = new Set(f.combatants.filter(isMine).map((c) => c.id));
+	const party = new Set(f.combatants.filter((c) => isMine(c) || isFellow(c)).map((c) => c.id));
 	const out: SeenDeed[] = [];
 	for (const d of deeds.toReversed()) {
 		if (out.length >= MOST) break;
@@ -338,7 +343,7 @@ export function seenDeeds(
 				mine: own.has(id),
 				text:
 					m?.kind === 'attack'
-						? attackText(m, d, id, own.has(id))
+						? attackText(m, d, id, party.has(id))
 						: [m ? rollResult(m, id) : '', ...markText(d.marks[id])].filter(Boolean).join('; '),
 				open:
 					d.live &&

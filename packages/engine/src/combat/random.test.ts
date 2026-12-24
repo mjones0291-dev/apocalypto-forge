@@ -515,11 +515,17 @@ function problems(f: Fight): string[] {
 function leaks(watched: Watched, own: string): string[] {
 	const f = watched.fight;
 	const view = playerView(watched, new Set([own]));
-	const { mine, ...rest } = view;
+	const { mine, party, ...rest } = view;
 	const sent = JSON.stringify(rest);
 	const all = JSON.stringify(view);
 	const out = ['GMNAME', 'GMTEXT'].filter((x) => sent.includes(x));
 	if (mine.some((m) => m.characterId !== own)) out.push("another's character in full");
+	if (
+		party.some(
+			(m) => !f.combatants.some((c) => c.id === m.id && c.shown && c.profile.kind === 'pc')
+		)
+	)
+		out.push('somebody not of the party in full');
 	const open = f.combatants.filter((c) => c.shown || c.characterId === own);
 	for (const c of f.combatants) {
 		if (c.characterId === own) continue;

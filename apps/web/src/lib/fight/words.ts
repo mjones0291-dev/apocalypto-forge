@@ -1,5 +1,5 @@
 /** Choices that a player's forms have in common, with what each takes from the roll. */
-import type { AttackMatter } from '@sw-char/engine';
+import type { AttackMatter, SeenShot } from '@sw-char/engine';
 
 export const COVER: [number, string][] = [
 	[0, 'No cover'],
@@ -17,3 +17,12 @@ export const PARTS: [Part, string][] = [
 	['face', 'At the face, −5'],
 	['vitals', 'At the vitals, −4']
 ];
+
+/** What came of a shot, as players are told. */
+export const SHOT: Record<SeenShot['how'], string> = {
+	miss: 'a miss',
+	cover: 'stopped by the cover',
+	hit: 'a hit',
+	raise: 'a hit with a raise',
+	clear: 'got clear'
+};

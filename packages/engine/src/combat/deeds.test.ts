@@ -66,9 +66,9 @@ describe('what players are told of an attack', () => {
 			}
 		]);
 		t.roll({ type: 'damage', shots: [0] }, 7, 6);
-		// Only Ada's player is told what is coming.
+		// The whole party is told what is coming, and nobody what is coming to a foe.
 		expect(told(t, 'Ada')[0]).toMatchObject({ atMine: true, to: [{ text: 'hit; 13 damage' }] });
-		expect(told(t, 'Ben')[0]!.to[0]!.text).toBe('hit');
+		expect(told(t, 'Ben')[0]).toMatchObject({ atMine: false, to: [{ text: 'hit; 13 damage' }] });
 		t.roll({ type: 'take', shots: [0] }, ...injury);
 		expect(told(t)[0]!.to).toEqual([
 			{ name: 'Ada', mine: false, text: 'hit; 2 Wounds; Shaken', open: false }
@@ -81,6 +81,7 @@ describe('what players are told of an attack', () => {
 		const t = open();
 		shoot(t, 'Ada', 'SECRET Lord', 5);
 		t.roll({ type: 'damage', shots: [0] }, 7, 6);
+		expect(told(t, 'Ada')[0]!.to[0]!.text).toBe('hit');
 		t.roll({ type: 'take', shots: [0] }, ...injury);
 		expect(told(t, 'Ada')).toMatchObject([
 			{ text: 'Ada shot at the pale man with M4', to: [{ text: 'hit; Shaken' }] }
@@ -215,13 +216,15 @@ describe('a player ending their turn', () => {
 		expect(() => end(t, 'Ada')).toThrow('It is not your turn.');
 	});
 
-	it('knows it is over when someone hidden acts next, though nobody else is told more', () => {
+	it('is told to their party alone when someone hidden acts next', () => {
 		const t = open(false);
 		const before = view(t, 'Ben');
 		end(t, 'Ada');
 		expect(view(t, 'Ada').mine[0]!.turn).toBe('ended');
 		expect(view(t, 'Ada').mine[0]!.uses).not.toContain('card');
-		expect(view(t, 'Ben')).toEqual(before);
+		const { party, ...rest } = view(t, 'Ben');
+		expect(party).toEqual(view(t, 'Ada').mine);
+		expect({ ...rest, party: before.party }).toEqual(before);
 		expect(() => end(t, 'Ada')).toThrow('You have ended your turn already.');
 		expect(t.fight.units.find((u) => u.id === t.fight.turns[0])!.name).toBe('SECRET Lord');
 	});

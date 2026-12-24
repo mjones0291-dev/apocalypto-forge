@@ -31,12 +31,22 @@ export interface Live {
 	 * player was looking at, so nothing is done twice, or to what is no longer so.
 	 */
 	stamps: Record<string, string>;
+	/** Those of the rest of the party whose sheets this user may open. */
+	sheets: string[];
+	/** Only in the GM's preview: whether the player's own page is showing this fight now. */
+	follows?: boolean;
+}
+/** Somebody with a character in a fight, for the GM to see it as they do. */
+export interface Watcher {
+	id: string;
+	name: string;
+	characters: string[];
 }
 
 const digest = (value: unknown) =>
 	createHash('sha256').update(JSON.stringify(value)).digest('base64url').slice(0, 22);
 
-function toLive(view: PlayerView | null): Live {
+function toLive(db: Db, view: PlayerView | null): Live {
 	const stamps = Object.fromEntries(
 		(view?.mine ?? []).map((m) => {
 			const turn = view!.turns.find((t) => t.who.some((c) => c.id === m.id));
@@ -59,7 +69,11 @@ function toLive(view: PlayerView | null): Live {
 			];
 		})
 	);
-	return { key: digest(view), view, stamps };
+	const shared = db.prepare(
+		"SELECT 1 FROM characters WHERE id = ? AND visibility = 'party' AND kind = 'pc' AND deleted_at IS NULL"
+	);
+	const sheets = (view?.party ?? []).map((m) => m.characterId).filter((id) => shared.get(id));
+	return { key: digest([view, sheets]), view, stamps, sheets };
 }
 
 /** Open fights as last worked out, so that a table of phones does not replay each one every time. */
@@ -102,24 +116,48 @@ function preview(db: Db, user: SessionUser, id: string): Watched | undefined {
 	return watched(db, row.id, row.revision);
 }
 
+const pcsOf = (db: Db, userId: string): Set<string> =>
+	new Set(
+		(
+			db
+				.prepare(
+					"SELECT id FROM characters WHERE owner_id = ? AND kind = 'pc' AND deleted_at IS NULL"
+				)
+				.all(userId) as unknown as { id: string }[]
+		).map((r) => r.id)
+	);
 /** The GM sees a fight as a player with nobody in it does. */
 const ownedBy = (db: Db, user: SessionUser): Set<string> =>
-	new Set(
-		isGm(user)
-			? []
-			: (
-					db
-						.prepare(
-							"SELECT id FROM characters WHERE owner_id = ? AND kind = 'pc' AND deleted_at IS NULL"
-						)
-						.all(user.id) as unknown as { id: string }[]
-				).map((r) => r.id)
-	);
+	isGm(user) ? new Set() : pcsOf(db, user.id);
 
-export function liveFight(db: Db, user: SessionUser, of?: string): Live {
+/** The players with characters in a fight, for its GM. */
+export function watchersOf(db: Db, user: SessionUser, of: string): Watcher[] {
+	const { fight } = preview(db, user, of)!;
+	const pcs = fight.combatants.filter((c) => c.profile.kind === 'pc');
+	const players = db
+		.prepare(
+			"SELECT id, display_name AS name FROM users WHERE role = 'player' ORDER BY display_name COLLATE NOCASE"
+		)
+		.all() as unknown as { id: string; name: string }[];
+	return players.flatMap(({ id, name }) => {
+		const own = pcsOf(db, id);
+		const characters = pcs.filter((c) => own.has(c.characterId)).map((c) => c.profile.name);
+		return characters.length ? [{ id, name, characters }] : [];
+	});
+}
+
+/** `of` and `as` are the GM's: one fight, exactly as the page of this player shows it. */
+export function liveFight(db: Db, user: SessionUser, of?: string, as?: string): Live {
+	if (of) {
+		const found = preview(db, user, of)!;
+		const own = as ? pcsOf(db, as) : new Set<string>();
+		const live = toLive(db, playerView(found, own));
+		const follows = choose(db, own)?.id === of;
+		return { ...live, key: `${live.key}${follows ? '' : '-'}`, follows };
+	}
 	const own = ownedBy(db, user);
-	const found = of ? preview(db, user, of) : choose(db, own)?.watched;
-	return toLive(found ? playerView(found, own) : null);
+	const found = choose(db, own)?.watched;
+	return toLive(db, found ? playerView(found, own) : null);
 }
 
 /** The character is not as the player had it: here is how it is. */
@@ -146,7 +184,7 @@ export function playInFight(
 	transaction(db, () => {
 		const own = ownedBy(db, user);
 		const found = choose(db, own);
-		const now = toLive(found ? playerView(found.watched, own) : null);
+		const now = toLive(db, found ? playerView(found.watched, own) : null);
 		if (!found || !Object.hasOwn(now.stamps, id))
 			throw new CharacterError(403, 'That is not a character of yours in this fight.');
 		if (now.stamps[id] !== stamp) throw new Stale();

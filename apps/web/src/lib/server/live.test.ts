@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { SessionUser } from './auth.ts';
 import { bestiaryEntry } from './bestiary.ts';
-import { CharacterError, createCharacter } from './characters.ts';
+import { CharacterError, createCharacter, setVisibility } from './characters.ts';
 import { openDb } from './db.ts';
 import {
 	actInFight,
@@ -12,7 +12,7 @@ import {
 	type FightRequest,
 	type Who
 } from './fights.ts';
-import { liveFight, playInFight, Stale } from './live.ts';
+import { liveFight, playInFight, Stale, watchersOf } from './live.ts';
 import { savedState } from './play.ts';
 import { veteran } from './veterans.ts';
 
@@ -119,7 +119,7 @@ describe('the fight as players follow it', () => {
 		expect(JSON.stringify(liveFight(db, will))).not.toMatch(/SECRET/);
 	});
 
-	it('gives each player their own character in full, and no one else', () => {
+	it('gives each player the whole party in full, and only their own to act with', () => {
 		const { db, don, waylon, act, ambush } = table();
 		act(ambush(), { type: 'share', on: true });
 		const mine = (u: SessionUser) => liveFight(db, u).view!.mine.map((m) => m.characterId);
@@ -127,7 +127,37 @@ describe('the fight as players follow it', () => {
 		expect(mine(ann)).toEqual([waylon]);
 		// The GM sees what a player with nobody in it would.
 		expect(mine(gm)).toEqual([]);
-		expect(JSON.stringify(liveFight(db, will))).not.toContain(waylon);
+		const party = (u: SessionUser) => liveFight(db, u).view!.party.map((m) => m.characterId);
+		expect(party(will)).toEqual([waylon]);
+		expect(liveFight(db, will).view!.party).toEqual(liveFight(db, ann).view!.mine);
+		expect(party(gm)).toEqual([don, waylon]);
+		// Only their own can be acted with, and a sheet is opened only once it is shared.
+		expect(Object.keys(liveFight(db, will).stamps)).toHaveLength(1);
+		expect(liveFight(db, will).sheets).toEqual([]);
+		setVisibility(db, ann, waylon, 'party');
+		expect(liveFight(db, will).sheets).toEqual([waylon]);
+	});
+
+	it('shows the GM just what each player sees', () => {
+		const { db, act, idOf, ambush } = table();
+		const id = ambush();
+		expect(watchersOf(db, gm, id)).toEqual([
+			{ id: 'ann', name: 'ann', characters: ['Waylon Hamrick'] },
+			{ id: 'will', name: 'will', characters: ['Don Wulf'] }
+		]);
+		const early = liveFight(db, gm, id, 'will');
+		expect(early).toMatchObject({ follows: false, view: { mine: [{ name: 'Don Wulf' }] } });
+		act(id, { type: 'share', on: true });
+		act(id, { type: 'deal' });
+		act(id, { type: 'change', id: idOf(id, 'Waylon'), patch: { wounds: 1 } });
+		for (const u of [will, ann]) {
+			const { key, follows, ...seen } = liveFight(db, gm, id, u.id);
+			const { key: own, ...theirs } = liveFight(db, u);
+			expect(seen).toEqual(theirs);
+			expect([key, follows]).toEqual([own, true]);
+		}
+		expect(status(() => liveFight(db, will, id, 'ann'))).toBe(403);
+		expect(status(() => watchersOf(db, will, id))).toBe(403);
 	});
 
 	it('has a new key for what a player can see, and the same one for what they cannot', () => {
@@ -140,10 +170,10 @@ describe('the fight as players follow it', () => {
 		act(id, { type: 'pool', n: 7 });
 		act(id, { type: 'leave', ids: [idOf(id, 'Regular 4')] });
 		expect(liveFight(db, will).key).toBe(key);
-		// Ann is not told that Will has fewer Bennies.
+		// Ann is told that Will has fewer Bennies: they are of one party.
 		const hers = liveFight(db, ann).key;
 		act(id, { type: 'change', id: idOf(id, 'Don'), patch: { bennies: 0 } });
-		expect(liveFight(db, ann).key).toBe(hers);
+		expect(liveFight(db, ann).key).not.toBe(hers);
 		expect(liveFight(db, will).key).not.toBe(key);
 	});
 
@@ -421,7 +451,8 @@ describe('players acting in a fight', () => {
 		}
 		act(id, { type: 'damage', shots: [0], typed: [30] });
 		expect(liveFight(db, will).view!.mine[0]!.hits).toMatchObject([{ open: true }]);
-		expect(JSON.stringify(liveFight(db, ann))).not.toMatch(/"hits":\[\{/);
+		expect(liveFight(db, ann).view!.party[0]!.hits).toMatchObject([{ open: true }]);
+		expect(liveFight(db, ann).view!.mine[0]!.hits).toEqual([]);
 		const seen = stamp();
 		play({ do: 'soak', hit: 0 });
 		expect(() => playInFight(db, will, donIn, seen, { do: 'soak', hit: 0 })).toThrow(Stale);
@@ -453,7 +484,8 @@ describe('players acting in a fight', () => {
 		act(id, { type: 'attack', by: [donIn], arm: arms[0]!.key, at, typed });
 		act(id, { type: 'mishap', by: donIn, typed: { table: 12 } });
 		expect(liveFight(db, will).view!.mine[0]!.owed).toHaveLength(1);
-		expect(JSON.stringify(liveFight(db, ann))).not.toMatch(/"owed":\[\{/);
+		expect(liveFight(db, ann).view!.party[0]!.owed).toHaveLength(1);
+		expect(liveFight(db, ann).view!.mine[0]!.owed).toEqual([]);
 		const seen = stamp();
 		play({ do: 'roll', owed: 0 });
 		expect(() => playInFight(db, will, donIn, seen, { do: 'roll', owed: 0 })).toThrow(Stale);
@@ -537,7 +569,8 @@ describe('players acting in a fight', () => {
 		expect(getFight(db, gm, id).log.at(-1)).toMatchObject({ by: 'will', type: 'act' });
 		expect(now().acts).toMatchObject({ of: 3, spent: 1, fixed: true });
 		expect(JSON.stringify(liveFight(db, will))).not.toMatch(/SECRET/);
-		expect(JSON.stringify(liveFight(db, ann))).not.toMatch(/"attack":/);
+		expect(liveFight(db, ann).view!.party[0]!.attack).toEqual(now().attack);
+		expect(status(() => playInFight(db, ann, donIn, stamp(), { do: 'damage' }))).toBe(403);
 		seen = stamp();
 		play({ do: 'damage' });
 		expect(() => playInFight(db, will, donIn, seen, { do: 'damage' })).toThrow(Stale);
@@ -587,7 +620,7 @@ describe('players acting in a fight', () => {
 		expect(now().acts!.spent).toBe(1);
 		expect(getFight(db, gm, id).log.at(-1)).toMatchObject({ by: 'will', type: 'act' });
 		expect(state('Don').shaken).toBe(false);
-		expect(JSON.stringify(liveFight(db, ann))).not.toMatch(/to Test/);
+		expect(liveFight(db, ann).view!.party[0]!.roll).toEqual(now().roll);
 	});
 
 	it('refuses in words for players when the GM has renamed them', () => {

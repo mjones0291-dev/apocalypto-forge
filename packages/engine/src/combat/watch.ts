@@ -74,7 +74,7 @@ export interface SeenTurn {
 /** Getting over being Shaken, 5 Power Points, a new card, or the story (SWADE p. 90). */
 export type BennyUse = 'shaken' | 'power' | 'card' | 'story';
 
-/** The viewer's own character, in full: they have it on its own page too. */
+/** A player character in full: the viewer's own, or another of the party. */
 export interface SeenMine {
 	id: string;
 	characterId: string;
@@ -210,6 +210,8 @@ export interface PlayerView {
 	/** What was done in this round and the last, the newest first. */
 	deeds: SeenDeed[];
 	mine: SeenMine[];
+	/** The rest of the party, in full too, though only their own players act with them. */
+	party: SeenMine[];
 }
 
 /** The shots at this one that wait with Wounds in them, by their place in the attack. */
@@ -439,6 +441,8 @@ export function playerView(
 ): PlayerView {
 	const isMine = (c: Combatant) => c.profile.kind === 'pc' && own.has(c.characterId);
 	const visible = (c: Combatant) => c.shown || isMine(c);
+	const isFellow = (c: Combatant) =>
+		!isMine(c) && c.shown && c.profile.kind === 'pc' && c.side === 'heroes';
 	const inSight = (u: Unit) => membersOf(f, u.id).filter(visible);
 	const active = (u: Unit) => inSight(u).some((c) => !isOut(c.state, c.profile));
 
@@ -476,6 +480,25 @@ export function playerView(
 		const found = attackOf(f, c, turnOf(c), sees);
 		return found ? { attack: found.seen } : {};
 	};
+	const inFull = (c: Combatant): SeenMine => ({
+		id: c.id,
+		characterId: c.characterId,
+		name: nameOf(c),
+		profile: c.profile,
+		state: c.state,
+		posture: c.posture,
+		spare: f.spare.filter((s) => s.from === c.id).map((s) => s.card),
+		...actsIn(turnOf(c), c),
+		loading: c.loading ?? {},
+		...fightsWith(f, c, turnOf(c)),
+		hold: Boolean(f.units.find((u) => u.id === c.unit)?.hold),
+		...attackIn(c),
+		hits: hitsOn(f, c).map((x) => x.hit),
+		owed: owedBy(f, c),
+		...(rollOf(f, c) ? { roll: rollOf(f, c)!.roll } : {}),
+		...(turnOf(c) ? { turn: turnOf(c) } : {}),
+		uses: bennyUses(c, seenTurns, turnOf(c) === 'ended')
+	});
 	return {
 		round: f.round,
 		light: f.light,
@@ -494,25 +517,8 @@ export function playerView(
 			: {}),
 		over: f.round > 0 && now === undefined && !next,
 		turns: seenTurns,
-		deeds: seenDeeds(f, deeds, isMine),
-		mine: f.combatants.filter(isMine).map((c) => ({
-			id: c.id,
-			characterId: c.characterId,
-			name: nameOf(c),
-			profile: c.profile,
-			state: c.state,
-			posture: c.posture,
-			spare: f.spare.filter((s) => s.from === c.id).map((s) => s.card),
-			...actsIn(turnOf(c), c),
-			loading: c.loading ?? {},
-			...fightsWith(f, c, turnOf(c)),
-			hold: Boolean(f.units.find((u) => u.id === c.unit)?.hold),
-			...attackIn(c),
-			hits: hitsOn(f, c).map((x) => x.hit),
-			owed: owedBy(f, c),
-			...(rollOf(f, c) ? { roll: rollOf(f, c)!.roll } : {}),
-			...(turnOf(c) ? { turn: turnOf(c) } : {}),
-			uses: bennyUses(c, seenTurns, turnOf(c) === 'ended')
-		}))
+		deeds: seenDeeds(f, deeds, isMine, isFellow),
+		mine: f.combatants.filter(isMine).map(inFull),
+		party: f.combatants.filter(isFellow).map(inFull)
 	};
 }

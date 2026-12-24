@@ -171,11 +171,17 @@ describe('what players see of them', () => {
 		expect(him()).toEqual(down);
 	});
 
-	it('is Wounds and conditions for other player characters, and everything for their own', () => {
+	it('is everything for the whole party, and only their own are theirs', () => {
 		const t = table(ada, cody);
 		t.change('Cody', { wounds: 1, prone: true, bennies: 1, conditions: [{ name: 'cursed' }] });
 		const [, his] = t.view('Ada').turns.flatMap((x) => x.who);
 		expect(his).toMatchObject({ mine: false, wounds: 1, signs: ['Prone'] });
+		expect(t.view('Ada').party).toEqual(t.view('Cody').mine);
+		expect(t.view('Ada').party[0]!.state.conditions).toMatchObject([{ name: 'cursed' }]);
+		// Somebody with nobody in it sees as much, and one the GM hides is hidden.
+		expect(t.view().party.map((m) => m.name)).toEqual(['Ada', 'Cody']);
+		t.do({ type: 'hide', ids: t.ids('Cody') });
+		expect(t.view('Ada').party).toEqual([]);
 		expect(JSON.stringify(t.view('Ada'))).not.toMatch(/cursed/);
 		expect(t.view('Ada').mine.map((m) => m.state)).toEqual([freshState(ada.profile)]);
 		expect(t.view('Cody').mine[0]!.state).toMatchObject({ bennies: 1, wounds: 1 });
@@ -270,10 +276,11 @@ describe('the turn, as players see it', () => {
 		expect(x.now()).toBe('Ada');
 	});
 
-	it("sends no card of anyone hidden, and a Tactician's cards to them alone", () => {
+	it("sends no card of anyone hidden, and a Tactician's cards to the party", () => {
 		const x = table(joiner(person('Ada', { tactician: 1 })), lord, cody);
 		x.do({ type: 'deal' }, 'AS', 'KS', 'QS', 'JS');
-		expect(JSON.stringify(x.view('Cody'))).not.toMatch(/"KS"|"JS"/);
+		expect(JSON.stringify(x.view('Cody'))).not.toMatch(/"KS"/);
+		expect(x.view('Cody').party[0]!.spare).toEqual(['JS']);
 		expect(x.view('Ada').mine[0]!.spare).toEqual(['JS']);
 	});
 });
@@ -284,7 +291,15 @@ describe('what is sent', () => {
 		x.do({ type: 'show', who: [{ ids: x.ids('Vampire Lord') }] });
 		x.do({ type: 'reveal', ids: x.ids('Vampire Lord'), what: ['wounds', 'parry', 'toughness'] });
 		const v = x.view('Ada');
-		expect(Object.keys(v).sort()).toEqual(['deeds', 'light', 'mine', 'over', 'round', 'turns']);
+		expect(Object.keys(v).sort()).toEqual([
+			'deeds',
+			'light',
+			'mine',
+			'over',
+			'party',
+			'round',
+			'turns'
+		]);
 		expect(Object.keys(v.mine[0]!).sort()).toEqual(
 			[
 				'acts',
