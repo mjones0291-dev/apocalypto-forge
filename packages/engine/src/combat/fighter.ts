@@ -12,7 +12,7 @@ import { abilityText, Names, stated } from '../statblock.ts';
 import { offSpecialization, type AttackSkill, type WeaponLine } from '../weapons.ts';
 import { sightIn, type Sight } from './light.ts';
 import type { Plus } from './roll.ts';
-import { gearKey } from './state.ts';
+import { gearKey, wornKey } from './state.ts';
 import { stacked, wornPieces, type Layer } from '../armor.ts';
 import { loadPenalty } from '../burden.ts';
 
@@ -345,7 +345,7 @@ export function fighter(doc: CharacterDoc, ev: Evaluation, rules: Rules): Fighte
 		if (!a) return [];
 		return [
 			{
-				key: `worn:${a.name}`,
+				key: wornKey(a.name),
 				name: a.name,
 				armor: a.armor,
 				covers: a.covers as Place[],

@@ -51,7 +51,8 @@ export interface Sheet {
 	parry: string;
 	toughness: string;
 	size: number;
-	armor: ArmorPiece[];
+	/** With the Minimum Strength as worn, which a second layer raises. */
+	armor: (ArmorPiece & { minStr?: string })[];
 	/** " in a Kevlar vest": the armor behind the Toughness figure. */
 	worn: string;
 	/** Wounds taken before Incapacitated: 3 for a Wild Card, 0 for an Extra, and more for Size. */
@@ -183,7 +184,10 @@ export function characterSheet(doc: CharacterDoc, ev: Evaluation, rules: Rules):
 		armor: [
 			...wornPieces(doc.worn, rules).map((p) => p.piece),
 			...(doc.worn.shield ? [armorPiece(doc.worn.shield, rules)].filter((p) => !!p) : [])
-		],
+		].map((p) => {
+			const need = ev.burden.needs.find((n) => n.name === p.name);
+			return need ? { ...p, minStr: need.minStr } : p;
+		}),
 		worn: wornText(doc, rules),
 		wounds: woundsOf(doc, ev),
 		bennies: benniesOf(doc, ev),

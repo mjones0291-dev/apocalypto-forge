@@ -16,6 +16,7 @@
 		FLAG_NAMES,
 		gearName,
 		plateName,
+		wornName,
 		FLAGS,
 		addMag,
 		dropMag,
@@ -532,7 +533,7 @@
 		{/each}
 		{#each stray.wear as k (k)}
 			<div class="line">
-				<label class="grow" for="{id}-s-{k}">{k.replace(/^worn:/, '')}: Wear {s.wear[k]}</label>
+				<label class="grow" for="{id}-s-{k}">{wornName(k)}: Wear {s.wear[k]}</label>
 				<select
 					id="{id}-s-{k}"
 					{disabled}

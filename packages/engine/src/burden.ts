@@ -35,6 +35,10 @@ export interface Burden {
 	level: LoadLevel;
 	/** Entries that are carried and have no known weight. */
 	unknown: number;
+	/** The Strength that armor is measured against, with what the Edges and powered armor add. */
+	bears: string;
+	/** What each piece of armor and the shield asks for: a die type over its listing if `layered`. */
+	needs: { name: string; minStr: string; layered?: boolean }[];
 	/** Armor and shields too heavy for the wearer, and by how many die types. */
 	weak: { name: string; minStr: string; short: number }[];
 	/** Die types short in all: −1 each to Pace, Agility and the skills linked to it. */
@@ -249,11 +253,14 @@ export function burdenOf(doc: CharacterDoc, derived: Derived, mods: Mods, rules:
 			return [armorKey(heavier(one, other, rules))];
 		})
 	);
+	const forArmor = Math.max(1, bears + mods.stat.wornstrstep);
+	const needs: Burden['needs'] = [];
 	const weak: Burden['weak'] = [];
 	const check = (x: Listed | undefined, more: number) => {
 		if (!x?.minStr || x.powered) return;
 		const need = steps(readDie(x.minStr)) + more;
-		const short = need - Math.max(1, bears + mods.stat.wornstrstep);
+		needs.push({ name: x.name, minStr: dieAt(need), ...(more ? { layered: true } : {}) });
+		const short = need - forArmor;
 		if (short > 0) weak.push({ name: x.name, minStr: dieAt(need), short });
 	};
 	for (const { ref } of pieces) check(listing(ref, rules), raised.has(armorKey(ref)) ? 1 : 0);
@@ -315,6 +322,8 @@ export function burdenOf(doc: CharacterDoc, derived: Derived, mods: Mods, rules:
 						? 'encumbered'
 						: 'light',
 		unknown: counted.filter((i) => i.weight === undefined || i.partly).length,
+		bears: dieAt(forArmor),
+		needs,
 		weak,
 		short: weak.reduce((n, w) => n + w.short, 0)
 	};

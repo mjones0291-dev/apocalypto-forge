@@ -9,7 +9,7 @@ import { itemToughness } from './hands.ts';
 import type { AttackMatter, Blow, Called, Damage, Shot, TableDice } from './matter.ts';
 import { attributeNow, hasJoker, leaderOf, resistance, wearOf, type Mod } from './mods.ts';
 import { readDamage, sum, type DamageDice, type Plus, type Roller } from './roll.ts';
-import { isVulnerable, UNTIL, type PlayState, type StatePatch } from './state.ts';
+import { isVulnerable, UNTIL, wornName, type PlayState, type StatePatch } from './state.ts';
 import { fighterOf, type Combatant, type Fight } from './table.ts';
 
 const mod = (key: string, value: number, reason: string, on = true): Mod => ({
@@ -377,7 +377,7 @@ export function takeHit(
 			const wear = Math.min(10, wearOf(t, took) + 1);
 			patch.wear = { [took]: wear };
 			gained[took] = 1;
-			said.push(`${took.replace(/^worn:/, '')} at Wear ${wear}`);
+			said.push(`${wornName(took)} at Wear ${wear}`);
 		}
 	}
 	return { patch, gained, ...(owes ? { owes } : {}), text: said.join('; ') };

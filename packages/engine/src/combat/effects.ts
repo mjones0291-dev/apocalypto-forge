@@ -14,7 +14,7 @@ import { attributeNow, active, fearTable, resistance, scaleOf, selfMods, wearOf 
 import { owedAt } from './hands.ts';
 import { POWERS } from './powers.ts';
 import { bestOf, plusses, signed } from './roll.ts';
-import { gearName, healedTo, UNTIL, type StatePatch } from './state.ts';
+import { gearName, healedTo, UNTIL, wornName, type StatePatch } from './state.ts';
 import { FightError, list } from './table.ts';
 
 export function accept(d: Draft, m: CheckMatter, typed: TableDice): Matter {
@@ -210,7 +210,7 @@ export function accept(d: Draft, m: CheckMatter, typed: TableDice): Matter {
 						const left = (c.gained[key] ?? 0) - 1;
 						d.set({ id, gained: { ...c.gained, [key]: Math.max(0, left) } });
 					}
-					tell(id, ok ? `takes a point of Wear off ${key.replace(/^worn:/, '')}` : 'mends nothing');
+					tell(id, ok ? `takes a point of Wear off ${wornName(key)}` : 'mends nothing');
 					break;
 				}
 				case 'cast':

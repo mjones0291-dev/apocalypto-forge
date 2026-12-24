@@ -16,6 +16,7 @@ import {
 import { protection } from './combat/damage.ts';
 import { selfMods } from './combat/mods.ts';
 import type { Combatant } from './combat/table.ts';
+import { gearName, wornName } from './combat/state.ts';
 import { joins, Table } from './combat/test-table.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -88,6 +89,9 @@ describe('the load (SWADE p. 67)', () => {
 			'bow and 40 arrows': 11,
 			'powder and ball for 20 shots': 1,
 			'two Glock 17s': 4,
+			'Kevlar vest with steel plate': 30,
+			'Kevlar vest with ceramic inserts': 17,
+			'ceramic plates': 17,
 			'M4 with M203': 10,
 			'M2022 handgun with a red dot': 3
 		}))
@@ -186,6 +190,29 @@ describe('Minimum Strength of armor (SWADE p. 66)', () => {
 		expect(weak(person(12, heavy, { bonus: 1 }))).toEqual([]);
 	});
 
+	it('says what each piece asks for as worn, though the wearer is strong enough', () => {
+		// Don Wulf's case: Strength d10, Brawny and Soldier, steel inserts over concealable armor.
+		const armor = ['republic-concealable-armor', 'steel-inserts'];
+		const d = person(
+			10,
+			{ worn: { armor, top: ['steel-inserts'] } },
+			{ edges: ['soldier', 'brawny'] }
+		);
+		expect(burden(d)).toMatchObject({
+			bears: 'd12+1',
+			needs: [
+				{ name: 'Republic concealable armor', minStr: 'd4' },
+				{ name: 'Kevlar vest with steel plate', minStr: 'd12', layered: true }
+			],
+			short: 0
+		});
+		const printed = characterSheet(d, evaluate(d, rules), rules).armor;
+		expect(printed.map((a) => a.minStr)).toEqual(['d4', 'd12']);
+		// The vest the plates go in is part of them, and no second layer (Section 7).
+		const vest = person(10, { worn: { armor: ['kevlar-vest', 'steel-inserts'] } });
+		expect(burden(vest).needs).toEqual([{ name: 'Kevlar vest with steel plate', minStr: 'd10' }]);
+	});
+
 	it('is harder for the Obese', () => {
 		const worn = { armor: ['kevlar-vest'] };
 		expect(weak(person(6, { worn }, { hindrances: ['obese'] }))).toHaveLength(1);
@@ -224,6 +251,21 @@ describe('in print and in a fight', () => {
 		for (const trait of ['agility', 'shooting', 'athletics', 'stealth'])
 			expect(on(trait), trait).toEqual([-1, -2]);
 		for (const trait of ['strength', 'vigor', 'notice']) expect(on(trait), trait).toEqual([]);
+	});
+
+	it('keeps the Wear and the ruined plates saved under the old names', () => {
+		const x = made(person(12, { worn: { armor: ['ceramic-inserts'] } }));
+		expect(x.worn[0]).toMatchObject({
+			key: 'worn:Ceramic inserts',
+			name: 'Kevlar vest with ceramic plate'
+		});
+		expect(gearName('worn:Ceramic inserts')).toBe('Kevlar vest with ceramic plate');
+		expect(wornName('worn:Kevlar helmet')).toBe('Kevlar helmet');
+		const ruined = {
+			state: { wear: {}, plates: ['worn:Ceramic inserts'] },
+			profile: { gear: { wear: [] } }
+		} as unknown as Combatant;
+		expect(protection(ruined, x, { called: undefined } as never).armor).toBe(2);
 	});
 
 	it('reads a fighter from before layers as it did', () => {

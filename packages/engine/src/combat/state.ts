@@ -273,7 +273,7 @@ export function playProfile(doc: CharacterDoc, ev: Evaluation, rules: Rules): Pl
 			...box,
 			wear: [
 				...box.wear,
-				...s.armor.map((a) => ({ key: `worn:${a.name}`, name: a.name })).filter(unique)
+				...s.armor.map((a) => ({ key: wornKey(a.name), name: a.name })).filter(unique)
 			]
 		}
 	};
@@ -567,14 +567,26 @@ export function calm(s: PlayState): PlayState {
 const named = (c: Condition) =>
 	c.turns ? `${c.name} (${c.turns} ${c.turns === 1 ? 'turn' : 'turns'})` : c.name;
 
+/**
+ * Armor renamed since fights and Wear were first saved, by the name it had. Its key keeps that
+ * name, or a saved character's Wear and ruined plates would be lost.
+ */
+const FORMERLY: Record<string, string> = {
+	'Kevlar vest with steel plate': 'Steel inserts',
+	'Kevlar vest with ceramic plate': 'Ceramic inserts',
+	'Kevlar vest with trauma plate': 'Trauma plates'
+};
+/** What the state of a worn piece is kept under. */
+export const wornKey = (name: string) => `worn:${FORMERLY[name] ?? name}`;
+/** A gear key without its mark, and by the name the piece has now. */
+export const wornName = (key: string) => {
+	if (!key.startsWith('worn:')) return key;
+	const name = key.slice('worn:'.length);
+	return Object.keys(FORMERLY).find((now) => FORMERLY[now] === name) ?? name;
+};
+
 /** What a gear key is called: the weapon or the entry on the gear list. */
-export const gearName = (key: string) =>
-	withoutRounds(
-		key
-			.replace(/^worn:/, '')
-			.split('|')
-			.at(-1)!
-	);
+export const gearName = (key: string) => withoutRounds(wornName(key).split('|').at(-1)!);
 /** Which of a vest's plates this is. */
 export const plateName = (key: string) =>
 	`${gearName(key.replace(/\|back$/, ''))}, ${key.endsWith('|back') ? 'back' : 'front'} plate`;

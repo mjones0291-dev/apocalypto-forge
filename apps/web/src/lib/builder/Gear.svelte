@@ -245,20 +245,21 @@
 <h3>Worn armor</h3>
 <p class="muted">
 	One base layer and one top layer count on each part of the body: the better in full and half of
-	the lesser. The heavier of the two then needs Strength one die type higher. A vest with inserts is
-	one piece.
+	the lesser. The heavier of the two then needs Strength one die type higher. A vest with its plate
+	is one piece.
 </p>
 {#each worn as a (armorKey(a))}
 	{const info = $derived(typeof a === 'string' ? b.rules.get('armor', a) : a)}
+	{const need = $derived(burden.needs.find((n) => n.name === info?.name))}
 	{#if info}
 		<div class="row">
 			<span class="grow">
 				{info.name}
 				<span class="muted">
 					+{info.armor}
-					{info.covers.join(', ')}{info.minStr ? `, Min Str ${info.minStr}` : ''}{info.weight
-						? `, ${info.weight} lb`
-						: ''}
+					{info.covers.join(', ')}{need
+						? `, Min Str ${need.minStr}${need.layered ? ` (${info.minStr}, raised by the second layer)` : ''}`
+						: ''}{info.weight ? `, ${info.weight} lb` : ''}
 				</span>
 			</span>
 			<select
@@ -295,6 +296,14 @@
 			</li>
 		{/each}
 	</ul>
+{/if}
+{#if burden.needs.length}
+	<p class="muted">
+		For Minimum Strength, {b.doc.name || 'this character'} counts as Strength {burden.bears}{burden
+			.weak.length
+			? ''
+			: ', enough for all of it'}.
+	</p>
 {/if}
 <div class="add">
 	{#each ['base', 'top'] as const as layer (layer)}

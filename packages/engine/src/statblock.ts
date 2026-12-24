@@ -51,7 +51,7 @@ export function formatToughness(d: Pick<Derived, 'toughness' | 'armor'>): string
 /** Armor names that keep their capital in running text. */
 const PROPER = new Set(['Kevlar', 'Republic']);
 
-/** An armor name in running text: "a Kevlar vest", "ceramic inserts", "Republic concealable armor". */
+/** An armor name in running text: "a Kevlar vest", "Republic concealable armor". */
 function armorPhrase(name: string): string {
 	const words = name.split(' ');
 	const proper = PROPER.has(words[0]!) || /[A-Z]/.test(name.slice(1));

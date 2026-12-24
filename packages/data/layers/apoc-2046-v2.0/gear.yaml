@@ -962,18 +962,30 @@ ops:
   - op: patch
     id: steel-inserts
     kind: armor
-    reason: 'Section 7. A vest with inserts is one piece of armor.'
-    set: { includes: [kevlar-vest] }
+    reason: 'Section 7. A vest with its plate is one piece of armor, and is named for both.'
+    set:
+      name: Kevlar vest with steel plate
+      summary: 'Kevlar vest with steel plate: ballistic plate, +4 torso.'
+      includes: [kevlar-vest]
+      aliases: [steel inserts, steel plates, Kevlar vest with steel inserts]
   - op: patch
     id: ceramic-inserts
     kind: armor
-    reason: 'Section 7. A vest with inserts is one piece of armor.'
-    set: { includes: [kevlar-vest] }
+    reason: 'Section 7. A vest with its plate is one piece of armor, and is named for both.'
+    set:
+      name: Kevlar vest with ceramic plate
+      summary: 'Kevlar vest with ceramic plate: ballistic plate, +4 torso.'
+      includes: [kevlar-vest]
+      aliases: [ceramic inserts, ceramic plates, Kevlar vest with ceramic inserts]
   - op: patch
     id: trauma-plates
     kind: armor
-    reason: 'Section 7. A vest with inserts is one piece of armor.'
-    set: { includes: [kevlar-vest] }
+    reason: 'Section 7. A vest with its plate is one piece of armor, and is named for both.'
+    set:
+      name: Kevlar vest with trauma plate
+      summary: 'Kevlar vest with trauma plate: ballistic plate, +6 torso.'
+      includes: [kevlar-vest]
+      aliases: [trauma plates, Kevlar vest with trauma inserts]
   - op: patch
     id: talos
     kind: armor
@@ -989,16 +1001,6 @@ ops:
     kind: armor
     reason: Names used in gear lists.
     set: { aliases: [TALOS suit, TALOS] }
-  - op: patch
-    id: steel-inserts
-    kind: armor
-    reason: Names used in gear lists.
-    set: { aliases: [steel plates] }
-  - op: patch
-    id: ceramic-inserts
-    kind: armor
-    reason: Names used in gear lists.
-    set: { aliases: [ceramic plates] }
   - op: patch
     id: republic-concealable-armor
     kind: armor

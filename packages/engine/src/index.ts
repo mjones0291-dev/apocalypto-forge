@@ -126,7 +126,8 @@ export {
 	type Gearbox,
 	type Gun,
 	type PlayProfile,
-	type Rounds
+	type Rounds,
+	wornName
 } from './combat/state.ts';
 export {
 	cardText,

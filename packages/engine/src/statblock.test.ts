@@ -83,7 +83,7 @@ describe('worn armor on the Toughness line', () => {
 
 	it('names both layers that count, best first', () => {
 		expect(toughness(['thick-leather-jacket', 'kevlar-vest', 'ceramic-inserts'])).toBe(
-			'15 (5) in ceramic inserts and a thick leather jacket.'
+			'15 (5) in a Kevlar vest with ceramic plate and a thick leather jacket.'
 		);
 	});
 

@@ -311,41 +311,6 @@
 			"layer": "dlwc"
 		},
 		{
-			"id": "ceramic-inserts",
-			"name": "Ceramic inserts",
-			"source": {
-				"book": "APOC",
-				"section": "7"
-			},
-			"provenance": "NEW",
-			"visibility": "player",
-			"access": "open",
-			"creationOnly": false,
-			"requirements": [],
-			"effects": [],
-			"summary": "Ceramic inserts: ballistic plate, +4 torso.",
-			"needsReview": false,
-			"kind": "armor",
-			"aliases": [
-				"ceramic plates"
-			],
-			"armor": 4,
-			"covers": [
-				"torso"
-			],
-			"ballistic": "plate",
-			"breaks": 2,
-			"minStr": "d8",
-			"weight": 17,
-			"cost": 250,
-			"availability": "R",
-			"includes": [
-				"kevlar-vest"
-			],
-			"notes": "APOC weights: vest 5, front and back plates 4 each, side plates 2 each",
-			"layer": "apoc-2046-v2.0"
-		},
-		{
 			"id": "cloth-cap",
 			"name": "Cloth cap",
 			"source": {
@@ -509,6 +474,115 @@
 			"cost": 60,
 			"availability": "U",
 			"notes": "SWADE p. 70",
+			"layer": "apoc-2046-v2.0"
+		},
+		{
+			"id": "ceramic-inserts",
+			"name": "Kevlar vest with ceramic plate",
+			"source": {
+				"book": "APOC",
+				"section": "7"
+			},
+			"provenance": "NEW",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Kevlar vest with ceramic plate: ballistic plate, +4 torso.",
+			"needsReview": false,
+			"kind": "armor",
+			"aliases": [
+				"ceramic inserts",
+				"ceramic plates",
+				"Kevlar vest with ceramic inserts"
+			],
+			"armor": 4,
+			"covers": [
+				"torso"
+			],
+			"ballistic": "plate",
+			"breaks": 2,
+			"minStr": "d8",
+			"weight": 17,
+			"cost": 250,
+			"availability": "R",
+			"includes": [
+				"kevlar-vest"
+			],
+			"notes": "APOC weights: vest 5, front and back plates 4 each, side plates 2 each",
+			"layer": "apoc-2046-v2.0"
+		},
+		{
+			"id": "steel-inserts",
+			"name": "Kevlar vest with steel plate",
+			"source": {
+				"book": "APOC",
+				"section": "7"
+			},
+			"provenance": "NEW",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Kevlar vest with steel plate: ballistic plate, +4 torso.",
+			"needsReview": false,
+			"kind": "armor",
+			"aliases": [
+				"steel inserts",
+				"steel plates",
+				"Kevlar vest with steel inserts"
+			],
+			"armor": 4,
+			"covers": [
+				"torso"
+			],
+			"ballistic": "plate",
+			"minStr": "d10",
+			"weight": 30,
+			"cost": 90,
+			"availability": "S",
+			"includes": [
+				"kevlar-vest"
+			],
+			"notes": "Radio Hill's common plate: 25 lb of steel in a 5-lb vest",
+			"layer": "apoc-2046-v2.0"
+		},
+		{
+			"id": "trauma-plates",
+			"name": "Kevlar vest with trauma plate",
+			"source": {
+				"book": "APOC",
+				"section": "7"
+			},
+			"provenance": "NEW",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Kevlar vest with trauma plate: ballistic plate, +6 torso.",
+			"needsReview": false,
+			"kind": "armor",
+			"aliases": [
+				"trauma plates",
+				"Kevlar vest with trauma inserts"
+			],
+			"armor": 6,
+			"covers": [
+				"torso"
+			],
+			"ballistic": "plate",
+			"breaks": 2,
+			"minStr": "d8",
+			"weight": 21,
+			"cost": 600,
+			"availability": "VR",
+			"includes": [
+				"kevlar-vest"
+			],
+			"notes": "APOC; very rare",
 			"layer": "apoc-2046-v2.0"
 		},
 		{
@@ -898,40 +972,6 @@
 			"layer": "apoc-2046-v2.0"
 		},
 		{
-			"id": "steel-inserts",
-			"name": "Steel inserts",
-			"source": {
-				"book": "APOC",
-				"section": "7"
-			},
-			"provenance": "NEW",
-			"visibility": "player",
-			"access": "open",
-			"creationOnly": false,
-			"requirements": [],
-			"effects": [],
-			"summary": "Steel inserts: ballistic plate, +4 torso.",
-			"needsReview": false,
-			"kind": "armor",
-			"aliases": [
-				"steel plates"
-			],
-			"armor": 4,
-			"covers": [
-				"torso"
-			],
-			"ballistic": "plate",
-			"minStr": "d10",
-			"weight": 30,
-			"cost": 90,
-			"availability": "S",
-			"includes": [
-				"kevlar-vest"
-			],
-			"notes": "Radio Hill's common plate: 25 lb of steel in a 5-lb vest",
-			"layer": "apoc-2046-v2.0"
-		},
-		{
 			"id": "talos",
 			"name": "TALOS powered assault armor",
 			"source": {
@@ -1045,38 +1085,6 @@
 			"weight": 7,
 			"cost": 8,
 			"availability": "U",
-			"layer": "apoc-2046-v2.0"
-		},
-		{
-			"id": "trauma-plates",
-			"name": "Trauma plates",
-			"source": {
-				"book": "APOC",
-				"section": "7"
-			},
-			"provenance": "NEW",
-			"visibility": "player",
-			"access": "open",
-			"creationOnly": false,
-			"requirements": [],
-			"effects": [],
-			"summary": "Trauma plates: ballistic plate, +6 torso.",
-			"needsReview": false,
-			"kind": "armor",
-			"armor": 6,
-			"covers": [
-				"torso"
-			],
-			"ballistic": "plate",
-			"breaks": 2,
-			"minStr": "d8",
-			"weight": 21,
-			"cost": 600,
-			"availability": "VR",
-			"includes": [
-				"kevlar-vest"
-			],
-			"notes": "APOC; very rare",
 			"layer": "apoc-2046-v2.0"
 		},
 		{

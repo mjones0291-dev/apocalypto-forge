@@ -328,7 +328,9 @@
 								<td><strong>{a.name}</strong></td>
 								<td>{a.parry ? `Parry +${a.parry}` : `+${a.armor}`}</td>
 								<td>
-									{a.covers.join(', ')}{a.layer && s.armor.length > 1 ? ` (${a.layer} layer)` : ''}
+									{a.covers.join(', ')}{a.layer && s.armor.length > 1
+										? ` (${a.layer} layer)`
+										: ''}{a.minStr ? `; Min Str ${a.minStr}` : ''}
 								</td>
 								<td><span class="wear"></span></td>
 							</tr>
