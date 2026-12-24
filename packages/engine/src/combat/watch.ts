@@ -3,19 +3,20 @@
  * nothing the GM keeps back is ever sent and then hidden, and a field added to a combatant later
  * stays with the GM until it is added here too.
  */
-import { actsOf, EDGE_USES, usesLeft } from './actions.ts';
+import { actsOf, EDGE_USES, triesOf, usesLeft, type Try } from './actions.ts';
 import { isJoker, type Card } from './cards.ts';
 import { apply, type StepBody } from './fight.ts';
 import { outcomeOf } from './damage.ts';
 import { rollText } from './draft.ts';
-import { has, type Arm } from './fighter.ts';
+import { ATTRIBUTES, has, SKILLS, type Arm, type Caster } from './fighter.ts';
 import { held, owedText } from './hands.ts';
-import { CheckAsk, type Purpose, type Shot } from './matter.ts';
-import { active, checkMods, TRAIT_FOR, traitName } from './mods.ts';
+import { CheckAsk, type CheckMatter, type Purpose, type Shot } from './matter.ts';
+import { active, checkMods, TRAIT_FOR, traitDie, traitName } from './mods.ts';
 import { plusses } from './roll.ts';
 import { follow, seenDeeds, type Deed, type SeenDeed } from './deeds.ts';
 import { nameOf, seen, type SeenCombatant } from './seen.ts';
-import { isOut, type PlayProfile, type PlayState } from './state.ts';
+import { gearName, isOut, type PlayProfile, type PlayState } from './state.ts';
+import type { Trait } from '../dice.ts';
 import {
 	combatantOf,
 	countdown,
@@ -50,7 +51,7 @@ export function replayWatched(steps: readonly StepBody[]): Watched {
 		fight = apply(fight, step);
 		deeds = follow(deeds, before, step, fight);
 		if (step.type === 'deal') turns = [];
-		if (step.type === 'next' && step.by) {
+		if ((step.type === 'next' || step.type === 'hold') && step.by) {
 			const at = turns.findLastIndex((t) => t.unit === step.unit);
 			turns = turns.map((t, i) => (i === at ? { ...t, ended: true } : t));
 		}
@@ -94,6 +95,14 @@ export interface SeenMine {
 	arms: Arm[];
 	/** Attacks their Edges give, and how many times more this round. */
 	edges: Record<string, number>;
+	/** What they can roll, untrained skills too. */
+	traits: SeenTrait[];
+	/** Their powers, and what they are used with. */
+	caster?: Caster;
+	/** What they can try to be rid of or put right, in their turn. */
+	tries: SeenTry[];
+	/** On Hold, and may act when they like. */
+	hold: boolean;
 	/** Their own attack on the table, for as long as there is something for them to do about it. */
 	attack?: SeenAttack;
 	/** Reloading begun, by gun. */
@@ -106,6 +115,18 @@ export interface SeenMine {
 	roll?: SeenRoll;
 	/** What a Benny can be spent on now. */
 	uses: BennyUse[];
+}
+export interface SeenTrait {
+	id: string;
+	name: string;
+	die: Trait;
+	untrained: boolean;
+}
+export interface SeenTry extends Try {
+	/** The Trait it takes. */
+	trait: string;
+	/** The thing it is done to. */
+	name?: string;
 }
 /** A hit on the viewer's own whose damage is rolled. Which shot it was of how many is not told. */
 export interface SeenHit {
@@ -161,6 +182,8 @@ export interface SeenRoll {
 	plus: number;
 	total: number;
 	tn: number;
+	/** Somebody rolled against it, and what they rolled is the GM's. */
+	opposed: boolean;
 	/** Raises, or below 0 for a failure. */
 	raises: number;
 	crit: boolean;
@@ -214,17 +237,38 @@ const REACTIONS: Partial<Record<Purpose, string>> = {
 	stumble: 'to stay standing',
 	free: 'to break free',
 	unjam: 'to clear the jam',
-	load: 'to reload on the run'
+	load: 'to reload on the run',
+	regenerate: 'to regenerate',
+	patch: 'for a Hasty Repair',
+	support: 'to lend Support',
+	test: 'to Test',
+	grapple: 'to grapple with',
+	push: 'to Push',
+	heal: 'to treat'
 };
+/** Those done to somebody, who is named if players can see them. */
+const TO_ANOTHER: Purpose[] = ['test', 'grapple', 'push', 'heal'];
+
+function rollFor(f: Fight, c: Combatant, m: CheckMatter): string | undefined {
+	if (m.as === 'cast') {
+		const powers = f.fighters[fighterKey(c)]?.caster?.powers;
+		return `to use ${powers?.find((p) => p.id === m.cast?.power)?.name ?? 'a power'}`;
+	}
+	const text = REACTIONS[m.as];
+	if (!text || !TO_ANOTHER.includes(m.as)) return text;
+	const to = f.combatants.find((t) => t.id === m.to);
+	return `${text} ${to?.shown ? nameOf(to) : 'someone'}`;
+}
 
 /** This one's own such roll on the table, and where it stands there. */
 export function rollOf(f: Fight, c: Combatant): { at: number; roll: SeenRoll } | undefined {
 	const m = f.matter;
-	const text = m?.kind === 'check' && m.done === undefined && REACTIONS[m.as];
+	const text = m?.kind === 'check' && m.done === undefined && rollFor(f, c, m);
 	if (!text) return undefined;
 	const at = m.rolls.findIndex((r) => r.who.length === 1 && r.who[0] === c.id);
 	const r = m.rolls[at];
 	if (!r) return undefined;
+	const opposed = Boolean(m.against?.length);
 	return {
 		at,
 		roll: {
@@ -234,12 +278,18 @@ export function rollOf(f: Fight, c: Combatant): { at: number; roll: SeenRoll } |
 			plus: plusses(r.mods),
 			total: r.total,
 			tn: r.tn,
+			opposed,
 			raises: r.raises,
 			crit: r.roll.crit,
 			tries: r.tries,
 			again: !r.roll.crit && c.state.bennies > 0,
 			// What Fear does is on a table that the GM may roll by hand.
-			settle: m.rolls.length === 1 && m.as !== 'fear'
+			// Whoever it goes against may have a Benny spent on them yet, and Backlash is the GM's too.
+			settle:
+				m.rolls.length === 1 &&
+				m.as !== 'fear' &&
+				!(opposed && r.raises >= 0) &&
+				!(m.as === 'cast' && r.roll.crit)
 		}
 	};
 }
@@ -252,15 +302,34 @@ function actsIn(turn: SeenMine['turn'], c: Combatant): Pick<SeenMine, 'acts'> {
 }
 
 /** A fight from before sheets were kept in it has nothing to say of this. */
-function fightsWith(f: Fight, c: Combatant): Pick<SeenMine, 'arms' | 'edges'> {
+function fightsWith(
+	f: Fight,
+	c: Combatant,
+	turn: SeenMine['turn']
+): Pick<SeenMine, 'arms' | 'edges' | 'traits' | 'tries' | 'caster'> {
 	const x = f.fighters[fighterKey(c)];
-	if (!x) return { arms: [], edges: {} };
+	if (!x) return { arms: [], edges: {}, traits: [], tries: [] };
 	const edges: Record<string, number> = has(x, 'double-tap') ? { 'double-tap': 1 } : {};
 	for (const [what] of EDGE_USES) {
 		const left = usesLeft(x, c, what);
 		if (left) edges[what] = left;
 	}
-	return { arms: x.arms, edges };
+	const ids = [
+		...Object.keys(ATTRIBUTES),
+		...new Set([...Object.keys(SKILLS), ...Object.keys(x.skills)])
+	];
+	const tries = turn === 'now' || turn === 'shared' ? triesOf(x, c) : [];
+	return {
+		arms: x.arms,
+		edges,
+		traits: ids.map((id) => ({ id, name: traitName(x, id), ...traitDie(x, c.state, id) })),
+		tries: tries.map((t) => ({
+			...t,
+			trait: traitName(x, TRAIT_FOR[t.as]!),
+			...(t.gear ? { name: gearName(t.gear) } : {})
+		})),
+		...(x.caster ? { caster: x.caster } : {})
+	};
 }
 
 /** This one's own attack, and the places in it of the shots that are told. */
@@ -417,7 +486,8 @@ export function playerView(
 			spare: f.spare.filter((s) => s.from === c.id).map((s) => s.card),
 			...actsIn(turnOf(c), c),
 			loading: c.loading ?? {},
-			...fightsWith(f, c),
+			...fightsWith(f, c, turnOf(c)),
+			hold: Boolean(f.units.find((u) => u.id === c.unit)?.hold),
 			...attackIn(c),
 			hits: hitsOn(f, c).map((x) => x.hit),
 			owed: owedBy(f, c),

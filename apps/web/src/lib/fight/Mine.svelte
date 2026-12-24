@@ -24,9 +24,12 @@
 		type Load,
 		type PlayerRequest,
 		type SeenCombatant,
-		type SeenMine
+		type SeenMine,
+		type SeenTry
 	} from '@sw-char/engine';
 	import { resolve } from '$app/paths';
+	import Cast from './Cast.svelte';
+	import Other from './Other.svelte';
 	import Strike from './Strike.svelte';
 
 	/** A player's own character in the fight, and what the player may do with it. */
@@ -77,6 +80,36 @@
 		);
 	const withKind = (g: Gun, k: string) =>
 		kindsFor(s, g).length > 1 ? `, ${k === g.ammo ? 'ordinary' : k}` : '';
+
+	/** What the turn is used for. */
+	type Tab = 'attack' | 'power' | 'other';
+	let tab = $state<Tab>('attack');
+	const tabs = $derived<[Tab, string][]>([
+		['attack', 'Attack'],
+		...(m.caster?.powers.length ? [['power', 'Power'] as [Tab, string]] : []),
+		['other', 'Test, Support, more']
+	]);
+	/** Nothing of theirs is on the table, waiting for them or for the GM. */
+	const clear = $derived(!m.roll && !m.attack?.roll && !m.attack?.wait);
+	const fresh = $derived(m.turn === 'now' && !m.acts?.spent);
+	/** Whose hold it breaks; empty for a net, a power and the like. */
+	let from = $state('');
+	const TRIES: Partial<Record<SeenTry['as'], string>> = {
+		bleeding: 'fight for life, Bleeding Out',
+		unstun: 'recover from being Stunned',
+		unshake: 'shake it off',
+		regenerate: 'regenerate',
+		free: 'break free',
+		unjam: 'clear the jam in',
+		patch: 'mend for now'
+	};
+	const attempt = (t: SeenTry) =>
+		ask({
+			do: 'try',
+			as: t.as as Extract<PlayerRequest, { do: 'try' }>['as'],
+			...(t.gear ? { gear: t.gear } : {}),
+			...(t.as === 'free' && targets.some((o) => o.id === from) ? { from } : {})
+		});
 
 	/** Open while a Benny is being spent, so that no single tap spends one. */
 	let spending = $state(false);
@@ -135,6 +168,43 @@
 		</div>
 	</dl>
 	{#if problem}<p class="error" role="alert">{problem}</p>{/if}
+	{#if m.hold && m.turn !== 'now'}
+		<div class="acts">
+			<p><strong>You are on Hold.</strong></p>
+			<div class="do">
+				<button type="button" disabled={busy} onclick={() => ask({ do: 'go' })}>Act now</button>
+			</div>
+			<p class="muted">
+				To break in on somebody, tell the GM first: it takes Athletics against theirs, and the turn
+				is lost if you fail (SWADE p. 102).
+			</p>
+		</div>
+	{/if}
+	{#if m.tries.length && clear}
+		<div class="acts" role="group" aria-label="What you can try to get over">
+			{#each m.tries as t (t.as + (t.gear ?? ''))}
+				<div class="do">
+					{#if t.as === 'free'}
+						<label class="move">
+							Held by
+							<select bind:value={from}>
+								<option value="">something else</option>
+								{#each targets as o (o.id)}<option value={o.id}>{o.name}</option>{/each}
+							</select>
+						</label>
+					{/if}
+					<button
+						type="button"
+						disabled={busy || (!t.free && Boolean(stopped))}
+						onclick={() => attempt(t)}
+					>
+						Roll {t.trait} to {TRIES[t.as]}{t.name ? ` ${t.name}` : ''}
+					</button>
+					<span class="muted">{t.free ? 'Free, once a turn.' : 'Takes an action.'}</span>
+				</div>
+			{/each}
+		</div>
+	{/if}
 	{#if m.acts && !cannotAct(s)}
 		{@const a = m.acts}
 		<div class="acts">
@@ -193,10 +263,71 @@
 				</button>
 			</div>
 			<p class="muted">Each of these uses one action. Tell the GM what you do.</p>
+			{#if fresh}
+				<div class="do">
+					<button
+						type="button"
+						class="secondary"
+						disabled={busy}
+						onclick={() => ask({ do: 'hold' })}
+					>
+						Go on Hold
+					</button>
+					<button
+						type="button"
+						class="secondary"
+						disabled={busy || a.move === 'ran'}
+						onclick={() => ask({ do: 'posture', how: 'defend' })}
+					>
+						Defend, +4 Parry
+					</button>
+					<button
+						type="button"
+						class="secondary"
+						disabled={busy || Boolean(a.move)}
+						onclick={() => ask({ do: 'posture', how: 'aim' })}
+					>
+						Aim
+					</button>
+				</div>
+				<p class="muted">Defending and Aiming take the whole turn.</p>
+			{/if}
+			{#each m.posture as p (p)}
+				<p>
+					<strong>
+						{p === 'defend'
+							? 'You are Defending: +4 Parry until your next turn.'
+							: 'You are Aiming: it helps if you shoot first thing in your next turn.'}
+					</strong>
+				</p>
+			{/each}
 		</div>
 	{/if}
-	{#if round && !cannotAct(s) && !m.roll && !m.attack?.roll && !m.attack?.wait}
-		<Strike {m} {targets} {stopped} {ask} {busy} />
+	{#if round && !cannotAct(s) && clear}
+		{#if stopped}
+			<!-- An attack that an Edge gives costs no action. -->
+			<Strike {m} {targets} {stopped} {ask} {busy} />
+		{:else}
+			<div class="do" role="group" aria-label="What you do">
+				{#each tabs as [k, name] (k)}
+					<button
+						type="button"
+						class={{ secondary: tab !== k }}
+						aria-pressed={tab === k}
+						onclick={() => (tab = k)}
+					>
+						{name}
+					</button>
+				{/each}
+			</div>
+			{#if tab === 'power' && m.caster}
+				<Cast {m} magic={m.caster} {targets} {ask} {busy} />
+			{:else if tab === 'other'}
+				<Other {m} {targets} {ask} {busy} />
+			{:else}
+				<Strike {m} {targets} {stopped} {ask} {busy} />
+			{/if}
+		{/if}
 	{/if}
 	{#if m.uses.length}
 		<div class="do">

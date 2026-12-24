@@ -1,7 +1,6 @@
 <script lang="ts">
 	import {
 		AttackOptions,
-		CALLED,
 		diceFor,
 		formatTrait,
 		inMelee,
@@ -16,6 +15,9 @@
 		type SeenCombatant,
 		type SeenMine
 	} from '@sw-char/engine';
+
+	import Panel from './Panel.svelte';
+	import { COVER, PARTS, type Part } from './words.ts';
 
 	/** A player's own attack: with what, on whom, and how. The GM sees all of it with the roll. */
 	let {
@@ -59,7 +61,7 @@
 		dice: number;
 		range: (typeof RANGES)[number];
 		cover: number;
-		called: '' | Exclude<(typeof CALLED)[number], 'weapon'>;
+		called: '' | Part;
 	}
 	const aimAt = (id = ''): Aim => ({ id, dice: 1, range: 'short', cover: 0, called: '' });
 	let aims = $state<Aim[]>([aimAt()]);
@@ -155,26 +157,10 @@
 	}
 
 	const RANGE_NAMES = ['Short', 'Medium, −2', 'Long, −4', 'Extreme, −8'];
-	const COVER: [number, string][] = [
-		[0, 'No cover'],
-		[-2, 'Light cover, −2'],
-		[-4, 'Medium cover, −4'],
-		[-6, 'Heavy cover, −6'],
-		[-8, 'Near total, −8']
-	];
-	const PARTS: [Exclude<Aim['called'], ''>, string][] = [
-		['arm', 'At the arm, −2'],
-		['leg', 'At the leg, −2'],
-		['hand', 'At the hand, −4'],
-		['head', 'At the head, −4'],
-		['face', 'At the face, −5'],
-		['vitals', 'At the vitals, −4']
-	];
 </script>
 
 {#if ways.length && arm && targets.length}
-	<div class="strike" role="group" aria-label="Attack with {m.name}">
-		<h3>Attack</h3>
+	<Panel label="Attack with {m.name}">
 		{#if ways.length > 1 || free !== 'no'}
 			<label>
 				As
@@ -301,70 +287,5 @@
 				? 'Aim at one. The GM says who else is caught.'
 				: 'Wounds, light and the target’s own defenses are counted for you. If you have the Drop on it, ask the GM to roll.'}
 		</p>
-	</div>
+	</Panel>
 {/if}
-
-<style>
-	.strike {
-		margin-top: 0.75rem;
-		padding: 0.6rem;
-		border: 1px solid var(--rule);
-		border-radius: var(--radius);
-	}
-	.strike > :global(* + *) {
-		margin-top: 0.5rem;
-	}
-	h3 {
-		margin: 0;
-		font-size: 1.05rem;
-	}
-	label {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.25rem 0.6rem;
-		align-items: center;
-		margin: 0;
-	}
-	select {
-		width: auto;
-		max-width: 100%;
-		font-weight: 400;
-	}
-	.wide select {
-		flex: 1 1 12rem;
-		min-width: 0;
-	}
-	.aim,
-	.ticks {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.4rem 0.75rem;
-		align-items: center;
-	}
-	.aim select {
-		flex: 1 1 8rem;
-		min-width: 0;
-	}
-	.tick {
-		display: inline-flex;
-		flex-wrap: nowrap;
-		font-weight: 400;
-		min-height: 2rem;
-	}
-	.tick input {
-		width: auto;
-	}
-	button {
-		min-height: 2.5rem;
-	}
-	summary {
-		cursor: pointer;
-	}
-	p {
-		margin-bottom: 0;
-	}
-	.warn {
-		color: var(--accent);
-		font-weight: 600;
-	}
-</style>

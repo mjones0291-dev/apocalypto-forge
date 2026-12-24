@@ -3,6 +3,7 @@
  * lists the same modifiers with the same code, and the GM may switch any of them.
  */
 import type { AttributeId } from '@sw-char/data';
+import { checkCost } from './actions.ts';
 import type { Trait } from '../dice.ts';
 import { stepTrait } from '../dice.ts';
 import { isJoker } from './cards.ts';
@@ -10,6 +11,7 @@ import {
 	ATTRIBUTES,
 	has,
 	isAttribute,
+	LINKED,
 	SKILLS,
 	timesOf,
 	traitOf,
@@ -80,7 +82,7 @@ export function leaderOf(f: Fight, c: Combatant, edge: AutoTrait): Combatant | u
 export const traitName = (x: Fighter, id: string): string =>
 	isAttribute(id) ? ATTRIBUTES[id] : (x.skills[id]?.name ?? SKILLS[id]?.name ?? id);
 export const linkedTo = (id: string): AttributeId | undefined =>
-	isAttribute(id) ? id : SKILLS[id]?.attribute;
+	isAttribute(id) ? id : (SKILLS[id]?.attribute ?? LINKED[id]);
 
 /** An injury to the guts takes an attribute down a die (SWADE p. 95). */
 export function attributeNow(x: Fighter, s: PlayState, a: AttributeId): Trait {
@@ -415,6 +417,12 @@ export const TRAIT_FOR: Partial<Record<Purpose, string>> = {
 
 type Check = z.infer<typeof CheckAsk>;
 
+/** Its player said that it ran this turn, which hinders every action in it (SWADE p. 105). */
+export const runMods = (f: Fight, c: Combatant): Mod[] =>
+	c.acts?.move === 'ran'
+		? mod('running', has(fighterOf(f, c), 'steady-hands') ? -1 : -2, 'Running')
+		: [];
+
 /** What a creature's Fear takes from the roll, or what the GM says it does. */
 export function fearOf(f: Fight, ask: Check): number {
 	if (ask.fear !== undefined) return ask.fear;
@@ -469,6 +477,7 @@ export function checkMods(f: Fight, c: Combatant, ask: Check, trait: string): Mo
 		if (has(x, 'healer')) out.push(...mod('healer', 2, 'Healer'));
 		if (ask.bare) out.push(...mod('bare', -1, 'no first aid kit'));
 	}
+	if (as !== 'load' && checkCost(ask)) out.push(...runMods(f, c));
 	if (as === 'load') out.push(...mod('running', has(x, 'steady-hands') ? -1 : -2, 'Running'));
 	if (as === 'patch') out.push(...mod('hasty', -2, 'a Hasty Repair'));
 	if (as === 'grapple' && ask.to) out.push(...grappleScale(f, c, ask.to));

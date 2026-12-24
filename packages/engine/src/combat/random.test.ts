@@ -18,6 +18,7 @@ import {
 	type Purpose,
 	type RollInput
 } from './matter.ts';
+import { linkedTo } from './mods.ts';
 import { loadedIn, playProfile } from './state.ts';
 import { emptyFight, FightError, fighterOf, REVEALS, type Combatant, type Fight } from './table.ts';
 import { playerAsk, PlayerRequest } from './player.ts';
@@ -297,6 +298,8 @@ function playing(c: Chance, f: Fight, steps: readonly Step[]) {
 	const mine = seen.mine.find((m) => m.id === who.id)!;
 	const others = seen.turns.flatMap((t) => t.who).filter((o) => o.id !== who.id);
 	const near = others.length ? c.pick(others) : who;
+	const to = c.next() < 0.95 ? near.id : c.pick(f.combatants).id;
+	const power = mine.caster?.powers.length ? c.pick(mine.caster.powers) : undefined;
 	const arm = mine.arms.length ? c.pick(mine.arms) : undefined;
 	const shoot = (): PlayerRequest => ({
 		do: 'attack',
@@ -310,10 +313,39 @@ function playing(c: Chance, f: Fight, steps: readonly Step[]) {
 	const what = c.pick<PlayerRequest>([
 		// What is waiting to be done about an attack is mostly done.
 		...(mine.attack
-			? Array.from({ length: 8 }, () =>
+			? Array.from({ length: 16 }, () =>
 					c.pick<PlayerRequest>([{ do: 'damage' }, { do: 'redamage', hit: 0 }, { do: 'reroll' }])
 				)
 			: []),
+		...(mine.roll
+			? Array.from({ length: 10 }, () =>
+					c.pick<PlayerRequest>([{ do: 'settle' }, { do: 'reroll' }])
+				)
+			: []),
+		...mine.tries.flatMap(({ as, gear }) =>
+			Array.from(
+				{ length: 3 },
+				() => ({ do: 'try', as, ...(gear ? { gear } : {}) }) as PlayerRequest
+			)
+		),
+		...(mine.hold ? Array.from({ length: 8 }, (): PlayerRequest => ({ do: 'go' })) : []),
+		...(power
+			? Array.from({ length: 3 }, (): PlayerRequest => ({
+					do: 'cast',
+					power: power.id,
+					cost: c.between(1, 6),
+					on: c.next() < 0.9 ? [near.id] : [],
+					place: c.between(0, 1)
+				}))
+			: []),
+		{ do: 'test', to, trait: c.pick(['taunt', 'intimidation']), effect: 'distracted' },
+		{ do: 'support', to, trait: 'shooting', with: 'battle' },
+		{ do: 'grapple', to },
+		{ do: 'push', to, trait: 'strength' },
+		{ do: 'heal', to },
+		{ do: 'hold' },
+		{ do: 'hold' },
+		{ do: 'posture', how: c.pick(['defend', 'aim']) },
 		shoot(),
 		shoot(),
 		shoot(),
@@ -327,9 +359,14 @@ function playing(c: Chance, f: Fight, steps: readonly Step[]) {
 		{ do: 'act', on: c.pick(['draw', 'other']) },
 		{ do: 'end' },
 		{ do: 'end' },
-		{ do: 'soak', hit: 0 },
-		{ do: 'soak', hit: 0 },
-		{ do: 'roll', owed: 0 },
+		...Array.from({ length: mine.hits.length ? 12 : 1 }, (): PlayerRequest => ({
+			do: 'soak',
+			hit: 0
+		})),
+		...Array.from({ length: mine.owed.length ? 12 : 1 }, (): PlayerRequest => ({
+			do: 'roll',
+			owed: 0
+		})),
 		{ do: 'reroll' },
 		{ do: 'settle' }
 	]);
@@ -538,9 +575,27 @@ describe('any fight at all, with everything rolled', () => {
 			...['attack', 'damage', 'soak', 'take', 'waive', 'catch', 'mishap', 'reroll', 'redamage'],
 			...['conviction', 'swap', 'close', 'accept', 'cast', 'posture', 'unshake', 'forewarn'],
 			...['finish', 'forgo', 'show', 'hide', 'known', 'reveal', 'share', 'actions'],
-			...['attack', 'damage', 'redamage', 'reroll', 'settle', 'move', 'declare', 'act', 'end'].map(
-				(k) => `player ${k}`
-			),
+			...[
+				'attack',
+				'damage',
+				'redamage',
+				'reroll',
+				'settle',
+				'move',
+				'declare',
+				'act',
+				'end',
+				'hold',
+				'go',
+				'posture',
+				'try',
+				'test',
+				'support',
+				'grapple',
+				'push',
+				'heal',
+				'cast'
+			].map((k) => `player ${k}`),
 			...['reload', 'benny', 'soak', 'roll'].map((k) => `player ${k}`)
 		];
 		expect(kinds.filter((k) => !((seen[k] ?? 0) >= 5)).map((k) => `${k} ${seen[k]}`)).toEqual([]);
@@ -557,6 +612,11 @@ describe('Edges, Hindrances and abilities in a fight', () => {
 				.map((x) => `${k} ${x.id}`)
 		);
 		expect(silent).toEqual([]);
+	});
+	it('knows what every skill is linked to, so that a Test with it is resisted', () => {
+		const all = rules.all('skill');
+		expect(all.length).toBeGreaterThan(25);
+		for (const k of all) expect(linkedTo(k.id), k.id).toBe(k.attribute);
 	});
 	it('works out, or reminds the GM of, each that matters', () => {
 		for (const k of KINDS)

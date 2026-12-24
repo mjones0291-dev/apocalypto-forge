@@ -80,6 +80,11 @@
 	// ---- acting -----------------------------------------------------------------
 
 	let busy = $state(false);
+	/** What puts dice on the table. */
+	const ROLLS: PlayerRequest['do'][] = [
+		...(['attack', 'cast', 'try', 'test', 'support', 'grapple', 'push', 'heal'] as const),
+		...(['reload', 'swap', 'fill'] as const)
+	];
 	/** What was refused, and for whom. */
 	const BAR = 'bar';
 	let problem = $state({ id: '', text: '' });
@@ -108,7 +113,7 @@
 			if (res.ok && body && 'key' in body) {
 				live = body;
 				// What was rolled is at the top, and the button may have been far below it.
-				if (['attack', 'reload', 'swap', 'fill'].includes(what.do)) void showRoll(id);
+				if (ROLLS.includes(what.do)) void showRoll(id);
 				return true;
 			}
 			if (res.status === 401) trouble = 'signed out';
@@ -198,7 +203,7 @@
 		<p>
 			<strong>
 				{m.name}, {r.trait}
-				{r.text}: {r.total}{r.tn === 4 ? '' : ` against ${r.tn}`},
+				{r.text}: {String(r.total).replace('-', '−')}{r.tn === 4 ? '' : ` against ${r.tn}`},
 				{r.crit
 					? 'a Critical Failure'
 					: r.raises < 0
@@ -210,6 +215,9 @@
 			<span class="muted">{r.dice}{r.plus ? `, ${signed(r.plus)}` : ''}.</span>
 			{#if r.tries > 1 && !r.crit}
 				<span class="muted">The best of {r.tries} rolls.</span>
+			{/if}
+			{#if r.opposed && r.raises < 0 && r.total >= r.tn}
+				<span class="muted">They did as well or better.</span>
 			{/if}
 			{#if !r.settle}<span class="muted">The GM takes it from here.</span>{/if}
 		</p>
@@ -313,7 +321,7 @@
 		{:else}
 			<strong>Round {view.round}.</strong>
 			{#if acting?.turn === 'ended'}
-				You have ended your turn.
+				{acting.hold ? 'You are on Hold.' : 'You have ended your turn.'}
 			{:else if myTurn}
 				<strong>Your turn: {names(now!)}.</strong>
 			{:else if now}

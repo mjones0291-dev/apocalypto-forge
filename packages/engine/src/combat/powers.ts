@@ -7,6 +7,8 @@ import { healedTo, type PlayState, type StatePatch } from './state.ts';
 export interface PowerRule {
 	/** An attack that does this damage; a raise adds a d6. */
 	damage?: string;
+	/** Other damage it can do, and what that adds to its cost. */
+	more?: Record<string, number>;
 	/** The Trait that resists it. */
 	resist?: string;
 	/** Its target rolls against 4, at −2 when it was cast with a raise, rather than against the caster. */
@@ -17,10 +19,23 @@ export interface PowerRule {
 
 const wounds = (n: number) => `${n} ${n === 1 ? 'Wound' : 'Wounds'}`;
 
+const first = (text: string) => Number(/^\d+/.exec(text)?.[0] ?? 0);
+/** The least it can cost: done so, and with so much AP, at 1 for each 2 (SWADE p. 152). */
+export const leastCost = (p: { id: string; pp: string }, damage?: string, ap = 0): number =>
+	(first(p.pp) || 1) +
+	(damage === undefined ? 0 : (POWERS[p.id]?.more?.[damage] ?? 0)) +
+	Math.ceil(ap / 2);
+/** How many of its target's turns it lasts, when it is told in rounds. */
+export const turnsOf = (duration: string): number | undefined =>
+	/^\d+(\/|$)/.test(duration) ? first(duration) : undefined;
+
 export const POWERS: Record<string, PowerRule> = {
-	bolt: { damage: '2d6' },
-	blast: { damage: '2d6 MBT' },
-	burst: { damage: '2d6 Cone' },
+	bolt: { damage: '2d6', more: { '3d6': 2 } },
+	blast: {
+		damage: '2d6 MBT',
+		more: { '2d6 SBT': 0, '2d6 LBT': 1, '3d6 SBT': 2, '3d6 MBT': 2, '3d6 LBT': 3 }
+	},
+	burst: { damage: '2d6 Cone', more: { '3d6 Cone': 2 } },
 	healing: {
 		effect: (s, raise) => {
 			const n = Math.min(s.wounds, raise ? 2 : 1);

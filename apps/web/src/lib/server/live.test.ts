@@ -546,6 +546,50 @@ describe('players acting in a fight', () => {
 		expect(now().attack).toBeUndefined();
 	});
 
+	it('lets a player recover, Test, Defend, hold and act, once a press each', () => {
+		const { db, id, donIn, idOf, stamp, play, act, state } = open();
+		const turn = () => {
+			const { fight } = getFight(db, gm, id);
+			const { unit } = fight.combatants.find((c) => c.id === donIn)!;
+			if (fight.turns.at(-1) !== unit) act(id, { type: 'go', unit });
+		};
+		turn();
+		const now = () => liveFight(db, will).view!.mine[0]!;
+		const once = (what: object) => {
+			const seen = stamp();
+			play(what);
+			expect(() => playInFight(db, will, donIn, seen, what)).toThrow(Stale);
+			expect(JSON.stringify(liveFight(db, will))).not.toMatch(/SECRET/);
+		};
+		// The dice are real, so it may still be Shaken, or have failed critically.
+		once({ do: 'try', as: 'unshake' });
+		expect(now().tries).toEqual([]);
+		if (now().roll!.settle) once({ do: 'settle' });
+		act(id, { type: 'close' });
+		if (state('Don').shaken) act(id, { type: 'change', id: donIn, patch: { shaken: false } });
+
+		once({ do: 'hold' });
+		expect(now()).toMatchObject({ hold: true });
+		once({ do: 'go' });
+		expect(now()).toMatchObject({ hold: false, turn: 'now' });
+
+		once({ do: 'posture', how: 'defend' });
+		expect(now()).toMatchObject({ posture: ['defend'], acts: { of: 1, spent: 1 } });
+		act(id, { type: 'undo' });
+		expect(now()).toMatchObject({ posture: [], acts: { spent: 0 } });
+
+		const foe = idOf(id, 'Sergeant');
+		const test = { do: 'test', to: foe, trait: 'taunt', effect: 'distracted' };
+		expect(message(() => play(test))).toBe('400 There is nobody like that here.');
+		act(id, { type: 'show', who: [{ ids: [foe], name: 'a big man' }] });
+		once(test);
+		expect(now().roll!.text).toBe('to Test a big man');
+		expect(now().acts!.spent).toBe(1);
+		expect(getFight(db, gm, id).log.at(-1)).toMatchObject({ by: 'will', type: 'act' });
+		expect(state('Don').shaken).toBe(false);
+		expect(JSON.stringify(liveFight(db, ann))).not.toMatch(/to Test/);
+	});
+
 	it('refuses in words for players when the GM has renamed them', () => {
 		const { id, donIn, play, act } = open();
 		act(id, { type: 'rename', id: donIn, name: 'SECRET traitor' });

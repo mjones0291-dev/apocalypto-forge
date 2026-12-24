@@ -35,6 +35,37 @@ const ACTIONS: Purpose[] = [
 export const checkCost = (ask: Pick<z.output<typeof CheckAsk>, 'as' | 'act'>): number =>
 	(ask.act ?? ACTIONS.includes(ask.as)) ? 1 : 0;
 
+/** Rolled as a free action when a turn starts, and once in it (SWADE pp. 95, 100, 106, 176). */
+export const RECOVERS: Purpose[] = ['bleeding', 'unstun', 'unshake', 'regenerate'];
+/** Something it could try to be rid of, or to put right. */
+export interface Try {
+	as: Purpose;
+	/** The jammed gun, or the worn thing. */
+	gear?: string;
+	free: boolean;
+}
+export function triesOf(x: Fighter, c: Combatant): Try[] {
+	const s = c.state;
+	if (s.dead) return [];
+	const heals = x.traits.some((t) => t.id.startsWith('regeneration-fast'));
+	const recover: [Purpose, boolean][] = [
+		['bleeding', s.bleedingOut],
+		['unstun', s.stunned && !s.incapacitated],
+		['unshake', s.shaken && !s.incapacitated],
+		['regenerate', heals && (s.wounds > 0 || s.incapacitated)]
+	];
+	const out: Try[] = recover.flatMap(([as, on]) =>
+		on && !c.acts?.tried?.includes(as) ? [{ as, free: true }] : []
+	);
+	if (cannotAct(s)) return out;
+	if (s.bound || s.entangled) out.push({ as: 'free', free: false });
+	for (const [gear, fault] of Object.entries(s.faults))
+		if (fault === 'jammed') out.push({ as: 'unjam', gear, free: false });
+	for (const [gear, n] of Object.entries(c.gained))
+		if (n) out.push({ as: 'patch', gear, free: false });
+	return out;
+}
+
 /** Attacks an Edge gives so many times: in a turn, or out of it (SWADE pp. 41–45). */
 export const EDGE_USES: [string, [AutoTrait, number][]][] = [
 	[

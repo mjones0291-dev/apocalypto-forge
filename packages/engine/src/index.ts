@@ -158,6 +158,8 @@ export {
 	type SeenOwed,
 	type SeenRoll,
 	type SeenMine,
+	type SeenTrait,
+	type SeenTry,
 	type SeenTurn,
 	type Watched
 } from './combat/watch.ts';
@@ -172,6 +174,7 @@ export {
 	traitOf,
 	UNARMED,
 	type Arm,
+	type Caster,
 	type Fighter,
 	type FightTrait
 } from './combat/fighter.ts';
@@ -218,7 +221,7 @@ export { canHurt, damageMods, outcomeOf } from './combat/damage.ts';
 export { breaks, finishDoubts, held, owedAt, owedText } from './combat/hands.ts';
 export { cannotAttack, castMods, damageText, planRoll } from './combat/act.ts';
 export { rollText } from './combat/draft.ts';
-export { POWERS, type PowerRule } from './combat/powers.ts';
+export { leastCost, POWERS, turnsOf, type PowerRule } from './combat/powers.ts';
 export { plusses, plusText, readDamage, signed, type Plus, type TypedRoll } from './combat/roll.ts';
 export { isCold, LIGHTS, lightName, lightNote } from './combat/light.ts';
 export {

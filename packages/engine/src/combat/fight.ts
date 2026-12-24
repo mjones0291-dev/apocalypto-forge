@@ -82,7 +82,8 @@ export type StepBody =
 	| ({ type: 'give'; from: string; card: Card; unit?: string } & Jokers)
 	/** `unit` is the turn that ends, or whoever's it is; `by` is whose player ended it. */
 	| { type: 'next'; unit?: string; by?: string }
-	| { type: 'hold'; unit: string }
+	/** `by` is whose player went on Hold. */
+	| { type: 'hold'; unit: string; by?: string }
 	| { type: 'go'; unit: string }
 	| { type: 'change'; id: string; patch: StatePatch; acts?: Acts; loading?: Loading }
 	| { type: 'actions'; id: string; acts: Acts }
@@ -185,7 +186,8 @@ export function apply(f: Fight, step: StepBody): Fight {
 /** A turn that ends beneath one that interrupted it, or is over already, leaves the table alone. */
 const movesOn = (f: Fight, step: StepBody | Ask): boolean =>
 	MOVES_ON.includes(step.type) &&
-	!(step.type === 'next' && step.unit !== undefined && step.unit !== f.turns.at(-1));
+	!(step.type === 'next' && step.unit !== undefined && step.unit !== f.turns.at(-1)) &&
+	!(step.type === 'hold' && step.by !== undefined && step.unit !== f.turns.at(-1));
 
 function applyStep(f: Fight, step: StepBody): Fight {
 	switch (step.type) {
@@ -347,7 +349,7 @@ function applyStep(f: Fight, step: StepBody): Fight {
 		}
 		case 'hold':
 			return settle({
-				...setUnit(f, step.unit, { hold: true }),
+				...setUnit(f, step.unit, { hold: true, ...(step.by ? { done: false } : {}) }),
 				turns: f.turns.filter((t) => t !== step.unit)
 			});
 		case 'go':
@@ -475,7 +477,8 @@ export type Ask =
 	 * a player ends their own, whatever has become of it since they looked: see `playerAsk`.
 	 */
 	| { type: 'next'; unit?: string; by?: string }
-	| { type: 'hold'; unit: string }
+	/** With `by`, a player holds a turn that they still see as theirs. */
+	| { type: 'hold'; unit: string; by?: string }
 	| { type: 'go'; unit: string }
 	/** `said` is what it was done for, when that is known. */
 	| {
@@ -676,7 +679,7 @@ function planBody(f: Fight, ask: Ask, chance: Chances): StepBody & { text: strin
 		case 'hold': {
 			const unit = unitOf(f, ask.unit);
 			if (unit.hold) throw new FightError(`${unit.name} is already on Hold.`);
-			if (unit.done || !unit.card)
+			if (!ask.by && (unit.done || !unit.card))
 				throw new FightError(`${unit.name} has no turn to hold this round.`);
 			if (upIn(f, unit.id).every((c) => c.state.shaken || c.state.stunned || c.state.incapacitated))
 				throw new FightError('Nobody Shaken or Stunned can go on Hold (SWADE p. 102).');

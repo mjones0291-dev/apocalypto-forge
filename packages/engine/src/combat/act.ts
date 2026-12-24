@@ -50,6 +50,7 @@ import {
 	resistMods,
 	resistsWith,
 	roundsFor,
+	runMods,
 	selfMods,
 	soakMods,
 	targetMods,
@@ -75,7 +76,7 @@ import {
 	type Plus,
 	type Roller
 } from './roll.ts';
-import { attackCost, cannotLoad, checkCost } from './actions.ts';
+import { actsOf, attackCost, cannotLoad, checkCost, RECOVERS } from './actions.ts';
 import { isCold, lightMods } from './light.ts';
 import { fire, gearName, loadedIn } from './state.ts';
 import { fighterOf, FightError, list, type Combatant, type Fight } from './table.ts';
@@ -172,10 +173,16 @@ function work(f: Fight, ask: RollAsk, roll: Roller): ActStep & { text: string } 
 		case 'posture': {
 			const c = d.get(ask.id);
 			ableToAct(c);
-			const on = !c.posture.includes(ask.posture);
+			const has = c.posture.includes(ask.posture);
+			const on = ask.turn || !has;
 			d.set({
 				id: c.id,
-				posture: on ? [...c.posture, ask.posture] : c.posture.filter((p) => p !== ask.posture)
+				posture: !on
+					? c.posture.filter((p) => p !== ask.posture)
+					: has
+						? c.posture
+						: [...c.posture, ask.posture],
+				...(ask.turn ? { acts: { ...actsOf(c), of: 1, spent: 1, rolled: true } } : {})
 			});
 			const word = ask.posture === 'defend' ? 'Defending: +4 Parry' : 'taking Aim';
 			d.say(`${c.name} is ${on ? '' : 'no longer '}${word}.`);
@@ -923,7 +930,10 @@ function check(d: Draft, ask: AskOf<'check'>): CheckMatter {
 					)
 				)
 			: undefined;
-	for (const id of ask.who) d.act(id, checkCost(ask), ask.actions, ask.counted);
+	for (const id of ask.who) {
+		d.act(id, checkCost(ask), ask.actions, ask.counted);
+		if (RECOVERS.includes(ask.as)) d.tried(id, ask.as, ask.counted);
+	}
 	const at = owedAt(d.get(first), ask.as, ask.owed);
 	const owed = isOwed(ask.as) ? d.get(first).owes[at] : undefined;
 	if (owed?.tn) for (const r of rolls) r.tn = owed.tn;
@@ -1078,7 +1088,7 @@ function cast(d: Draft, ask: AskOf<'cast'>): Matter {
 	const roll = rollTrait(magic.die, 1, c.profile.wildCard ? 6 : 0, d.roll, ask.typed?.[0]);
 	const spent = { by: c.id, cost, spent: 0 };
 	d.spendBoosts(c.id, trait);
-	d.act(c.id, 1, ask.actions);
+	d.act(c.id, 1, ask.actions, ask.counted);
 	const where = place?.modifier ? ` ${place.place}` : '';
 
 	if (ask.damage) {
@@ -1196,6 +1206,7 @@ export function castMods(
 		value ? [{ key, value, reason, on: true }] : [];
 	return [
 		...selfMods(f, c, magic.skill, { actions: ask.actions }),
+		...runMods(f, c),
 		...on('unskilled', magic.untrained ? -2 : 0, 'unskilled'),
 		...on('place', place?.modifier ?? 0, place?.place.toLowerCase() ?? ''),
 		...on('military', ask.military ? magic.military : 0, 'a military system close by'),

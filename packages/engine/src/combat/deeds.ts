@@ -194,7 +194,10 @@ const ON_SELF: Partial<Record<Deed['as'], string>> = {
 const HEROES_ONLY: Partial<Record<Deed['as'], string>> = {
 	bleeding: 'fought for life, Bleeding Out',
 	incapacitated: 'was brought down',
-	fear: 'faced the Fear'
+	fear: 'faced the Fear',
+	regenerate: 'tried to regenerate',
+	load: 'tried to reload on the run',
+	patch: 'made a Hasty Repair'
 };
 const ON_ANOTHER: Partial<Record<Deed['as'], string>> = {
 	test: 'made a Test against',

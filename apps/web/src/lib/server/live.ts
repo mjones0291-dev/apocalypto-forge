@@ -51,7 +51,10 @@ function toLive(view: PlayerView | null): Live {
 					m.roll,
 					m.acts,
 					m.loading,
-					m.attack
+					m.attack,
+					m.posture,
+					m.hold,
+					m.tries
 				])
 			];
 		})

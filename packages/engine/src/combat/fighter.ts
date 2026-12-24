@@ -133,6 +133,24 @@ export const SKILLS: Record<string, { name: string; attribute: AttributeId }> = 
 	taunt: { name: 'Taunt', attribute: 'smarts' },
 	thievery: { name: 'Thievery', attribute: 'agility' }
 };
+/** What the other skills are linked to, which decides how a Test with them is resisted. */
+export const LINKED: Record<string, AttributeId> = {
+	academics: 'smarts',
+	boating: 'agility',
+	craft: 'smarts',
+	faith: 'spirit',
+	focus: 'spirit',
+	gambling: 'smarts',
+	hacking: 'smarts',
+	language: 'smarts',
+	piloting: 'agility',
+	psionics: 'smarts',
+	research: 'smarts',
+	science: 'smarts',
+	spellcasting: 'smarts',
+	trade: 'smarts',
+	'weird-science': 'smarts'
+};
 export const ATTRIBUTES: Record<AttributeId, string> = {
 	agility: 'Agility',
 	smarts: 'Smarts',

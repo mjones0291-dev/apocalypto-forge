@@ -3,7 +3,7 @@ import { formatTrait } from '../dice.ts';
 import { actsOf, isCounted } from './actions.ts';
 import { change, type Change } from './change.ts';
 import type { Fighter } from './fighter.ts';
-import type { Matter, Rolled } from './matter.ts';
+import type { Matter, Purpose, Rolled } from './matter.ts';
 import { traitDie, traitName } from './mods.ts';
 import {
 	raisesOver,
@@ -76,6 +76,14 @@ export class Draft {
 				...(of !== undefined ? { rolled: true } : {})
 			}
 		});
+	}
+	/** It has made this turn's roll to recover from something. */
+	tried(id: string, as: Purpose, counted?: boolean) {
+		const c = this.get(id);
+		if (!(counted || isCounted(this.f, c))) return;
+		const had = actsOf(c);
+		if (!had.tried?.includes(as))
+			this.set({ id, acts: { ...had, tried: [...(had.tried ?? []), as] } });
 	}
 	/** Take a Benny from whoever pays; 'free' is a reroll that an Edge or the GM gives. */
 	pay(payer: string, forWhom: string): string {

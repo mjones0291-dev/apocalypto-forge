@@ -323,6 +323,7 @@ export const CheckAsk = z.strictObject({
 
 export const CastAsk = z.strictObject({
 	type: z.literal('cast'),
+	counted: Counted,
 	by: Id,
 	power: z.string().min(1).max(64),
 	/** Power Points spent, its modifiers included, and how many of them it is short by. */
@@ -435,7 +436,13 @@ export const RollAsks = [
 	/** A roll somebody owes is not called for after all. */
 	z.strictObject({ type: z.literal('forgo'), id: Id, owed: z.number().int().min(0).max(99) }),
 	z.strictObject({ type: z.literal('unshake'), id: Id, paidBy: Payer }),
-	z.strictObject({ type: z.literal('posture'), id: Id, posture: z.enum(['defend', 'aim']) })
+	z.strictObject({
+		type: z.literal('posture'),
+		id: Id,
+		posture: z.enum(['defend', 'aim']),
+		/** Taken up by its player, for which the whole turn goes (SWADE pp. 97, 99). */
+		turn: z.boolean().optional()
+	})
 ] as const;
 const RollAsk = z.discriminatedUnion('type', RollAsks);
 /** Filled in, as the rules read it; and as the page sends it, with what it leaves out. */

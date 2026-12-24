@@ -4,7 +4,7 @@
  */
 import { cardValue, type Card } from './cards.ts';
 import type { Fighter } from './fighter.ts';
-import type { Matter } from './matter.ts';
+import type { Matter, Purpose } from './matter.ts';
 import type { Plus } from './roll.ts';
 import { isOut, type PlayProfile, type PlayState } from './state.ts';
 
@@ -62,6 +62,8 @@ export interface Acts {
 	rolled?: true;
 	/** How it has gone this turn, as its player says: running hinders all it does. */
 	move?: 'moved' | 'ran';
+	/** Rolls to recover made this turn: there is one of each, at the start of it. */
+	tried?: Purpose[];
 }
 /** What is being loaded into each gun, and the actions already spent on it. */
 export type Loading = Record<string, { what: string; n: number }>;

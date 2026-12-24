@@ -26,6 +26,7 @@
 		isMachineGun,
 		isOut,
 		isShot,
+		leastCost,
 		lightName,
 		lightNote,
 		LIGHTS,
@@ -48,6 +49,7 @@
 		targetNumber,
 		TRAIT_FOR,
 		traitNameOf,
+		turnsOf,
 		UNARMED,
 		type Combatant,
 		type Fight,
@@ -325,17 +327,16 @@
 	let turns = $state<number | null>(null);
 	let resist = $state('');
 	let save = $state(false);
-	const number = (text: string) => Number(/^\d+/.exec(text)?.[0] ?? 0);
 	function choosePower(next: string) {
 		powerId = next;
 		const p = magic?.powers.find((o) => o.id === next);
 		if (!p) return;
 		const r = POWERS[next];
-		cost = number(p.pp) || 1;
+		cost = leastCost(p);
 		harm = r?.damage ?? '';
 		ap = 0;
 		condition = '';
-		turns = /^\d+(\/|$)/.test(p.duration) ? number(p.duration) : null;
+		turns = turnsOf(p.duration) ?? null;
 		resist = r?.resist ?? '';
 		save = r?.save ?? false;
 		on = [];
