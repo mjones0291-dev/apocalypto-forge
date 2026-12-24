@@ -3,7 +3,7 @@
  * an attack is worked out from the sheet the combatant came with and not from today's rules.
  */
 import type { AttributeId, Moment } from '@sw-char/data';
-import type { ArmorRef, CharacterDoc } from '../character.ts';
+import type { CharacterDoc } from '../character.ts';
 import { stepTrait, type Trait } from '../dice.ts';
 import type { Evaluation } from '../evaluate.ts';
 import type { Rules } from '../rules.ts';
@@ -13,6 +13,8 @@ import { offSpecialization, type AttackSkill, type WeaponLine } from '../weapons
 import { sightIn, type Sight } from './light.ts';
 import type { Plus } from './roll.ts';
 import { gearKey } from './state.ts';
+import { stacked, wornPieces, type Layer } from '../armor.ts';
+import { loadPenalty } from '../burden.ts';
 
 export type Place = 'head' | 'torso' | 'arms' | 'legs';
 
@@ -26,6 +28,8 @@ export interface Worn {
 	ballistic: boolean;
 	/** A plate that breaks: cracked by a stopped high-velocity round on this or less on a d6. */
 	breaks?: number;
+	/** Which layer it is worn as; absent where nobody chose. */
+	layer?: Layer;
 }
 
 /** Something to attack with. */
@@ -103,6 +107,8 @@ export interface Fighter {
 	/** Armor it was born with, or had put in: it covers everything. */
 	natural: number;
 	worn: Worn[];
+	/** What its armor and its load take from Agility and the skills linked to it. */
+	burden?: { armor?: number; load?: number };
 	shield?: { key: string; name: string; parry: number; cover: number };
 	arms: Arm[];
 	traits: FightTrait[];
@@ -332,7 +338,7 @@ export function fighter(doc: CharacterDoc, ev: Evaluation, rules: Rules): Fighte
 	const { d } = stated(doc, ev.derived, rules);
 	const names = new Names(rules);
 
-	const worn = doc.worn.armor.flatMap((ref: ArmorRef): Worn[] => {
+	const worn = wornPieces(doc.worn, rules).flatMap(({ ref, piece }): Worn[] => {
 		const listed = typeof ref === 'string' ? rules.get('armor', ref) : undefined;
 		const a = typeof ref === 'string' ? listed : ref;
 		// A piece the ruleset does not list says nothing of bullets; the GM can.
@@ -344,6 +350,7 @@ export function fighter(doc: CharacterDoc, ev: Evaluation, rules: Rules): Fighte
 				armor: a.armor,
 				covers: a.covers as Place[],
 				ballistic: Boolean(listed && listed.ballistic !== 'none'),
+				...(piece.layer ? { layer: piece.layer } : {}),
 				...(listed?.breaks ? { breaks: listed.breaks } : {})
 			}
 		];
@@ -423,6 +430,12 @@ export function fighter(doc: CharacterDoc, ev: Evaluation, rules: Rules): Fighte
 		arms: s.weapons.map((w) => armOf(w, doc)),
 		traits
 	};
+	const load = loadPenalty(ev.burden);
+	if (load || ev.burden.short)
+		out.burden = {
+			...(ev.burden.short ? { armor: -ev.burden.short } : {}),
+			...(load ? { load } : {})
+		};
 	// A sight on a weapon is that weapon's: its entry says so.
 	const armed = new Set(s.weapons.map((w) => w.from));
 	const sights = doc.gear.flatMap((g) => (armed.has(g) ? [] : (sightIn(g, gearKey(g)) ?? [])));
@@ -451,12 +464,7 @@ export function fighter(doc: CharacterDoc, ev: Evaluation, rules: Rules): Fighte
 }
 
 /** The best worn layer and half the next (SWADE p. 65). */
-const tors = (worn: Worn[]) =>
-	layered(worn.filter((w) => w.covers.includes('torso')).map((w) => w.armor));
-export function layered(values: number[]): number {
-	const [best = 0, next = 0] = [...values].sort((a, b) => b - a);
-	return best + Math.floor(next / 2);
-}
+const tors = (worn: Worn[]) => stacked(worn.filter((w) => w.covers.includes('torso')));
 
 export const UNARMED = 'Unarmed|';
 /** Fists, and a long gun's butt when there is nothing better (SWADE pp. 102, 104). */

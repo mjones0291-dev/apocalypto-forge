@@ -1,5 +1,6 @@
 import { ATTRIBUTE_IDS, type AttributeId, type RankId } from '@sw-char/data';
-import type { ArmorRef } from './character.ts';
+import { torsoArmor, wornPieces } from './armor.ts';
+import type { CharacterDoc } from './character.ts';
 import { halfDie, stepTrait, stepsAboveD4, type Die, type Trait } from './dice.ts';
 import type { Rules } from './rules.ts';
 import {
@@ -94,38 +95,10 @@ export function skillPoints(
 	return total;
 }
 
-export interface ArmorPiece {
-	name: string;
-	armor: number;
-	covers: string[];
-	parry?: number;
-}
-
-export function armorPiece(ref: ArmorRef, rules: Rules): ArmorPiece | undefined {
-	if (typeof ref !== 'string') return ref;
-	const a = rules.get('armor', ref);
-	return a && { name: a.name, armor: a.armor, covers: a.covers, parry: a.parry };
-}
-
-/** The torso layers that count, best first: the best piece and one more (SWADE p. 92). */
-export function torsoLayers(pieces: ArmorPiece[]): { piece: ArmorPiece; adds: number }[] {
-	return pieces
-		.filter((p) => p.covers.includes('torso'))
-		.sort((a, b) => b.armor - a.armor)
-		.slice(0, 2)
-		.map((piece, i) => ({ piece, adds: i === 0 ? piece.armor : Math.floor(piece.armor / 2) }))
-		.filter((l) => l.adds > 0);
-}
-
-/** Torso armor: the best piece, plus half of one more layer (SWADE p. 92). */
-export function torsoArmor(pieces: ArmorPiece[]): number {
-	return torsoLayers(pieces).reduce((n, l) => n + l.adds, 0);
-}
-
 export function derive(
 	state: State,
 	rules: Rules,
-	worn: { armor: ArmorRef[]; shield?: string },
+	worn: CharacterDoc['worn'],
 	mods: Mods = collectMods(state, rules)
 ): Derived {
 	const attributes = Object.fromEntries(
@@ -146,8 +119,7 @@ export function derive(
 	const parry = 2 + (fighting ? halfDie(fighting) : 0) + mods.stat.parry;
 	const shield = worn.shield ? rules.get('armor', worn.shield) : undefined;
 
-	const pieces = worn.armor.map((r) => armorPiece(r, rules)).filter((p) => !!p);
-	const armor = torsoArmor(pieces) + mods.stat.armor;
+	const armor = torsoArmor(wornPieces(worn, rules).map((p) => p.piece)) + mods.stat.armor;
 	const base = 2 + halfDie(attributes.vigor) + size + mods.stat.toughness;
 
 	let arcane: Derived['arcane'];

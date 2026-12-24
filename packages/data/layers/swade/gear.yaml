@@ -1,0 +1,605 @@
+layer: swade
+items:
+  # SWADE's Common Gear, at its own prices in dollars and weights in pounds. The house layer
+  # gives the prices in Commonwealth silver.
+  - id: horse
+    name: 'Horse'
+    kind: gear
+    group: 'Animals and tack'
+    aliases: ['riding horse']
+    carried: false
+    cost: 300
+    source: { book: SWADE, page: 67 }
+    provenance: SWADE
+    summary: 'A riding horse. It carries itself.'
+  - id: war-horse
+    name: 'War horse'
+    kind: gear
+    group: 'Animals and tack'
+    aliases: ['warhorse']
+    carried: false
+    cost: 750
+    source: { book: SWADE, page: 67 }
+    provenance: SWADE
+    summary: 'A horse trained to fight. It carries itself.'
+  - id: saddle
+    name: 'Saddle'
+    kind: gear
+    group: 'Animals and tack'
+    aliases: ['tack', 'saddle and tack']
+    carried: false
+    cost: 10
+    weight: 10
+    source: { book: SWADE, page: 67 }
+    provenance: SWADE
+    summary: 'Saddle and tack. The horse carries it.'
+  - id: elaborate-saddle
+    name: 'Elaborate saddle'
+    kind: gear
+    group: 'Animals and tack'
+    carried: false
+    cost: 50
+    weight: 10
+    source: { book: SWADE, page: 67 }
+    provenance: SWADE
+    summary: 'A saddle to be seen on. The horse carries it.'
+  - id: backpack
+    name: 'Backpack'
+    kind: gear
+    group: 'Adventuring gear'
+    aliases: ['pack', 'rucksack']
+    cost: 50
+    weight: 2
+    source: { book: SWADE, page: 67 }
+    provenance: SWADE
+    summary: 'Holds what its bearer carries.'
+  - id: bedroll
+    name: 'Bedroll'
+    kind: gear
+    group: 'Adventuring gear'
+    aliases: ['sleeping bag']
+    cost: 25
+    weight: 4
+    source: { book: SWADE, page: 67 }
+    provenance: SWADE
+    summary: 'A winterized sleeping bag or roll.'
+  - id: blanket
+    name: 'Blanket'
+    kind: gear
+    group: 'Adventuring gear'
+    cost: 10
+    weight: 4
+    source: { book: SWADE, page: 67 }
+    provenance: SWADE
+    summary: 'A wool blanket.'
+  - id: camera-disposable
+    name: 'Camera, disposable'
+    kind: gear
+    group: 'Adventuring gear'
+    aliases: ['disposable camera']
+    cost: 10
+    weight: 1
+    source: { book: SWADE, page: 67 }
+    provenance: SWADE
+    summary: 'A film camera for one roll.'
+  - id: camera
+    name: 'Camera'
+    kind: gear
+    group: 'Adventuring gear'
+    aliases: ['film camera']
+    cost: 75
+    weight: 2
+    source: { book: SWADE, page: 67 }
+    provenance: SWADE
+    summary: 'A film camera.'
+  - id: camera-digital
+    name: 'Camera, digital'
+    kind: gear
+    group: 'Adventuring gear'
+    aliases: ['digital camera']
+    cost: 300
+    weight: 1
+    source: { book: SWADE, page: 67 }
+    provenance: SWADE
+    summary: 'A digital camera; it needs a battery.'
+  - id: candle
+    name: 'Candle'
+    kind: gear
+    group: 'Adventuring gear'
+    cost: 1
+    weight: 1
+    source: { book: SWADE, page: 67 }
+    provenance: SWADE
+    summary: 'A beeswax candle; light in a 2" radius.'
+  - id: canteen
+    name: 'Canteen'
+    kind: gear
+    group: 'Adventuring gear'
+    aliases: ['waterskin']
+    cost: 5
+    weight: 1
+    source: { book: SWADE, page: 67 }
+    provenance: SWADE
+    summary: 'Holds a quart of water.'
+  - id: crowbar
+    name: 'Crowbar'
+    kind: gear
+    group: 'Adventuring gear'
+    cost: 10
+    weight: 2
+    source: { book: SWADE, page: 67 }
+    provenance: SWADE
+    summary: 'Helps to force what is shut.'
+  - id: first-aid-kit
+    name: 'First aid kit'
+    kind: gear
+    group: 'Adventuring gear'
+    cost: 10
+    weight: 1
+    source: { book: SWADE, page: 67 }
+    provenance: SWADE
+    summary: 'Three uses of basic supplies for Healing rolls.'
+  - id: flashlight
+    name: 'Flashlight'
+    kind: gear
+    group: 'Adventuring gear'
+    cost: 20
+    weight: 3
+    source: { book: SWADE, page: 67 }
+    provenance: SWADE
+    summary: 'A 10" beam of light; four hours to a battery here.'
+  - id: flask
+    name: 'Flask'
+    kind: gear
+    group: 'Adventuring gear'
+    cost: 5
+    weight: 1
+    source: { book: SWADE, page: 67 }
+    provenance: SWADE
+    summary: 'A small bottle for spirits.'
+  - id: flint-and-steel
+    name: 'Flint and steel'
+    kind: gear
+    group: 'Adventuring gear'
+    cost: 3
+    weight: 1
+    source: { book: SWADE, page: 67 }
+    provenance: SWADE
+    summary: 'Lights a fire with time and tinder.'
+  - id: goggles
+    name: 'Goggles'
+    kind: gear
+    group: 'Adventuring gear'
+    cost: 20
+    weight: 1
+    source: { book: SWADE, page: 67 }
+    provenance: SWADE
+    summary: 'Keep wind, dust and grit out of the eyes.'
+  - id: grappling-hook
+    name: 'Grappling hook'
+    kind: gear
+    group: 'Adventuring gear'
+    cost: 100
+    weight: 2
+    source: { book: SWADE, page: 67 }
+    provenance: SWADE
+    summary: 'Catches on a ledge, with a rope behind it.'
+  - id: hammer
+    name: 'Hammer'
+    kind: gear
+    group: 'Adventuring gear'
+    cost: 10
+    weight: 1
+    source: { book: SWADE, page: 67 }
+    provenance: SWADE
+    summary: "A carpenter's hammer."
+  - id: handcuffs
+    name: 'Handcuffs'
+    kind: gear
+    group: 'Adventuring gear'
+    aliases: ['manacles']
+    cost: 15
+    weight: 2
+    source: { book: SWADE, page: 67 }
+    provenance: SWADE
+    summary: 'Steel cuffs and a key.'
+  - id: lantern
+    name: 'Lantern'
+    kind: gear
+    group: 'Adventuring gear'
+    aliases: ['kerosene lantern']
+    cost: 25
+    weight: 3
+    source: { book: SWADE, page: 67 }
+    provenance: SWADE
+    summary: 'Light in a 4" radius; about a liter of kerosene a night here.'
+  - id: lighter
+    name: 'Lighter'
+    kind: gear
+    group: 'Adventuring gear'
+    cost: 2
+    weight: 0
+    source: { book: SWADE, page: 67 }
+    provenance: SWADE
+    summary: 'Lights a fire while it has fuel. Its weight is nothing.'
+  - id: lockpicks
+    name: 'Lockpicks'
+    kind: gear
+    group: 'Adventuring gear'
+    aliases: ['lock picks']
+    cost: 200
+    weight: 1
+    source: { book: SWADE, page: 67 }
+    provenance: SWADE
+    summary: 'Tools for opening locks without the key.'
+  - id: medic-kit
+    name: 'Medic kit'
+    kind: gear
+    group: 'Adventuring gear'
+    cost: 100
+    weight: 4
+    source: { book: SWADE, page: 67 }
+    provenance: SWADE
+    summary: '+1 to Healing rolls; five uses, then a refill at a quarter of the price.'
+  - id: oil-pint
+    name: 'Oil, one pint'
+    kind: gear
+    group: 'Adventuring gear'
+    aliases: ['pint of oil', 'lamp oil']
+    cost: 2
+    weight: 1
+    source: { book: SWADE, page: 67 }
+    provenance: SWADE
+    summary: 'A pint of oil for a lantern.'
+  - id: quiver
+    name: 'Quiver'
+    kind: gear
+    group: 'Adventuring gear'
+    cost: 25
+    weight: 2
+    source: { book: SWADE, page: 67 }
+    provenance: SWADE
+    summary: 'Holds twenty arrows or bolts.'
+  - id: rope-hemp
+    name: 'Rope, hemp'
+    kind: gear
+    group: 'Adventuring gear'
+    aliases: ['hemp rope', 'rope']
+    cost: 10
+    weight: 15
+    source: { book: SWADE, page: 67 }
+    provenance: SWADE
+    summary: 'Hemp rope, about 20 yards.'
+  - id: rope-nylon
+    name: 'Rope, nylon'
+    kind: gear
+    group: 'Adventuring gear'
+    aliases: ['nylon rope']
+    cost: 10
+    weight: 3
+    source: { book: SWADE, page: 67 }
+    provenance: SWADE
+    summary: 'Nylon rope from before the Fall, about 20 yards, and much lighter.'
+  - id: shovel
+    name: 'Shovel'
+    kind: gear
+    group: 'Adventuring gear'
+    aliases: ['entrenching tool']
+    cost: 5
+    weight: 5
+    source: { book: SWADE, page: 67 }
+    provenance: SWADE
+    summary: 'A shovel or an entrenching tool.'
+  - id: soap
+    name: 'Soap'
+    kind: gear
+    group: 'Adventuring gear'
+    cost: 1
+    weight: 0.2
+    source: { book: SWADE, page: 67 }
+    provenance: SWADE
+    summary: 'A bar of soap.'
+  - id: tool-kit
+    name: 'Tool kit'
+    kind: gear
+    group: 'Adventuring gear'
+    aliases: ['toolkit', 'tools of a trade', 'tools of a pre-Fall trade', "field technician's kit"]
+    cost: 200
+    weight: 5
+    source: { book: SWADE, page: 67 }
+    provenance: SWADE
+    summary: 'Tools for Repair rolls on personal items and light vehicles.'
+  - id: torch
+    name: 'Torch'
+    kind: gear
+    group: 'Adventuring gear'
+    cost: 5
+    weight: 1
+    source: { book: SWADE, page: 67 }
+    provenance: SWADE
+    summary: 'An hour of light in a 4" radius.'
+  - id: umbrella
+    name: 'Umbrella'
+    kind: gear
+    group: 'Adventuring gear'
+    cost: 5
+    weight: 2
+    source: { book: SWADE, page: 67 }
+    provenance: SWADE
+    summary: 'Keeps the rain off.'
+  - id: whistle
+    name: 'Whistle'
+    kind: gear
+    group: 'Adventuring gear'
+    cost: 2
+    weight: 0
+    source: { book: SWADE, page: 67 }
+    provenance: SWADE
+    summary: 'Heard a long way off. Its weight is nothing.'
+  - id: whetstone
+    name: 'Whetstone'
+    kind: gear
+    group: 'Adventuring gear'
+    cost: 5
+    weight: 1
+    source: { book: SWADE, page: 67 }
+    provenance: SWADE
+    summary: 'Puts an edge on a blade.'
+  - id: hiking-boots
+    name: 'Hiking boots'
+    kind: gear
+    group: 'Clothing'
+    cost: 100
+    weight: 2
+    source: { book: SWADE, page: 67 }
+    provenance: SWADE
+    summary: '+1 to Vigor rolls to resist Fatigue from walking.'
+  - id: camouflage-fatigues
+    name: 'Camouflage fatigues'
+    kind: gear
+    group: 'Clothing'
+    aliases: ['fatigues', 'camo fatigues']
+    cost: 20
+    weight: 3
+    source: { book: SWADE, page: 67 }
+    provenance: SWADE
+    summary: 'Military clothing in a pattern that suits the ground.'
+  - id: casual-clothing
+    name: 'Casual clothing'
+    kind: gear
+    group: 'Clothing'
+    aliases: ['work clothes']
+    cost: 20
+    weight: 2
+    source: { book: SWADE, page: 67 }
+    provenance: SWADE
+    summary: 'A shirt and trousers, or a skirt.'
+  - id: formal-clothing
+    name: 'Formal clothing'
+    kind: gear
+    group: 'Clothing'
+    aliases: ['good town clothes', 'dress uniform']
+    cost: 200
+    weight: 3
+    source: { book: SWADE, page: 67 }
+    provenance: SWADE
+    summary: 'A suit or a fine dress.'
+  - id: winter-gear
+    name: 'Winter gear'
+    kind: gear
+    group: 'Clothing'
+    aliases: ['winter coat']
+    cost: 200
+    weight: 3
+    source: { book: SWADE, page: 67 }
+    provenance: SWADE
+    summary: 'Coat, gloves and hat against the cold.'
+  - id: winter-boots
+    name: 'Winter boots'
+    kind: gear
+    group: 'Clothing'
+    cost: 100
+    weight: 1
+    source: { book: SWADE, page: 67 }
+    provenance: SWADE
+    summary: 'Insulated boots.'
+  - id: desktop-computer
+    name: 'Desktop computer'
+    kind: gear
+    group: 'Computers and electronics'
+    aliases: ['desktop']
+    cost: 800
+    weight: 20
+    source: { book: SWADE, page: 67 }
+    provenance: SWADE
+    summary: 'A computer that stays where it is plugged in.'
+  - id: gps
+    name: 'GPS'
+    kind: gear
+    group: 'Computers and electronics'
+    aliases: ['GPS unit', 'GPS receiver']
+    cost: 250
+    weight: 1
+    source: { book: SWADE, page: 67 }
+    provenance: SWADE
+    summary: 'A satellite receiver, for as long as there are satellites.'
+  - id: hand-held-computer
+    name: 'Hand-held computer'
+    kind: gear
+    group: 'Computers and electronics'
+    aliases: ['tablet', 'smartphone']
+    cost: 250
+    weight: 1
+    source: { book: SWADE, page: 67 }
+    provenance: SWADE
+    summary: 'A phone or tablet with no network.'
+  - id: laptop
+    name: 'Laptop'
+    kind: gear
+    group: 'Computers and electronics'
+    aliases: ['laptop computer']
+    cost: 1200
+    weight: 5
+    source: { book: SWADE, page: 67 }
+    provenance: SWADE
+    summary: 'A portable computer; it needs power.'
+  - id: bipod
+    name: 'Bipod or tripod'
+    kind: gear
+    group: 'Firearm accessories'
+    aliases: ['bipod', 'tripod']
+    cost: 100
+    weight: 2
+    source: { book: SWADE, page: 68 }
+    provenance: SWADE
+    summary: 'Steadies a long gun or a machine gun: no Recoil from it.'
+  - id: red-dot-sight
+    name: 'Laser or red-dot sight'
+    kind: gear
+    group: 'Firearm accessories'
+    aliases: ['red dot', 'red-dot sight', 'laser sight']
+    cost: 150
+    weight: 1
+    source: { book: SWADE, page: 68 }
+    provenance: SWADE
+    summary: '+1 to Shooting at Short and Medium Range.'
+  - id: rifle-scope
+    name: 'Rifle scope'
+    kind: gear
+    group: 'Firearm accessories'
+    aliases: ['scope']
+    cost: 100
+    weight: 2
+    source: { book: SWADE, page: 68 }
+    provenance: SWADE
+    summary: 'Takes off 2 more points of penalties when Aiming.'
+  - id: fast-food-meal
+    name: 'Quick meal'
+    kind: gear
+    group: 'Food'
+    cost: 8
+    weight: 1
+    source: { book: SWADE, page: 68 }
+    provenance: SWADE
+    summary: "SWADE's fast food: a cheap cooked meal."
+  - id: good-meal
+    name: 'Good meal'
+    kind: gear
+    group: 'Food'
+    cost: 15
+    weight: 0
+    source: { book: SWADE, page: 68 }
+    provenance: SWADE
+    summary: 'A meal at a good table.'
+  - id: mre
+    name: 'MRE'
+    kind: gear
+    group: 'Food'
+    aliases: ['MREs']
+    cost: 10
+    weight: 1
+    source: { book: SWADE, page: 68 }
+    provenance: SWADE
+    summary: 'One military meal that keeps for years.'
+  - id: trail-rations
+    name: 'Trail rations, five meals'
+    kind: gear
+    group: 'Food'
+    aliases: ['trail rations']
+    cost: 10
+    weight: 5
+    source: { book: SWADE, page: 68 }
+    provenance: SWADE
+    summary: 'Five meals of dried food.'
+  - id: pepper-spray
+    name: 'Pepper spray'
+    kind: gear
+    group: 'Personal defense'
+    cost: 15
+    weight: 0.5
+    source: { book: SWADE, page: 68 }
+    provenance: SWADE
+    summary: 'Five sprays at close range; the victim resists with Vigor or suffers for it.'
+  - id: stun-gun
+    name: 'Stun gun'
+    kind: gear
+    group: 'Personal defense'
+    aliases: ['taser']
+    cost: 25
+    weight: 0.5
+    source: { book: SWADE, page: 68 }
+    provenance: SWADE
+    summary: 'Three charges at close range; the victim resists with Vigor.'
+  - id: bug
+    name: 'Listening device'
+    kind: gear
+    group: 'Surveillance'
+    cost: 30
+    weight: 0
+    source: { book: SWADE, page: 68 }
+    provenance: SWADE
+    summary: 'A hidden microphone that sends what it hears. Its weight is nothing.'
+  - id: button-camera
+    name: 'Button camera'
+    kind: gear
+    group: 'Surveillance'
+    cost: 50
+    weight: 0
+    source: { book: SWADE, page: 68 }
+    provenance: SWADE
+    summary: 'A camera small enough to hide on a coat. Its weight is nothing.'
+  - id: cellular-interceptor
+    name: 'Cellular interceptor'
+    kind: gear
+    group: 'Surveillance'
+    cost: 650
+    weight: 5
+    source: { book: SWADE, page: 68 }
+    provenance: SWADE
+    summary: 'Listens in on cell phones, where any still work.'
+  - id: linemans-telephone
+    name: "Lineman's telephone"
+    kind: gear
+    group: 'Surveillance'
+    cost: 150
+    weight: 2
+    source: { book: SWADE, page: 68 }
+    provenance: SWADE
+    summary: 'A handset that joins any telephone line.'
+  - id: night-vision-goggles
+    name: 'Night-vision goggles'
+    kind: gear
+    group: 'Surveillance'
+    aliases: ['NVGs', 'night vision goggles']
+    cost: 500
+    weight: 3
+    source: { book: SWADE, page: 68 }
+    provenance: SWADE
+    summary: 'No penalty for Dim or Dark light; a battery a night here.'
+  - id: parabolic-microphone
+    name: 'Parabolic microphone'
+    kind: gear
+    group: 'Surveillance'
+    cost: 750
+    weight: 4
+    source: { book: SWADE, page: 68 }
+    provenance: SWADE
+    summary: 'Hears talk at a long distance.'
+  - id: telephone-tap
+    name: 'Telephone tap'
+    kind: gear
+    group: 'Surveillance'
+    cost: 250
+    weight: 0
+    source: { book: SWADE, page: 68 }
+    provenance: SWADE
+    summary: 'Listens to one telephone line. Its weight is nothing.'
+  - id: transmitter-detector
+    name: 'Transmitter detector'
+    kind: gear
+    group: 'Surveillance'
+    cost: 525
+    weight: 1
+    source: { book: SWADE, page: 68 }
+    provenance: SWADE
+    summary: 'Finds hidden microphones that send.'

@@ -1,0 +1,1006 @@
+# Prices in Commonwealth silver (Section 13). A listed price comes first. Otherwise what is made here
+# costs what it did in the 1870s, which DLWW pp. 26-28 print, and a pre-Fall manufacture a tenth of
+# its SWADE price. Each reason says which; "no listed price" is a figure settled for this app.
+layer: apoc-2046-v2.0
+items:
+  - id: cold-weather-kit
+    name: 'Cold-weather kit'
+    kind: gear
+    group: 'Clothing'
+    cost: 20
+    availability: C
+    weight: 5
+    source: { book: APOC, section: '8' }
+    provenance: NEW
+    summary: 'Coat, boots, gloves, hat and wool: +2 to Vigor rolls against cold.'
+  - id: mess-kit
+    name: 'Mess kit'
+    kind: gear
+    group: 'Adventuring gear'
+    cost: 2
+    availability: C
+    weight: 3
+    source: { book: APOC, section: '13' }
+    provenance: NEW
+    summary: "Pan, plate and cutlery. Price and weight are DLWW p. 27's."
+  - id: binoculars
+    name: 'Binoculars'
+    kind: gear
+    group: 'Adventuring gear'
+    cost: 15
+    availability: U
+    source: { book: APOC, section: '8' }
+    provenance: NEW
+    summary: 'To see what is far off.'
+  - id: gas-mask
+    name: 'Gas mask'
+    kind: gear
+    group: 'Adventuring gear'
+    aliases: ['military gas mask']
+    cost: 30
+    availability: S
+    source: { book: APOC, section: '8' }
+    provenance: NEW
+    summary: '+2 against inhaled gas and smoke; no help against fallout dust.'
+  - id: tent
+    name: 'Tent, two-person'
+    kind: gear
+    group: 'Adventuring gear'
+    aliases: ['two-person tent']
+    cost: 5
+    availability: C
+    source: { book: APOC, section: '13' }
+    provenance: NEW
+    summary: 'Shelter for two.'
+  - id: mason-jar
+    name: 'Mason jar'
+    kind: gear
+    group: 'Adventuring gear'
+    cost: 0.1
+    availability: C
+    source: { book: APOC, section: '8' }
+    provenance: NEW
+    summary: 'Keeps food for a year.'
+  - id: medical-supplies
+    name: 'Medical supplies, one unit'
+    kind: gear
+    group: 'Adventuring gear'
+    aliases: ['medical supplies']
+    cost: 1
+    availability: C
+    source: { book: APOC, section: '13' }
+    provenance: NEW
+    summary: 'What a Healing roll uses up.'
+  - id: thermal-sight
+    name: 'Thermal sight or monocular'
+    kind: gear
+    group: 'Surveillance'
+    aliases: ['thermal scope', 'thermal monocular', 'thermal sight']
+    cost: 400
+    availability: VR
+    source: { book: APOC, section: '8' }
+    provenance: NEW
+    summary: 'Takes off 4 points of Illumination penalties against what is warm.'
+  - id: suppressor
+    name: 'Suppressor'
+    kind: gear
+    group: 'Firearm accessories'
+    cost: 30
+    availability: R
+    source: { book: APOC, section: '13' }
+    provenance: NEW
+    summary: 'Quiets a gun.'
+  - id: rations
+    name: 'Rations, one person-day'
+    kind: gear
+    group: 'Food'
+    aliases: ["days' rations", "day's rations", 'days of rations']
+    cost: 0.25
+    availability: C
+    weight: 3
+    source: { book: APOC, section: '13' }
+    provenance: NEW
+    summary: "A day of food for one. Weight is DLWW p. 26's."
+  - id: pemmican
+    name: 'Pemmican, one person-day'
+    kind: gear
+    group: 'Food'
+    aliases: ["days' pemmican", 'days of pemmican']
+    cost: 0.3
+    availability: C
+    source: { book: APOC, section: '13' }
+    provenance: NEW
+    summary: 'A day of food for one that keeps a year.'
+  - id: fodder
+    name: 'Fodder, one horse-day'
+    kind: gear
+    group: 'Animals and tack'
+    aliases: ["days' fodder", 'days of fodder']
+    carried: false
+    cost: 0.2
+    availability: C
+    source: { book: APOC, section: '13' }
+    provenance: NEW
+    summary: 'A day of feed for one horse.'
+  - id: draft-horse
+    name: 'Draft horse'
+    kind: gear
+    group: 'Animals and tack'
+    carried: false
+    cost: 80
+    availability: C
+    source: { book: APOC, section: '13' }
+    provenance: NEW
+    summary: 'A horse to pull with. It carries itself.'
+  - id: mule
+    name: 'Mule'
+    kind: gear
+    group: 'Animals and tack'
+    carried: false
+    cost: 50
+    availability: C
+    source: { book: APOC, section: '13' }
+    provenance: NEW
+    summary: 'A pack animal. It carries itself.'
+  - id: wagon
+    name: 'Wagon'
+    kind: gear
+    group: 'Animals and tack'
+    carried: false
+    cost: 40
+    availability: C
+    source: { book: APOC, section: '13' }
+    provenance: NEW
+    summary: 'Drawn by horses or mules.'
+  - id: road-flare
+    name: 'Road flare'
+    kind: gear
+    group: 'Fuel, power and light'
+    cost: 0.5
+    availability: U
+    source: { book: APOC, section: '8' }
+    provenance: NEW
+    summary: 'Fifteen minutes of hard red light.'
+  - id: rechargeable-battery
+    name: 'Rechargeable battery'
+    kind: gear
+    group: 'Fuel, power and light'
+    cost: 5
+    availability: R
+    source: { book: APOC, section: '13' }
+    provenance: NEW
+    summary: 'A day of radio or a night of goggles, then a night on the charger.'
+  - id: diesel
+    name: 'Diesel, one gallon'
+    kind: gear
+    group: 'Fuel, power and light'
+    aliases: ['gallon of diesel', 'gallons of diesel']
+    cost: 2
+    availability: U
+    weight: 7
+    source: { book: APOC, section: '13' }
+    provenance: NEW
+    summary: 'Diesel or biodiesel.'
+  - id: gasoline
+    name: 'Gasoline, one gallon'
+    kind: gear
+    group: 'Fuel, power and light'
+    aliases: ['gallon of gasoline', 'gallons of gasoline']
+    cost: 6
+    availability: VR
+    weight: 6
+    source: { book: APOC, section: '13' }
+    provenance: NEW
+    summary: 'If it is still good.'
+  - id: kerosene
+    name: 'Kerosene, one liter'
+    kind: gear
+    group: 'Fuel, power and light'
+    aliases: ['liter of kerosene', 'liters of kerosene']
+    cost: 1
+    availability: U
+    weight: 1.8
+    source: { book: APOC, section: '13' }
+    provenance: NEW
+    summary: 'About a night of lantern light.'
+  - id: jerrycan
+    name: 'Jerrycan, five gallons'
+    kind: gear
+    group: 'Fuel, power and light'
+    aliases: ['jerrycan', 'jerry can']
+    cost: 2
+    availability: C
+    source: { book: APOC, section: '13' }
+    provenance: NEW
+    summary: 'Holds five gallons. Its weight is for the can alone.'
+  - id: handheld-radio
+    name: 'Handheld radio'
+    kind: gear
+    group: 'Radios'
+    aliases: ['walkie-talkie', 'police handheld']
+    cost: 25
+    availability: U
+    source: { book: APOC, section: '8' }
+    provenance: NEW
+    summary: 'Two miles in woods, five in open country; a battery a day.'
+  - id: manpack-radio
+    name: 'Manpack radio'
+    kind: gear
+    group: 'Radios'
+    aliases: ['military manpack radio']
+    cost: 150
+    availability: R
+    source: { book: APOC, section: '8' }
+    provenance: NEW
+    summary: 'Ten miles, or twenty with a mast; a battery a day.'
+  - id: police-car-radio
+    name: 'Police car radio'
+    kind: gear
+    group: 'Radios'
+    carried: false
+    cost: 60
+    availability: S
+    source: { book: APOC, section: '8' }
+    provenance: NEW
+    summary: 'Fifteen miles, thirty from a tower; it runs off a vehicle.'
+  - id: shortwave-radio
+    name: 'Shortwave radio'
+    kind: gear
+    group: 'Radios'
+    aliases: ['shortwave']
+    cost: 200
+    availability: S
+    source: { book: APOC, section: '8' }
+    provenance: NEW
+    summary: 'Hundreds of miles at night, with a long wire antenna.'
+  - id: parts-electrical
+    name: 'Electrical parts'
+    kind: gear
+    group: 'Parts and tools'
+    cost: 10
+    availability: S
+    weight: 2
+    source: { book: APOC, section: '9' }
+    provenance: NEW
+    summary: "For a vehicle's or a building's wiring."
+  - id: parts-electronic
+    name: 'Electronic parts'
+    kind: gear
+    group: 'Parts and tools'
+    cost: 5
+    availability: R
+    weight: 0.5
+    source: { book: APOC, section: '9' }
+    provenance: NEW
+    summary: 'For radios, goggles and computers.'
+  - id: maintenance-supplies
+    name: 'Maintenance supplies'
+    kind: gear
+    group: 'Parts and tools'
+    cost: 2.5
+    availability: C
+    weight: 5
+    source: { book: APOC, section: '9' }
+    provenance: NEW
+    summary: "Lubricants and rags: a month for five people's own gear."
+  - id: parts-small-mechanical
+    name: 'Small mechanical parts'
+    kind: gear
+    group: 'Parts and tools'
+    cost: 5
+    availability: U
+    weight: 0.5
+    source: { book: APOC, section: '9' }
+    provenance: NEW
+    summary: 'For guns, tools and armor.'
+  - id: parts-medium-mechanical
+    name: 'Medium mechanical parts'
+    kind: gear
+    group: 'Parts and tools'
+    cost: 50
+    availability: S
+    weight: 15
+    source: { book: APOC, section: '9' }
+    provenance: NEW
+    summary: 'For civilian vehicles, generators and pumps.'
+  - id: parts-heavy-mechanical
+    name: 'Heavy mechanical parts'
+    kind: gear
+    group: 'Parts and tools'
+    cost: 150
+    availability: R
+    weight: 50
+    source: { book: APOC, section: '9' }
+    provenance: NEW
+    summary: 'For heavy and military vehicles.'
+  - id: tools-very-light
+    name: 'Very light tools'
+    kind: gear
+    group: 'Parts and tools'
+    aliases: ["gunsmith's tools"]
+    cost: 5
+    availability: C
+    weight: 1
+    source: { book: APOC, section: '9' }
+    provenance: NEW
+    summary: 'For the upkeep of one kind of small item.'
+  - id: tools-medium
+    name: 'Medium tools'
+    kind: gear
+    group: 'Parts and tools'
+    cost: 100
+    availability: S
+    weight: 100
+    source: { book: APOC, section: '9' }
+    provenance: NEW
+    summary: 'To repair light vehicles or keep up heavy ones.'
+  - id: tools-heavy
+    name: 'Heavy tools'
+    kind: gear
+    group: 'Parts and tools'
+    carried: false
+    cost: 1000
+    availability: R
+    weight: 1000
+    source: { book: APOC, section: '9' }
+    provenance: NEW
+    summary: "A shop's equipment, for heavy vehicles and aircraft."
+  - id: scrap-silver
+    name: 'Scrap silver, one pound'
+    kind: gear
+    group: 'Ammunition'
+    aliases: ['pound of scrap silver', 'pounds of scrap silver']
+    cost: 15
+    availability: R
+    weight: 1
+    source: { book: APOC, section: '13' }
+    provenance: NEW
+    summary: 'Casts about a hundred rifle bullets.'
+  - id: black-powder
+    name: 'Black powder, one pound'
+    kind: gear
+    group: 'Ammunition'
+    aliases: ['pound of black powder', 'pounds of black powder']
+    cost: 1
+    availability: C
+    weight: 1
+    source: { book: APOC, section: '13' }
+    provenance: NEW
+    summary: 'About fifty rifle-musket charges.'
+  - id: percussion-caps
+    name: 'Percussion caps, 100'
+    kind: gear
+    group: 'Ammunition'
+    aliases: ['percussion caps']
+    cost: 1
+    availability: C
+    source: { book: APOC, section: '13' }
+    provenance: NEW
+    summary: 'For cap-and-ball arms.'
+  - id: rounds-22
+    name: '20 rounds of .22'
+    kind: gear
+    group: 'Ammunition'
+    cost: 2
+    availability: C
+    source: { book: APOC, section: '13' }
+    provenance: NEW
+    summary: 'Twenty rounds of .22. Change the number to suit.'
+  - id: rounds-9mm
+    name: '20 rounds of 9mm'
+    kind: gear
+    group: 'Ammunition'
+    cost: 6
+    availability: U
+    source: { book: APOC, section: '13' }
+    provenance: NEW
+    summary: 'Twenty rounds of 9mm. Change the number to suit.'
+  - id: rounds-38
+    name: '20 rounds of .38'
+    kind: gear
+    group: 'Ammunition'
+    cost: 6
+    availability: U
+    source: { book: APOC, section: '13' }
+    provenance: NEW
+    summary: 'Twenty rounds of .38. Change the number to suit.'
+  - id: rounds-357
+    name: '20 rounds of .357'
+    kind: gear
+    group: 'Ammunition'
+    cost: 6
+    availability: U
+    source: { book: APOC, section: '13' }
+    provenance: NEW
+    summary: 'Twenty rounds of .357. Change the number to suit.'
+  - id: rounds-40-s-w
+    name: '20 rounds of .40 S&W'
+    kind: gear
+    group: 'Ammunition'
+    cost: 6
+    availability: U
+    source: { book: APOC, section: '13' }
+    provenance: NEW
+    summary: 'Twenty rounds of .40 S&W. Change the number to suit.'
+  - id: rounds-45-acp
+    name: '20 rounds of .45 ACP'
+    kind: gear
+    group: 'Ammunition'
+    cost: 6
+    availability: U
+    source: { book: APOC, section: '13' }
+    provenance: NEW
+    summary: 'Twenty rounds of .45 ACP. Change the number to suit.'
+  - id: rounds-5-56mm
+    name: '20 rounds of 5.56mm'
+    kind: gear
+    group: 'Ammunition'
+    cost: 10
+    availability: U
+    source: { book: APOC, section: '13' }
+    provenance: NEW
+    summary: 'Twenty rounds of 5.56mm. Change the number to suit.'
+  - id: rounds-7-62x39mm
+    name: '20 rounds of 7.62×39mm'
+    kind: gear
+    group: 'Ammunition'
+    cost: 8
+    availability: U
+    source: { book: APOC, section: '13' }
+    provenance: NEW
+    summary: 'Twenty rounds of 7.62×39mm. Change the number to suit.'
+  - id: rounds-308
+    name: '20 rounds of .308'
+    kind: gear
+    group: 'Ammunition'
+    cost: 12
+    availability: U
+    source: { book: APOC, section: '13' }
+    provenance: NEW
+    summary: 'Twenty rounds of .308. Change the number to suit.'
+  - id: rounds-7-62mm-nato
+    name: '20 rounds of 7.62mm NATO'
+    kind: gear
+    group: 'Ammunition'
+    cost: 12
+    availability: U
+    source: { book: APOC, section: '13' }
+    provenance: NEW
+    summary: 'Twenty rounds of 7.62mm NATO. Change the number to suit.'
+  - id: rounds-30-06
+    name: '20 rounds of .30-06'
+    kind: gear
+    group: 'Ammunition'
+    cost: 12
+    availability: U
+    source: { book: APOC, section: '13' }
+    provenance: NEW
+    summary: 'Twenty rounds of .30-06. Change the number to suit.'
+  - id: rounds-5-7mm
+    name: '20 rounds of 5.7mm'
+    kind: gear
+    group: 'Ammunition'
+    cost: 15
+    availability: VR
+    source: { book: APOC, section: '13' }
+    provenance: NEW
+    summary: 'Twenty rounds of 5.7mm. Change the number to suit.'
+  - id: rounds-44-40
+    name: '20 rounds of .44-40'
+    kind: gear
+    group: 'Ammunition'
+    cost: 2
+    availability: C
+    source: { book: APOC, section: '13' }
+    provenance: NEW
+    summary: 'Twenty rounds of .44-40. Change the number to suit.'
+  - id: rounds-45-colt
+    name: '20 rounds of .45 Colt'
+    kind: gear
+    group: 'Ammunition'
+    cost: 2
+    availability: C
+    source: { book: APOC, section: '13' }
+    provenance: NEW
+    summary: 'Twenty rounds of .45 Colt. Change the number to suit.'
+  - id: rounds-50-bmg
+    name: '1 round of .50 BMG'
+    kind: gear
+    group: 'Ammunition'
+    cost: 5
+    availability: VR
+    source: { book: APOC, section: '13' }
+    provenance: NEW
+    summary: 'One round. Change the number to suit.'
+  - id: shells-12-gauge
+    name: '10 shells of 12-gauge'
+    kind: gear
+    group: 'Ammunition'
+    cost: 4
+    availability: U
+    source: { book: APOC, section: '13' }
+    provenance: NEW
+    summary: 'Ten shotgun shells. Change the number to suit.'
+  - id: powder-and-ball
+    name: 'powder and ball for 20 shots'
+    kind: gear
+    group: 'Ammunition'
+    cost: 1
+    availability: C
+    source: { book: APOC, section: '13' }
+    provenance: NEW
+    summary: 'Twenty charges for a black-powder arm. Change the number to suit.'
+  - id: arrows
+    name: '6 arrows'
+    kind: gear
+    group: 'Ammunition'
+    cost: 1
+    availability: C
+    source: { book: APOC, section: '13' }
+    provenance: NEW
+    summary: 'Six arrows. Change the number to suit.'
+  - id: bolts
+    name: '6 bolts'
+    kind: gear
+    group: 'Ammunition'
+    cost: 1
+    availability: C
+    source: { book: APOC, section: '13' }
+    provenance: NEW
+    summary: 'Six crossbow bolts. Change the number to suit.'
+ops:
+  - op: patch
+    id: horse
+    kind: gear
+    reason: 'Section 13 (riding horse).'
+    set: { cost: 60, availability: C }
+  - op: patch
+    id: war-horse
+    kind: gear
+    reason: 'no listed price; two and a half riding horses, as in SWADE.'
+    set: { cost: 150, availability: S }
+  - op: patch
+    id: saddle
+    kind: gear
+    reason: 'Section 13 (saddle and tack).'
+    set: { cost: 15, availability: C }
+  - op: patch
+    id: elaborate-saddle
+    kind: gear
+    reason: 'no listed price; five plain saddles, as in SWADE.'
+    set: { cost: 75, availability: U }
+  - op: patch
+    id: backpack
+    kind: gear
+    reason: 'Section 13: the 1870s price in DLWW pp. 26-28.'
+    set: { cost: 2, availability: C }
+  - op: patch
+    id: bedroll
+    kind: gear
+    reason: 'Section 13: the 1870s price in DLWW pp. 26-28.'
+    set: { cost: 4, availability: C }
+  - op: patch
+    id: blanket
+    kind: gear
+    reason: 'no listed price; half a bedroll.'
+    set: { cost: 2, availability: C }
+  - op: patch
+    id: camera-disposable
+    kind: gear
+    reason: 'Section 13: a tenth of the SWADE price.'
+    set: { cost: 1, availability: VR }
+  - op: patch
+    id: camera
+    kind: gear
+    reason: 'Section 13: a tenth of the SWADE price.'
+    set: { cost: 7.5, availability: S }
+  - op: patch
+    id: camera-digital
+    kind: gear
+    reason: 'Section 13: a tenth of the SWADE price.'
+    set: { cost: 30, availability: R }
+  - op: patch
+    id: candle
+    kind: gear
+    reason: 'Section 8.'
+    set: { cost: 0.1, availability: C }
+  - op: patch
+    id: canteen
+    kind: gear
+    reason: 'Section 13: the 1870s price in DLWW pp. 26-28.'
+    set: { cost: 1, availability: C }
+  - op: patch
+    id: crowbar
+    kind: gear
+    reason: 'Section 13: a tenth of the SWADE price.'
+    set: { cost: 1, availability: C }
+  - op: patch
+    id: first-aid-kit
+    kind: gear
+    reason: 'Section 13.'
+    set: { cost: 3, availability: C }
+  - op: patch
+    id: flashlight
+    kind: gear
+    reason: 'Section 13: a tenth of the SWADE price.'
+    set: { cost: 2, availability: U }
+  - op: patch
+    id: flask
+    kind: gear
+    reason: 'Section 13: a tenth of the SWADE price.'
+    set: { cost: 0.5, availability: C }
+  - op: patch
+    id: flint-and-steel
+    kind: gear
+    reason: 'Section 13: a tenth of the SWADE price.'
+    set: { cost: 0.3, availability: C }
+  - op: patch
+    id: goggles
+    kind: gear
+    reason: 'Section 13: a tenth of the SWADE price.'
+    set: { cost: 2, availability: U }
+  - op: patch
+    id: grappling-hook
+    kind: gear
+    reason: 'Section 13: a tenth of the SWADE price.'
+    set: { cost: 10, availability: U }
+  - op: patch
+    id: hammer
+    kind: gear
+    reason: 'Section 13: a tenth of the SWADE price.'
+    set: { cost: 1, availability: C }
+  - op: patch
+    id: handcuffs
+    kind: gear
+    reason: 'Section 13: a tenth of the SWADE price.'
+    set: { cost: 1.5, availability: U }
+  - op: patch
+    id: lantern
+    kind: gear
+    reason: 'Section 13.'
+    set: { cost: 2, availability: C }
+  - op: patch
+    id: lighter
+    kind: gear
+    reason: 'Section 13: a tenth of the SWADE price.'
+    set: { cost: 0.2, availability: U }
+  - op: patch
+    id: lockpicks
+    kind: gear
+    reason: 'Section 9 (very light tools, times four).'
+    set: { cost: 20, availability: S }
+  - op: patch
+    id: medic-kit
+    kind: gear
+    reason: 'Section 13: a tenth of the SWADE price.'
+    set: { cost: 10, availability: U }
+  - op: patch
+    id: oil-pint
+    kind: gear
+    reason: 'Section 13 (kerosene).'
+    set: { cost: 0.5, availability: U }
+  - op: patch
+    id: quiver
+    kind: gear
+    reason: 'Section 13: a tenth of the SWADE price.'
+    set: { cost: 2.5, availability: C }
+  - op: patch
+    id: rope-hemp
+    kind: gear
+    reason: 'Section 13.'
+    set: { cost: 1, availability: C }
+  - op: patch
+    id: rope-nylon
+    kind: gear
+    reason: 'Section 13.'
+    set: { cost: 1, availability: U }
+  - op: patch
+    id: shovel
+    kind: gear
+    reason: 'Section 13: a tenth of the SWADE price.'
+    set: { cost: 0.5, availability: C }
+  - op: patch
+    id: soap
+    kind: gear
+    reason: 'Section 13: a tenth of the SWADE price.'
+    set: { cost: 0.1, availability: C }
+  - op: patch
+    id: tool-kit
+    kind: gear
+    reason: 'Section 9 (light tools).'
+    set: { cost: 10, availability: U }
+  - op: patch
+    id: torch
+    kind: gear
+    reason: 'no listed price; made by hand, as a candle is.'
+    set: { cost: 0.1, availability: C }
+  - op: patch
+    id: umbrella
+    kind: gear
+    reason: 'Section 13: a tenth of the SWADE price.'
+    set: { cost: 0.5, availability: U }
+  - op: patch
+    id: whistle
+    kind: gear
+    reason: 'Section 13: a tenth of the SWADE price.'
+    set: { cost: 0.2, availability: C }
+  - op: patch
+    id: whetstone
+    kind: gear
+    reason: 'Section 13: a tenth of the SWADE price.'
+    set: { cost: 0.5, availability: C }
+  - op: patch
+    id: hiking-boots
+    kind: gear
+    reason: 'Section 13: the 1870s price in DLWW pp. 26-28.'
+    set: { cost: 8, availability: C }
+  - op: patch
+    id: camouflage-fatigues
+    kind: gear
+    reason: 'Section 13: a tenth of the SWADE price.'
+    set: { cost: 2, availability: U }
+  - op: patch
+    id: casual-clothing
+    kind: gear
+    reason: 'Section 13: the 1870s price in DLWW pp. 26-28.'
+    set: { cost: 3, availability: C }
+  - op: patch
+    id: formal-clothing
+    kind: gear
+    reason: 'Section 13: the 1870s price in DLWW pp. 26-28.'
+    set: { cost: 15, availability: U }
+  - op: patch
+    id: winter-gear
+    kind: gear
+    reason: "no listed price; with winter boots, the cold-weather kit's $20."
+    set: { cost: 12, availability: C }
+  - op: patch
+    id: winter-boots
+    kind: gear
+    reason: "no listed price; with winter gear, the cold-weather kit's $20."
+    set: { cost: 8, availability: C }
+  - op: patch
+    id: desktop-computer
+    kind: gear
+    reason: 'Section 13: a tenth of the SWADE price.'
+    set: { cost: 80, availability: S }
+  - op: patch
+    id: gps
+    kind: gear
+    reason: 'Section 13: a tenth of the SWADE price.'
+    set: { cost: 25, availability: R }
+  - op: patch
+    id: hand-held-computer
+    kind: gear
+    reason: 'Section 13: a tenth of the SWADE price.'
+    set: { cost: 25, availability: R }
+  - op: patch
+    id: laptop
+    kind: gear
+    reason: 'Section 13: a tenth of the SWADE price.'
+    set: { cost: 120, availability: R }
+  - op: patch
+    id: bipod
+    kind: gear
+    reason: 'Section 13.'
+    set: { cost: 10, availability: U }
+  - op: patch
+    id: red-dot-sight
+    kind: gear
+    reason: 'Section 13.'
+    set: { cost: 20, availability: R }
+  - op: patch
+    id: rifle-scope
+    kind: gear
+    reason: 'Section 13.'
+    set: { cost: 15, availability: S }
+  - op: patch
+    id: fast-food-meal
+    kind: gear
+    reason: 'Section 13: the 1870s price in DLWW pp. 26-28.'
+    set: { cost: 0.25, availability: C }
+  - op: patch
+    id: good-meal
+    kind: gear
+    reason: 'Section 13: the 1870s price in DLWW pp. 26-28.'
+    set: { cost: 0.5, availability: C }
+  - op: patch
+    id: mre
+    kind: gear
+    reason: 'no listed price; consumed and never replaced.'
+    set: { cost: 2, availability: R }
+  - op: patch
+    id: trail-rations
+    kind: gear
+    reason: 'Section 13 (rations at 25¢ a day).'
+    set: { cost: 0.4, availability: C }
+  - op: patch
+    id: pepper-spray
+    kind: gear
+    reason: 'no listed price; consumed and never replaced.'
+    set: { cost: 3, availability: S }
+  - op: patch
+    id: stun-gun
+    kind: gear
+    reason: 'Section 13: a tenth of the SWADE price.'
+    set: { cost: 2.5, availability: R }
+  - op: patch
+    id: bug
+    kind: gear
+    reason: 'Section 13: a tenth of the SWADE price.'
+    set: { cost: 3, availability: R }
+  - op: patch
+    id: button-camera
+    kind: gear
+    reason: 'Section 13: a tenth of the SWADE price.'
+    set: { cost: 5, availability: R }
+  - op: patch
+    id: cellular-interceptor
+    kind: gear
+    reason: 'Section 13: a tenth of the SWADE price.'
+    set: { cost: 65, availability: VR }
+  - op: patch
+    id: linemans-telephone
+    kind: gear
+    reason: 'Section 13: a tenth of the SWADE price.'
+    set: { cost: 15, availability: S }
+  - op: patch
+    id: night-vision-goggles
+    kind: gear
+    reason: 'Section 8.'
+    set: { cost: 300, availability: R }
+  - op: patch
+    id: parabolic-microphone
+    kind: gear
+    reason: 'Section 13: a tenth of the SWADE price.'
+    set: { cost: 75, availability: VR }
+  - op: patch
+    id: telephone-tap
+    kind: gear
+    reason: 'Section 13: a tenth of the SWADE price.'
+    set: { cost: 25, availability: R }
+  - op: patch
+    id: transmitter-detector
+    kind: gear
+    reason: 'Section 13: a tenth of the SWADE price.'
+    set: { cost: 52.5, availability: VR }
+  - op: patch
+    id: cloth-jacket
+    kind: armor
+    reason: 'Section 13.'
+    set: { cost: 3, availability: C }
+  - op: patch
+    id: cloth-leggings
+    kind: armor
+    reason: 'Section 13.'
+    set: { cost: 3, availability: C }
+  - op: patch
+    id: cloth-cap
+    kind: armor
+    reason: 'Section 13.'
+    set: { cost: 0.5, availability: C }
+  - op: patch
+    id: thick-leather-jacket
+    kind: armor
+    reason: 'Section 13.'
+    set: { cost: 10, availability: U }
+  - op: patch
+    id: thick-leather-leggings
+    kind: armor
+    reason: 'Section 13.'
+    set: { cost: 8, availability: U }
+  - op: patch
+    id: thick-leather-helmet
+    kind: armor
+    reason: 'Section 13.'
+    set: { cost: 3, availability: U }
+  - op: patch
+    id: scrap-shirt
+    kind: armor
+    reason: 'Section 13.'
+    set: { cost: 15, availability: S }
+  - op: patch
+    id: scrap-leggings
+    kind: armor
+    reason: 'Section 13.'
+    set: { cost: 8, availability: S }
+  - op: patch
+    id: scrap-helmet
+    kind: armor
+    reason: 'Section 13.'
+    set: { cost: 5, availability: S }
+  - op: patch
+    id: plated-breastplate
+    kind: armor
+    reason: 'Section 13.'
+    set: { cost: 60, availability: R }
+  - op: patch
+    id: plated-vambraces
+    kind: armor
+    reason: 'Section 13.'
+    set: { cost: 20, availability: R }
+  - op: patch
+    id: plated-greaves
+    kind: armor
+    reason: 'Section 13.'
+    set: { cost: 20, availability: R }
+  - op: patch
+    id: plated-helmet
+    kind: armor
+    reason: 'Section 13.'
+    set: { cost: 10, availability: R }
+  - op: patch
+    id: kevlar-riding-jacket
+    kind: armor
+    reason: 'Section 13.'
+    set: { cost: 35, availability: U }
+  - op: patch
+    id: motorcycle-helmet
+    kind: armor
+    reason: 'Section 13.'
+    set: { cost: 10, availability: C }
+  - op: patch
+    id: small-shield
+    kind: armor
+    reason: 'Section 13.'
+    set: { cost: 5, availability: U }
+  - op: patch
+    id: medium-shield
+    kind: armor
+    reason: 'Section 13.'
+    set: { cost: 10, availability: U }
+  - op: patch
+    id: large-shield
+    kind: armor
+    reason: 'Section 13.'
+    set: { cost: 20, availability: U }
+  - op: patch
+    id: leather-jacket
+    kind: armor
+    reason: 'Section 13: a thick coat is cloth armor by another name.'
+    set: { cost: 3, availability: C }
+  - op: patch
+    id: steel-inserts
+    kind: armor
+    reason: 'Section 7. A vest with inserts is one piece of armor.'
+    set: { includes: [kevlar-vest] }
+  - op: patch
+    id: ceramic-inserts
+    kind: armor
+    reason: 'Section 7. A vest with inserts is one piece of armor.'
+    set: { includes: [kevlar-vest] }
+  - op: patch
+    id: trauma-plates
+    kind: armor
+    reason: 'Section 7. A vest with inserts is one piece of armor.'
+    set: { includes: [kevlar-vest] }
+  - op: patch
+    id: talos
+    kind: armor
+    reason: 'Section 8. Its weight counts, and a Minimum Strength, only when it has no power.'
+    set: { powered: true }
+  - op: patch
+    id: large-shield
+    kind: armor
+    reason: Names used in gear lists.
+    set: { aliases: [large shield, riot shield, large polymer shield] }
+  - op: patch
+    id: talos
+    kind: armor
+    reason: Names used in gear lists.
+    set: { aliases: [TALOS suit, TALOS] }
+  - op: patch
+    id: steel-inserts
+    kind: armor
+    reason: Names used in gear lists.
+    set: { aliases: [steel plates] }
+  - op: patch
+    id: ceramic-inserts
+    kind: armor
+    reason: Names used in gear lists.
+    set: { aliases: [ceramic plates] }
+  - op: patch
+    id: republic-concealable-armor
+    kind: armor
+    reason: Names used in gear lists.
+    set: { aliases: [concealable armor] }

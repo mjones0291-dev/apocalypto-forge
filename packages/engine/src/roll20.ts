@@ -6,12 +6,11 @@
  * it would miss goes in its modifier fields, so the totals it shows are the engine's.
  */
 import type { CharacterDoc } from './character.ts';
-import type { ArmorPiece } from './derive.ts';
 import type { Trait } from './dice.ts';
 import type { Evaluation } from './evaluate.ts';
 import type { Rules } from './rules.ts';
 import { characterSheet, signedNumber } from './sheet.ts';
-import { armorPiece, torsoLayers } from './derive.ts';
+import { armorPiece, torsoLayers, wornPieces, type ArmorPiece } from './armor.ts';
 import { ATTRIBUTE_ORDER, Names, skillName, sortedSkills, statBlock, stated } from './statblock.ts';
 import { collectMods } from './state.ts';
 import type { WeaponLine } from './weapons.ts';
@@ -301,8 +300,7 @@ export function roll20Character(
 		});
 	};
 	const refs = doc.worn.armor;
-	const pieces = refs.map((r) => armorPiece(r, rules)).filter((p) => !!p);
-	const layers = torsoLayers(pieces);
+	const layers = torsoLayers(wornPieces(doc.worn, rules).map((p) => p.piece));
 	refs.forEach((ref) => {
 		const piece = armorPiece(ref, rules);
 		if (!piece) return;
@@ -311,7 +309,7 @@ export function roll20Character(
 			piece,
 			layer === 1 ? '.5' : '0',
 			layer < 0 ? 0 : layers[layer]!.adds,
-			typeof ref === 'string' ? rules.get('armor', ref)?.minStr : undefined
+			(typeof ref === 'string' ? rules.get('armor', ref) : ref)?.minStr
 		);
 	});
 	const natural = collectMods(ev.state, rules).stat.armor;

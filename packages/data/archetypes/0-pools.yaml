@@ -378,6 +378,11 @@ kit:
   - pack, bedroll, mess kit and canteen
   - knife
   - three days' rations
+# Of that, what is set down before a fight and starts as not carried (24 lb).
+pack:
+  - cold-weather kit
+  - pack, bedroll, mess kit and canteen
+  - three days' rations
 
 # What the $250 may go to, at the ruleset's prices. A pistol is
 # bought only by one trained for it.

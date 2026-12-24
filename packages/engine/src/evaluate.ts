@@ -14,6 +14,8 @@ import {
 	type Die
 } from './dice.ts';
 import { creationBudget, hindranceStates } from './creation.ts';
+import { stack, wornPieces } from './armor.ts';
+import { burdenOf, burdenText, type Burden } from './burden.ts';
 import { coreSkills, derive, paidSpecializations, skillPoints, type Derived } from './derive.ts';
 import type { Rules } from './rules.ts';
 import {
@@ -57,6 +59,8 @@ export interface BuildSummary {
 export interface Evaluation {
 	state: State;
 	derived: Derived;
+	/** What the character carries and wears against their Strength. */
+	burden: Burden;
 	build?: BuildSummary;
 	issues: Issue[];
 	/** No errors and nothing waiting on the GM. */
@@ -874,7 +878,12 @@ function finalChecks(
 				'approval',
 				'custom-armor',
 				`${r.name} (+${r.armor} ${r.covers.join(', ')}) is not on the armor lists; the GM must agree to it.`,
-				{ ref: `armor:${r.name}+${r.armor}:${[...r.covers].sort().join(',')}` }
+				{
+					ref:
+						`armor:${r.name}+${r.armor}:${[...r.covers].sort().join(',')}` +
+						(r.minStr ? `:${r.minStr}` : '') +
+						(r.weight === undefined ? '' : `:${r.weight}lb`)
+				}
 			);
 	}
 	if (doc.worn.shield) check.known('armor', doc.worn.shield);
@@ -934,6 +943,9 @@ export function evaluate(doc: CharacterDoc, rules: Rules): Evaluation {
 	}
 	const derived = derive(state, rules, doc.worn);
 	finalChecks(doc, state, derived, rules, check, doc.build.mode === 'sheet');
+	const burden = burdenOf(doc, derived, collectMods(state, rules), rules);
+	for (const text of burdenText(burden)) report.add('info', 'burden', text);
+	layerChecks(doc, rules, report);
 
 	const approved = new Map(doc.approvals.map((a) => [a.ref, a.reason]));
 	const issues = judge(dedupe(report.issues), doc.kind).map((i): Issue => {
@@ -944,10 +956,31 @@ export function evaluate(doc: CharacterDoc, rules: Rules): Evaluation {
 	return {
 		state,
 		derived,
+		burden,
 		...(build ? { build } : {}),
 		issues,
 		ok: !issues.some((i) => i.severity === 'error' || i.severity === 'approval')
 	};
+}
+
+/** Two layers count at one place, one of each kind (SWADE p. 65). */
+function layerChecks(doc: CharacterDoc, rules: Rules, report: Report) {
+	const pieces = wornPieces(doc.worn, rules).map((p) => p.piece);
+	const said = new Set<string>();
+	for (const place of ['head', 'torso', 'arms', 'legs']) {
+		const here = pieces.filter((p) => p.covers.includes(place));
+		const counted = stack(here).map((l) => l.piece);
+		const idle = here.filter((p) => !counted.includes(p));
+		for (const p of idle) {
+			const text = `${p.name} adds nothing on the ${place}: only one base layer and one top layer count.`;
+			if (!said.has(p.name)) report.add('info', 'layers', text);
+			said.add(p.name);
+		}
+		if (!doc.worn.top && here.length > 1 && !said.has('choose')) {
+			report.add('info', 'layers', 'Choose which armor is the base layer and which is on top.');
+			said.add('choose');
+		}
+	}
 }
 
 /**

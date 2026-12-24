@@ -2,6 +2,7 @@
 	import { ATTRIBUTE_ORDER, type Die } from '@sw-char/engine';
 	import { ATTRIBUTE_NAMES } from '#lib/format.ts';
 	import LevelButtons from './LevelButtons.svelte';
+	import { onTheSheet } from './on-the-sheet.ts';
 	import type { SheetBuilder } from './sheet.svelte.ts';
 	import TraitFields from './TraitFields.svelte';
 
@@ -76,6 +77,7 @@
 <table>
 	<tbody>
 		{#each ATTRIBUTE_ORDER as a (a)}
+			{const extra = $derived(onTheSheet(b.ev, a, b.rules))}
 			<tr>
 				<th scope="row">{ATTRIBUTE_NAMES[a]}</th>
 				<td>
@@ -87,6 +89,7 @@
 						ondie={(d) => (b.build.attributes[a] = d)}
 						onbonus={(n) => setBonus(a, n)}
 					/>
+					{#if extra}<strong>{extra}</strong>{/if}
 					{#if a === 'smarts'}
 						<label class="check">
 							<input

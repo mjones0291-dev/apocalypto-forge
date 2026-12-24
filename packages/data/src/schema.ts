@@ -280,6 +280,8 @@ export const Weapon = z.strictObject({
 export const Armor = z.strictObject({
 	...core,
 	kind: z.literal('armor'),
+	/** What a gear list may call it instead: "TALOS suit". */
+	aliases: z.array(z.string().min(2)).optional(),
 	armor: z.number().int().nonnegative(),
 	covers: z.array(z.enum(['head', 'torso', 'arms', 'legs'])),
 	/** soft: −4 against low-velocity hits only; plate: flat Armor (Section 7). */
@@ -290,6 +292,10 @@ export const Armor = z.strictObject({
 	weight: z.number().optional(),
 	cost: z.number().nullable().optional(),
 	availability: Availability.optional(),
+	/** Armor that is part of this: a vest with inserts is one piece, not two layers (Section 7). */
+	includes: z.array(Id).optional(),
+	/** It bears its own weight, and asks no Strength, while it has power (Section 8). */
+	powered: z.boolean().optional(),
 	/** Shields. */
 	parry: z.number().int().optional(),
 	cover: z.number().int().optional(),
@@ -310,8 +316,15 @@ export const Augmentation = z.strictObject({
 export const Gear = z.strictObject({
 	...core,
 	kind: z.literal('gear'),
+	/** The heading it is listed under. */
+	group: z.string().optional(),
+	/** What a gear list may call it instead: "NVGs", "pack". */
+	aliases: z.array(z.string().min(2)).optional(),
 	cost: z.number().nullable().optional(),
+	/** In pounds; absent where no book gives one. */
 	weight: z.number().optional(),
+	/** False for what carries itself, or is on a horse or a vehicle: it is no load (SWADE p. 67). */
+	carried: z.boolean().optional(),
 	availability: Availability.optional()
 });
 

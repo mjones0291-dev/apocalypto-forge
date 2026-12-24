@@ -12,7 +12,24 @@ type Ledger = Extract<CharacterDoc['build'], { mode: 'ledger' }>;
 export type Status = 'draft' | 'submitted' | 'approved';
 
 /** Fields a player may still change once the GM has approved the character. */
-const PLAY_FIELDS = ['concept', 'ties', 'gear', 'worn', 'powerNotes', 'notes'] as const;
+const PLAY_FIELDS = [
+	'concept',
+	'ties',
+	'gear',
+	'worn',
+	'carry',
+	'implantsAsked',
+	'powerNotes',
+	'notes'
+] as const;
+
+/** A player asks for implants and the GM installs them; asking for those there are is no request. */
+function asking(stored: CharacterDoc, doc: CharacterDoc): CharacterDoc {
+	if (!doc.implantsAsked || !isDeepStrictEqual(doc.implantsAsked, stored.augmentations)) return doc;
+	const out = { ...doc };
+	delete out.implantsAsked;
+	return out;
+}
 
 /**
  * `settled` is the version the lock dates from (the character as it was approved, or as the GM
@@ -32,8 +49,11 @@ export function playerEdit(
 				'This character is approved; ask the GM to grant an Advance or reopen it.'
 			);
 		const out: CharacterDoc = { ...stored };
-		for (const f of PLAY_FIELDS) Object.assign(out, { [f]: next[f] });
-		return out;
+		for (const f of PLAY_FIELDS) {
+			delete out[f];
+			if (next[f] !== undefined) Object.assign(out, { [f]: next[f] });
+		}
+		return asking(stored, out);
 	}
 	if (stored.build.mode !== 'ledger' || next.build.mode !== 'ledger')
 		throw new PolicyError('A player character is built from creation and Advances.');
@@ -49,7 +69,7 @@ export function playerEdit(
 				: 'Creation is set; only the GM changes it.'
 		);
 
-	return {
+	return asking(stored, {
 		...next,
 		build,
 		// The GM's to give.
@@ -69,7 +89,7 @@ export function playerEdit(
 				? (next.targetAdvances ?? stored.targetAdvances)
 				: stored.targetAdvances,
 		setAdvances: stored.setAdvances
-	};
+	});
 }
 
 /**

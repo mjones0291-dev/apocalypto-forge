@@ -25,6 +25,13 @@ const COUNT = new RegExp(
 const PROFILE = /\([^)]*(?:\dd\d|Str)[^)]*\)/g;
 const plainText = (entry: string) => entry.replace(PROFILE, (p) => ' '.repeat(p.length));
 
+/** The rounds an entry counts out, whatever they are for, and what it calls them. */
+export const roundsIn = (entry: string): { n: number; unit: string }[] =>
+	[...plainText(entry).matchAll(COUNT)].map((m) => ({
+		n: Number(m[1] ?? m[3]),
+		unit: m[3] ? 'shot' : (/(\w+)$/.exec(m[0])?.[1] ?? 'round')
+	}));
+
 interface Count {
 	/** Where the number stands in the entry. */
 	at: number;

@@ -705,6 +705,8 @@ function makePerson(
 	// What the silver buys is settled before any Advance, so that it is the same at every level.
 	const bought = shopping(chance, maker.state, loadout, data);
 	doc.gear = [...loadout.gear, ...data.archetypes.kit, ...bought.gear];
+	const down = data.archetypes.pack.filter((g) => doc.gear.includes(g));
+	if (down.length) doc.carry = down.map((item) => ({ item, left: true }));
 	doc.worn = { armor: bought.armor };
 
 	for (let i = 1; i <= n; i++) doc.build.advances.push(maker.advance(i));

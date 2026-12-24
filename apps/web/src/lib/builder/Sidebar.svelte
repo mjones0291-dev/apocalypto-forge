@@ -3,6 +3,7 @@
 		ATTRIBUTE_ORDER,
 		formatToughness,
 		formatTrait,
+		paceUnder,
 		RANK_NAMES,
 		type Issue
 	} from '@sw-char/engine';
@@ -49,7 +50,13 @@
 <dl class="traits">
 	<div>
 		<dt>Pace</dt>
-		<dd>{d.pace}</dd>
+		<dd>{paceUnder(d.pace, b.ev.burden)}</dd>
+	</div>
+	<div>
+		<dt>Load</dt>
+		<dd class={{ problem: b.ev.burden.level !== 'light' }}>
+			{b.ev.burden.carried}/{b.ev.burden.limit}
+		</dd>
 	</div>
 	<div>
 		<dt>Parry</dt>
@@ -93,6 +100,9 @@
 {/if}
 
 <style>
+	dd.problem {
+		color: var(--accent);
+	}
 	h2 {
 		margin: 0;
 		overflow-wrap: anywhere;

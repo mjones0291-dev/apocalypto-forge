@@ -20,6 +20,7 @@
  *   parry +1   toughness +1   size +1   pace +2   runningdie +1   pp +5   powers +2
  *   armor +2   bennies +1     strainlimit +2 (Strain Limit and maximum, SFC p. 113)
  *   minstrstep +1 (Strength one die higher for Minimum Strength and Encumbrance)
+ *   wornstrstep -1 (the same for the Minimum Strength of armor and worn gear alone)
  *   attributepoints -1   skillpoints -2   edges +1   smartsskillpoints +5
  *                                 what a Hindrance changes at creation; the last is for skills
  *                                 linked to Smarts only
@@ -42,6 +43,7 @@ export const EFFECT_STATS = [
 	'armor',
 	'bennies',
 	'minstrstep',
+	'wornstrstep',
 	'strainlimit',
 	'attributepoints',
 	'skillpoints',

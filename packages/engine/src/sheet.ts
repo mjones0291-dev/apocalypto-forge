@@ -4,7 +4,9 @@
  * electron, how many Wounds it can take).
  */
 import type { CharacterDoc } from './character.ts';
-import { armorPiece, torsoLayers, type ArmorPiece, type Derived } from './derive.ts';
+import { armorPiece, wornPieces, type ArmorPiece } from './armor.ts';
+import { agilityPenalty, burdenText, type Burden } from './burden.ts';
+import type { Derived } from './derive.ts';
 import { formatTrait, type Trait } from './dice.ts';
 import type { Evaluation } from './evaluate.ts';
 import type { Rules } from './rules.ts';
@@ -15,6 +17,7 @@ import {
 	byText,
 	formatToughness,
 	Names,
+	paceText,
 	rankText,
 	signed,
 	skillName,
@@ -43,6 +46,8 @@ export interface Sheet {
 	shooting?: { rows: { name: string; cells: number[] }[]; columns: string[]; off: Cell[] };
 	fighting?: Cell[];
 	pace: string;
+	/** The load, and what it and the armor cost. `agility` is on Agility and all its skills. */
+	burden: Burden & { text: string[]; agility: number };
 	parry: string;
 	toughness: string;
 	size: number;
@@ -166,12 +171,17 @@ export function characterSheet(doc: CharacterDoc, ev: Evaluation, rules: Rules):
 				}
 			: {}),
 		...(own('fighting').length ? { fighting: MELEE.map((m) => cell(`fighting/${m}`)) } : {}),
-		pace: `${d.pace}${note('pace')}, running die ${formatTrait(d.runningDie)}`,
+		burden: {
+			...ev.burden,
+			text: burdenText(ev.burden),
+			agility: agilityPenalty(ev.burden)
+		},
+		pace: `${paceText(d.pace, ev)}${note('pace')}, running die ${formatTrait(d.runningDie)}`,
 		parry: `${d.parry}${note('parry')}${d.parryWithShield === undefined ? '' : ` (${d.parryWithShield} with shield)`}`,
 		toughness: `${formatToughness(d)}${note('toughness')}`,
 		size: d.size,
 		armor: [
-			...doc.worn.armor.map((r) => armorPiece(r, rules)).filter((p) => !!p),
+			...wornPieces(doc.worn, rules).map((p) => p.piece),
 			...(doc.worn.shield ? [armorPiece(doc.worn.shield, rules)].filter((p) => !!p) : [])
 		],
 		worn: wornText(doc, rules),

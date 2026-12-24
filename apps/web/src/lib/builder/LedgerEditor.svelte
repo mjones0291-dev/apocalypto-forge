@@ -8,6 +8,7 @@
 	import Frame from './Frame.svelte';
 	import Gear from './Gear.svelte';
 	import Hindrances from './Hindrances.svelte';
+	import ImplantsStep from './ImplantsStep.svelte';
 	import Review from './Review.svelte';
 	import Sidebar from './Sidebar.svelte';
 	import Skills from './Skills.svelte';
@@ -25,6 +26,7 @@
 		hindrances: Hindrances,
 		edges: Edges,
 		advances: Advances,
+		implants: ImplantsStep,
 		gear: Gear,
 		review: Review
 	};

@@ -151,6 +151,8 @@ export const ArchetypeFile = z.strictObject({
 	manners: z.array(z.string()).default([]),
 	/** What everyone starts with, and what silver buys: armor and weapon ids of the ruleset. */
 	kit: z.array(z.string()).default([]),
+	/** What of the kit starts as set down, and is no load until it is picked up. */
+	pack: z.array(z.string()).default([]),
 	shop: z.record(Id, Weight).default({})
 });
 export type ArchetypeFile = z.infer<typeof ArchetypeFile>;
@@ -165,6 +167,7 @@ export interface Archetypes {
 	trades: string[];
 	manners: string[];
 	kit: string[];
+	pack: string[];
 	shop: Record<string, number>;
 }
 
@@ -180,6 +183,7 @@ export function loadArchetypes(files: ArchetypeFile[]): Archetypes {
 		trades: [],
 		manners: [],
 		kit: [],
+		pack: [],
 		shop: {}
 	};
 	for (const f of files) {
@@ -190,6 +194,7 @@ export function loadArchetypes(files: ArchetypeFile[]): Archetypes {
 		out.trades.push(...f.trades);
 		out.manners.push(...f.manners);
 		out.kit.push(...f.kit);
+		out.pack.push(...f.pack);
 		Object.assign(out.pools, f.pools);
 		Object.assign(out.names, f.names);
 		Object.assign(out.shop, f.shop);

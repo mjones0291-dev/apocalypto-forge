@@ -115,6 +115,12 @@ export function selfMods(
 			? mod('additional-action', 2, 'Additional Action')
 			: []),
 		...(hasJoker(f, c) ? mod('joker', 2, 'the Joker') : []),
+		...(linkedTo(trait) === 'agility'
+			? [
+					...mod('burden:armor', x.burden?.armor ?? 0, 'armor too heavy for its Strength'),
+					...mod('burden:load', x.burden?.load ?? 0, 'Encumbered')
+				]
+			: []),
 		...(has(x, 'elderly') && ['agility', 'strength', 'vigor'].includes(trait)
 			? mod('elderly', -1, 'Elderly')
 			: []),

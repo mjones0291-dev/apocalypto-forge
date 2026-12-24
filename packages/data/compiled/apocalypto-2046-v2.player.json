@@ -326,6 +326,9 @@
 			"summary": "Ceramic inserts: ballistic plate, +4 torso.",
 			"needsReview": false,
 			"kind": "armor",
+			"aliases": [
+				"ceramic plates"
+			],
 			"armor": 4,
 			"covers": [
 				"torso"
@@ -336,6 +339,9 @@
 			"weight": 17,
 			"cost": 250,
 			"availability": "R",
+			"includes": [
+				"kevlar-vest"
+			],
 			"notes": "APOC weights: vest 5, front and back plates 4 each, side plates 2 each",
 			"layer": "apoc-2046-v2.0"
 		},
@@ -362,6 +368,8 @@
 			"ballistic": "none",
 			"minStr": "d4",
 			"weight": 1,
+			"cost": 0.5,
+			"availability": "C",
 			"layer": "apoc-2046-v2.0"
 		},
 		{
@@ -388,6 +396,8 @@
 			"ballistic": "none",
 			"minStr": "d4",
 			"weight": 5,
+			"cost": 3,
+			"availability": "C",
 			"layer": "apoc-2046-v2.0"
 		},
 		{
@@ -413,6 +423,8 @@
 			"ballistic": "none",
 			"minStr": "d4",
 			"weight": 5,
+			"cost": 3,
+			"availability": "C",
 			"layer": "apoc-2046-v2.0"
 		},
 		{
@@ -467,6 +479,8 @@
 			"ballistic": "none",
 			"minStr": "d4",
 			"weight": 8,
+			"cost": 35,
+			"availability": "U",
 			"layer": "apoc-2046-v2.0"
 		},
 		{
@@ -513,11 +527,18 @@
 			"summary": "+3 Parry; −4 Cover against ranged attacks. A police riot shield is one.",
 			"needsReview": false,
 			"kind": "armor",
+			"aliases": [
+				"large shield",
+				"riot shield",
+				"large polymer shield"
+			],
 			"armor": 0,
 			"covers": [],
 			"ballistic": "none",
 			"minStr": "d8",
 			"weight": 12,
+			"cost": 20,
+			"availability": "U",
 			"parry": 3,
 			"cover": -4,
 			"layer": "apoc-2046-v2.0"
@@ -546,7 +567,8 @@
 			"ballistic": "none",
 			"minStr": "d4",
 			"weight": 5,
-			"cost": 100,
+			"cost": 3,
+			"availability": "C",
 			"layer": "swade"
 		},
 		{
@@ -570,6 +592,8 @@
 			"ballistic": "none",
 			"minStr": "d6",
 			"weight": 8,
+			"cost": 10,
+			"availability": "U",
 			"parry": 2,
 			"cover": -2,
 			"layer": "apoc-2046-v2.0"
@@ -597,6 +621,8 @@
 			"ballistic": "none",
 			"minStr": "d4",
 			"weight": 3,
+			"cost": 10,
+			"availability": "C",
 			"layer": "apoc-2046-v2.0"
 		},
 		{
@@ -622,6 +648,8 @@
 			"ballistic": "none",
 			"minStr": "d10",
 			"weight": 35,
+			"cost": 60,
+			"availability": "R",
 			"layer": "apoc-2046-v2.0"
 		},
 		{
@@ -647,6 +675,8 @@
 			"ballistic": "none",
 			"minStr": "d10",
 			"weight": 10,
+			"cost": 20,
+			"availability": "R",
 			"layer": "apoc-2046-v2.0"
 		},
 		{
@@ -672,6 +702,8 @@
 			"ballistic": "none",
 			"minStr": "d10",
 			"weight": 4,
+			"cost": 10,
+			"availability": "R",
 			"layer": "apoc-2046-v2.0"
 		},
 		{
@@ -697,6 +729,8 @@
 			"ballistic": "none",
 			"minStr": "d10",
 			"weight": 10,
+			"cost": 20,
+			"availability": "R",
 			"layer": "apoc-2046-v2.0"
 		},
 		{
@@ -715,6 +749,9 @@
 			"summary": "Republic concealable armor: Sixth Republic issue, +6 torso.",
 			"needsReview": false,
 			"kind": "armor",
+			"aliases": [
+				"concealable armor"
+			],
 			"armor": 6,
 			"covers": [
 				"torso"
@@ -775,6 +812,8 @@
 			"ballistic": "none",
 			"minStr": "d8",
 			"weight": 4,
+			"cost": 5,
+			"availability": "S",
 			"layer": "apoc-2046-v2.0"
 		},
 		{
@@ -800,6 +839,8 @@
 			"ballistic": "none",
 			"minStr": "d8",
 			"weight": 10,
+			"cost": 8,
+			"availability": "S",
 			"layer": "apoc-2046-v2.0"
 		},
 		{
@@ -826,6 +867,8 @@
 			"ballistic": "none",
 			"minStr": "d8",
 			"weight": 20,
+			"cost": 15,
+			"availability": "S",
 			"layer": "apoc-2046-v2.0"
 		},
 		{
@@ -849,6 +892,8 @@
 			"ballistic": "none",
 			"minStr": "d4",
 			"weight": 4,
+			"cost": 5,
+			"availability": "U",
 			"parry": 1,
 			"layer": "apoc-2046-v2.0"
 		},
@@ -868,6 +913,9 @@
 			"summary": "Steel inserts: ballistic plate, +4 torso.",
 			"needsReview": false,
 			"kind": "armor",
+			"aliases": [
+				"steel plates"
+			],
 			"armor": 4,
 			"covers": [
 				"torso"
@@ -877,6 +925,9 @@
 			"weight": 30,
 			"cost": 90,
 			"availability": "S",
+			"includes": [
+				"kevlar-vest"
+			],
 			"notes": "Radio Hill's common plate: 25 lb of steel in a 5-lb vest",
 			"layer": "apoc-2046-v2.0"
 		},
@@ -896,6 +947,10 @@
 			"summary": "Experimental SOCOM powered armor; +10 Armor, +1 Toughness, Pace 10, Strength d12.",
 			"needsReview": false,
 			"kind": "armor",
+			"aliases": [
+				"TALOS suit",
+				"TALOS"
+			],
 			"armor": 10,
 			"covers": [
 				"head",
@@ -906,6 +961,7 @@
 			"ballistic": "none",
 			"weight": 100,
 			"cost": null,
+			"powered": true,
 			"notes": "SFC Size 1 frame with Light Duty. Toughness +1, Pace 10, Strength d12; one experimental cell (Section 8).",
 			"layer": "apoc-2046-v2.0"
 		},
@@ -932,6 +988,8 @@
 			"ballistic": "none",
 			"minStr": "d6",
 			"weight": 1,
+			"cost": 3,
+			"availability": "U",
 			"layer": "apoc-2046-v2.0"
 		},
 		{
@@ -958,6 +1016,8 @@
 			"ballistic": "none",
 			"minStr": "d6",
 			"weight": 8,
+			"cost": 10,
+			"availability": "U",
 			"layer": "apoc-2046-v2.0"
 		},
 		{
@@ -983,6 +1043,8 @@
 			"ballistic": "none",
 			"minStr": "d6",
 			"weight": 7,
+			"cost": 8,
+			"availability": "U",
 			"layer": "apoc-2046-v2.0"
 		},
 		{
@@ -1011,6 +1073,9 @@
 			"weight": 21,
 			"cost": 600,
 			"availability": "VR",
+			"includes": [
+				"kevlar-vest"
+			],
 			"notes": "APOC; very rare",
 			"layer": "apoc-2046-v2.0"
 		},
@@ -7944,6 +8009,2771 @@
 			"layer": "swade"
 		},
 		{
+			"id": "rounds-50-bmg",
+			"name": "1 round of .50 BMG",
+			"source": {
+				"book": "APOC",
+				"section": "13"
+			},
+			"provenance": "NEW",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "One round. Change the number to suit.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Ammunition",
+			"cost": 5,
+			"availability": "VR",
+			"layer": "apoc-2046-v2.0"
+		},
+		{
+			"id": "shells-12-gauge",
+			"name": "10 shells of 12-gauge",
+			"source": {
+				"book": "APOC",
+				"section": "13"
+			},
+			"provenance": "NEW",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Ten shotgun shells. Change the number to suit.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Ammunition",
+			"cost": 4,
+			"availability": "U",
+			"layer": "apoc-2046-v2.0"
+		},
+		{
+			"id": "rounds-22",
+			"name": "20 rounds of .22",
+			"source": {
+				"book": "APOC",
+				"section": "13"
+			},
+			"provenance": "NEW",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Twenty rounds of .22. Change the number to suit.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Ammunition",
+			"cost": 2,
+			"availability": "C",
+			"layer": "apoc-2046-v2.0"
+		},
+		{
+			"id": "rounds-30-06",
+			"name": "20 rounds of .30-06",
+			"source": {
+				"book": "APOC",
+				"section": "13"
+			},
+			"provenance": "NEW",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Twenty rounds of .30-06. Change the number to suit.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Ammunition",
+			"cost": 12,
+			"availability": "U",
+			"layer": "apoc-2046-v2.0"
+		},
+		{
+			"id": "rounds-308",
+			"name": "20 rounds of .308",
+			"source": {
+				"book": "APOC",
+				"section": "13"
+			},
+			"provenance": "NEW",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Twenty rounds of .308. Change the number to suit.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Ammunition",
+			"cost": 12,
+			"availability": "U",
+			"layer": "apoc-2046-v2.0"
+		},
+		{
+			"id": "rounds-357",
+			"name": "20 rounds of .357",
+			"source": {
+				"book": "APOC",
+				"section": "13"
+			},
+			"provenance": "NEW",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Twenty rounds of .357. Change the number to suit.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Ammunition",
+			"cost": 6,
+			"availability": "U",
+			"layer": "apoc-2046-v2.0"
+		},
+		{
+			"id": "rounds-38",
+			"name": "20 rounds of .38",
+			"source": {
+				"book": "APOC",
+				"section": "13"
+			},
+			"provenance": "NEW",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Twenty rounds of .38. Change the number to suit.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Ammunition",
+			"cost": 6,
+			"availability": "U",
+			"layer": "apoc-2046-v2.0"
+		},
+		{
+			"id": "rounds-40-s-w",
+			"name": "20 rounds of .40 S&W",
+			"source": {
+				"book": "APOC",
+				"section": "13"
+			},
+			"provenance": "NEW",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Twenty rounds of .40 S&W. Change the number to suit.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Ammunition",
+			"cost": 6,
+			"availability": "U",
+			"layer": "apoc-2046-v2.0"
+		},
+		{
+			"id": "rounds-44-40",
+			"name": "20 rounds of .44-40",
+			"source": {
+				"book": "APOC",
+				"section": "13"
+			},
+			"provenance": "NEW",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Twenty rounds of .44-40. Change the number to suit.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Ammunition",
+			"cost": 2,
+			"availability": "C",
+			"layer": "apoc-2046-v2.0"
+		},
+		{
+			"id": "rounds-45-acp",
+			"name": "20 rounds of .45 ACP",
+			"source": {
+				"book": "APOC",
+				"section": "13"
+			},
+			"provenance": "NEW",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Twenty rounds of .45 ACP. Change the number to suit.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Ammunition",
+			"cost": 6,
+			"availability": "U",
+			"layer": "apoc-2046-v2.0"
+		},
+		{
+			"id": "rounds-45-colt",
+			"name": "20 rounds of .45 Colt",
+			"source": {
+				"book": "APOC",
+				"section": "13"
+			},
+			"provenance": "NEW",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Twenty rounds of .45 Colt. Change the number to suit.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Ammunition",
+			"cost": 2,
+			"availability": "C",
+			"layer": "apoc-2046-v2.0"
+		},
+		{
+			"id": "rounds-5-56mm",
+			"name": "20 rounds of 5.56mm",
+			"source": {
+				"book": "APOC",
+				"section": "13"
+			},
+			"provenance": "NEW",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Twenty rounds of 5.56mm. Change the number to suit.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Ammunition",
+			"cost": 10,
+			"availability": "U",
+			"layer": "apoc-2046-v2.0"
+		},
+		{
+			"id": "rounds-5-7mm",
+			"name": "20 rounds of 5.7mm",
+			"source": {
+				"book": "APOC",
+				"section": "13"
+			},
+			"provenance": "NEW",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Twenty rounds of 5.7mm. Change the number to suit.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Ammunition",
+			"cost": 15,
+			"availability": "VR",
+			"layer": "apoc-2046-v2.0"
+		},
+		{
+			"id": "rounds-7-62mm-nato",
+			"name": "20 rounds of 7.62mm NATO",
+			"source": {
+				"book": "APOC",
+				"section": "13"
+			},
+			"provenance": "NEW",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Twenty rounds of 7.62mm NATO. Change the number to suit.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Ammunition",
+			"cost": 12,
+			"availability": "U",
+			"layer": "apoc-2046-v2.0"
+		},
+		{
+			"id": "rounds-7-62x39mm",
+			"name": "20 rounds of 7.62×39mm",
+			"source": {
+				"book": "APOC",
+				"section": "13"
+			},
+			"provenance": "NEW",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Twenty rounds of 7.62×39mm. Change the number to suit.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Ammunition",
+			"cost": 8,
+			"availability": "U",
+			"layer": "apoc-2046-v2.0"
+		},
+		{
+			"id": "rounds-9mm",
+			"name": "20 rounds of 9mm",
+			"source": {
+				"book": "APOC",
+				"section": "13"
+			},
+			"provenance": "NEW",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Twenty rounds of 9mm. Change the number to suit.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Ammunition",
+			"cost": 6,
+			"availability": "U",
+			"layer": "apoc-2046-v2.0"
+		},
+		{
+			"id": "arrows",
+			"name": "6 arrows",
+			"source": {
+				"book": "APOC",
+				"section": "13"
+			},
+			"provenance": "NEW",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Six arrows. Change the number to suit.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Ammunition",
+			"cost": 1,
+			"availability": "C",
+			"layer": "apoc-2046-v2.0"
+		},
+		{
+			"id": "bolts",
+			"name": "6 bolts",
+			"source": {
+				"book": "APOC",
+				"section": "13"
+			},
+			"provenance": "NEW",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Six crossbow bolts. Change the number to suit.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Ammunition",
+			"cost": 1,
+			"availability": "C",
+			"layer": "apoc-2046-v2.0"
+		},
+		{
+			"id": "backpack",
+			"name": "Backpack",
+			"source": {
+				"book": "SWADE",
+				"page": 67
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Holds what its bearer carries.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Adventuring gear",
+			"aliases": [
+				"pack",
+				"rucksack"
+			],
+			"cost": 2,
+			"weight": 2,
+			"availability": "C",
+			"layer": "swade"
+		},
+		{
+			"id": "bedroll",
+			"name": "Bedroll",
+			"source": {
+				"book": "SWADE",
+				"page": 67
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "A winterized sleeping bag or roll.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Adventuring gear",
+			"aliases": [
+				"sleeping bag"
+			],
+			"cost": 4,
+			"weight": 4,
+			"availability": "C",
+			"layer": "swade"
+		},
+		{
+			"id": "binoculars",
+			"name": "Binoculars",
+			"source": {
+				"book": "APOC",
+				"section": "8"
+			},
+			"provenance": "NEW",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "To see what is far off.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Adventuring gear",
+			"cost": 15,
+			"availability": "U",
+			"layer": "apoc-2046-v2.0"
+		},
+		{
+			"id": "bipod",
+			"name": "Bipod or tripod",
+			"source": {
+				"book": "SWADE",
+				"page": 68
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Steadies a long gun or a machine gun: no Recoil from it.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Firearm accessories",
+			"aliases": [
+				"bipod",
+				"tripod"
+			],
+			"cost": 10,
+			"weight": 2,
+			"availability": "U",
+			"layer": "swade"
+		},
+		{
+			"id": "black-powder",
+			"name": "Black powder, one pound",
+			"source": {
+				"book": "APOC",
+				"section": "13"
+			},
+			"provenance": "NEW",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "About fifty rifle-musket charges.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Ammunition",
+			"aliases": [
+				"pound of black powder",
+				"pounds of black powder"
+			],
+			"cost": 1,
+			"weight": 1,
+			"availability": "C",
+			"layer": "apoc-2046-v2.0"
+		},
+		{
+			"id": "blanket",
+			"name": "Blanket",
+			"source": {
+				"book": "SWADE",
+				"page": 67
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "A wool blanket.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Adventuring gear",
+			"cost": 2,
+			"weight": 4,
+			"availability": "C",
+			"layer": "swade"
+		},
+		{
+			"id": "button-camera",
+			"name": "Button camera",
+			"source": {
+				"book": "SWADE",
+				"page": 68
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "A camera small enough to hide on a coat. Its weight is nothing.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Surveillance",
+			"cost": 5,
+			"weight": 0,
+			"availability": "R",
+			"layer": "swade"
+		},
+		{
+			"id": "camera",
+			"name": "Camera",
+			"source": {
+				"book": "SWADE",
+				"page": 67
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "A film camera.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Adventuring gear",
+			"aliases": [
+				"film camera"
+			],
+			"cost": 7.5,
+			"weight": 2,
+			"availability": "S",
+			"layer": "swade"
+		},
+		{
+			"id": "camera-digital",
+			"name": "Camera, digital",
+			"source": {
+				"book": "SWADE",
+				"page": 67
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "A digital camera; it needs a battery.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Adventuring gear",
+			"aliases": [
+				"digital camera"
+			],
+			"cost": 30,
+			"weight": 1,
+			"availability": "R",
+			"layer": "swade"
+		},
+		{
+			"id": "camera-disposable",
+			"name": "Camera, disposable",
+			"source": {
+				"book": "SWADE",
+				"page": 67
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "A film camera for one roll.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Adventuring gear",
+			"aliases": [
+				"disposable camera"
+			],
+			"cost": 1,
+			"weight": 1,
+			"availability": "VR",
+			"layer": "swade"
+		},
+		{
+			"id": "camouflage-fatigues",
+			"name": "Camouflage fatigues",
+			"source": {
+				"book": "SWADE",
+				"page": 67
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Military clothing in a pattern that suits the ground.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Clothing",
+			"aliases": [
+				"fatigues",
+				"camo fatigues"
+			],
+			"cost": 2,
+			"weight": 3,
+			"availability": "U",
+			"layer": "swade"
+		},
+		{
+			"id": "candle",
+			"name": "Candle",
+			"source": {
+				"book": "SWADE",
+				"page": 67
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "A beeswax candle; light in a 2\" radius.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Adventuring gear",
+			"cost": 0.1,
+			"weight": 1,
+			"availability": "C",
+			"layer": "swade"
+		},
+		{
+			"id": "canteen",
+			"name": "Canteen",
+			"source": {
+				"book": "SWADE",
+				"page": 67
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Holds a quart of water.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Adventuring gear",
+			"aliases": [
+				"waterskin"
+			],
+			"cost": 1,
+			"weight": 1,
+			"availability": "C",
+			"layer": "swade"
+		},
+		{
+			"id": "casual-clothing",
+			"name": "Casual clothing",
+			"source": {
+				"book": "SWADE",
+				"page": 67
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "A shirt and trousers, or a skirt.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Clothing",
+			"aliases": [
+				"work clothes"
+			],
+			"cost": 3,
+			"weight": 2,
+			"availability": "C",
+			"layer": "swade"
+		},
+		{
+			"id": "cellular-interceptor",
+			"name": "Cellular interceptor",
+			"source": {
+				"book": "SWADE",
+				"page": 68
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Listens in on cell phones, where any still work.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Surveillance",
+			"cost": 65,
+			"weight": 5,
+			"availability": "VR",
+			"layer": "swade"
+		},
+		{
+			"id": "cold-weather-kit",
+			"name": "Cold-weather kit",
+			"source": {
+				"book": "APOC",
+				"section": "8"
+			},
+			"provenance": "NEW",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Coat, boots, gloves, hat and wool: +2 to Vigor rolls against cold.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Clothing",
+			"cost": 20,
+			"weight": 5,
+			"availability": "C",
+			"layer": "apoc-2046-v2.0"
+		},
+		{
+			"id": "crowbar",
+			"name": "Crowbar",
+			"source": {
+				"book": "SWADE",
+				"page": 67
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Helps to force what is shut.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Adventuring gear",
+			"cost": 1,
+			"weight": 2,
+			"availability": "C",
+			"layer": "swade"
+		},
+		{
+			"id": "desktop-computer",
+			"name": "Desktop computer",
+			"source": {
+				"book": "SWADE",
+				"page": 67
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "A computer that stays where it is plugged in.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Computers and electronics",
+			"aliases": [
+				"desktop"
+			],
+			"cost": 80,
+			"weight": 20,
+			"availability": "S",
+			"layer": "swade"
+		},
+		{
+			"id": "diesel",
+			"name": "Diesel, one gallon",
+			"source": {
+				"book": "APOC",
+				"section": "13"
+			},
+			"provenance": "NEW",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Diesel or biodiesel.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Fuel, power and light",
+			"aliases": [
+				"gallon of diesel",
+				"gallons of diesel"
+			],
+			"cost": 2,
+			"weight": 7,
+			"availability": "U",
+			"layer": "apoc-2046-v2.0"
+		},
+		{
+			"id": "draft-horse",
+			"name": "Draft horse",
+			"source": {
+				"book": "APOC",
+				"section": "13"
+			},
+			"provenance": "NEW",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "A horse to pull with. It carries itself.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Animals and tack",
+			"cost": 80,
+			"carried": false,
+			"availability": "C",
+			"layer": "apoc-2046-v2.0"
+		},
+		{
+			"id": "elaborate-saddle",
+			"name": "Elaborate saddle",
+			"source": {
+				"book": "SWADE",
+				"page": 67
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "A saddle to be seen on. The horse carries it.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Animals and tack",
+			"cost": 75,
+			"weight": 10,
+			"carried": false,
+			"availability": "U",
+			"layer": "swade"
+		},
+		{
+			"id": "parts-electrical",
+			"name": "Electrical parts",
+			"source": {
+				"book": "APOC",
+				"section": "9"
+			},
+			"provenance": "NEW",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "For a vehicle's or a building's wiring.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Parts and tools",
+			"cost": 10,
+			"weight": 2,
+			"availability": "S",
+			"layer": "apoc-2046-v2.0"
+		},
+		{
+			"id": "parts-electronic",
+			"name": "Electronic parts",
+			"source": {
+				"book": "APOC",
+				"section": "9"
+			},
+			"provenance": "NEW",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "For radios, goggles and computers.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Parts and tools",
+			"cost": 5,
+			"weight": 0.5,
+			"availability": "R",
+			"layer": "apoc-2046-v2.0"
+		},
+		{
+			"id": "first-aid-kit",
+			"name": "First aid kit",
+			"source": {
+				"book": "SWADE",
+				"page": 67
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Three uses of basic supplies for Healing rolls.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Adventuring gear",
+			"cost": 3,
+			"weight": 1,
+			"availability": "C",
+			"layer": "swade"
+		},
+		{
+			"id": "flashlight",
+			"name": "Flashlight",
+			"source": {
+				"book": "SWADE",
+				"page": 67
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "A 10\" beam of light; four hours to a battery here.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Adventuring gear",
+			"cost": 2,
+			"weight": 3,
+			"availability": "U",
+			"layer": "swade"
+		},
+		{
+			"id": "flask",
+			"name": "Flask",
+			"source": {
+				"book": "SWADE",
+				"page": 67
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "A small bottle for spirits.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Adventuring gear",
+			"cost": 0.5,
+			"weight": 1,
+			"availability": "C",
+			"layer": "swade"
+		},
+		{
+			"id": "flint-and-steel",
+			"name": "Flint and steel",
+			"source": {
+				"book": "SWADE",
+				"page": 67
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Lights a fire with time and tinder.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Adventuring gear",
+			"cost": 0.3,
+			"weight": 1,
+			"availability": "C",
+			"layer": "swade"
+		},
+		{
+			"id": "fodder",
+			"name": "Fodder, one horse-day",
+			"source": {
+				"book": "APOC",
+				"section": "13"
+			},
+			"provenance": "NEW",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "A day of feed for one horse.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Animals and tack",
+			"aliases": [
+				"days' fodder",
+				"days of fodder"
+			],
+			"cost": 0.2,
+			"carried": false,
+			"availability": "C",
+			"layer": "apoc-2046-v2.0"
+		},
+		{
+			"id": "formal-clothing",
+			"name": "Formal clothing",
+			"source": {
+				"book": "SWADE",
+				"page": 67
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "A suit or a fine dress.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Clothing",
+			"aliases": [
+				"good town clothes",
+				"dress uniform"
+			],
+			"cost": 15,
+			"weight": 3,
+			"availability": "U",
+			"layer": "swade"
+		},
+		{
+			"id": "gps",
+			"name": "GPS",
+			"source": {
+				"book": "SWADE",
+				"page": 67
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "A satellite receiver, for as long as there are satellites.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Computers and electronics",
+			"aliases": [
+				"GPS unit",
+				"GPS receiver"
+			],
+			"cost": 25,
+			"weight": 1,
+			"availability": "R",
+			"layer": "swade"
+		},
+		{
+			"id": "gas-mask",
+			"name": "Gas mask",
+			"source": {
+				"book": "APOC",
+				"section": "8"
+			},
+			"provenance": "NEW",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "+2 against inhaled gas and smoke; no help against fallout dust.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Adventuring gear",
+			"aliases": [
+				"military gas mask"
+			],
+			"cost": 30,
+			"availability": "S",
+			"layer": "apoc-2046-v2.0"
+		},
+		{
+			"id": "gasoline",
+			"name": "Gasoline, one gallon",
+			"source": {
+				"book": "APOC",
+				"section": "13"
+			},
+			"provenance": "NEW",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "If it is still good.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Fuel, power and light",
+			"aliases": [
+				"gallon of gasoline",
+				"gallons of gasoline"
+			],
+			"cost": 6,
+			"weight": 6,
+			"availability": "VR",
+			"layer": "apoc-2046-v2.0"
+		},
+		{
+			"id": "goggles",
+			"name": "Goggles",
+			"source": {
+				"book": "SWADE",
+				"page": 67
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Keep wind, dust and grit out of the eyes.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Adventuring gear",
+			"cost": 2,
+			"weight": 1,
+			"availability": "U",
+			"layer": "swade"
+		},
+		{
+			"id": "good-meal",
+			"name": "Good meal",
+			"source": {
+				"book": "SWADE",
+				"page": 68
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "A meal at a good table.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Food",
+			"cost": 0.5,
+			"weight": 0,
+			"availability": "C",
+			"layer": "swade"
+		},
+		{
+			"id": "grappling-hook",
+			"name": "Grappling hook",
+			"source": {
+				"book": "SWADE",
+				"page": 67
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Catches on a ledge, with a rope behind it.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Adventuring gear",
+			"cost": 10,
+			"weight": 2,
+			"availability": "U",
+			"layer": "swade"
+		},
+		{
+			"id": "hammer",
+			"name": "Hammer",
+			"source": {
+				"book": "SWADE",
+				"page": 67
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "A carpenter's hammer.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Adventuring gear",
+			"cost": 1,
+			"weight": 1,
+			"availability": "C",
+			"layer": "swade"
+		},
+		{
+			"id": "hand-held-computer",
+			"name": "Hand-held computer",
+			"source": {
+				"book": "SWADE",
+				"page": 67
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "A phone or tablet with no network.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Computers and electronics",
+			"aliases": [
+				"tablet",
+				"smartphone"
+			],
+			"cost": 25,
+			"weight": 1,
+			"availability": "R",
+			"layer": "swade"
+		},
+		{
+			"id": "handcuffs",
+			"name": "Handcuffs",
+			"source": {
+				"book": "SWADE",
+				"page": 67
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Steel cuffs and a key.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Adventuring gear",
+			"aliases": [
+				"manacles"
+			],
+			"cost": 1.5,
+			"weight": 2,
+			"availability": "U",
+			"layer": "swade"
+		},
+		{
+			"id": "handheld-radio",
+			"name": "Handheld radio",
+			"source": {
+				"book": "APOC",
+				"section": "8"
+			},
+			"provenance": "NEW",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Two miles in woods, five in open country; a battery a day.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Radios",
+			"aliases": [
+				"walkie-talkie",
+				"police handheld"
+			],
+			"cost": 25,
+			"availability": "U",
+			"layer": "apoc-2046-v2.0"
+		},
+		{
+			"id": "parts-heavy-mechanical",
+			"name": "Heavy mechanical parts",
+			"source": {
+				"book": "APOC",
+				"section": "9"
+			},
+			"provenance": "NEW",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "For heavy and military vehicles.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Parts and tools",
+			"cost": 150,
+			"weight": 50,
+			"availability": "R",
+			"layer": "apoc-2046-v2.0"
+		},
+		{
+			"id": "tools-heavy",
+			"name": "Heavy tools",
+			"source": {
+				"book": "APOC",
+				"section": "9"
+			},
+			"provenance": "NEW",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "A shop's equipment, for heavy vehicles and aircraft.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Parts and tools",
+			"cost": 1000,
+			"weight": 1000,
+			"carried": false,
+			"availability": "R",
+			"layer": "apoc-2046-v2.0"
+		},
+		{
+			"id": "hiking-boots",
+			"name": "Hiking boots",
+			"source": {
+				"book": "SWADE",
+				"page": 67
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "+1 to Vigor rolls to resist Fatigue from walking.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Clothing",
+			"cost": 8,
+			"weight": 2,
+			"availability": "C",
+			"layer": "swade"
+		},
+		{
+			"id": "horse",
+			"name": "Horse",
+			"source": {
+				"book": "SWADE",
+				"page": 67
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "A riding horse. It carries itself.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Animals and tack",
+			"aliases": [
+				"riding horse"
+			],
+			"cost": 60,
+			"carried": false,
+			"availability": "C",
+			"layer": "swade"
+		},
+		{
+			"id": "jerrycan",
+			"name": "Jerrycan, five gallons",
+			"source": {
+				"book": "APOC",
+				"section": "13"
+			},
+			"provenance": "NEW",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Holds five gallons. Its weight is for the can alone.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Fuel, power and light",
+			"aliases": [
+				"jerrycan",
+				"jerry can"
+			],
+			"cost": 2,
+			"availability": "C",
+			"layer": "apoc-2046-v2.0"
+		},
+		{
+			"id": "kerosene",
+			"name": "Kerosene, one liter",
+			"source": {
+				"book": "APOC",
+				"section": "13"
+			},
+			"provenance": "NEW",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "About a night of lantern light.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Fuel, power and light",
+			"aliases": [
+				"liter of kerosene",
+				"liters of kerosene"
+			],
+			"cost": 1,
+			"weight": 1.8,
+			"availability": "U",
+			"layer": "apoc-2046-v2.0"
+		},
+		{
+			"id": "lantern",
+			"name": "Lantern",
+			"source": {
+				"book": "SWADE",
+				"page": 67
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Light in a 4\" radius; about a liter of kerosene a night here.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Adventuring gear",
+			"aliases": [
+				"kerosene lantern"
+			],
+			"cost": 2,
+			"weight": 3,
+			"availability": "C",
+			"layer": "swade"
+		},
+		{
+			"id": "laptop",
+			"name": "Laptop",
+			"source": {
+				"book": "SWADE",
+				"page": 67
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "A portable computer; it needs power.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Computers and electronics",
+			"aliases": [
+				"laptop computer"
+			],
+			"cost": 120,
+			"weight": 5,
+			"availability": "R",
+			"layer": "swade"
+		},
+		{
+			"id": "red-dot-sight",
+			"name": "Laser or red-dot sight",
+			"source": {
+				"book": "SWADE",
+				"page": 68
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "+1 to Shooting at Short and Medium Range.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Firearm accessories",
+			"aliases": [
+				"red dot",
+				"red-dot sight",
+				"laser sight"
+			],
+			"cost": 20,
+			"weight": 1,
+			"availability": "R",
+			"layer": "swade"
+		},
+		{
+			"id": "lighter",
+			"name": "Lighter",
+			"source": {
+				"book": "SWADE",
+				"page": 67
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Lights a fire while it has fuel. Its weight is nothing.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Adventuring gear",
+			"cost": 0.2,
+			"weight": 0,
+			"availability": "U",
+			"layer": "swade"
+		},
+		{
+			"id": "linemans-telephone",
+			"name": "Lineman's telephone",
+			"source": {
+				"book": "SWADE",
+				"page": 68
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "A handset that joins any telephone line.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Surveillance",
+			"cost": 15,
+			"weight": 2,
+			"availability": "S",
+			"layer": "swade"
+		},
+		{
+			"id": "bug",
+			"name": "Listening device",
+			"source": {
+				"book": "SWADE",
+				"page": 68
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "A hidden microphone that sends what it hears. Its weight is nothing.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Surveillance",
+			"cost": 3,
+			"weight": 0,
+			"availability": "R",
+			"layer": "swade"
+		},
+		{
+			"id": "lockpicks",
+			"name": "Lockpicks",
+			"source": {
+				"book": "SWADE",
+				"page": 67
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Tools for opening locks without the key.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Adventuring gear",
+			"aliases": [
+				"lock picks"
+			],
+			"cost": 20,
+			"weight": 1,
+			"availability": "S",
+			"layer": "swade"
+		},
+		{
+			"id": "mre",
+			"name": "MRE",
+			"source": {
+				"book": "SWADE",
+				"page": 68
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "One military meal that keeps for years.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Food",
+			"aliases": [
+				"MREs"
+			],
+			"cost": 2,
+			"weight": 1,
+			"availability": "R",
+			"layer": "swade"
+		},
+		{
+			"id": "maintenance-supplies",
+			"name": "Maintenance supplies",
+			"source": {
+				"book": "APOC",
+				"section": "9"
+			},
+			"provenance": "NEW",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Lubricants and rags: a month for five people's own gear.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Parts and tools",
+			"cost": 2.5,
+			"weight": 5,
+			"availability": "C",
+			"layer": "apoc-2046-v2.0"
+		},
+		{
+			"id": "manpack-radio",
+			"name": "Manpack radio",
+			"source": {
+				"book": "APOC",
+				"section": "8"
+			},
+			"provenance": "NEW",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Ten miles, or twenty with a mast; a battery a day.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Radios",
+			"aliases": [
+				"military manpack radio"
+			],
+			"cost": 150,
+			"availability": "R",
+			"layer": "apoc-2046-v2.0"
+		},
+		{
+			"id": "mason-jar",
+			"name": "Mason jar",
+			"source": {
+				"book": "APOC",
+				"section": "8"
+			},
+			"provenance": "NEW",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Keeps food for a year.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Adventuring gear",
+			"cost": 0.1,
+			"availability": "C",
+			"layer": "apoc-2046-v2.0"
+		},
+		{
+			"id": "medic-kit",
+			"name": "Medic kit",
+			"source": {
+				"book": "SWADE",
+				"page": 67
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "+1 to Healing rolls; five uses, then a refill at a quarter of the price.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Adventuring gear",
+			"cost": 10,
+			"weight": 4,
+			"availability": "U",
+			"layer": "swade"
+		},
+		{
+			"id": "medical-supplies",
+			"name": "Medical supplies, one unit",
+			"source": {
+				"book": "APOC",
+				"section": "13"
+			},
+			"provenance": "NEW",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "What a Healing roll uses up.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Adventuring gear",
+			"aliases": [
+				"medical supplies"
+			],
+			"cost": 1,
+			"availability": "C",
+			"layer": "apoc-2046-v2.0"
+		},
+		{
+			"id": "parts-medium-mechanical",
+			"name": "Medium mechanical parts",
+			"source": {
+				"book": "APOC",
+				"section": "9"
+			},
+			"provenance": "NEW",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "For civilian vehicles, generators and pumps.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Parts and tools",
+			"cost": 50,
+			"weight": 15,
+			"availability": "S",
+			"layer": "apoc-2046-v2.0"
+		},
+		{
+			"id": "tools-medium",
+			"name": "Medium tools",
+			"source": {
+				"book": "APOC",
+				"section": "9"
+			},
+			"provenance": "NEW",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "To repair light vehicles or keep up heavy ones.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Parts and tools",
+			"cost": 100,
+			"weight": 100,
+			"availability": "S",
+			"layer": "apoc-2046-v2.0"
+		},
+		{
+			"id": "mess-kit",
+			"name": "Mess kit",
+			"source": {
+				"book": "APOC",
+				"section": "13"
+			},
+			"provenance": "NEW",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Pan, plate and cutlery. Price and weight are DLWW p. 27's.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Adventuring gear",
+			"cost": 2,
+			"weight": 3,
+			"availability": "C",
+			"layer": "apoc-2046-v2.0"
+		},
+		{
+			"id": "mule",
+			"name": "Mule",
+			"source": {
+				"book": "APOC",
+				"section": "13"
+			},
+			"provenance": "NEW",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "A pack animal. It carries itself.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Animals and tack",
+			"cost": 50,
+			"carried": false,
+			"availability": "C",
+			"layer": "apoc-2046-v2.0"
+		},
+		{
+			"id": "night-vision-goggles",
+			"name": "Night-vision goggles",
+			"source": {
+				"book": "SWADE",
+				"page": 68
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "No penalty for Dim or Dark light; a battery a night here.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Surveillance",
+			"aliases": [
+				"NVGs",
+				"night vision goggles"
+			],
+			"cost": 300,
+			"weight": 3,
+			"availability": "R",
+			"layer": "swade"
+		},
+		{
+			"id": "oil-pint",
+			"name": "Oil, one pint",
+			"source": {
+				"book": "SWADE",
+				"page": 67
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "A pint of oil for a lantern.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Adventuring gear",
+			"aliases": [
+				"pint of oil",
+				"lamp oil"
+			],
+			"cost": 0.5,
+			"weight": 1,
+			"availability": "U",
+			"layer": "swade"
+		},
+		{
+			"id": "parabolic-microphone",
+			"name": "Parabolic microphone",
+			"source": {
+				"book": "SWADE",
+				"page": 68
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Hears talk at a long distance.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Surveillance",
+			"cost": 75,
+			"weight": 4,
+			"availability": "VR",
+			"layer": "swade"
+		},
+		{
+			"id": "pemmican",
+			"name": "Pemmican, one person-day",
+			"source": {
+				"book": "APOC",
+				"section": "13"
+			},
+			"provenance": "NEW",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "A day of food for one that keeps a year.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Food",
+			"aliases": [
+				"days' pemmican",
+				"days of pemmican"
+			],
+			"cost": 0.3,
+			"availability": "C",
+			"layer": "apoc-2046-v2.0"
+		},
+		{
+			"id": "pepper-spray",
+			"name": "Pepper spray",
+			"source": {
+				"book": "SWADE",
+				"page": 68
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Five sprays at close range; the victim resists with Vigor or suffers for it.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Personal defense",
+			"cost": 3,
+			"weight": 0.5,
+			"availability": "S",
+			"layer": "swade"
+		},
+		{
+			"id": "percussion-caps",
+			"name": "Percussion caps, 100",
+			"source": {
+				"book": "APOC",
+				"section": "13"
+			},
+			"provenance": "NEW",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "For cap-and-ball arms.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Ammunition",
+			"aliases": [
+				"percussion caps"
+			],
+			"cost": 1,
+			"availability": "C",
+			"layer": "apoc-2046-v2.0"
+		},
+		{
+			"id": "police-car-radio",
+			"name": "Police car radio",
+			"source": {
+				"book": "APOC",
+				"section": "8"
+			},
+			"provenance": "NEW",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Fifteen miles, thirty from a tower; it runs off a vehicle.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Radios",
+			"cost": 60,
+			"carried": false,
+			"availability": "S",
+			"layer": "apoc-2046-v2.0"
+		},
+		{
+			"id": "fast-food-meal",
+			"name": "Quick meal",
+			"source": {
+				"book": "SWADE",
+				"page": 68
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "SWADE's fast food: a cheap cooked meal.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Food",
+			"cost": 0.25,
+			"weight": 1,
+			"availability": "C",
+			"layer": "swade"
+		},
+		{
+			"id": "quiver",
+			"name": "Quiver",
+			"source": {
+				"book": "SWADE",
+				"page": 67
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Holds twenty arrows or bolts.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Adventuring gear",
+			"cost": 2.5,
+			"weight": 2,
+			"availability": "C",
+			"layer": "swade"
+		},
+		{
+			"id": "rations",
+			"name": "Rations, one person-day",
+			"source": {
+				"book": "APOC",
+				"section": "13"
+			},
+			"provenance": "NEW",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "A day of food for one. Weight is DLWW p. 26's.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Food",
+			"aliases": [
+				"days' rations",
+				"day's rations",
+				"days of rations"
+			],
+			"cost": 0.25,
+			"weight": 3,
+			"availability": "C",
+			"layer": "apoc-2046-v2.0"
+		},
+		{
+			"id": "rechargeable-battery",
+			"name": "Rechargeable battery",
+			"source": {
+				"book": "APOC",
+				"section": "13"
+			},
+			"provenance": "NEW",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "A day of radio or a night of goggles, then a night on the charger.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Fuel, power and light",
+			"cost": 5,
+			"availability": "R",
+			"layer": "apoc-2046-v2.0"
+		},
+		{
+			"id": "rifle-scope",
+			"name": "Rifle scope",
+			"source": {
+				"book": "SWADE",
+				"page": 68
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Takes off 2 more points of penalties when Aiming.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Firearm accessories",
+			"aliases": [
+				"scope"
+			],
+			"cost": 15,
+			"weight": 2,
+			"availability": "S",
+			"layer": "swade"
+		},
+		{
+			"id": "road-flare",
+			"name": "Road flare",
+			"source": {
+				"book": "APOC",
+				"section": "8"
+			},
+			"provenance": "NEW",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Fifteen minutes of hard red light.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Fuel, power and light",
+			"cost": 0.5,
+			"availability": "U",
+			"layer": "apoc-2046-v2.0"
+		},
+		{
+			"id": "rope-hemp",
+			"name": "Rope, hemp",
+			"source": {
+				"book": "SWADE",
+				"page": 67
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Hemp rope, about 20 yards.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Adventuring gear",
+			"aliases": [
+				"hemp rope",
+				"rope"
+			],
+			"cost": 1,
+			"weight": 15,
+			"availability": "C",
+			"layer": "swade"
+		},
+		{
+			"id": "rope-nylon",
+			"name": "Rope, nylon",
+			"source": {
+				"book": "SWADE",
+				"page": 67
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Nylon rope from before the Fall, about 20 yards, and much lighter.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Adventuring gear",
+			"aliases": [
+				"nylon rope"
+			],
+			"cost": 1,
+			"weight": 3,
+			"availability": "U",
+			"layer": "swade"
+		},
+		{
+			"id": "saddle",
+			"name": "Saddle",
+			"source": {
+				"book": "SWADE",
+				"page": 67
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Saddle and tack. The horse carries it.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Animals and tack",
+			"aliases": [
+				"tack",
+				"saddle and tack"
+			],
+			"cost": 15,
+			"weight": 10,
+			"carried": false,
+			"availability": "C",
+			"layer": "swade"
+		},
+		{
+			"id": "scrap-silver",
+			"name": "Scrap silver, one pound",
+			"source": {
+				"book": "APOC",
+				"section": "13"
+			},
+			"provenance": "NEW",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Casts about a hundred rifle bullets.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Ammunition",
+			"aliases": [
+				"pound of scrap silver",
+				"pounds of scrap silver"
+			],
+			"cost": 15,
+			"weight": 1,
+			"availability": "R",
+			"layer": "apoc-2046-v2.0"
+		},
+		{
+			"id": "shortwave-radio",
+			"name": "Shortwave radio",
+			"source": {
+				"book": "APOC",
+				"section": "8"
+			},
+			"provenance": "NEW",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Hundreds of miles at night, with a long wire antenna.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Radios",
+			"aliases": [
+				"shortwave"
+			],
+			"cost": 200,
+			"availability": "S",
+			"layer": "apoc-2046-v2.0"
+		},
+		{
+			"id": "shovel",
+			"name": "Shovel",
+			"source": {
+				"book": "SWADE",
+				"page": 67
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "A shovel or an entrenching tool.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Adventuring gear",
+			"aliases": [
+				"entrenching tool"
+			],
+			"cost": 0.5,
+			"weight": 5,
+			"availability": "C",
+			"layer": "swade"
+		},
+		{
+			"id": "parts-small-mechanical",
+			"name": "Small mechanical parts",
+			"source": {
+				"book": "APOC",
+				"section": "9"
+			},
+			"provenance": "NEW",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "For guns, tools and armor.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Parts and tools",
+			"cost": 5,
+			"weight": 0.5,
+			"availability": "U",
+			"layer": "apoc-2046-v2.0"
+		},
+		{
+			"id": "soap",
+			"name": "Soap",
+			"source": {
+				"book": "SWADE",
+				"page": 67
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "A bar of soap.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Adventuring gear",
+			"cost": 0.1,
+			"weight": 0.2,
+			"availability": "C",
+			"layer": "swade"
+		},
+		{
+			"id": "stun-gun",
+			"name": "Stun gun",
+			"source": {
+				"book": "SWADE",
+				"page": 68
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Three charges at close range; the victim resists with Vigor.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Personal defense",
+			"aliases": [
+				"taser"
+			],
+			"cost": 2.5,
+			"weight": 0.5,
+			"availability": "R",
+			"layer": "swade"
+		},
+		{
+			"id": "suppressor",
+			"name": "Suppressor",
+			"source": {
+				"book": "APOC",
+				"section": "13"
+			},
+			"provenance": "NEW",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Quiets a gun.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Firearm accessories",
+			"cost": 30,
+			"availability": "R",
+			"layer": "apoc-2046-v2.0"
+		},
+		{
+			"id": "telephone-tap",
+			"name": "Telephone tap",
+			"source": {
+				"book": "SWADE",
+				"page": 68
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Listens to one telephone line. Its weight is nothing.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Surveillance",
+			"cost": 25,
+			"weight": 0,
+			"availability": "R",
+			"layer": "swade"
+		},
+		{
+			"id": "tent",
+			"name": "Tent, two-person",
+			"source": {
+				"book": "APOC",
+				"section": "13"
+			},
+			"provenance": "NEW",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Shelter for two.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Adventuring gear",
+			"aliases": [
+				"two-person tent"
+			],
+			"cost": 5,
+			"availability": "C",
+			"layer": "apoc-2046-v2.0"
+		},
+		{
+			"id": "thermal-sight",
+			"name": "Thermal sight or monocular",
+			"source": {
+				"book": "APOC",
+				"section": "8"
+			},
+			"provenance": "NEW",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Takes off 4 points of Illumination penalties against what is warm.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Surveillance",
+			"aliases": [
+				"thermal scope",
+				"thermal monocular",
+				"thermal sight"
+			],
+			"cost": 400,
+			"availability": "VR",
+			"layer": "apoc-2046-v2.0"
+		},
+		{
+			"id": "tool-kit",
+			"name": "Tool kit",
+			"source": {
+				"book": "SWADE",
+				"page": 67
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Tools for Repair rolls on personal items and light vehicles.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Adventuring gear",
+			"aliases": [
+				"toolkit",
+				"tools of a trade",
+				"tools of a pre-Fall trade",
+				"field technician's kit"
+			],
+			"cost": 10,
+			"weight": 5,
+			"availability": "U",
+			"layer": "swade"
+		},
+		{
+			"id": "torch",
+			"name": "Torch",
+			"source": {
+				"book": "SWADE",
+				"page": 67
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "An hour of light in a 4\" radius.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Adventuring gear",
+			"cost": 0.1,
+			"weight": 1,
+			"availability": "C",
+			"layer": "swade"
+		},
+		{
+			"id": "trail-rations",
+			"name": "Trail rations, five meals",
+			"source": {
+				"book": "SWADE",
+				"page": 68
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Five meals of dried food.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Food",
+			"aliases": [
+				"trail rations"
+			],
+			"cost": 0.4,
+			"weight": 5,
+			"availability": "C",
+			"layer": "swade"
+		},
+		{
+			"id": "transmitter-detector",
+			"name": "Transmitter detector",
+			"source": {
+				"book": "SWADE",
+				"page": 68
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Finds hidden microphones that send.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Surveillance",
+			"cost": 52.5,
+			"weight": 1,
+			"availability": "VR",
+			"layer": "swade"
+		},
+		{
+			"id": "umbrella",
+			"name": "Umbrella",
+			"source": {
+				"book": "SWADE",
+				"page": 67
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Keeps the rain off.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Adventuring gear",
+			"cost": 0.5,
+			"weight": 2,
+			"availability": "U",
+			"layer": "swade"
+		},
+		{
+			"id": "tools-very-light",
+			"name": "Very light tools",
+			"source": {
+				"book": "APOC",
+				"section": "9"
+			},
+			"provenance": "NEW",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "For the upkeep of one kind of small item.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Parts and tools",
+			"aliases": [
+				"gunsmith's tools"
+			],
+			"cost": 5,
+			"weight": 1,
+			"availability": "C",
+			"layer": "apoc-2046-v2.0"
+		},
+		{
+			"id": "wagon",
+			"name": "Wagon",
+			"source": {
+				"book": "APOC",
+				"section": "13"
+			},
+			"provenance": "NEW",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Drawn by horses or mules.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Animals and tack",
+			"cost": 40,
+			"carried": false,
+			"availability": "C",
+			"layer": "apoc-2046-v2.0"
+		},
+		{
+			"id": "war-horse",
+			"name": "War horse",
+			"source": {
+				"book": "SWADE",
+				"page": 67
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "A horse trained to fight. It carries itself.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Animals and tack",
+			"aliases": [
+				"warhorse"
+			],
+			"cost": 150,
+			"carried": false,
+			"availability": "S",
+			"layer": "swade"
+		},
+		{
+			"id": "whetstone",
+			"name": "Whetstone",
+			"source": {
+				"book": "SWADE",
+				"page": 67
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Puts an edge on a blade.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Adventuring gear",
+			"cost": 0.5,
+			"weight": 1,
+			"availability": "C",
+			"layer": "swade"
+		},
+		{
+			"id": "whistle",
+			"name": "Whistle",
+			"source": {
+				"book": "SWADE",
+				"page": 67
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Heard a long way off. Its weight is nothing.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Adventuring gear",
+			"cost": 0.2,
+			"weight": 0,
+			"availability": "C",
+			"layer": "swade"
+		},
+		{
+			"id": "winter-boots",
+			"name": "Winter boots",
+			"source": {
+				"book": "SWADE",
+				"page": 67
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Insulated boots.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Clothing",
+			"cost": 8,
+			"weight": 1,
+			"availability": "C",
+			"layer": "swade"
+		},
+		{
+			"id": "winter-gear",
+			"name": "Winter gear",
+			"source": {
+				"book": "SWADE",
+				"page": 67
+			},
+			"provenance": "SWADE",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Coat, gloves and hat against the cold.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Clothing",
+			"aliases": [
+				"winter coat"
+			],
+			"cost": 12,
+			"weight": 3,
+			"availability": "C",
+			"layer": "swade"
+		},
+		{
+			"id": "powder-and-ball",
+			"name": "powder and ball for 20 shots",
+			"source": {
+				"book": "APOC",
+				"section": "13"
+			},
+			"provenance": "NEW",
+			"visibility": "player",
+			"access": "open",
+			"creationOnly": false,
+			"requirements": [],
+			"effects": [],
+			"summary": "Twenty charges for a black-powder arm. Change the number to suit.",
+			"needsReview": false,
+			"kind": "gear",
+			"group": "Ammunition",
+			"cost": 1,
+			"availability": "C",
+			"layer": "apoc-2046-v2.0"
+		},
+		{
 			"id": "ailin",
 			"name": "Ailin'",
 			"source": {
@@ -9059,7 +11889,8 @@
 			],
 			"effects": [
 				"size +1",
-				"pace -1"
+				"pace -1",
+				"wornstrstep -1"
 			],
 			"summary": "Size +1 (max +3), Pace −1, running die d4; Strength one die lower for armor and worn gear; not with Brawny.",
 			"needsReview": true,

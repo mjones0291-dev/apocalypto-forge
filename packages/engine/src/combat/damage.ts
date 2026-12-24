@@ -3,7 +3,8 @@
  * Shaken and Wounds, injuries, and what becomes of the armor.
  */
 
-import { has, layered, traitOf, type Arm, type Fighter, type Place } from './fighter.ts';
+import { stacked } from '../armor.ts';
+import { has, traitOf, type Arm, type Fighter, type Place } from './fighter.ts';
 import { itemToughness } from './hands.ts';
 import type { AttackMatter, Blow, Called, Damage, Shot, TableDice } from './matter.ts';
 import { attributeNow, hasJoker, leaderOf, resistance, wearOf, type Mod } from './mods.ts';
@@ -57,7 +58,9 @@ export function protection(t: Combatant, x: Fighter, shot: Shot, blow: Blow = {}
 		.sort((a, b) => b.now - a.now);
 	const best = worn[0];
 	return {
-		armor: (blow.armor ?? x.natural + layered(worn.map((w) => w.now))) + (blow.obstacle ?? 0),
+		armor:
+			(blow.armor ?? x.natural + stacked(worn.map((w) => ({ armor: w.now, layer: w.layer })))) +
+			(blow.obstacle ?? 0),
 		ballistic: blow.ballistic ?? worn.some((w) => w.ballistic),
 		...(best ? { struck: best.key } : {}),
 		...(best && best.breaks !== undefined && !best.ruined

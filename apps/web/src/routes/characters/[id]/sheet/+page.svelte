@@ -85,6 +85,13 @@
 		</div>
 	</section>
 
+	<p class="burden">
+		<strong>Load {s.burden.carried} lb of {s.burden.limit}</strong>{s.burden.unknown
+			? `, and ${s.burden.unknown} ${s.burden.unknown === 1 ? 'thing' : 'things'} of unknown weight`
+			: ''}.
+		{s.burden.text.join(' ')}
+	</p>
+
 	<section class="trackers">
 		<div>
 			<h2>Wounds</h2>
@@ -320,7 +327,9 @@
 							<tr>
 								<td><strong>{a.name}</strong></td>
 								<td>{a.parry ? `Parry +${a.parry}` : `+${a.armor}`}</td>
-								<td>{a.covers.join(', ')}</td>
+								<td>
+									{a.covers.join(', ')}{a.layer && s.armor.length > 1 ? ` (${a.layer} layer)` : ''}
+								</td>
 								<td><span class="wear"></span></td>
 							</tr>
 						{/each}

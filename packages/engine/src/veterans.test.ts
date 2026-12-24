@@ -116,7 +116,11 @@ describe.each(['veterans', 'section-16'])('%s', (dir) => {
 
 			it('prints the entry, line for line', () => {
 				const lines = statBlock(doc, ev, rules).lines;
-				expect(Object.fromEntries(lines.map((l) => [l.key, l.text]))).toEqual(wantLines);
+				// Neither the reference nor the players' sheets work out the load: that is tested below.
+				const printed = lines
+					.filter((l) => l.key !== 'burden')
+					.map((l) => [l.key, l.text.replace(/\d+ \((\d+) unburdened\)/, '$1')]);
+				expect(Object.fromEntries(printed)).toEqual(wantLines);
 			});
 
 			it("buys another specialization at some point, but in Section 16's draft of the healer", () => {
@@ -165,5 +169,22 @@ describe('Hoppon, as her sheet stands', () => {
 		const errors = ev.issues.filter((i) => i.severity === 'error').map((i) => i.code);
 		expect(errors).toEqual(expect.arrayContaining(['above-d12', 'override', 'pc-sheet']));
 		expect(ev.ok).toBe(false);
+	});
+});
+
+it('finds what the veterans carry and wear too much for them', () => {
+	const burdens = files('veterans').map((f) => {
+		const { doc } = load('veterans', f);
+		return [f.replace('.yaml', ''), statBlock(doc, evaluate(doc, rules), rules)] as const;
+	});
+	const said = burdens.flatMap(([id, b]) => {
+		const line = b.lines.find((l) => l.key === 'burden');
+		return line ? [[id, line.text]] : [];
+	});
+	expect(Object.fromEntries(said)).toEqual({
+		'anathema-vice':
+			'**Burden:** Encumbered: 40.5 lb of 40. −2 to Pace, running, Agility and its skills, and Vigor against Fatigue.',
+		'sven-gheit-martel':
+			'**Burden:** Encumbered: 73.5 lb of 60. −2 to Pace, running, Agility and its skills, and Vigor against Fatigue.'
 	});
 });

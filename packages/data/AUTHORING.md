@@ -96,7 +96,9 @@ An Improved, Very or Great Edge requires its base Edge, sets `improves`, and its
 only the **additional** change over the base, because a character who has it has both: Block is
 `parry +1` and Improved Block is another `parry +1`, for +2 in all.
 
-- `weapon`, `armor`, `gear`, `background`: see `src/schema.ts`.
+- `weapon`, `armor`, `gear`, `background`: see `src/schema.ts`. For gear, `carried: false` is what bears
+  itself or goes on a horse, and `aliases` are other words a gear list may use. For armor, `includes` names the
+  vest that is part of a set of inserts, and `powered` is armor that bears its own weight.
 
 ## Requirements DSL
 
@@ -134,7 +136,8 @@ bonus:shooting +1              flat bonus on a trait (d12+1)
 ```
 
 Size changes Toughness by itself; do not also write `toughness +1` for Brawny (`size +1`).
-`minstrstep +1` is "treat Strength one die type higher for Minimum Strength and Encumbrance".
+`minstrstep +1` is "treat Strength one die type higher for Minimum Strength and Encumbrance";
+`wornstrstep -1` is the same for the Minimum Strength of armor and worn gear alone (Obese).
 Effects that depend on circumstances (with a shield, while Shaken) are not effects.
 
 ## Bearing on a fight

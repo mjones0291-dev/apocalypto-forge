@@ -2,7 +2,6 @@
 	/** What only the GM sets. The server ignores these fields in a player's save. */
 	import Abilities from './Abilities.svelte';
 	import type { Builder } from './builder.svelte.ts';
-	import Implants from './Implants.svelte';
 	import Overrides from './Overrides.svelte';
 
 	let { b }: { b: Builder } = $props();
@@ -25,9 +24,6 @@
 		/>
 	</div>
 </div>
-
-<h4>Augmentations</h4>
-<Implants {b} />
 
 {#if b.loose}
 	<h4>Special Abilities</h4>

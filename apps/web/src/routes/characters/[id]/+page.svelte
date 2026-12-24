@@ -107,6 +107,29 @@
 {/if}
 
 {#if data.canEdit}
+	{#if data.implants}
+		<section class="card">
+			<h2>Implants asked for</h2>
+			{#if data.implants.added.length}
+				<p>Put in: {data.implants.added.join('; ')}.</p>
+			{/if}
+			{#if data.implants.removed.length}
+				<p>Take out: {data.implants.removed.join('; ')}.</p>
+			{/if}
+			{#each data.implants.breaks as text, n (n)}<p class="muted">With them: {text}</p>{/each}
+			{#if gm}
+				<div class="decision">
+					<form method="POST" action="?/implants">
+						<button type="submit" name="agree" value="yes">Agree</button>
+						<button class="secondary" type="submit" name="agree" value="no">Refuse</button>
+					</form>
+				</div>
+			{:else}
+				<p class="muted">Nothing changes until the GM agrees.</p>
+			{/if}
+		</section>
+	{/if}
+
 	{#if waiting.length}
 		<section class="card">
 			<h2>For the GM to decide</h2>

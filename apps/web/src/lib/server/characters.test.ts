@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import type { SessionUser } from './auth.ts';
 import { bestiaryEntry } from './bestiary.ts';
 import {
+	answerImplants,
 	approveCharacter,
 	approveItem,
 	assignOwner,
@@ -232,6 +233,65 @@ describe('what a player may not change', () => {
 			d.concept = 'Mambo';
 		}).doc;
 		expect(after).toEqual({ ...before, concept: 'Mambo' });
+	});
+
+	it('sends the implants a player asks for to the GM, and changes nothing until then', () => {
+		const id = add('don-wulf');
+		const before = getCharacter(db, gm, id).doc;
+		const jack = { id: 'data-jack', type: 'cyber' as const };
+		const wanted = [...before.augmentations.slice(1), jack];
+		const ask = () => save(will, id, (d) => (d.implantsAsked = wanted)).doc;
+
+		expect(ask()).toEqual({ ...before, implantsAsked: wanted });
+		expect(status(() => answerImplants(db, will, id, true))).toBe(403);
+		answerImplants(db, gm, id, false);
+		expect(getCharacter(db, gm, id).doc).toEqual(before);
+		expect(status(() => answerImplants(db, gm, id, true))).toBe(400);
+
+		ask();
+		answerImplants(db, gm, id, true);
+		expect(getCharacter(db, gm, id).doc).toEqual({ ...before, augmentations: wanted });
+	});
+
+	it('lets the player of an approved character ask, and take it back', () => {
+		const id = add('waylon-hamrick');
+		save(will, id, (d) => (d.targetAdvances = ledger(d).advances.length));
+		save(gm, id, (d) => (d.targetAdvances = ledger(d).advances.length));
+		submitCharacter(db, will, id);
+		approveCharacter(db, gm, id);
+		const jack = { id: 'data-jack', type: 'cyber' as const };
+		const { augmentations } = getCharacter(db, gm, id).doc;
+		save(will, id, (d) => (d.implantsAsked = [jack]));
+		expect(getCharacter(db, gm, id)).toMatchObject({ status: 'approved' });
+		expect(getCharacter(db, gm, id).doc.implantsAsked).toEqual([jack]);
+		// Asking for what is there already is asking for nothing.
+		expect(save(will, id, (d) => (d.implantsAsked = augmentations)).doc.implantsAsked).toBe(
+			undefined
+		);
+		save(will, id, (d) => (d.implantsAsked = [jack]));
+		expect(save(will, id, (d) => delete d.implantsAsked).doc.implantsAsked).toBeUndefined();
+	});
+
+	it("forgets the request when the GM changes the implants, and not at the GM's other changes", () => {
+		const id = add('don-wulf');
+		save(will, id, (d) => (d.implantsAsked = []));
+		expect(save(gm, id, (d) => (d.concept = 'x')).doc.implantsAsked).toEqual([]);
+		expect(save(gm, id, (d) => d.augmentations.pop()).doc.implantsAsked).toBeUndefined();
+	});
+
+	it('takes the load and the layers from the player, on an approved character too', () => {
+		const id = add('anathema-vice', mike);
+		save(gm, id, (d) => (d.targetAdvances = ledger(d).advances.length));
+		approveCharacter(db, gm, id);
+		const doc = save(mike, id, (d) => {
+			d.carry = [{ item: 'thirteen candles', left: true }];
+			d.worn = { armor: ['leather-jacket', 'cloth-jacket'], top: ['leather-jacket'] };
+		}).doc;
+		expect(evaluate(doc, rules).burden.carried).toBe(32.5);
+		expect(summarize(getCharacter(db, mike, id)).pace).toBe(6);
+		expect(getCharacter(db, mike, id).status).toBe('approved');
+		expect(save(mike, id, (d) => delete d.carry).doc.carry).toBeUndefined();
+		expect(summarize(getCharacter(db, mike, id)).pace).toBe(4);
 	});
 
 	it('refuses to change creation or an Advance the GM has set', () => {

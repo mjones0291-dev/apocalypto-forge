@@ -1,9 +1,17 @@
-import { compactStatBlock, evaluate, statBlock, toMarkdown, toText } from '@sw-char/engine';
+import {
+	compactStatBlock,
+	evaluate,
+	statBlock,
+	toMarkdown,
+	toText,
+	type CharacterDoc
+} from '@sw-char/engine';
 import { resolve } from '$app/paths';
 import { aiOffered } from '#lib/server/ai.ts';
 import { getDb, requireUser } from '#lib/server/app.ts';
 import { listUsers, type SessionUser } from '#lib/server/auth.ts';
 import {
+	answerImplants,
 	approveCharacter,
 	approveItem,
 	assignOwner,
@@ -20,6 +28,7 @@ import {
 	summarize,
 	withdrawCharacter
 } from '#lib/server/characters.ts';
+import { implantRequest } from '#lib/implants.ts';
 import type { Db } from '#lib/server/db.ts';
 import { saveWords } from '#lib/server/flavor.ts';
 import { listGroups, setMember } from '#lib/server/groups.ts';
@@ -53,6 +62,7 @@ export const load: PageServerLoad = ({ locals, params }) => {
 					ties: c.doc.ties,
 					notes: c.doc.notes,
 					issues: ev.issues,
+					implants: implantsAsked(c.doc),
 					versions: listVersions(db, user, c.id),
 					ai: aiOffered(db, user),
 					condition: conditionOf(db, user, c.id)
@@ -70,6 +80,20 @@ export const load: PageServerLoad = ({ locals, params }) => {
 		players: user.role === 'gm' ? listUsers(db).map((u) => ({ id: u.id, name: u.displayName })) : []
 	};
 };
+
+/** The implants a player asks for, and the rules they would break. */
+function implantsAsked(doc: CharacterDoc) {
+	const asked = implantRequest(doc, rules);
+	if (!asked) return undefined;
+	const now = new Set(evaluate(doc, rules).issues.map((i) => i.message));
+	const then = evaluate({ ...doc, augmentations: doc.implantsAsked! }, rules).issues;
+	return {
+		...asked,
+		breaks: then
+			.filter((i) => (i.severity === 'error' || i.severity === 'warning') && !now.has(i.message))
+			.map((i) => i.message)
+	};
+}
 
 type Work = (db: Db, user: SessionUser, id: string, form: FormData) => string | void;
 
@@ -91,6 +115,7 @@ export const actions: Actions = {
 	allow: action((db, user, id, f) =>
 		approveItem(db, user, id, field(f, 'ref'), field(f, 'reason'))
 	),
+	implants: action((db, user, id, f) => answerImplants(db, user, id, field(f, 'agree') === 'yes')),
 	share: action((db, user, id, f) =>
 		setVisibility(db, user, id, field(f, 'visibility') === 'party' ? 'party' : 'owner')
 	),

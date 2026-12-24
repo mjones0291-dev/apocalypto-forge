@@ -2,6 +2,7 @@
 	import { creationBudget, priceSkill, type Die } from '@sw-char/engine';
 	import { ATTRIBUTE_NAMES, describeAdvance } from '#lib/format.ts';
 	import type { Builder } from './builder.svelte.ts';
+	import { onTheSheet } from './on-the-sheet.ts';
 
 	let { b }: { b: Builder } = $props();
 
@@ -92,7 +93,7 @@
 		{budget.because.smartsSkills.join(' and ')} gives {budget.smartsSkills} of them for skills linked
 		to Smarts only: {elsewhere} of {budget.skills} are in other skills.
 	{/if}
-	What Advances add later is noted beside each skill.
+	What Advances and implants add later is noted beside each skill.
 	{#if budget.because.skills.length}
 		<span class="muted">{budget.because.skills.join(' and ')} lowers what you start with.</span>
 	{/if}
@@ -118,6 +119,7 @@
 			{const die = $derived(dieOf(s.id))}
 			{const cost = $derived(nextCost(s.id))}
 			{const more = $derived(later(s.id))}
+			{const extra = $derived(onTheSheet(b.ev, s.id, b.rules))}
 			<tr class={{ has: die > 0 }}>
 				<td>
 					<strong>{s.name}</strong>
@@ -187,6 +189,7 @@
 							</button>: {m.text}
 						</span>
 					{/each}
+					{#if extra}<strong class="small under">{extra}</strong>{/if}
 					{#if die && s.id === 'language'}
 						<label for="text-{s.id}">Which language</label>
 						<input

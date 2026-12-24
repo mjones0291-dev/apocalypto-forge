@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { SkillEntry } from '@sw-char/engine';
 	import { ATTRIBUTE_NAMES } from '#lib/format.ts';
+	import { onTheSheet } from './on-the-sheet.ts';
 	import type { SheetBuilder } from './sheet.svelte.ts';
 	import TraitFields from './TraitFields.svelte';
 
@@ -63,6 +64,7 @@
 
 <h2>Skills</h2>
 {#each rows as r (r.s.id)}
+	{const extra = $derived(onTheSheet(b.ev, r.s.id, b.rules))}
 	<div class="taken">
 		<div class="head">
 			<strong>{r.title}</strong>
@@ -74,6 +76,7 @@
 				onbonus={(n) => setBonus(r.i, n)}
 			/>
 			<span class="muted">{r.item ? ATTRIBUTE_NAMES[r.item.attribute] : 'Your own'}</span>
+			{#if extra}<strong>{extra}</strong>{/if}
 			<button
 				class="link"
 				type="button"

@@ -7,7 +7,9 @@
  * come out in one fixed wording instead.
  */
 import type { AbilityEntry, CharacterDoc } from './character.ts';
-import { armorPiece, derive, torsoLayers, type Derived } from './derive.ts';
+import { torsoLayers, wornPieces } from './armor.ts';
+import { burdenText, paceUnder } from './burden.ts';
+import { derive, type Derived } from './derive.ts';
 import { formatTrait, rankForAdvances, RANK_NAMES, type Trait } from './dice.ts';
 import type { Evaluation } from './evaluate.ts';
 import type { Rules } from './rules.ts';
@@ -15,11 +17,18 @@ import type { State } from './state.ts';
 
 export const ATTRIBUTE_ORDER = ['agility', 'smarts', 'spirit', 'strength', 'vigor'] as const;
 
+/** Pace as it is under the load and the armor: "4 (6 without the burden)". */
+export function paceText(pace: number, ev: Evaluation): string {
+	const now = paceUnder(pace, ev.burden);
+	return now === pace ? `${pace}` : `${now} (${pace} unburdened)`;
+}
+
 export type StatLineKey =
 	| 'rank'
 	| 'attributes'
 	| 'skills'
 	| 'combat'
+	| 'burden'
 	| 'hindrances'
 	| 'edges'
 	| 'abilities'
@@ -53,7 +62,7 @@ function armorPhrase(name: string): string {
 
 /** " in a Kevlar vest": the worn torso armor behind the Toughness line's armor figure. */
 export function wornText(doc: CharacterDoc, rules: Rules): string {
-	const pieces = doc.worn.armor.map((r) => armorPiece(r, rules)).filter((p) => !!p);
+	const pieces = wornPieces(doc.worn, rules).map((p) => p.piece);
 	const layers = torsoLayers(pieces).map((l) => armorPhrase(l.piece.name));
 	return layers.length ? ` in ${layers.join(' and ')}` : '';
 }
@@ -337,8 +346,8 @@ export function statBlock(doc: CharacterDoc, ev: Evaluation, rules: Rules): Stat
 
 	const pace =
 		d.runningDie.die !== 6 || d.runningDie.bonus
-			? `${d.pace} (running die ${formatTrait(d.runningDie)})${note('pace')}`
-			: `${d.pace}${note('pace')}`;
+			? `${paceText(d.pace, ev)} (running die ${formatTrait(d.runningDie)})${note('pace')}`
+			: `${paceText(d.pace, ev)}${note('pace')}`;
 	const parry =
 		d.parryWithShield !== undefined
 			? `${d.parry}${note('parry')}, ${d.parryWithShield} with shield`
@@ -348,6 +357,9 @@ export function statBlock(doc: CharacterDoc, ev: Evaluation, rules: Rules): Stat
 		undefined,
 		`**Pace** ${pace}; **Parry** ${parry}; **Toughness** ${formatToughness(d)}${wornText(doc, rules)}${note('toughness')}.`
 	);
+
+	const burden = burdenText(ev.burden);
+	if (burden.length) add('burden', 'Burden', burden.join(' '));
 
 	const hindrances = hindranceText(ev.state, rules, true);
 	if (hindrances.length) add('hindrances', 'Hindrances', `${hindrances.join(', ')}.`);
@@ -380,8 +392,8 @@ export function compactStatBlock(doc: CharacterDoc, ev: Evaluation, rules: Rules
 	if (skills.length) parts.push(`${skills.join(', ')}.`);
 	const pace =
 		d.runningDie.die !== 6 || d.runningDie.bonus
-			? `${d.pace} (d${d.runningDie.die})${note('pace')}`
-			: `${d.pace}${note('pace')}`;
+			? `${paceText(d.pace, ev)} (d${d.runningDie.die})${note('pace')}`
+			: `${paceText(d.pace, ev)}${note('pace')}`;
 	const parry =
 		d.parryWithShield !== undefined
 			? `${d.parry} (${d.parryWithShield} with shield)${note('parry')}`

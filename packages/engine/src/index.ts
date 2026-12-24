@@ -6,7 +6,25 @@ export * from './dice.ts';
 export * from './character.ts';
 export * from './profile.ts';
 export { Rules, type ItemOf } from './rules.ts';
-export { derive, paidSpecializations, priceSkill, torsoArmor, type Derived } from './derive.ts';
+export { derive, paidSpecializations, priceSkill, type Derived } from './derive.ts';
+export {
+	armorKey,
+	partOfAnother,
+	stack,
+	torsoArmor,
+	usualTop,
+	wornPieces,
+	type ArmorPiece,
+	type Layer
+} from './armor.ts';
+export {
+	agilityPenalty,
+	burdenText,
+	paceUnder,
+	type Burden,
+	type BurdenItem,
+	type LoadLevel
+} from './burden.ts';
 export { creationBudget, type CreationBudget } from './creation.ts';
 export {
 	evaluate,

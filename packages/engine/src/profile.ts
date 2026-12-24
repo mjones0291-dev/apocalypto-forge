@@ -40,7 +40,13 @@ export const ProfileChange = z.strictObject({
 	/** Skill, Hindrance, Edge or ability ids to take out, or the name of an ability of the GM's. */
 	drop: z.array(z.string()).optional(),
 	/** These replace what was there. */
-	worn: z.strictObject({ armor: z.array(ArmorRef).default([]), shield: Id.optional() }).optional(),
+	worn: z
+		.strictObject({
+			armor: z.array(ArmorRef).default([]),
+			shield: Id.optional(),
+			top: z.array(z.string()).optional()
+		})
+		.optional(),
 	gear: z.array(z.string()).optional(),
 	overrides: z.array(Override).optional(),
 	source: z.string().optional(),

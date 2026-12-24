@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { CharacterDoc, evaluate, formatToughness, RANK_NAMES } from '@sw-char/engine';
+import { isDeepStrictEqual } from 'node:util';
+import { CharacterDoc, evaluate, formatToughness, paceUnder, RANK_NAMES } from '@sw-char/engine';
 import type { SessionUser } from './auth.ts';
 import { transaction, type Db } from './db.ts';
 import { keepsSettled, playerEdit, PolicyError, type Status } from './policy.ts';
@@ -147,7 +148,7 @@ export function summarize(c: Character) {
 		approvals: count('approval'),
 		// For the GM's list of NPCs and monsters.
 		wildCard: c.doc.wildCard,
-		pace: kept('pace') ?? ev.derived.pace,
+		pace: paceUnder(kept('pace') ?? ev.derived.pace, ev.burden),
 		parry: kept('parry') ?? ev.derived.parry,
 		toughness: String(kept('toughness') ?? formatToughness(ev.derived))
 	};
@@ -296,6 +297,10 @@ export function saveCharacter(
 				if (err instanceof PolicyError) throw new CharacterError(403, err.message);
 				throw err;
 			}
+		} else if (!isDeepStrictEqual(next.augmentations, c.doc.augmentations)) {
+			// The GM has settled the implants, so nothing is being asked for any more.
+			doc = { ...next };
+			delete doc.implantsAsked;
 		}
 		const legal = evaluate(doc, rules).ok;
 		if (c.status === 'approved' && !isGm(user) && !legal)
@@ -364,6 +369,22 @@ export function approveItem(
 			{ ref, reason: reason.trim().slice(0, 300) || 'The GM agrees.' }
 		];
 		insertVersion(db, user, id, c.version + 1, { ...c.doc, approvals });
+	});
+}
+
+/**
+ * The GM installs the implants the player asks for, or refuses. An approved character they would
+ * make illegal is a draft again, as with any change of the GM's.
+ */
+export function answerImplants(db: Db, user: SessionUser, id: string, agree: boolean): void {
+	gmOnly(user);
+	transaction(db, () => {
+		const c = getCharacter(db, user, id);
+		const { implantsAsked, ...rest } = c.doc;
+		if (!implantsAsked) throw new CharacterError(400, 'No implants are asked for.');
+		const doc = agree ? { ...rest, augmentations: implantsAsked } : rest;
+		insertVersion(db, user, id, c.version + 1, doc);
+		if (c.status === 'approved' && !evaluate(doc, rules).ok) setStatus(db, id, 'draft');
 	});
 }
 

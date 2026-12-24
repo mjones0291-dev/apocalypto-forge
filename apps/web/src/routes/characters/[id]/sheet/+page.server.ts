@@ -26,6 +26,7 @@ export const load: PageServerLoad = ({ locals, params }) => {
 	const c = orError(() => getCharacter(db, user, params.id));
 	const ev = evaluate(c.doc, rules);
 	const sheet = characterSheet(c.doc, ev, rules);
+	const heavy = sheet.burden.agility;
 	const condition = conditionOf(db, user, c.id);
 	const gear = docAsIs(db, user, c).gear;
 	return {
@@ -34,13 +35,16 @@ export const load: PageServerLoad = ({ locals, params }) => {
 			...sheet,
 			weapons: sheet.weapons.map((w) => ({
 				...w,
-				roll: netDice(w),
+				// Every weapon's skill is linked to Agility, which the load and the armor hinder.
+				roll: netDice({ ...w, modifier: w.modifier + heavy }),
 				now: inGun(w, condition),
 				mount:
 					w.mounted === undefined || w.mountOnly
 						? undefined
-						: netDice({ ...w, modifier: w.mounted }),
-				why: w.penalties.map((p) => `${signedNumber(p.value)} ${p.reason}`).join(', ')
+						: netDice({ ...w, modifier: w.mounted + heavy }),
+				why: [...w.penalties, ...(heavy ? [{ value: heavy, reason: 'burden' }] : [])]
+					.map((p) => `${signedNumber(p.value)} ${p.reason}`)
+					.join(', ')
 			})),
 			gear: sheet.gear.map((g, i) => ({ ...g, now: gear[i]! }))
 		},

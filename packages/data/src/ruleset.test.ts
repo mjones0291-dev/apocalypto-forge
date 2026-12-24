@@ -27,6 +27,13 @@ describe('the Apocalypto 2026 v2.0 ruleset', () => {
 		}
 	});
 
+	it("has all of SWADE's Common Gear (pp. 67-68), at the Commonwealth's prices", () => {
+		const common = ruleset.items.filter((i) => i.kind === 'gear' && i.source.book === 'SWADE');
+		expect(common).toHaveLength(63);
+		expect(common.filter((i) => i.kind === 'gear' && !i.cost).map((i) => i.name)).toEqual([]);
+		expect(get('gear', 'crowbar')).toMatchObject({ weight: 2 });
+	});
+
 	it('gives players nothing GM-only', () => {
 		const player = forAudience(ruleset, 'player');
 		expect(player.items.every((i) => i.visibility === 'player')).toBe(true);

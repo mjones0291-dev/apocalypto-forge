@@ -114,7 +114,7 @@ describe('a seed', () => {
 		const { seed, doc } = make('rancher', 'radio hill', { advances: 6 });
 		expect(seed).toBe('oz6b-1no8-vpwg-szhv');
 		expect(compactStatBlock(doc, evaluate(doc, rules), rules)).toMatchInlineSnapshot(
-			`"**Harlan Lawson (WC).** d6/d8/d8/d8/d4. Athletics d6, Craft (farming) d4, Fighting (Short Blade; Unarmed) d6, Notice d4, Persuasion d6, Riding d8, Shooting (Long Gun, Manual) d6, Stealth d6, Survival d10. Pace 8 (d8); Parry 5; Toughness 5 (1). Edges: Alertness, Brave, Combat Reflexes, Fleet-Footed, Level Headed, Woodsman. Hindrances: Trouble Magnet (Major), Secret (a false name), Ruthless. Gear: lever-action rifle (40 rounds); a horse and tack; cold-weather kit; pack, bedroll, mess kit and canteen; knife; three days' rations; $120 in silver."`
+			`"**Harlan Lawson (WC).** d6/d8/d8/d8/d4. Athletics d6, Craft (farming) d4, Fighting (Short Blade; Unarmed) d6, Notice d4, Persuasion d6, Riding d8, Shooting (Long Gun, Manual) d6, Stealth d6, Survival d10. Pace 8 (d8); Parry 5; Toughness 5 (1). Edges: Alertness, Brave, Combat Reflexes, Fleet-Footed, Level Headed, Woodsman. Hindrances: Trouble Magnet (Major), Secret (a false name), Ruthless. Gear: lever-action rifle (40 rounds); a horse and tack; cold-weather kit; pack, bedroll, mess kit and canteen; knife; three days' rations; $217 in silver."`
 		);
 	});
 
@@ -272,4 +272,16 @@ describe('Section 24', () => {
 				});
 			}
 	});
+});
+
+it('starts with the travel kit set down, so that it is no load in a fight', () => {
+	const { doc } = make('rancher', 'radio hill', { kind: 'npc' });
+	const { gear } = evaluate(doc, data.rules).burden;
+	expect(gear.filter((g) => g.free === 'left').map((g) => g.name)).toEqual([
+		'cold-weather kit',
+		'pack, bedroll, mess kit and canteen',
+		"three days' rations"
+	]);
+	// Every one of them is in the kit, so none is misspelled.
+	for (const item of data.archetypes.pack) expect(data.archetypes.kit).toContain(item);
 });

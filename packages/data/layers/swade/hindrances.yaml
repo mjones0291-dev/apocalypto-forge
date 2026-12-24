@@ -272,7 +272,7 @@ items:
     source: { book: SWADE, page: 25 }
     provenance: SWADE
     requirements: ['!edge:brawny']
-    effects: [size +1, pace -1]
+    effects: [size +1, pace -1, wornstrstep -1]
     summary: Size +1 (max +3), Pace −1, running die d4; Strength one die lower for armor and worn gear; not with Brawny.
     needsReview: true
   - id: obligation

@@ -182,6 +182,10 @@ const skillOf = (spec: string): AttackSkill =>
 			? 'athletics'
 			: 'fighting';
 
+/** The weapons an entry names, each once, mines and smoke among them. */
+export const weaponsNamed = (entry: string, rules: Rules): Weapon[] =>
+	find(entry, rules).map((f) => f.weapon);
+
 /** A weapon as listed: one profile, or one for each kind of ammunition it takes. */
 function profiles(w: Weapon): Profile[] {
 	// Nobody attacks with a mine, and smoke does no damage: they are gear.

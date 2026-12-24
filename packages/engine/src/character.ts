@@ -86,7 +86,12 @@ export const ArmorRef = z.union([
 	z.strictObject({
 		name: z.string().trim().min(1).max(80),
 		armor: z.number().int().min(0).max(30),
-		covers: z.array(Location)
+		covers: z.array(Location),
+		minStr: z
+			.string()
+			.regex(/^d(4|6|8|10|12)$/)
+			.optional(),
+		weight: z.number().min(0).max(1000).optional()
 	})
 ]);
 
@@ -194,9 +199,30 @@ export const CharacterDoc = z.strictObject({
 	/** Where the profile comes from: "SWADE p. 181", "Section 24". */
 	source: z.string().max(120).optional(),
 	augmentations: z.array(AugmentationEntry).default([]),
+	/** The implants the player asks to have, all of them, until the GM agrees or refuses. */
+	implantsAsked: z.array(AugmentationEntry).max(30).optional(),
 	worn: z
-		.strictObject({ armor: z.array(ArmorRef).default([]), shield: Id.optional() })
+		.strictObject({
+			armor: z.array(ArmorRef).default([]),
+			shield: Id.optional(),
+			/**
+			 * The pieces worn over others, by id or by name; the rest are the base layer. Absent on
+			 * a character whose layers nobody has chosen: there the best two count.
+			 */
+			top: z.array(z.string().max(80)).max(20).optional()
+		})
 		.default({ armor: [] }),
+	/** What the player says of an entry on the gear list: its weight in all, or that it is not on them. */
+	carry: z
+		.array(
+			z.strictObject({
+				item: z.string().min(1).max(300),
+				weight: z.number().min(0).max(10000).optional(),
+				left: z.boolean().optional()
+			})
+		)
+		.max(100)
+		.optional(),
 	approvals: z.array(Approval).default([]),
 	overrides: z.array(Override).default([]),
 	/**
