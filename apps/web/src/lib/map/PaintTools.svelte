@@ -1,15 +1,18 @@
 <script lang="ts">
 	import { COVERS, LIGHTS, type Paint } from '@sw-char/engine';
-	import type { Tool } from './draw.ts';
+	import { PICTURE_TELLS, type Tool } from './draw.ts';
 
 	/** What to paint on a map, and with what. */
 	let {
 		tool = $bindable(),
 		paint = $bindable(),
+		pictured = false,
 		onall
 	}: {
 		tool?: Tool;
 		paint?: Paint;
+		/** The map has a picture. */
+		pictured?: boolean;
 		/** Paint every square there is. */
 		onall: () => void;
 	} = $props();
@@ -142,8 +145,13 @@
 </div>
 <p class="muted">
 	{made ? 'Drag over the map.' : 'Fill this in first.'}
-	{HELP[what] ?? 'It is added to what a square has already.'}
+	{pictured && what === 'secret'
+		? 'What else is on the square stays with you.'
+		: (HELP[what] ?? 'It is added to what a square has already.')}
 </p>
+{#if pictured && what === 'secret' && !off}
+	<p class="warn" role="note">{PICTURE_TELLS}</p>
+{/if}
 
 <style>
 	.tools {
@@ -169,6 +177,9 @@
 	.grow {
 		white-space: nowrap;
 		flex: 1 1 14rem;
+	}
+	.warn {
+		font-weight: 600;
 	}
 	p {
 		margin: 0.4rem 0;

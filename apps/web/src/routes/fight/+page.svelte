@@ -456,7 +456,13 @@
 		<section class="card map">
 			<h2>Map</h2>
 			{#key `${view.map.w}|${view.map.h}`}
-				<Board map={view.map} {tokens} bind:selected={() => from, measure} />
+				<Board
+					map={view.map}
+					tiles={(size, x, y, key) =>
+						`${resolve('/fight/tile/[size]/[x]/[y]', { size, x: String(x), y: String(y) })}?key=${key}${data.of ? `&of=${data.of}` : ''}`}
+					{tokens}
+					bind:selected={() => from, measure}
+				/>
 			{/key}
 		</section>
 	{/if}

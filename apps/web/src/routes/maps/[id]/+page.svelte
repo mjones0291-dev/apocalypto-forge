@@ -3,9 +3,11 @@
 		FightError,
 		MAX_SIDE,
 		paintMap,
+		picturesSecret,
 		resizeMap,
 		type FightMap,
 		type Paint,
+		type Picture,
 		type Run
 	} from '@sw-char/engine';
 	import { untrack } from 'svelte';
@@ -13,7 +15,8 @@
 	import { resolve } from '$app/paths';
 	import Board from '#lib/map/Board.svelte';
 	import PaintTools from '#lib/map/PaintTools.svelte';
-	import type { Tool } from '#lib/map/draw.ts';
+	import PictureForm from '#lib/map/PictureForm.svelte';
+	import { PICTURE_TELLS, type Tool } from '#lib/map/draw.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -92,8 +95,22 @@
 	const stroke = (runs: Run[]) => paint && attempt(() => paintMap(map, runs, paint!));
 	const everywhere = () => stroke(Array.from({ length: map.h }, (_, y): Run => [0, y, map.w]));
 
+	// ---- its picture -------------------------------------------------------------------------
+
+	let choosing = $state(false);
+	let sending = $state(false);
+	function lay(picture: Picture) {
+		attempt(() => ({ ...resizeMap(map, picture.w, picture.h), picture }));
+		choosing = false;
+	}
+	const bare = () => attempt(() => ({ ...map, picture: undefined }));
+
 	beforeNavigate((to) => {
-		if ((unsaved || saving) && !confirm('The last change is not saved yet. Leave all the same?'))
+		if (sending && !confirm('The picture is still being sent. Leave all the same?')) to.cancel();
+		else if (
+			(unsaved || saving) &&
+			!confirm('The last change is not saved yet. Leave all the same?')
+		)
 			to.cancel();
 	});
 </script>
@@ -136,8 +153,51 @@
 			{/if}
 		{/if}
 	</div>
-	{#if painting}<PaintTools bind:tool bind:paint onall={everywhere} />{/if}
-	<Board {map} gm tool={painting ? tool : undefined} onpaint={stroke} />
+	{#if painting}
+		<PaintTools bind:tool bind:paint pictured={Boolean(map.picture)} onall={everywhere} />
+	{/if}
+	{#if picturesSecret(map)}
+		<p class="warn" role="note">Some squares are not told to players. {PICTURE_TELLS}</p>
+	{/if}
+	<Board
+		{map}
+		tiles={(size, x, y) =>
+			resolve('/maps/picture/[id]/[size]/[x]/[y]', {
+				id: map.picture!.id,
+				size,
+				x: String(x),
+				y: String(y)
+			})}
+		gm
+		tool={painting ? tool : undefined}
+		onpaint={stroke}
+	/>
+</section>
+
+<section class="card">
+	<div class="line">
+		<h2>Picture</h2>
+		<button
+			type="button"
+			class="secondary"
+			disabled={sending}
+			aria-expanded={choosing}
+			onclick={() => (choosing = !choosing)}
+		>
+			{choosing ? 'Never mind' : map.picture ? 'Another picture' : 'Put a picture under it'}
+		</button>
+		{#if map.picture && !choosing}
+			<button type="button" class="link" onclick={bare}>Take the picture off</button>
+		{/if}
+	</div>
+	{#if choosing}
+		<PictureForm w={map.w} h={map.h} onpicture={lay} bind:busy={sending} />
+	{:else if !map.picture}
+		<p class="muted">
+			A drawn map or a photograph, as PNG, JPEG or WebP. The squares go over it, and what you paint
+			stays.
+		</p>
+	{/if}
 </section>
 
 <details>
@@ -198,6 +258,17 @@
 	}
 	section {
 		margin-bottom: 1rem;
+	}
+	h2,
+	.muted {
+		margin: 0;
+	}
+	h2 {
+		font-size: 1.2rem;
+	}
+	.warn {
+		font-weight: 600;
+		margin: 0.4rem 0;
 	}
 	.line {
 		display: flex;

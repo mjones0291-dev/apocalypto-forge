@@ -30,6 +30,10 @@ export function initials(name: string): string {
 
 const COVER_LETTER: Record<number, string> = { [-2]: 'L', [-4]: 'M', [-6]: 'H', [-8]: 'N' };
 
+/** The GM's ruling: what is secret still shows if the picture shows it, and the GM is told so. */
+export const PICTURE_TELLS =
+	'Players see the picture as it is, so what it shows here is no secret. Paint “Hidden from players” over anything it gives away.';
+
 /** One square, `c` pixels across. Everything told by color is told by a letter or a sign too. */
 export function drawGround(
 	ctx: CanvasRenderingContext2D,
@@ -37,11 +41,19 @@ export function drawGround(
 	x: number,
 	y: number,
 	c: number,
-	gm: boolean
+	gm: boolean,
+	/** There is a picture under it, which is to show through. */
+	over = false
 ): void {
 	const fill = (style: string) => {
 		ctx.fillStyle = style;
 		ctx.fillRect(x, y, c, c);
+	};
+	/** What covers a bare square, and only tints one with a picture. */
+	const cover = (style: string) => {
+		ctx.globalAlpha = over ? 0.45 : 1;
+		fill(style);
+		ctx.globalAlpha = 1;
 	};
 	const slant = (style: string, step: number, wide: number) => {
 		ctx.save();
@@ -64,10 +76,10 @@ export function drawGround(
 	}
 
 	const wall = g.impassable && g.opaque;
-	if (g.difficult) fill('#ead9a8');
+	if (g.difficult) cover('#ead9a8');
 	if (g.cover !== undefined) fill(`rgba(47, 107, 58, ${0.08 - g.cover * 0.07})`);
-	if (wall) fill('#4a453c');
-	else if (g.impassable) fill('#a59d8c');
+	if (wall) cover('#4a453c');
+	else if (g.impassable) cover('#a59d8c');
 	else if (g.opaque) fill('rgba(74, 69, 60, 0.4)');
 	if (g.hazard) fill('rgba(205, 90, 20, 0.4)');
 	if (g.light !== undefined)
@@ -103,11 +115,21 @@ export function drawGround(
 		ctx.textBaseline = 'top';
 		ctx.textAlign = 'left';
 		const sign = `${g.cover === undefined ? '' : COVER_LETTER[g.cover]}${g.hazard ? '!' : ''}`;
-		if (sign) ctx.fillText(sign, x + c * 0.1, y + c * 0.08);
+		/** With an edge, over a picture, to be read on any ground. */
+		const write = (text: string, x: number, y: number) => {
+			if (over) {
+				ctx.strokeStyle = dark ? 'rgba(35, 33, 29, .8)' : 'rgba(255, 255, 255, .85)';
+				ctx.lineWidth = Math.max(2, c * 0.09);
+				ctx.lineJoin = 'round';
+				ctx.strokeText(text, x, y);
+			}
+			ctx.fillText(text, x, y);
+		};
+		if (sign) write(sign, x + c * 0.1, y + c * 0.08);
 		if (g.height) {
 			ctx.textAlign = 'right';
 			ctx.font = `600 ${Math.round(c * 0.34)}px 'Segoe UI', system-ui, sans-serif`;
-			ctx.fillText(`${g.height > 0 ? '↑' : '↓'}${Math.abs(g.height)}`, x + c * 0.95, y + c * 0.1);
+			write(`${g.height > 0 ? '↑' : '↓'}${Math.abs(g.height)}`, x + c * 0.95, y + c * 0.1);
 		}
 	}
 	if (!gm) return;

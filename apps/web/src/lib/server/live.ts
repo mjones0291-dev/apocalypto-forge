@@ -6,6 +6,7 @@ import {
 	playerView,
 	replayWatched,
 	type Ask,
+	type FightMap,
 	type PlayerView,
 	type Watched
 } from '@sw-char/engine';
@@ -158,6 +159,15 @@ export function liveFight(db: Db, user: SessionUser, of?: string, as?: string): 
 	const own = ownedBy(db, user);
 	const found = choose(db, own)?.watched;
 	return toLive(db, found ? playerView(found, own) : null);
+}
+
+/**
+ * The map as it is now in the fight that `liveFight` shows, if players are shown it: what they may
+ * see of its picture goes by this, whatever they ask for.
+ */
+export function mapShownTo(db: Db, user: SessionUser, of?: string): FightMap | undefined {
+	const found = of ? preview(db, user, of) : choose(db, ownedBy(db, user))?.watched;
+	return found?.fight.mapShown ? found.fight.map : undefined;
 }
 
 /** The character is not as the player had it: here is how it is. */

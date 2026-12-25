@@ -76,6 +76,45 @@ export const Runs = z
 	.min(1)
 	.max((MAX_SIDE * MAX_SIDE) / 2);
 
+/**
+ * A picture under the squares, from their top left corner. It is kept in tiles of two sizes: `fine`
+ * ones, and `coarse` ones that show more squares at a quarter of the detail, to look at it whole.
+ */
+export const Picture = z.strictObject({
+	id: z.uuid(),
+	/** How many squares it covers. */
+	w: Side,
+	h: Side,
+	/** Pixels across a square in the fine tiles. */
+	px: z.number().int().min(8).max(64).multipleOf(4)
+});
+export type Picture = z.infer<typeof Picture>;
+/** Squares across a tile of each size. */
+export const TILE = { fine: 10, coarse: 40 } as const;
+export type TileSize = keyof typeof TILE;
+/** The most pixels a picture has in its fine tiles. */
+export const MAX_PIXELS = 64_000_000;
+export const pixelsPer = (p: Pick<Picture, 'px'>, size: TileSize) =>
+	size === 'fine' ? p.px : p.px / 4;
+/** Whether there is such a tile, and the squares it shows. */
+export function tileOf(p: Picture, size: TileSize, x: number, y: number) {
+	const n = TILE[size];
+	if (![x, y].every((i) => Number.isInteger(i) && i >= 0)) return undefined;
+	const [w, h] = [Math.min(n, p.w - x * n), Math.min(n, p.h - y * n)];
+	return w > 0 && h > 0 ? { x: x * n, y: y * n, w, h } : undefined;
+}
+/** Every tile of a picture. */
+export function tilesOf(p: Picture): { size: TileSize; x: number; y: number }[] {
+	return (['coarse', 'fine'] as const).flatMap((size) => {
+		const [across, down] = [Math.ceil(p.w / TILE[size]), Math.ceil(p.h / TILE[size])];
+		return Array.from({ length: across * down }, (_, i) => ({
+			size,
+			x: i % across,
+			y: Math.floor(i / across)
+		}));
+	});
+}
+
 export const FightMap = z
 	.strictObject({
 		/** The GM's name for it, which players are not sent. */
@@ -86,7 +125,8 @@ export const FightMap = z
 		/** The first is always bare. */
 		ground: z.array(Ground).min(1).max(MAX_KINDS),
 		/** For each row, the kinds of its squares: "0*12,3,0*7". */
-		rows: z.array(z.string().max(1000)).max(MAX_SIDE)
+		rows: z.array(z.string().max(1000)).max(MAX_SIDE),
+		picture: Picture.optional()
 	})
 	.superRefine((m, ctx) => {
 		const wrong = (message: string) => ctx.addIssue({ code: 'custom', message });
@@ -311,8 +351,44 @@ export function seenMap(m: FightMap): SeenMap {
 		const { note: _, ...rest } = g;
 		return rest;
 	});
-	return { w: m.w, h: m.h, yards: m.yards, ...remade(m.rows.map(readRow), kinds) };
+	return {
+		w: m.w,
+		h: m.h,
+		yards: m.yards,
+		...remade(m.rows.map(readRow), kinds),
+		...(m.picture ? { picture: m.picture } : {})
+	};
 }
+/**
+ * Which squares of a tile players may not see, row after row: 1 for one that is hidden, or cut off
+ * the map. The same for the GM's map and for the one players are sent. `squares` is `squaresOf(m)`.
+ */
+export function tileMask(
+	m: Grid,
+	squares: Uint16Array,
+	at: { x: number; y: number; w: number; h: number }
+): string {
+	let out = '';
+	for (let y = at.y; y < at.y + at.h; y++)
+		for (let x = at.x; x < at.x + at.w; x++)
+			out += !isOn(m, x, y) || m.ground[squares[y * m.w + x]!]!.hidden ? '1' : '0';
+	return out;
+}
+/** A short name for a mask, so that a tile is asked for again when what is hidden on it changes. */
+export function maskKey(mask: string): string {
+	if (!mask.includes('1')) return '0';
+	let [a, b] = [0x811c9dc5, 0x9e3779b9];
+	for (let i = 0; i < mask.length; i++) {
+		const c = mask.charCodeAt(i);
+		a = Math.imul(a ^ c, 0x01000193) >>> 0;
+		b = Math.imul(b ^ c, 0x5bd1e995) >>> 0;
+		b = (b ^ (b >>> 13)) >>> 0;
+	}
+	return a.toString(36) + b.toString(36);
+}
+/** Whether players are kept from being told of ground that the picture may show them. */
+export const picturesSecret = (m: Pick<FightMap, 'ground' | 'picture'>): boolean =>
+	Boolean(m.picture) && m.ground.some((g) => g.secret && !g.hidden);
 /** Whether players see any of the ground it stands on. */
 export function inView(m: Grid, s: Spot): boolean {
 	for (let y = s.y; y < s.y + sizeOf(s); y++)

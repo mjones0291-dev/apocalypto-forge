@@ -12,7 +12,7 @@ export type Visibility = 'owner' | 'party' | 'gm';
 /** A refusal the user should see, with the HTTP status that fits it. */
 export class CharacterError extends Error {
 	constructor(
-		readonly status: 400 | 403 | 404 | 409 | 429 | 503,
+		readonly status: 400 | 403 | 404 | 409 | 413 | 429 | 503 | 507,
 		message: string
 	) {
 		super(message);

@@ -3,13 +3,19 @@
 		distance,
 		groundAt,
 		groundText,
+		maskKey,
+		pixelsPer,
 		squaresOf,
+		tileMask,
+		tileOf,
+		type TileSize,
 		type Run,
 		type SeenMap,
 		type Spot
 	} from '@sw-char/engine';
 	import type { Snippet } from 'svelte';
 	import { drawGround, initials, KEY, type Token, type Tool } from './draw.ts';
+	import { tilesIn } from './picture.ts';
 	import { boxed, brushed, filled, runsOf, type At } from './strokes.ts';
 
 	/**
@@ -18,6 +24,7 @@
 	 */
 	let {
 		map,
+		tiles,
 		tokens = [],
 		gm = false,
 		tool,
@@ -29,6 +36,8 @@
 		about
 	}: {
 		map: SeenMap;
+		/** The address of a tile of its picture. For players `key` says what is hidden on it. */
+		tiles: (size: TileSize, x: number, y: number, key: string) => string;
 		tokens?: Token[];
 		gm?: boolean;
 		/** Painting; without it the pointer looks, and moves tokens if they can be moved. */
@@ -273,6 +282,77 @@
 		drawGround(ctx, k.ground, 0, 0, 24, gm);
 	};
 
+	// ---- its picture --------------------------------------------------------------------------
+
+	/** Tiles by their address, and the last one there was for each place, until a newer has come. */
+	const images: Record<string, { img: HTMLImageElement; ready: boolean; at: string }> = {};
+	const latest: Record<string, string> = {};
+	/** Goes up when a tile has come, to draw again. */
+	let come = $state(0);
+	let gone = false;
+	$effect(() => () => {
+		gone = true;
+	});
+	function fetchTile(url: string, at: string, tries = 0) {
+		const img = new Image();
+		const entry = { img, ready: false, at };
+		images[url] = entry;
+		img.onload = () => {
+			if (gone || images[url] !== entry) return;
+			entry.ready = true;
+			latest[at] = url;
+			come++;
+		};
+		img.onerror = () => {
+			if (gone || tries >= 4) return;
+			setTimeout(
+				() => images[url] === entry && !gone && fetchTile(url, at, tries + 1),
+				2000 << tries
+			);
+		};
+		img.src = url;
+	}
+	/** Forget those out of view once there are many: each takes a megabyte or more. */
+	function forget(needed: Set<string>) {
+		const all = Object.keys(images);
+		if (all.length <= needed.size + 60) return;
+		for (const url of all) {
+			const { at } = images[url]!;
+			if (needed.has(at)) continue;
+			if (latest[at] === url) delete latest[at];
+			delete images[url];
+		}
+	}
+	function drawPicture(
+		ctx: CanvasRenderingContext2D,
+		c: number,
+		box: [number, number, number, number]
+	) {
+		const p = map.picture;
+		if (!p) return;
+		const fine = c * (window.devicePixelRatio || 1) > pixelsPer(p, 'coarse') * 1.25;
+		// eslint-disable-next-line svelte/prefer-svelte-reactivity -- used up within this call
+		const needed = new Set<string>();
+		// The coarse ones first, to be there while the fine ones come.
+		for (const size of fine ? (['coarse', 'fine'] as const) : (['coarse'] as const))
+			for (const { x, y } of tilesIn(p, size, ...box)) {
+				const shows = tileOf(p, size, x, y)!;
+				const at = `${p.id} ${size} ${x} ${y}`;
+				needed.add(at);
+				const key = gm ? '' : `${p.id}.${maskKey(tileMask(map, squares, shows))}`;
+				const url = tiles(size, x, y, key);
+				if (!images[url]) fetchTile(url, at);
+				const had = images[url]?.ready ? images[url] : images[latest[at] ?? ''];
+				if (!had?.ready) continue;
+				// To whole pixels, or seams show between them.
+				const [l, t] = [Math.round(shows.x * c - left), Math.round(shows.y * c - top)];
+				const r = Math.round((shows.x + shows.w) * c - left);
+				const b = Math.round((shows.y + shows.h) * c - top);
+				ctx.drawImage(had.img, l, t, r - l, b - t);
+			}
+		forget(needed);
+	}
+
 	// ---- drawing ------------------------------------------------------------------------------
 
 	const across = $derived(Math.min(wide, Math.ceil(map.w * cell)));
@@ -286,15 +366,19 @@
 		ctx.scale(sharp, sharp);
 		ctx.fillStyle = '#fff';
 		ctx.fillRect(0, 0, across, high);
+		void come;
 		const c = cell;
 		const x0 = Math.max(0, Math.floor(left / c));
 		const y0 = Math.max(0, Math.floor(top / c));
 		const x1 = Math.min(map.w, Math.ceil((left + across) / c));
 		const y1 = Math.min(map.h, Math.ceil((top + high) / c));
+		ctx.imageSmoothingQuality = 'high';
+		drawPicture(ctx, c, [x0, y0, x1, y1]);
+		const over = Boolean(map.picture);
 		for (let y = y0; y < y1; y++)
 			for (let x = x0; x < x1; x++) {
 				const k = squares[y * map.w + x]!;
-				if (k) drawGround(ctx, map.ground[k]!, x * c - left, y * c - top, c, gm);
+				if (k) drawGround(ctx, map.ground[k]!, x * c - left, y * c - top, c, gm, over);
 			}
 		// Every fifth line is heavier, to count by; zoomed far out there are only those.
 		for (const step of c >= 7 ? [1, 5] : [5]) {
@@ -310,6 +394,14 @@
 				const at = Math.round(y * c - top) + 0.5;
 				ctx.moveTo(0, at);
 				ctx.lineTo(across, at);
+			}
+			if (over && (step === 5 || c >= 16)) {
+				// On a dark picture dark lines are lost, so they have a light edge.
+				ctx.save();
+				ctx.strokeStyle = step === 5 ? 'rgba(255, 255, 255, .45)' : 'rgba(255, 255, 255, .2)';
+				ctx.lineWidth = 3;
+				ctx.stroke();
+				ctx.restore();
 			}
 			ctx.stroke();
 		}
@@ -404,7 +496,7 @@
 	<p class="look">
 		{#if here}
 			<strong>Column {here.x + 1}, row {here.y + 1}.</strong>
-			{words ? `${words}.` : 'Bare ground.'}
+			{words ? `${words}.` : map.picture ? 'Nothing painted.' : 'Bare ground.'}
 			{#if far}<span class="muted">{far}.</span>{/if}
 			{#if about}{@render about(here, chosenToken)}{/if}
 		{:else}

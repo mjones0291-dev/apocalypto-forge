@@ -3,6 +3,7 @@ import { blankMap, FightError, FightMap, YARDS } from '@sw-char/engine';
 import type { SessionUser } from './auth.ts';
 import { CharacterError, gmOnly } from './characters.ts';
 import type { Db } from './db.ts';
+import { isWhole, letGo, sweep } from './pictures.ts';
 
 /**
  * The GM's maps, to be fought on as often as they like: a fight takes a copy, so what is blown up
@@ -30,6 +31,8 @@ const nameFor = (name: string): string => {
 function read(value: unknown): FightMap {
 	const map = FightMap.safeParse(value);
 	if (!map.success) throw new CharacterError(400, 'That is not a map.');
+	if (map.data.picture && !isWhole(map.data.picture))
+		throw new CharacterError(400, 'The picture of this map is not all there. Choose it again.');
 	return { ...map.data, name: nameFor(map.data.name) };
 }
 
@@ -86,13 +89,14 @@ export function saveMap(
 	base: unknown,
 	value: unknown
 ): number {
-	const { revision } = getMap(db, user, id);
+	const { revision, map: was } = getMap(db, user, id);
 	if (revision !== base)
 		throw new CharacterError(409, 'This map was changed in another window. Load the page again.');
 	const map = read(value);
 	db.prepare(
 		'UPDATE maps SET name = ?, map = ?, revision = revision + 1, updated_at = ? WHERE id = ?'
 	).run(map.name, JSON.stringify(map), Date.now(), id);
+	if (was.picture && was.picture.id !== map.picture?.id) letGo(was.picture.id);
 	return revision + 1;
 }
 
@@ -100,4 +104,5 @@ export function saveMap(
 export function deleteMap(db: Db, user: SessionUser, id: string): void {
 	getMap(db, user, id);
 	db.prepare('DELETE FROM maps WHERE id = ?').run(id);
+	sweep(db);
 }

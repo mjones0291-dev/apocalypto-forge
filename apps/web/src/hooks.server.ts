@@ -8,10 +8,12 @@ import {
 	purgeExpiredSessions,
 	validateSession
 } from '#lib/server/auth.ts';
+import { sweep } from '#lib/server/pictures.ts';
 
 export const init: ServerInit = async () => {
 	const db = getDb();
 	purgeExpiredSessions(db);
+	sweep(db);
 	const result = await bootstrapGm(db, config.gmBootstrap);
 	if (result === 'created') console.log(`Created GM account "${config.gmBootstrap.username}".`);
 	if (result === 'unconfigured') {

@@ -6,12 +6,17 @@ import {
 	FightMap,
 	groundAt,
 	groundText,
+	maskKey,
 	paintMap,
+	picturesSecret,
 	resizeMap,
 	Runs,
 	Paint,
 	seenMap,
-	squaresOf
+	squaresOf,
+	tileMask,
+	tileOf,
+	tilesOf
 } from './map.ts';
 import { emptyFight, type Fight } from './table.ts';
 import { extra, joins, Table } from './test-table.ts';
@@ -235,5 +240,57 @@ describe('a map in a fight', () => {
 	it('is not there at all in a fight without one', () => {
 		expect('map' in emptyFight()).toBe(false);
 		expect(table().view().map).toBeUndefined();
+	});
+});
+
+describe('a picture under a map', () => {
+	const picture = { id: 'f3c7b2de-6a0f-4c0f-9d53-0a2b6a1c9e77', w: 45, h: 12, px: 40 };
+	const m = { ...blankMap(45, 12), picture };
+
+	it('is kept through painting and resizing, and only a real one is taken', () => {
+		expect(FightMap.parse(m)).toEqual(m);
+		expect(resizeMap(paintMap(m, [[0, 0, 3]], { cover: -2 }), 50, 9).picture).toEqual(picture);
+		for (const wrong of [{ id: '../forge' }, { px: 30 }, { px: 128 }, { w: 201 }, { more: 1 }])
+			expect(FightMap.safeParse({ ...m, picture: { ...picture, ...wrong } }).success).toBe(false);
+	});
+
+	it('is in tiles of two sizes, the last ones smaller', () => {
+		const all = tilesOf(picture);
+		expect(all.filter((t) => t.size === 'fine')).toHaveLength(5 * 2);
+		expect(all.filter((t) => t.size === 'coarse')).toHaveLength(2);
+		expect(all.every((t) => tileOf(picture, t.size, t.x, t.y))).toBe(true);
+		expect(tileOf(picture, 'fine', 4, 1)).toEqual({ x: 40, y: 10, w: 5, h: 2 });
+		expect(tileOf(picture, 'coarse', 1, 0)).toEqual({ x: 40, y: 0, w: 5, h: 12 });
+		for (const [x, y] of [
+			[5, 0],
+			[0, 2],
+			[-1, 0],
+			[0.5, 0],
+			[NaN, 0]
+		] as const)
+			expect(tileOf(picture, 'fine', x, y)).toBeUndefined();
+	});
+
+	it('is covered where players do not see, the same by their map as by the GM\u2019s', () => {
+		const hid = paintMap(m, [[41, 10, 2]], { hidden: true });
+		const at = tileOf(picture, 'fine', 4, 1)!;
+		const mask = tileMask(hid, squaresOf(hid), at);
+		expect(mask).toBe('0110000000');
+		const seen = seenMap(hid);
+		expect(tileMask(seen, squaresOf(seen), at)).toBe(mask);
+		expect(seen.picture).toEqual(picture);
+		// What was cut off the map is covered too.
+		const cut = resizeMap(m, 43, 11);
+		expect(tileMask(cut, squaresOf(cut), at)).toBe('0001111111');
+		expect(maskKey('0000')).toBe('0');
+		expect(new Set(['1000', '0100', '1100', '0000'].map(maskKey)).size).toBe(4);
+	});
+
+	it('may show what is secret, which the GM is warned of', () => {
+		expect(picturesSecret(m)).toBe(false);
+		const trap = paintMap(m, [[3, 3, 1]], { secret: true, hazard: 'Pit' });
+		expect(picturesSecret(trap)).toBe(true);
+		expect(picturesSecret(paintMap(trap, [[3, 3, 1]], { hidden: true }))).toBe(false);
+		expect(picturesSecret({ ...trap, picture: undefined })).toBe(false);
 	});
 });

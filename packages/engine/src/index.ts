@@ -252,17 +252,27 @@ export {
 	Ground,
 	groundAt,
 	groundText,
+	maskKey,
+	MAX_PIXELS,
 	MAX_SIDE,
 	Paint,
 	paintMap,
+	picturesSecret,
+	pixelsPer,
 	resizeMap,
 	Runs,
 	sizeOf,
 	Spot,
 	squaresOf,
+	TILE,
+	tileMask,
+	tileOf,
+	tilesOf,
 	YARDS,
+	Picture,
 	type Run,
-	type SeenMap
+	type SeenMap,
+	type TileSize
 } from './combat/map.ts';
 export { isCold, LIGHTS, lightName, lightNote } from './combat/light.ts';
 export {

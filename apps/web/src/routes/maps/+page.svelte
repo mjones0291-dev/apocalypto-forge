@@ -70,7 +70,10 @@
 		</select>
 		<button type="submit">Create</button>
 	</form>
-	<p class="muted">A square is 2 yards. The largest map is {MAX_SIDE} squares each way.</p>
+	<p class="muted">
+		A square is 2 yards. The largest map is {MAX_SIDE} squares each way. A picture can be put under it
+		on its own page.
+	</p>
 </section>
 
 <style>

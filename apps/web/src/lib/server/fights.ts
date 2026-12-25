@@ -25,6 +25,7 @@ import { CharacterError, getCharacter, gmOnly, listCharacters } from './characte
 import { transaction, type Db } from './db.ts';
 import { getGroup } from './groups.ts';
 import { blankFrom, getMap } from './maps.ts';
+import { sweep } from './pictures.ts';
 import {
 	broughtBy,
 	openFightOf,
@@ -538,6 +539,7 @@ export function deleteFight(db: Db, user: SessionUser, id: string): void {
 	if (info(db, user, id).endedAt === null)
 		throw new CharacterError(400, 'End the fight before deleting it.');
 	db.prepare('DELETE FROM fights WHERE id = ?').run(id);
+	sweep(db);
 }
 
 /** A new session: Bennies start again, for everyone and for the GM (SWADE p. 89). */

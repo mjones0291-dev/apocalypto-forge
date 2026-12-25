@@ -4,6 +4,7 @@
 		fits,
 		isOut,
 		MAX_SIDE,
+		picturesSecret,
 		type Fight,
 		type Paint,
 		type Run
@@ -11,7 +12,7 @@
 	import { resolve } from '$app/paths';
 	import Board from '#lib/map/Board.svelte';
 	import PaintTools from '#lib/map/PaintTools.svelte';
-	import type { Token, Tool } from '#lib/map/draw.ts';
+	import { PICTURE_TELLS, type Token, type Tool } from '#lib/map/draw.ts';
 	import type { FightRequest } from '#lib/server/fights.ts';
 
 	/** The GM's map of the fight: laid out, painted on, and with everybody on it. */
@@ -161,7 +162,8 @@
 		</form>
 		<p class="muted">
 			A fight can do without one. A square is 2 yards; the largest map is {MAX_SIDE} squares each way.
-			Players see it once you show it to them.
+			Players see it once you show it to them. For one with a picture, make it under
+			<a href={resolve('/maps')}>Maps</a> first.
 		</p>
 	{:else}
 		<div class="line">
@@ -196,7 +198,7 @@
 		</div>
 
 		{#if painting}
-			<PaintTools bind:tool bind:paint onall={everywhere} />
+			<PaintTools bind:tool bind:paint pictured={Boolean(f.map.picture)} onall={everywhere} />
 		{:else if waiting.length}
 			<div class="line">
 				<label>
@@ -224,9 +226,19 @@
 			</div>
 		{/if}
 
+		{#if picturesSecret(f.map)}
+			<p class="warn" role="note">Some squares are not told to players. {PICTURE_TELLS}</p>
+		{/if}
 		{#key `${f.map.name}|${f.map.w}|${f.map.h}`}
 			<Board
 				map={f.map}
+				tiles={(size, x, y) =>
+					resolve('/maps/picture/[id]/[size]/[x]/[y]', {
+						id: f.map!.picture!.id,
+						size,
+						x: String(x),
+						y: String(y)
+					})}
 				{tokens}
 				gm
 				tool={painting ? tool : undefined}
@@ -324,5 +336,9 @@
 	}
 	p {
 		margin: 0.5rem 0 0;
+	}
+	.warn {
+		font-weight: 600;
+		margin-bottom: 0.5rem;
 	}
 </style>
