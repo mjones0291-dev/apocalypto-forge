@@ -266,6 +266,15 @@ describe('the Apocalypto 2026 v2.0 ruleset', () => {
 			expect(get('hindrance', id), id).toMatchObject({ access: 'gm' });
 	});
 
+	// Only an Edge brings an NPC along: both stay open, and a sidekick need not start as a Novice.
+	it('lets a sidekick start with 10 Advances, and keeps Followers', () => {
+		const sidekick = get('edge', 'sidekick');
+		expect(sidekick).toMatchObject({ access: 'open' });
+		expect(sidekick?.summary).toContain('10 Advances');
+		expect(sidekick?.summary).not.toContain('Novice');
+		expect(get('edge', 'followers')).toMatchObject({ access: 'open' });
+	});
+
 	// Who may take each Horror Companion Edge: the GM's decisions of 22 December 2026.
 	it.each([
 		['relentless', 'open', ['rank>=novice', 'spirit>=d8']],

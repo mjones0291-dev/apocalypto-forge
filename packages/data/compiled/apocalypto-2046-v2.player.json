@@ -6943,7 +6943,7 @@
 				"rank>=legendary"
 			],
 			"effects": [],
-			"summary": "Gains a Novice Wild Card sidekick who Advances; may spend Bennies on him; retake the Edge to replace him if he dies.",
+			"summary": "Gains a Wild Card sidekick who may start with 10 Advances (Veteran) and Advances from there; you may spend Bennies on the sidekick; retake the Edge for a new one if the sidekick dies.",
 			"needsReview": false,
 			"kind": "edge",
 			"category": "legendary",

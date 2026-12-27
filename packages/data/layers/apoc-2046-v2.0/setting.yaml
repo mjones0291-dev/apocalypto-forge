@@ -107,6 +107,14 @@ ops:
     reason: Section 6. The player and the GM choose the powers together.
     set: { gmPowers: true }
 
+  # ---- Sidekicks start above Novice
+  - op: patch
+    id: sidekick
+    kind: edge
+    reason: GM ruling (December 2026). A sidekick may start with 10 Advances (Section 12).
+    set:
+      summary: Gains a Wild Card sidekick who may start with 10 Advances (Veteran) and Advances from there; you may spend Bennies on the sidekick; retake the Edge for a new one if the sidekick dies.
+
   # The blessed's powers are miracles, so the book's limit on this Hindrance is met.
   - op: patch
     id: cursed-hc
