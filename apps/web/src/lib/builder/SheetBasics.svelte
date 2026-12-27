@@ -147,6 +147,7 @@
 	maxlength="2000"
 	value={b.doc.concept ?? ''}
 	oninput={(e) => b.put('concept', e.currentTarget.value)}></textarea>
+<p class="muted">Players can read this if you show them the character.</p>
 
 <style>
 	.pair {

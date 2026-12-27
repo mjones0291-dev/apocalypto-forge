@@ -12,6 +12,8 @@
 
 	const c = $derived(data.character);
 	const gm = $derived(data.user?.role === 'gm');
+	/** Shown by the GM, rather than shared by a player. */
+	const theGms = $derived(c.kind !== 'pc' || c.ownerRole === 'gm');
 	const problems = $derived((data.issues ?? []).filter((i) => i.severity !== 'approval'));
 	const waiting = $derived((data.issues ?? []).filter((i) => i.severity === 'approval' && i.ref));
 	const when = (ms: number) =>
@@ -45,7 +47,7 @@
 					? `, ${c.advances} ${c.advances === 1 ? 'Advance' : 'Advances'}`
 					: ''}{data.source ? ` · ${data.source}` : ''}
 			{/if}
-			{#if c.visibility === 'party'}· shared with the party{/if}
+			{#if c.visibility === 'party'}· {theGms ? 'shown to players' : 'shared with the party'}{/if}
 		</p>
 	</div>
 	{#if data.canEdit && (data.buildable || gm)}
@@ -234,17 +236,18 @@
 						<button class="secondary" type="submit">Grant an Advance</button>
 					</form>
 				{/if}
-				<form method="POST" action="?/share">
-					<input
-						type="hidden"
-						name="visibility"
-						value={c.visibility === 'party' ? 'owner' : 'party'}
-					/>
-					<button class="secondary" type="submit">
-						{c.visibility === 'party' ? 'Stop sharing' : 'Share with the party'}
-					</button>
-				</form>
 			{/if}
+			<form method="POST" action="?/share">
+				<input
+					type="hidden"
+					name="visibility"
+					value={c.visibility === 'party' ? 'owner' : 'party'}
+				/>
+				<button class="secondary" type="submit">
+					{#if c.visibility === 'party'}{theGms ? 'Hide from players' : 'Stop sharing'}
+					{:else}{theGms ? 'Show to players' : 'Share with the party'}{/if}
+				</button>
+			</form>
 			{#if gm}
 				<form method="POST" action="?/clone">
 					<button class="secondary" type="submit">Make a copy</button>
@@ -266,6 +269,25 @@
 			<p class="muted">
 				Advances are still open. Approval locks the character, so choose them first, or ask the GM
 				to reopen it later.
+			</p>
+		{/if}
+		{#if theGms}
+			<p class="muted">
+				{c.visibility === 'party'
+					? 'Every player can open this sheet. They do not see its ties or notes.'
+					: 'Players cannot see this character. If you show it, they see the whole sheet, but not its ties or notes.'}
+			</p>
+		{:else if gm}
+			<p class="muted">
+				{c.visibility === 'party'
+					? `Every player can open this sheet, but not its ties or notes. You or ${c.ownerName} can stop sharing it.`
+					: `Only you and ${c.ownerName} can see this character, unless one of you shares it.`}
+			</p>
+		{:else}
+			<p class="muted">
+				{c.visibility === 'party'
+					? 'Every player can open this sheet, but not its ties or notes. You can stop sharing at any time.'
+					: 'Only you and the GM can see this character, unless one of you shares it.'}
 			</p>
 		{/if}
 		{#if gm && c.kind === 'pc'}

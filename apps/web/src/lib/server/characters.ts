@@ -7,6 +7,7 @@ import { keepsSettled, playerEdit, PolicyError, type Status } from './policy.ts'
 import { rules, RULESET_ID } from './ruleset.ts';
 
 export type { Status } from './policy.ts';
+/** `party` is shown to every player; anything else only to its owner and the GM. */
 export type Visibility = 'owner' | 'party' | 'gm';
 
 /** A refusal the user should see, with the HTTP status that fits it. */
@@ -23,6 +24,7 @@ interface Row {
 	id: string;
 	owner_id: string;
 	owner_name: string;
+	owner_role: SessionUser['role'];
 	kind: CharacterDoc['kind'];
 	name: string;
 	visibility: Visibility;
@@ -38,6 +40,7 @@ export interface Character {
 	id: string;
 	ownerId: string;
 	ownerName: string;
+	ownerRole: SessionUser['role'];
 	visibility: Visibility;
 	status: Status;
 	veteran: string | null;
@@ -48,7 +51,7 @@ export interface Character {
 	doc: CharacterDoc;
 }
 
-const SELECT = `SELECT c.id, c.owner_id, u.display_name AS owner_name, c.kind, c.name, c.visibility,
+const SELECT = `SELECT c.id, c.owner_id, u.display_name AS owner_name, u.role AS owner_role, c.kind, c.name, c.visibility,
 	c.status, c.veteran, c.updated_at, c.settled_version, v.version, v.document
 	FROM characters c JOIN users u ON u.id = c.owner_id
 	JOIN character_versions v ON v.character_id = c.id
@@ -60,6 +63,7 @@ function toCharacter(r: Row): Character {
 		id: r.id,
 		ownerId: r.owner_id,
 		ownerName: r.owner_name,
+		ownerRole: r.owner_role,
 		visibility: r.visibility,
 		status: r.status,
 		veteran: r.veteran,
@@ -74,26 +78,41 @@ export const isGm = (u: SessionUser) => u.role === 'gm';
 
 // ---- reading ----------------------------------------------------------------
 
-/** The GM sees every character; a player sees their own and those shared with the party. */
+/**
+ * The GM sees every character. A player sees their own, and any that its
+ * player has shared or the GM has shown, NPCs and monsters included.
+ */
 export function listCharacters(db: Db, user: SessionUser): Character[] {
 	const rows = isGm(user)
 		? db.prepare(`${SELECT} ORDER BY c.name COLLATE NOCASE`).all()
 		: db
 				.prepare(
-					`${SELECT} AND (c.owner_id = ? OR (c.visibility = 'party' AND c.kind = 'pc'))
+					`${SELECT} AND (c.owner_id = ? OR c.visibility = 'party')
 					 ORDER BY c.name COLLATE NOCASE`
 				)
 				.all(user.id);
-	return (rows as unknown as Row[]).map(toCharacter);
+	return (rows as unknown as Row[]).map((r) => asSeenBy(user, toCharacter(r)));
 }
 
 /** A character the user may see. One the user may not see is reported as missing. */
 export function getCharacter(db: Db, user: SessionUser, id: string): Character {
 	const row = db.prepare(`${SELECT} AND c.id = ?`).get(id) as unknown as Row | undefined;
-	const shared = row?.visibility === 'party' && row.kind === 'pc';
-	if (!row || !(isGm(user) || row.owner_id === user.id || shared))
+	if (!row || !(isGm(user) || row.owner_id === user.id || row.visibility === 'party'))
 		throw new CharacterError(404, 'No such character.');
-	return toCharacter(row);
+	return asSeenBy(user, toCharacter(row));
+}
+
+/**
+ * Ties, notes and where an NPC is from are for its owner and the GM, and an NPC's may rest on the
+ * GM's notes on the setting. They are left out here, so that no page can send them to anyone else.
+ */
+function asSeenBy(user: SessionUser, c: Character): Character {
+	if (canEdit(user, c)) return c;
+	const doc = { ...c.doc };
+	delete doc.ties;
+	delete doc.notes;
+	delete doc.source;
+	return { ...c, doc };
 }
 
 /** The document as it stood when its settled part was settled. */
@@ -138,6 +157,7 @@ export function summarize(c: Character) {
 		kind: c.doc.kind,
 		ownerId: c.ownerId,
 		ownerName: c.ownerName,
+		ownerRole: c.ownerRole,
 		visibility: c.visibility,
 		status: c.status,
 		updatedAt: c.updatedAt,
@@ -207,7 +227,7 @@ function insertVersion(
 	);
 }
 
-/** An account to own a character. An NPC or monster is the GM's: its sheet is not for players. */
+/** An account to own a character. An NPC or monster is always the GM's. */
 function requireOwner(db: Db, id: string, kind: CharacterDoc['kind']): void {
 	const u = db.prepare('SELECT * FROM users WHERE id = ?').get(id) as
 		{ role: string; removed_at?: number | null } | undefined;
@@ -432,10 +452,17 @@ export function grantAdvance(db: Db, user: SessionUser, id: string): void {
 
 export function assignOwner(db: Db, user: SessionUser, id: string, ownerId: string): void {
 	gmOnly(user);
-	requireOwner(db, ownerId, getCharacter(db, user, id).doc.kind);
-	db.prepare('UPDATE characters SET owner_id = ? WHERE id = ?').run(ownerId, id);
+	const c = getCharacter(db, user, id);
+	requireOwner(db, ownerId, c.doc.kind);
+	if (ownerId === c.ownerId) return;
+	// Whether to share it is the new player's to choose.
+	db.prepare("UPDATE characters SET owner_id = ?, visibility = 'owner' WHERE id = ?").run(
+		ownerId,
+		id
+	);
 }
 
+/** Show a character to every player, or stop: for its owner and the GM, whichever of them began it. */
 export function setVisibility(db: Db, user: SessionUser, id: string, v: 'owner' | 'party'): void {
 	editable(db, user, id);
 	db.prepare('UPDATE characters SET visibility = ? WHERE id = ?').run(v, id);

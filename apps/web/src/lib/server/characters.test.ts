@@ -156,13 +156,57 @@ describe('who sees what', () => {
 		expect(status(() => save(mike, id, (d) => (d.name = 'Mine')))).toBe(403);
 		expect(status(() => setVisibility(db, mike, id, 'owner'))).toBe(403);
 		expect(status(() => listVersions(db, mike, id))).toBe(403);
+		// What is shared can be taken back.
+		setVisibility(db, will, id, 'owner');
+		expect(listCharacters(db, mike)).toHaveLength(0);
+		expect(status(() => getCharacter(db, mike, id))).toBe(404);
 	});
 
-	it('never shares an NPC with players', () => {
-		const id = createCharacter(db, gm, veteran('hoppon')!.doc);
+	it("lets the GM share a player's character, and either of them stop it", () => {
+		const id = add('waylon-hamrick');
+		expect(getCharacter(db, gm, id).visibility).toBe('owner');
+		expect(listCharacters(db, mike)).toHaveLength(0);
 		setVisibility(db, gm, id, 'party');
-		expect(listCharacters(db, will)).toHaveLength(0);
-		expect(status(() => getCharacter(db, will, id))).toBe(404);
+		expect(listCharacters(db, mike)).toHaveLength(1);
+		setVisibility(db, will, id, 'owner');
+		expect(listCharacters(db, mike)).toHaveLength(0);
+		setVisibility(db, will, id, 'party');
+		setVisibility(db, gm, id, 'owner');
+		expect(listCharacters(db, mike)).toHaveLength(0);
+	});
+
+	it("shows players what the GM shows of the GM's own, to read only", () => {
+		const npc = createCharacter(db, gm, veteran('hoppon')!.doc);
+		const pc = createCharacter(db, gm, veteran('don-wulf')!.doc);
+		const hidden = createCharacter(db, gm, bestiaryEntry('wolf')!.doc);
+		expect(listCharacters(db, will)).toEqual([]);
+		// Any GM may show them, not only the one who made them.
+		db.prepare(
+			"INSERT INTO users (id, username, display_name, password_hash, role, created_at) VALUES ('gm2', 'gm2', 'gm2', 'x', 'gm', 0)"
+		).run();
+		for (const id of [npc, pc]) setVisibility(db, user('gm2', 'gm'), id, 'party');
+		expect(
+			listCharacters(db, will)
+				.map((c) => c.id)
+				.sort()
+		).toEqual([npc, pc].sort());
+		expect(status(() => getCharacter(db, will, hidden))).toBe(404);
+		expect(status(() => save(will, npc, (d) => (d.name = 'Mine')))).toBe(403);
+		expect(status(() => setVisibility(db, will, npc, 'owner'))).toBe(403);
+		expect(status(() => removeCharacter(db, will, npc))).toBe(403);
+		setVisibility(db, gm, npc, 'owner');
+		expect(status(() => getCharacter(db, will, npc))).toBe(404);
+	});
+
+	it('is not shared by a new player until they choose to', () => {
+		const id = createCharacter(db, gm, veteran('don-wulf')!.doc);
+		setVisibility(db, gm, id, 'party');
+		assignOwner(db, gm, id, 'gm');
+		expect(listCharacters(db, mike)).toHaveLength(1);
+		assignOwner(db, gm, id, 'will');
+		expect(listCharacters(db, mike)).toHaveLength(0);
+		setVisibility(db, will, id, 'party');
+		expect(listCharacters(db, mike)).toHaveLength(1);
 	});
 });
 
@@ -438,8 +482,6 @@ describe('the GM and the status', () => {
 		expect(status(() => createCharacter(db, gm, wolf, { ownerId: 'will' }))).toBe(400);
 		const id = createCharacter(db, gm, wolf);
 		expect(status(() => assignOwner(db, gm, id, 'will'))).toBe(400);
-		// Sharing is for player characters: a player never sees this one.
-		setVisibility(db, gm, id, 'party');
 		expect(status(() => getCharacter(db, will, id))).toBe(404);
 		expect(listCharacters(db, will)).toEqual([]);
 		// It may turn from monster to NPC, but not into a player character.

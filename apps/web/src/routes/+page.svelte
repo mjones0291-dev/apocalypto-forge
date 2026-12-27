@@ -49,7 +49,10 @@
 				<tbody>
 					{#each pcs as c (c.id)}
 						<tr>
-							<td><a href={resolve('/characters/[id]', { id: c.id })}>{c.name}</a></td>
+							<td>
+								<a href={resolve('/characters/[id]', { id: c.id })}>{c.name}</a>
+								{@render seen(c)}
+							</td>
 							<td>{c.ownerId === data.user?.id && !gm ? 'You' : c.ownerName}</td>
 							<td>
 								{c.rank}, {plural(c.advances, 'Advance')}
@@ -96,24 +99,30 @@
 				<table>
 					<thead>
 						<tr>
-							<th>Name</th><th>Kind</th><th>Pace</th><th>Parry</th><th>Toughness</th><th>Groups</th>
+							<th>Name</th><th>Kind</th><th>Pace</th><th>Parry</th><th>Toughness</th>
+							{#if gm}<th>Groups</th>{/if}
 						</tr>
 					</thead>
 					<tbody>
 						{#each shown as c (c.id)}
 							<tr>
-								<td><a href={resolve('/characters/[id]', { id: c.id })}>{c.name}</a></td>
+								<td>
+									<a href={resolve('/characters/[id]', { id: c.id })}>{c.name}</a>
+									{@render seen(c)}
+								</td>
 								<td>{kindName(c)}{c.advances ? `, ${plural(c.advances, 'Advance')}` : ''}</td>
 								<td>{c.pace}</td>
 								<td>{c.parry}</td>
 								<td>{c.toughness}</td>
-								<td>
-									{#each groupsOf(c.id) as g, i (g.id)}{i ? ', ' : ''}<a
-											href={resolve('/groups/[id]', { id: g.id })}
-										>
-											{g.name}
-										</a>{/each}
-								</td>
+								{#if gm}
+									<td>
+										{#each groupsOf(c.id) as g, i (g.id)}{i ? ', ' : ''}<a
+												href={resolve('/groups/[id]', { id: g.id })}
+											>
+												{g.name}
+											</a>{/each}
+									</td>
+								{/if}
 							</tr>
 						{:else}
 							<tr><td colspan="6" class="muted">Nothing here matches.</td></tr>
@@ -190,6 +199,12 @@
 		</ul>
 	</details>
 {/if}
+
+{#snippet seen(c: (typeof data.characters)[number])}
+	{#if c.visibility === 'party' && (gm || c.ownerId === data.user?.id)}
+		<span class="tag">{c.ownerRole === 'gm' ? 'shown to players' : 'shared'}</span>
+	{/if}
+{/snippet}
 
 {#snippet ownerSelect(id: string)}
 	<label for={id}>For</label>

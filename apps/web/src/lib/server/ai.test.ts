@@ -21,6 +21,7 @@ import {
 	CharacterError,
 	createCharacter,
 	getCharacter,
+	listCharacters,
 	saveCharacter,
 	setVisibility
 } from './characters.ts';
@@ -150,14 +151,29 @@ describe('what Claude is told', () => {
 		expect(other).not.toHaveBeenCalled();
 	});
 
-	it("rests on NPCs and monsters staying with the GM, so no player can read one's notes", async () => {
-		const { doc } = bestiaryEntry('covenant-sergeant')!;
+	it("never lets a player read an NPC's ties or notes, which may rest on them", async () => {
+		const doc = {
+			...bestiaryEntry('covenant-sergeant')!.doc,
+			concept: 'A tall man.',
+			ties: 'HIDDEN-ties',
+			notes: 'HIDDEN-notes',
+			source: 'HIDDEN-source'
+		};
 		const npc = createCharacter(db, gm, doc);
 		expect(await status(() => createCharacter(db, gm, doc, { ownerId: will.id }))).toBe(400);
 		expect(await status(() => createCharacter(db, will, doc))).toBe(403);
 		expect(await status(() => assignOwner(db, gm, npc, will.id))).toBe(400);
-		setVisibility(db, gm, npc, 'party');
 		expect(await status(() => getCharacter(db, will, npc))).toBe(404);
+		// Shown to players, it is without them wherever it is read; the GM still has it whole.
+		setVisibility(db, gm, npc, 'party');
+		expect(getCharacter(db, will, npc).doc.concept).toBe('A tall man.');
+		expect(JSON.stringify([getCharacter(db, will, npc), listCharacters(db, will)])).not.toMatch(
+			/HIDDEN-/
+		);
+		expect(getCharacter(db, gm, npc).doc).toMatchObject({ notes: 'HIDDEN-notes' });
+		const via = claude(words);
+		expect(await status(() => writeFlavor(db, will, npc, '', via))).toBe(403);
+		expect(via).not.toHaveBeenCalled();
 		// Nor can it be turned into a player character once it has them.
 		expect(await status(() => saveCharacter(db, gm, npc, 1, { ...doc, kind: 'pc' }))).toBe(400);
 	});

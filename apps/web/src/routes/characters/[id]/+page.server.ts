@@ -55,10 +55,11 @@ export const load: PageServerLoad = ({ locals, params }) => {
 		concept: c.doc.concept,
 		canEdit: edit,
 		buildable: c.doc.build.mode === 'ledger',
-		source: c.doc.source,
-		// The rest is between the player and the GM; the party sees the sheet.
+		// The rest is between the player and the GM; the party sees the sheet. Of an NPC or monster
+		// the GM has shown, players likewise see the sheet and who it is, never the GM's notes.
 		...(edit
 			? {
+					source: c.doc.source,
 					ties: c.doc.ties,
 					notes: c.doc.notes,
 					issues: ev.issues,
