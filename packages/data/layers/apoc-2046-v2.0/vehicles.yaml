@@ -1,0 +1,241 @@
+# Vehicles, Section 8 of the reference, and the two designs made with these rules in December 2026.
+# Where the campaign has its own profile for a weapon, it takes the place of the SFC's, which then
+# gives only the slots, the least Size and the load.
+layer: apoc-2046-v2.0
+items:
+  - id: cp-50-caliber
+    name: '.50-caliber machine gun (Coral Phoenix)'
+    kind: vehicle-weapon
+    slotsOf: 'mg-heavy'
+    shots: 200
+    heavyWeapon: true
+    range: '50/100/200'
+    damage: '2d10+1'
+    ap: 4
+    rof: 3
+    access: 'gm'
+    source: { book: APOC, section: '8' }
+    provenance: NEW
+    summary: 'The M2 as Coral Phoenix builds it, with +1 damage.'
+  - id: cp-minigun
+    name: '7.62mm minigun'
+    kind: vehicle-weapon
+    slotsOf: 'minigun'
+    shots: 2000
+    heavyWeapon: false
+    range: '30/60/120'
+    damage: '2d8+1'
+    ap: 2
+    rof: 5
+    minRof: 3
+    access: 'gm'
+    source: { book: APOC, section: '8' }
+    provenance: NEW
+    summary: 'Rotating barrels, with a least Rate of Fire of 3.'
+  - id: cp-grenade-launcher
+    name: 'Automatic grenade launcher'
+    kind: vehicle-weapon
+    slotsOf: 'grenade-launcher'
+    shots: 24
+    heavyWeapon: false
+    range: '30/60/120'
+    rof: 3
+    modes:
+      - { 'name': 'Infantry', 'damage': '4d8+1 MBT', 'ap': 0 }
+      - { 'name': 'Vehicle, top attack', 'damage': '3d8+1', 'ap': 5, 'heavyWeapon': true }
+    access: 'gm'
+    source: { book: APOC, section: '8' }
+    provenance: NEW
+    summary: 'Infantry and vehicle grenades from one magazine; loads itself. Each die of Rate of Fire uses one.'
+  - id: cp-70mm-rocket
+    name: '70mm rockets'
+    kind: vehicle-weapon
+    slotsOf: 'missile-light'
+    shots: 8
+    heavyWeapon: true
+    modes:
+      - {
+          'name': 'Guided',
+          'range': '150/300/600',
+          'damage': '5d8',
+          'ap': 6,
+          'rof': 'Lock',
+          'guided': true,
+          'notes': 'Minimum range 45'
+        }
+      - {
+          'name': 'Unguided',
+          'range': '75/150/300',
+          'damage': '5d8',
+          'ap': 6,
+          'rof': 2,
+          'notes': 'No lock'
+        }
+      - {
+          'name': 'Against infantry',
+          'range': 'As fired',
+          'damage': '5d6 LBT',
+          'ap': 0,
+          'heavyWeapon': false
+        }
+    access: 'gm'
+    source: { book: APOC, section: '8' }
+    provenance: NEW
+    summary: 'Guided or unguided. Guided, not within 45.'
+  - id: cp-70mm-rocket-vertical
+    name: '70mm rockets, vertical launch'
+    kind: vehicle-weapon
+    slotsOf: 'missile-light'
+    shots: 8
+    heavyWeapon: true
+    range: '150/300/600'
+    rof: 'Lock'
+    guided: true
+    modes:
+      - { 'name': 'Against vehicles', 'damage': '5d8', 'ap': 6, 'notes': 'Minimum range 45' }
+      - {
+          'name': 'Against infantry',
+          'damage': '5d6 LBT',
+          'ap': 0,
+          'heavyWeapon': false,
+          'notes': 'Minimum range 45'
+        }
+    access: 'gm'
+    source: { book: APOC, section: '8' }
+    provenance: NEW
+    summary: 'The same rockets, fired straight up: always guided, and only with a lock.'
+  - id: cp-2022-drones
+    name: '2022 drones'
+    kind: vehicle-weapon
+    slots: 1
+    minSize: 1
+    shots: 2
+    heavyWeapon: false
+    range: '20 miles'
+    damage: '3d8+1 MBT'
+    ap: 5
+    rof: 1
+    notes: 'Each dives on its target, once. 60 mph, 4 hours, thermal camera'
+    access: 'gm'
+    source: { book: APOC, section: '8' }
+    provenance: NEW
+    summary: 'Two loitering munitions and their launcher.'
+  - id: hellfire
+    name: 'Hellfire missiles'
+    kind: vehicle-weapon
+    slotsOf: 'missile-medium'
+    shots: 4
+    heavyWeapon: true
+    range: '150/300/600'
+    damage: '5d10 MBT'
+    ap: 40
+    rof: 'Lock'
+    guided: true
+    source: { book: APOC, section: '8' }
+    provenance: NEW
+    summary: 'Laser-guided antitank missiles (SWADE p. 79).'
+  - id: stinger
+    name: 'Stinger missiles'
+    kind: vehicle-weapon
+    slotsOf: 'missile-light'
+    shots: 8
+    heavyWeapon: true
+    range: '100/200/400'
+    damage: '4d8 SBT'
+    ap: 6
+    rof: 'Lock'
+    guided: true
+    source: { book: APOC, section: '8' }
+    provenance: NEW
+    notes: 'Aircraft only'
+    summary: 'Against aircraft only.'
+  # What load slots may hold, one slot each.
+  - id: cargo
+    name: 'Cargo'
+    kind: vehicle-load
+    source: { book: APOC, section: '8' }
+    provenance: NEW
+    summary: '125 cubic feet of cargo.'
+  - id: recon-drones
+    name: 'Eight reconnaissance drones'
+    kind: vehicle-load
+    source: { book: APOC, section: '8' }
+    provenance: NEW
+    summary: 'Six light drones and two heavy ones, with ordinary and thermal cameras.'
+  - id: loitering-munitions
+    name: 'Two 2022 drones'
+    kind: vehicle-load
+    source: { book: APOC, section: '8' }
+    provenance: NEW
+    summary: 'Two more loitering munitions, carried inside.'
+  - id: grenade-reload
+    name: 'Twelve grenades'
+    kind: vehicle-load
+    source: { book: APOC, section: '8' }
+    provenance: NEW
+    summary: 'One full reload of the grenade launcher.'
+  - id: load-grenade-launcher
+    name: 'Grenade launcher'
+    kind: vehicle-load
+    weapon: 'cp-grenade-launcher'
+    access: 'gm'
+    source: { book: APOC, section: '8' }
+    provenance: NEW
+    summary: 'Automatic grenade launcher with 24 grenades.'
+  - id: load-rockets
+    name: 'Eight 70mm rockets'
+    kind: vehicle-load
+    weapon: 'cp-70mm-rocket'
+    cancels: ['stealth-system']
+    access: 'gm'
+    source: { book: APOC, section: '8' }
+    provenance: NEW
+    summary: 'Hung outside, so the Stealth System does not work.'
+  - id: load-hellfire
+    name: 'Four Hellfires'
+    kind: vehicle-load
+    weapon: 'hellfire'
+    cancels: ['stealth-system']
+    source: { book: APOC, section: '8' }
+    provenance: NEW
+    summary: 'Hung outside, so the Stealth System does not work.'
+  - id: load-stinger
+    name: 'Eight Stingers'
+    kind: vehicle-load
+    weapon: 'stinger'
+    cancels: ['stealth-system']
+    source: { book: APOC, section: '8' }
+    provenance: NEW
+    summary: 'Hung outside, so the Stealth System does not work.'
+ops:
+  - op: patch
+    id: comms
+    kind: vehicle-mod
+    reason: Section 8. Every vehicle has a radio suited to it, which takes no slot; this is more.
+    set:
+      summary: Shortwave radio over hundreds of miles, encrypted data links, and relaying for others. An ordinary radio takes no slot.
+  - op: patch
+    id: mg-heavy
+    kind: vehicle-weapon
+    reason: The ordinary M2 keeps SWADE's 200 rounds (p. 75).
+    set: { shots: 200 }
+  - op: patch
+    id: minigun
+    kind: vehicle-weapon
+    reason: The campaign has its own profile.
+    set: { replacedBy: [cp-minigun] }
+  - op: patch
+    id: grenade-launcher
+    kind: vehicle-weapon
+    reason: The campaign has its own profile.
+    set: { replacedBy: [cp-grenade-launcher] }
+  - op: patch
+    id: missile-light
+    kind: vehicle-weapon
+    reason: The campaign has its own profile.
+    set: { replacedBy: [cp-70mm-rocket, cp-70mm-rocket-vertical, stinger] }
+  - op: patch
+    id: missile-medium
+    kind: vehicle-weapon
+    reason: The campaign has its own profile.
+    set: { replacedBy: [hellfire] }

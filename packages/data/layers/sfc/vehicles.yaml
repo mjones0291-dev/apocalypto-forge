@@ -1,0 +1,855 @@
+# Designing vehicles from a bare frame (SFC pp. 58-64 and 163-171). Dollar costs are left out, and so
+# is whatever the campaign does not allow: ask the GM before adding a Mod or weapon that is not here.
+layer: sfc
+items:
+  # Frames (p. 165)
+  - id: normal
+    name: 'Normal'
+    kind: vehicle-frame
+    minSize: 1
+    maxSize: 3
+    handling: 1
+    toughness: 5
+    maxArmor: 20
+    wounds: 3
+    crew: 1
+    energyDays: 3
+    slotsPerSize: 3
+    scale: 0
+    source: { book: SFC, page: 165 }
+    provenance: SFC
+    summary: 'Drones, motorcycles and compact cars.'
+  - id: large
+    name: 'Large'
+    kind: vehicle-frame
+    minSize: 4
+    maxSize: 7
+    handling: 0
+    toughness: 10
+    maxArmor: 30
+    wounds: 4
+    crew: 3
+    energyDays: 5
+    slotsPerSize: 3
+    scale: 2
+    source: { book: SFC, page: 165 }
+    provenance: SFC
+    summary: 'Cars, trucks, boats and light aircraft.'
+  - id: huge
+    name: 'Huge'
+    kind: vehicle-frame
+    minSize: 8
+    maxSize: 11
+    handling: -1
+    toughness: 15
+    maxArmor: 40
+    wounds: 5
+    crew: 5
+    energyDays: 15
+    slotsPerSize: 3
+    scale: 4
+    source: { book: SFC, page: 165 }
+    provenance: SFC
+    summary: 'Tanks, large aircraft and ships.'
+  - id: gargantuan
+    name: 'Gargantuan'
+    kind: vehicle-frame
+    minSize: 12
+    maxSize: 20
+    handling: -2
+    toughness: 20
+    maxArmor: 50
+    wounds: 6
+    crew: 50
+    energyDays: 30
+    slotsPerSize: 4
+    scale: 6
+    source: { book: SFC, page: 165 }
+    provenance: SFC
+    summary: 'The largest aircraft and ships.'
+  # Locomotion (p. 165)
+  - id: wheeled
+    name: 'Wheeled'
+    kind: locomotion
+    speedRating: 5
+    source: { book: SFC, page: 165 }
+    provenance: SFC
+    summary: 'Runs on wheels.'
+  - id: tracked
+    name: 'Tracked'
+    kind: locomotion
+    speedRating: 4
+    source: { book: SFC, page: 165 }
+    provenance: SFC
+    summary: 'Runs on tracks, and Difficult Ground does not slow it.'
+  - id: hover
+    name: 'Hover'
+    kind: locomotion
+    speedRating: 6
+    source: { book: SFC, page: 165 }
+    provenance: SFC
+    summary: 'Rides above the surface, over water and low obstacles.'
+  - id: vtol
+    name: 'Aircraft, VTOL'
+    kind: locomotion
+    speedRating: 8
+    aircraft: true
+    source: { book: SFC, page: 165 }
+    provenance: SFC
+    summary: 'Takes off and lands vertically, and can hover: helicopters.'
+  - id: turboprop
+    name: 'Aircraft, turboprop'
+    kind: locomotion
+    speedRating: 11
+    aircraft: true
+    minMph: 60
+    source: { book: SFC, page: 165 }
+    provenance: SFC
+    summary: 'Cannot hover; under 60 mph it goes Out of Control.'
+  - id: jet
+    name: 'Aircraft, jet'
+    kind: locomotion
+    speedRating: 13
+    aircraft: true
+    minMph: 120
+    source: { book: SFC, page: 165 }
+    provenance: SFC
+    summary: 'Cannot hover; under 120 mph it goes Out of Control.'
+  - id: water-jet
+    name: 'Water, jet'
+    kind: locomotion
+    speedRating: 5
+    source: { book: SFC, page: 165 }
+    provenance: SFC
+    summary: 'A boat or ship driven by water jets.'
+  - id: water-prop
+    name: 'Water, turboprop'
+    kind: locomotion
+    speedRating: 3
+    source: { book: SFC, page: 165 }
+    provenance: SFC
+    summary: 'A boat or ship driven by a propeller.'
+  # Negative qualities (p. 166): they give slots back
+  - id: battered
+    name: 'Battered'
+    kind: vehicle-mod
+    group: 'negative'
+    slots: -2
+    max: 2
+    source: { book: SFC, page: 166 }
+    provenance: SFC
+    summary: '-2 to the frame’s Toughness each time.'
+  - id: drone
+    name: 'Drone'
+    kind: vehicle-mod
+    group: 'negative'
+    slots: -2
+    max: 1
+    needsOne: ['remote-control', 'artificial-intelligence']
+    source: { book: SFC, page: 166 }
+    provenance: SFC
+    summary: 'No crew aboard. Needs Remote Control or Artificial Intelligence.'
+  - id: exposed-crew
+    name: 'Exposed Crew'
+    kind: vehicle-mod
+    group: 'negative'
+    slots: -2
+    max: 1
+    excludes: ['sealed']
+    source: { book: SFC, page: 166 }
+    provenance: SFC
+    summary: 'Open to the weather. The crew can be targeted, without the vehicle’s Armor. Not with Sealed.'
+  - id: finicky
+    name: 'Finicky'
+    kind: vehicle-mod
+    group: 'negative'
+    slots: -2
+    max: 2
+    source: { book: SFC, page: 166 }
+    provenance: SFC
+    summary: '-2 to Repair it each time.'
+  - id: fragile
+    name: 'Fragile'
+    kind: vehicle-mod
+    group: 'negative'
+    slots: -2
+    max: 2
+    source: { book: SFC, page: 166 }
+    provenance: SFC
+    summary: '-1 Wound each time.'
+  - id: inefficient
+    name: 'Inefficient'
+    kind: vehicle-mod
+    group: 'negative'
+    slots: -2
+    max: 1
+    source: { book: SFC, page: 166 }
+    provenance: SFC
+    summary: 'Uses twice the fuel in a day.'
+  - id: manual
+    name: 'Manual'
+    kind: vehicle-mod
+    group: 'negative'
+    slots: -2
+    max: 1
+    excludes:
+      [
+        'artificial-intelligence',
+        'av-system',
+        'command-suite',
+        'comms',
+        'remote-control',
+        'scanner',
+        'sensor-array',
+        'am-ecm',
+        'repair-drones',
+        'targeting-system'
+      ]
+    source: { book: SFC, page: 166 }
+    provenance: SFC
+    summary: 'Mechanical controls: no automated systems, and no Mod that is mainly electronic.'
+    # The book names no Mods; which are electronic is our reading.
+    needsReview: true
+  - id: reduced-crew
+    name: 'Reduced Crew'
+    kind: vehicle-mod
+    group: 'negative'
+    slots: '-half'
+    max: 1
+    minSize: 4
+    source: { book: SFC, page: 166 }
+    provenance: SFC
+    summary: 'The crew places of the next smaller frame.'
+  - id: reduced-handling
+    name: 'Reduced Handling'
+    kind: vehicle-mod
+    group: 'negative'
+    slots: -2
+    max: 6
+    excludes: ['handling']
+    source: { book: SFC, page: 166 }
+    provenance: SFC
+    summary: '-1 Handling each time, to -6 at worst. Not with Handling.'
+  - id: reduced-speed
+    name: 'Reduced Speed'
+    kind: vehicle-mod
+    group: 'negative'
+    slots: -2
+    max: 3
+    source: { book: SFC, page: 166 }
+    provenance: SFC
+    summary: '-1 Speed Rating each time.'
+  - id: rough-ride
+    name: 'Rough Ride'
+    kind: vehicle-mod
+    group: 'negative'
+    slots: -2
+    max: 1
+    source: { book: SFC, page: 166 }
+    provenance: SFC
+    summary: 'Unstable Platform is -4 instead of -2.'
+  - id: unsafe
+    name: 'Unsafe'
+    kind: vehicle-mod
+    group: 'negative'
+    slots: -2
+    max: 1
+    source: { book: SFC, page: 166 }
+    provenance: SFC
+    summary: 'No seat harnesses or air bags: collisions do passengers full damage.'
+  # Core systems (p. 167)
+  - id: artificial-intelligence
+    name: 'Artificial Intelligence'
+    kind: vehicle-mod
+    group: 'core'
+    slots: 1
+    max: 3
+    dev: 2
+    access: 'gm'
+    area: 'ai'
+    source: { book: SFC, page: 167 }
+    provenance: SFC
+    summary: 'Drives and fights as an ally at d6 with a Wild Die; d10 if taken twice; a third time, ignores 2 points of Multi-Action.'
+  - id: av-system
+    name: 'AV System'
+    kind: vehicle-mod
+    group: 'core'
+    slots: 1
+    max: 1
+    source: { book: SFC, page: 167 }
+    provenance: SFC
+    summary: '50x view; Illumination penalties are 4 points less; +2 to Notice as an action.'
+  - id: command-suite
+    name: 'Command Suite'
+    kind: vehicle-mod
+    group: 'core'
+    slots: 1
+    max: 1
+    source: { book: SFC, page: 167 }
+    provenance: SFC
+    summary: 'Extends Command Range to every ally linked by radio.'
+  - id: comms
+    name: 'Comms'
+    kind: vehicle-mod
+    group: 'core'
+    slots: 1
+    max: 2
+    source: { book: SFC, page: 167 }
+    provenance: SFC
+    summary: 'Radio to 20 miles, or 100 if taken twice.'
+  - id: remote-control
+    name: 'Remote Control'
+    kind: vehicle-mod
+    group: 'core'
+    slots: 1
+    max: 1
+    source: { book: SFC, page: 167 }
+    provenance: SFC
+    summary: 'Can be driven from afar with Electronics at -2.'
+  - id: scanner
+    name: 'Scanner'
+    kind: vehicle-mod
+    group: 'core'
+    slots: 1
+    max: 1
+    source: { book: SFC, page: 167 }
+    provenance: SFC
+    summary: 'Tells what matter and energy are within 50 yards, even out of sight.'
+  - id: sensor-array
+    name: 'Sensor Array'
+    kind: vehicle-mod
+    group: 'core'
+    slots: 4
+    max: 1
+    source: { book: SFC, page: 167 }
+    provenance: SFC
+    summary: 'Scans as far as line of sight. Takes a full round, halted and Vulnerable.'
+  # Defensive systems (pp. 167-168)
+  - id: am-ecm
+    name: 'AM/ECM'
+    kind: vehicle-mod
+    group: 'defensive'
+    slots: 1
+    max: 1
+    source: { book: SFC, page: 167 }
+    provenance: SFC
+    summary: 'Cancels 2 points of penalties to evade guided weapons.'
+  - id: armor
+    name: 'Armor'
+    kind: vehicle-mod
+    group: 'defensive'
+    slots: 1
+    max: null
+    area: 'armor'
+    source: { book: SFC, page: 167 }
+    provenance: SFC
+    summary: '+2 Armor each time, up to the frame’s limit. From Size 4 it is Heavy Armor.'
+  - id: emp-shielding
+    name: 'EMP Shielding'
+    kind: vehicle-mod
+    group: 'defensive'
+    slots: 2
+    max: 1
+    source: { book: SFC, page: 168 }
+    provenance: SFC
+    summary: 'After an EMP the crew is at -2 instead of -4.'
+  - id: escape-system
+    name: 'Escape System'
+    kind: vehicle-mod
+    group: 'defensive'
+    slots: 'half'
+    max: 1
+    source: { book: SFC, page: 168 }
+    provenance: SFC
+    summary: 'Ejection seats to Size 7, or escape pods from Size 8, when it is Wrecked.'
+  - id: repair-drones
+    name: 'Repair Drones'
+    kind: vehicle-mod
+    group: 'defensive'
+    slots: 'half'
+    max: 1
+    source: { book: SFC, page: 168 }
+    provenance: SFC
+    summary: 'Automated Repair rolls on Wounds and Critical Hits, until a Critical Failure.'
+  - id: sloped-armor
+    name: 'Sloped Armor'
+    kind: vehicle-mod
+    group: 'defensive'
+    slots: 'half'
+    max: 1
+    source: { book: SFC, page: 168 }
+    provenance: SFC
+    summary: '-2 to hit it with direct fire; no help against missiles, bombs or flame.'
+  - id: stealth-system
+    name: 'Stealth System'
+    kind: vehicle-mod
+    group: 'defensive'
+    slots: 'size'
+    max: 1
+    area: 'stealth'
+    source: { book: SFC, page: 168 }
+    provenance: SFC
+    summary: '-4 to Electronics rolls to spot it or lock onto it, except in a round when it fires or scans.'
+  - id: toughness
+    name: 'Toughness'
+    kind: vehicle-mod
+    group: 'defensive'
+    slots: 1
+    max: 5
+    source: { book: SFC, page: 168 }
+    provenance: SFC
+    summary: '+1 Toughness each time.'
+  # Locomotion and power (p. 169)
+  - id: amphibious
+    name: 'Amphibious'
+    kind: vehicle-mod
+    group: 'power'
+    slots: 2
+    max: 2
+    source: { book: SFC, page: 169 }
+    provenance: SFC
+    summary: 'Swims at Speed Rating 2, or 3 if taken twice, with -1 Handling afloat.'
+  - id: boosters
+    name: 'Boosters'
+    kind: vehicle-mod
+    group: 'power'
+    slots: 1
+    max: 4
+    source: { book: SFC, page: 169 }
+    provenance: SFC
+    summary: '+1 Speed Rating for one round; each works once an encounter, one at a time.'
+  - id: energy-pod
+    name: 'Energy Pod'
+    kind: vehicle-mod
+    group: 'power'
+    slots: 'half'
+    max: null
+    source: { book: SFC, page: 169 }
+    provenance: SFC
+    summary: 'Adds twice the frame’s days of energy each time.'
+  - id: four-wheel-drive
+    name: 'Four-Wheel Drive'
+    kind: vehicle-mod
+    group: 'power'
+    slots: 1
+    max: 1
+    locomotion: ['wheeled']
+    source: { book: SFC, page: 169 }
+    provenance: SFC
+    summary: 'Difficult Ground costs 1.5 instead of 2. Wheeled only.'
+  - id: handling
+    name: 'Handling'
+    kind: vehicle-mod
+    group: 'power'
+    slots: 'half'
+    max: 2
+    area: 'flight-controls'
+    source: { book: SFC, page: 169 }
+    provenance: SFC
+    summary: '+1 Handling each time, to +4 at most.'
+  - id: increased-speed
+    name: 'Increased Speed'
+    kind: vehicle-mod
+    group: 'power'
+    slots: 'half'
+    max: 5
+    area: 'propulsion'
+    source: { book: SFC, page: 169 }
+    provenance: SFC
+    summary: '+1 Speed Rating each time.'
+  # Offensive systems (p. 169)
+  - id: stabilizer
+    name: 'Stabilizer'
+    kind: vehicle-mod
+    group: 'offensive'
+    slots: 1
+    max: 1
+    source: { book: SFC, page: 169 }
+    provenance: SFC
+    summary: 'Cancels Unstable Platform for direct fire; no help to guided weapons.'
+  - id: targeting-system
+    name: 'Targeting System'
+    kind: vehicle-mod
+    group: 'offensive'
+    slots: 1
+    max: 1
+    source: { book: SFC, page: 169 }
+    provenance: SFC
+    summary: 'Cancels 2 points of Called Shot, Cover, Range, Scale or Speed for direct fire; no help to guided weapons.'
+  # Personnel (p. 170)
+  - id: crew-seating
+    name: 'Crew Seating or Quarters'
+    kind: vehicle-mod
+    group: 'personnel'
+    slots: 'half'
+    max: null
+    source: { book: SFC, page: 170 }
+    provenance: SFC
+    summary: 'Adds the frame’s crew number in places each time: seats to Size 7, quarters from Size 8.'
+  - id: luxury-features
+    name: 'Luxury Features'
+    kind: vehicle-mod
+    group: 'personnel'
+    slots: 'size'
+    max: null
+    source: { book: SFC, page: 170 }
+    provenance: SFC
+    summary: 'Comforts for those aboard.'
+  - id: passenger-pod
+    name: 'Passenger Pod'
+    kind: vehicle-mod
+    group: 'personnel'
+    slots: 2
+    max: null
+    maxSize: 7
+    source: { book: SFC, page: 170 }
+    provenance: SFC
+    summary: 'Ten more seats, for short trips. Size 7 or smaller.'
+  - id: professional-bay
+    name: 'Professional Bay'
+    kind: vehicle-mod
+    group: 'personnel'
+    slots: 4
+    max: null
+    takes: 'text'
+    source: { book: SFC, page: 170 }
+    provenance: SFC
+    summary: 'A workshop, clinic or laboratory: a free reroll of one named skill used inside.'
+  - id: sealed
+    name: 'Sealed'
+    kind: vehicle-mod
+    group: 'personnel'
+    slots: 2
+    max: 1
+    source: { book: SFC, page: 170 }
+    provenance: SFC
+    summary: 'Its own air, heat and cooling while it has power; keeps out gas, disease and radiation.'
+  # Structural (p. 171)
+  - id: hangar
+    name: 'Hangar'
+    kind: vehicle-mod
+    group: 'structural'
+    slots: 5
+    max: null
+    source: { book: SFC, page: 171 }
+    provenance: SFC
+    summary: 'Room for 10 Size points of other craft, none over half its own Size.'
+  # Weapons (pp. 58-64). Point Defense is left out: in this campaign only a radar-directed gun has it.
+  - id: autocannon-light
+    name: 'Light autocannon'
+    kind: vehicle-weapon
+    slots: 1
+    minSize: 2
+    range: '50/100/200'
+    damage: '3d8'
+    ap: 4
+    rof: 4
+    shots: 100
+    heavyWeapon: true
+    minRof: 2
+    source: { book: SFC, page: 58 }
+    provenance: SFC
+    summary: 'Automatic cannon with a least Rate of Fire of 2. A reload takes a slot.'
+  - id: autocannon-medium
+    name: 'Medium autocannon'
+    kind: vehicle-weapon
+    slots: 2
+    minSize: 8
+    range: '50/100/200'
+    damage: '4d8'
+    ap: 6
+    rof: 4
+    shots: 80
+    heavyWeapon: true
+    minRof: 2
+    source: { book: SFC, page: 58 }
+    provenance: SFC
+    summary: 'Automatic cannon with a least Rate of Fire of 2. A reload takes a slot.'
+  - id: autocannon-heavy
+    name: 'Heavy autocannon'
+    kind: vehicle-weapon
+    slots: 3
+    minSize: 12
+    range: '75/150/300'
+    damage: '5d8'
+    ap: 8
+    rof: 4
+    shots: 60
+    heavyWeapon: true
+    minRof: 2
+    source: { book: SFC, page: 58 }
+    provenance: SFC
+    summary: 'Automatic cannon with a least Rate of Fire of 2. A reload takes a slot.'
+  - id: cannon-light
+    name: 'Light cannon'
+    kind: vehicle-weapon
+    slots: 1
+    minSize: 1
+    range: '50/100/200'
+    rof: 1
+    shots: 80
+    heavyWeapon: true
+    modes:
+      - { 'name': 'Armor-piercing', 'damage': '3d10 SBT', 'ap': 5 }
+      - { 'name': 'High-explosive', 'damage': '3d8 LBT', 'ap': 0 }
+    source: { book: SFC, page: 59 }
+    provenance: SFC
+    summary: 'Armor-piercing or high-explosive rounds, the gunner’s choice for each shot. A reload takes a slot.'
+  - id: cannon-medium
+    name: 'Medium cannon'
+    kind: vehicle-weapon
+    slots: 3
+    minSize: 2
+    range: '75/150/300'
+    rof: 1
+    shots: 60
+    heavyWeapon: true
+    modes:
+      - { 'name': 'Armor-piercing', 'damage': '4d10 SBT', 'ap': 10 }
+      - { 'name': 'High-explosive', 'damage': '4d8 LBT', 'ap': 5 }
+    source: { book: SFC, page: 59 }
+    provenance: SFC
+    summary: 'Armor-piercing or high-explosive rounds, the gunner’s choice for each shot. A reload takes a slot.'
+  - id: cannon-heavy
+    name: 'Heavy cannon'
+    kind: vehicle-weapon
+    slots: 5
+    minSize: 4
+    range: '100/200/400'
+    rof: 1
+    shots: 40
+    heavyWeapon: true
+    modes:
+      - { 'name': 'Armor-piercing', 'damage': '5d10 SBT', 'ap': 20 }
+      - { 'name': 'High-explosive', 'damage': '5d8 LBT', 'ap': 10 }
+    source: { book: SFC, page: 59 }
+    provenance: SFC
+    summary: 'Armor-piercing or high-explosive rounds, the gunner’s choice for each shot. A reload takes a slot.'
+  - id: cannon-super
+    name: 'Super cannon'
+    kind: vehicle-weapon
+    slots: 6
+    minSize: 10
+    range: '150/300/600'
+    rof: 1
+    shots: 20
+    heavyWeapon: true
+    modes:
+      - { 'name': 'Armor-piercing', 'damage': '6d10 MBT', 'ap': 30 }
+      - { 'name': 'High-explosive', 'damage': '6d8 LBT', 'ap': 15 }
+    source: { book: SFC, page: 59 }
+    provenance: SFC
+    summary: 'Armor-piercing or high-explosive rounds, the gunner’s choice for each shot. A reload takes a slot.'
+  - id: flamethrower-heavy
+    name: 'Heavy flamethrower'
+    kind: vehicle-weapon
+    slots: 1
+    minSize: 1
+    range: 'Cone'
+    damage: '3d12'
+    rof: 1
+    shots: 30
+    heavyWeapon: true
+    source: { book: SFC, page: 60 }
+    provenance: SFC
+    summary: 'Cone, or a Medium Blast Template within 18". Sets things on fire.'
+  - id: grenade-launcher
+    name: 'Grenade launcher'
+    kind: vehicle-weapon
+    slots: 1
+    minSize: 1
+    range: '24/48/96'
+    damage: '3d6 MBT'
+    rof: 3
+    shots: 12
+    heavyWeapon: true
+    source: { book: SFC, page: 60 }
+    provenance: SFC
+    summary: 'Holds 12 grenades, and its slot has room for 12 more. Each die of Rate of Fire uses one.'
+  - id: mg-light
+    name: 'Light machine gun'
+    kind: vehicle-weapon
+    slots: 1
+    minSize: 1
+    range: '30/60/120'
+    damage: '2d8'
+    ap: 2
+    rof: 3
+    shots: 200
+    heavyWeapon: false
+    source: { book: SFC, page: 64 }
+    provenance: SFC
+    summary: 'A squad automatic weapon on a mount.'
+  - id: mg-medium
+    name: 'Medium machine gun'
+    kind: vehicle-weapon
+    slots: 1
+    minSize: 2
+    range: '30/60/120'
+    damage: '2d8+1'
+    ap: 2
+    rof: 3
+    shots: 100
+    heavyWeapon: false
+    source: { book: SFC, page: 64 }
+    provenance: SFC
+    summary: 'A general-purpose machine gun on a mount.'
+  - id: mg-heavy
+    name: 'Heavy machine gun'
+    kind: vehicle-weapon
+    slots: 1
+    minSize: 3
+    range: '50/100/200'
+    damage: '2d10'
+    ap: 4
+    rof: 3
+    shots: 50
+    heavyWeapon: true
+    source: { book: SFC, page: 64 }
+    provenance: SFC
+    summary: 'A .50-caliber or the like.'
+  - id: minigun
+    name: 'Minigun'
+    kind: vehicle-weapon
+    slots: 1
+    minSize: 3
+    range: '50/100/200'
+    damage: '2d8+1'
+    ap: 2
+    rof: 5
+    shots: 2000
+    heavyWeapon: true
+    minRof: 3
+    source: { book: SFC, page: 64 }
+    provenance: SFC
+    summary: 'Rotating barrels, with a least Rate of Fire of 3.'
+  - id: missile-light
+    name: 'Light missiles'
+    kind: vehicle-weapon
+    slots: 1
+    minSize: 2
+    range: '100/200/400'
+    damage: '6d6 SBT'
+    ap: 16
+    rof: 4
+    shots: 8
+    heavyWeapon: true
+    guided: true
+    source: { book: SFC, page: 62 }
+    provenance: SFC
+    summary: 'Guided. A rack and one load. Each die of Rate of Fire uses one.'
+  - id: missile-medium
+    name: 'Medium missiles'
+    kind: vehicle-weapon
+    slots: 1
+    minSize: 2
+    range: '150/300/600'
+    damage: '7d6 MBT'
+    ap: 24
+    rof: 2
+    shots: 4
+    heavyWeapon: true
+    guided: true
+    source: { book: SFC, page: 62 }
+    provenance: SFC
+    summary: 'Guided. A rack and one load. Each die of Rate of Fire uses one.'
+  - id: missile-heavy
+    name: 'Heavy missiles'
+    kind: vehicle-weapon
+    slots: 1
+    minSize: 2
+    range: '200/400/800'
+    damage: '8d6 LBT'
+    ap: 32
+    rof: 1
+    shots: 2
+    heavyWeapon: true
+    guided: true
+    source: { book: SFC, page: 62 }
+    provenance: SFC
+    summary: 'Guided. A rack and one load. Each die of Rate of Fire uses one.'
+  - id: rocket-light
+    name: 'Light rockets'
+    kind: vehicle-weapon
+    slots: 1
+    minSize: 2
+    range: '20/40/80'
+    damage: '6d6 SBT'
+    ap: 16
+    rof: 4
+    shots: 8
+    heavyWeapon: true
+    source: { book: SFC, page: 63 }
+    provenance: SFC
+    summary: 'Unguided. A rack and one load. Each die of Rate of Fire uses one.'
+  - id: rocket-medium
+    name: 'Medium rockets'
+    kind: vehicle-weapon
+    slots: 1
+    minSize: 2
+    range: '20/40/80'
+    damage: '7d6 MBT'
+    ap: 24
+    rof: 2
+    shots: 4
+    heavyWeapon: true
+    source: { book: SFC, page: 63 }
+    provenance: SFC
+    summary: 'Unguided. A rack and one load. Each die of Rate of Fire uses one.'
+  - id: rocket-heavy
+    name: 'Heavy rockets'
+    kind: vehicle-weapon
+    slots: 1
+    minSize: 2
+    range: '20/40/80'
+    damage: '8d6 LBT'
+    ap: 32
+    rof: 1
+    shots: 2
+    heavyWeapon: true
+    source: { book: SFC, page: 63 }
+    provenance: SFC
+    summary: 'Unguided. A rack and one load. Each die of Rate of Fire uses one.'
+  - id: bomb-light
+    name: 'Light bombs'
+    kind: vehicle-weapon
+    slots: 1
+    minSize: 4
+    range: 'Dropped'
+    damage: '6d10 LBT'
+    ap: 5
+    rof: 4
+    shots: 8
+    heavyWeapon: true
+    source: { book: SFC, page: 59 }
+    provenance: SFC
+    summary: 'Dropped with the lower of Shooting and Piloting. A rack and one load. Each die of Rate of Fire uses one.'
+  - id: bomb-medium
+    name: 'Medium bombs'
+    kind: vehicle-weapon
+    slots: 1
+    minSize: 4
+    range: 'Dropped'
+    damage: '8d10, 20-yard radius'
+    ap: 10
+    rof: 2
+    shots: 4
+    heavyWeapon: true
+    source: { book: SFC, page: 59 }
+    provenance: SFC
+    summary: 'Dropped with the lower of Shooting and Piloting. A rack and one load. Each die of Rate of Fire uses one.'
+  - id: bomb-heavy
+    name: 'Heavy bombs'
+    kind: vehicle-weapon
+    slots: 1
+    minSize: 4
+    range: 'Dropped'
+    damage: '10d10, 50-yard radius'
+    ap: 10
+    rof: 1
+    shots: 2
+    heavyWeapon: true
+    source: { book: SFC, page: 59 }
+    provenance: SFC
+    summary: 'Dropped with the lower of Shooting and Piloting. A rack and one load. Each die of Rate of Fire uses one.'
+ops: []

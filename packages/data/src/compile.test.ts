@@ -234,3 +234,54 @@ describe('compileRuleset', () => {
 		expect(forAudience(r.ruleset, 'gm').items).toHaveLength(2);
 	});
 });
+
+describe('vehicle items', () => {
+	const base = (id: string, kind: string, extra: Record<string, unknown>) => ({
+		id,
+		name: id,
+		kind,
+		source: src,
+		provenance: 'SFC',
+		summary: `${id}.`,
+		...extra
+	});
+	const mod = (id: string, extra: Record<string, unknown> = {}) =>
+		base(id, 'vehicle-mod', { group: 'core', slots: 1, max: 1, ...extra });
+	const gun = (id: string, extra: Record<string, unknown> = {}) =>
+		base(id, 'vehicle-weapon', { damage: '2d8', shots: 10, heavyWeapon: false, ...extra });
+	const errorsOf = (...items: unknown[]) => run({ a: { items } }).errors;
+
+	it('resolves the Mods, locomotion and weapons an item names', () => {
+		expect(
+			errorsOf(
+				mod('m', { excludes: ['x1'], needsOne: ['x2'], locomotion: ['x3'] }),
+				gun('g', { slotsOf: 'x4' }),
+				gun('h', { slots: 1, minSize: 1, replacedBy: ['x5'] }),
+				base('l', 'vehicle-load', { weapon: 'x6', cancels: ['x7'] })
+			)
+		).toEqual([
+			'[a] vehicle-mod m: unknown locomotion "x3"',
+			'[a] vehicle-mod m: unknown vehicle-mod "x1"',
+			'[a] vehicle-mod m: unknown vehicle-mod "x2"',
+			'[a] vehicle-weapon g: unknown vehicle-weapon "x4"',
+			'[a] vehicle-weapon h: unknown vehicle-weapon "x5"',
+			'[a] vehicle-load l: unknown vehicle-weapon "x6"',
+			'[a] vehicle-load l: unknown vehicle-mod "x7"'
+		]);
+	});
+
+	it('wants a weapon to state its slots or take those of one that does', () => {
+		const own = gun('own', { slots: 1, minSize: 2 });
+		expect(errorsOf(own, gun('g', { slotsOf: 'own' }))).toEqual([]);
+		const either = '[a] vehicle-weapon g: give either slotsOf, or both slots and minSize';
+		expect(errorsOf(gun('g'))).toEqual([either]);
+		expect(errorsOf(gun('g', { slots: 1 }))).toEqual([either]);
+		expect(errorsOf(own, gun('g', { slotsOf: 'own', slots: 1 }))).toEqual([either]);
+		expect(errorsOf(own, gun('g', { slotsOf: 'own' }), gun('h', { slotsOf: 'g' }))).toEqual([
+			'[a] vehicle-weapon h: slotsOf "g" has no slots of its own'
+		]);
+		expect(errorsOf(gun('g', { slots: 1, minSize: 1, damage: undefined }))).toEqual([
+			'[a] vehicle-weapon g: needs damage or modes'
+		]);
+	});
+});

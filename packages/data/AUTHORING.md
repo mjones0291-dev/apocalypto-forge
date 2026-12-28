@@ -90,6 +90,21 @@ harrowed cyber`); `improves` (id of the Edge it improves, for Improved/Very/Grea
   implants are not bought in Apocalypto. Effects that depend on the choice (Attribute Increase
   raises the chosen attribute) go in the summary; the engine applies them from `takes`.
 
+- `vehicle-frame`: the bare hull for `minSize` to `maxSize`: `handling`, `toughness`, `maxArmor`,
+  `wounds`, `crew`, `energyDays`, `slotsPerSize`, `scale`.
+- `locomotion`: `speedRating`; `aircraft: true` for what flies; `minMph` if it cannot hover.
+- `vehicle-mod`: `group`; `slots` each time (a number, or `half`, `size` or `-half` of Size; below zero
+  gives slots back); `max` (`null` for no limit); `dev` (1 unless stated); `area` for the Mods a maker
+  may be ahead in; `minSize`, `maxSize`, `locomotion`; `excludes` (one of the two is enough);
+  `needsOne`; `takes: text`. The engine knows by id what a Mod does to the numbers: no `effects`.
+- `vehicle-weapon`: `slots` and `minSize`, or `slotsOf` a weapon that has them; `heavyWeapon` always;
+  `damage` or `modes`; `notes`, on it or on a mode, print in the weapons table. `replacedBy` names the campaign profiles used in its place.
+- `vehicle-load`: what one load slot may hold: `weapon`, and `cancels` for Mods it stops.
+
+**What the campaign does not allow in vehicles is left out, not banned.** Bans are listed by name in
+both compiled files, and nobody may see these (GM ruling, 28 December 2026). Of what is above Dev I
+only Artificial Intelligence is in. Ask Matt before adding any other; a test holds to this.
+
 ## Improved Edges
 
 An Improved, Very or Great Edge requires its base Edge, sets `improves`, and its `effects` are

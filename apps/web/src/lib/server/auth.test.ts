@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { blankCharacter, createCharacter, getCharacter, listRemoved } from './characters.ts';
 import { migrate, openDb, type Db } from './db.ts';
+import { listVehicles, newVehicle, unremoveVehicle } from './vehicles.ts';
 import {
 	AuthError,
 	SESSION_TTL,
@@ -274,6 +275,20 @@ describe('removing an account', () => {
 		expect(again.id).not.toBe(u.id);
 		expect(listUsers(db).find((x) => x.id === again.id)).toMatchObject({ characters: 0 });
 	});
+
+	it.each([false, true])(
+		'passes their vehicles to the GM too (off the list: %s)',
+		async (shelve) => {
+			const boss = await createUser(db, { ...player, username: 'boss', role: 'gm' });
+			const u = await createUser(db, { ...player, role: 'player' });
+			const id = newVehicle(db, u, { name: 'Truck', size: 5, locomotion: 'wheeled' });
+			expect(listUsers(db)[1]).toMatchObject({ vehicles: 1, characters: 0 });
+			removeUser(db, boss, u.id, { shelve });
+			expect(listVehicles(db, boss).map((v) => v.id)).toEqual(shelve ? [] : [id]);
+			if (shelve) unremoveVehicle(db, boss, id);
+			expect(listVehicles(db, boss)[0]).toMatchObject({ id, ownerId: boss.id });
+		}
+	);
 
 	it('is for a GM, never themself, and only once', async () => {
 		const { boss, u } = await setUp();

@@ -291,3 +291,40 @@ export { gunTrouble, playerAsk, PlayerRequest } from './combat/player.ts';
 export type { BennyUse } from './combat/watch.ts';
 export type { SeenCombatant } from './combat/seen.ts';
 export type { SeenDeed, SeenOutcome } from './combat/deeds.ts';
+export {
+	Battery,
+	VehicleDoc,
+	VehicleEquipment,
+	VehicleModEntry,
+	VehicleMount,
+	VehicleOverride,
+	VehiclePower,
+	VehicleWeaponEntry,
+	type VehicleInput
+} from './vehicle/vehicle.ts';
+export {
+	evaluateVehicle,
+	modSlots,
+	weaponMount,
+	type SlotLine,
+	type VehicleDerived,
+	type VehicleEvaluation,
+	type VehicleOptions
+} from './vehicle/evaluate.ts';
+export {
+	batteryOf,
+	rangeOf,
+	suggestedGallonsPerDay,
+	type VehicleRange,
+	type WeightLine
+} from './vehicle/power.ts';
+export {
+	vehicleMarkdown,
+	vehicleProfile,
+	vehicleText,
+	vehicleToughness,
+	type VehicleProfile,
+	type VehicleWeaponLine
+} from './vehicle/profile.ts';
+export { vehicleWorksheet, type VehicleWorksheet } from './vehicle/worksheet.ts';
+export { compareVehicles, type CompareRow, type Comparison } from './vehicle/compare.ts';

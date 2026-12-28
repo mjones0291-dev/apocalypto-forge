@@ -294,6 +294,31 @@ export function compileRuleset(
 		if (it.kind === 'background') {
 			for (const h of it.suggestedHindrances) resolve({ kind: 'hindrance', id: h }, where);
 		}
+		if (it.kind === 'vehicle-frame' && it.minSize > it.maxSize)
+			errors.push(`${where}: minSize is over maxSize`);
+		if (it.kind === 'vehicle-mod') {
+			for (const id of it.locomotion ?? []) resolve({ kind: 'locomotion', id }, where);
+			for (const id of [...(it.excludes ?? []), ...(it.needsOne ?? [])])
+				resolve({ kind: 'vehicle-mod', id }, where);
+		}
+		if (it.kind === 'vehicle-weapon') {
+			const own = it.slots !== undefined && it.minSize !== undefined;
+			const none = it.slots === undefined && it.minSize === undefined;
+			if (it.slotsOf ? !none : !own)
+				errors.push(`${where}: give either slotsOf, or both slots and minSize`);
+			if (!it.damage && !it.modes) errors.push(`${where}: needs damage or modes`);
+			if (it.slotsOf) {
+				resolve({ kind: 'vehicle-weapon', id: it.slotsOf }, where);
+				const base = items.get(key('vehicle-weapon', it.slotsOf));
+				if (base?.kind === 'vehicle-weapon' && base.slotsOf)
+					errors.push(`${where}: slotsOf "${it.slotsOf}" has no slots of its own`);
+			}
+			for (const id of it.replacedBy ?? []) resolve({ kind: 'vehicle-weapon', id }, where);
+		}
+		if (it.kind === 'vehicle-load') {
+			if (it.weapon) resolve({ kind: 'vehicle-weapon', id: it.weapon }, where);
+			for (const id of it.cancels ?? []) resolve({ kind: 'vehicle-mod', id }, where);
+		}
 	}
 
 	// Code-unit order, not localeCompare: the committed files must match a compile on any machine.

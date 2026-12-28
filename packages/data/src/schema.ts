@@ -352,6 +352,111 @@ export const Ability = z.strictObject({
 	combat
 });
 
+/** The bare hull a vehicle design starts from, for a range of Sizes (SFC p. 165). */
+export const VehicleFrame = z.strictObject({
+	...core,
+	kind: z.literal('vehicle-frame'),
+	minSize: z.number().int().positive(),
+	maxSize: z.number().int().positive(),
+	handling: z.number().int(),
+	toughness: z.number().int().positive(),
+	/** The most Armor its Mods may add. */
+	maxArmor: z.number().int().positive(),
+	wounds: z.number().int().positive(),
+	crew: z.number().int().positive(),
+	/** Days of use on a full tank or charge. */
+	energyDays: z.number().int().positive(),
+	/** Mod slots: this many for each point of Size. */
+	slotsPerSize: z.number().int().positive(),
+	/** What an attacker of human size adds to hit it. */
+	scale: z.number().int().nonnegative()
+});
+
+export const Locomotion = z.strictObject({
+	...core,
+	kind: z.literal('locomotion'),
+	speedRating: z.number().int().positive(),
+	aircraft: z.boolean().default(false),
+	/** The speed it must keep to stay in control. */
+	minMph: z.number().int().positive().optional()
+});
+
+/** Where a maker may be ahead of ordinary technology: Mods of the area take half their slots. */
+export const VehicleArea = z.enum(['stealth', 'flight-controls', 'propulsion', 'ai', 'armor']);
+export type VehicleArea = z.infer<typeof VehicleArea>;
+
+/** A Mod or a negative quality. The engine knows by id what each does to the numbers. */
+export const VehicleMod = z.strictObject({
+	...core,
+	kind: z.literal('vehicle-mod'),
+	group: z.enum(['negative', 'core', 'defensive', 'power', 'offensive', 'personnel', 'structural']),
+	/** Slots each time it is taken: a number, or a share of Size. Below zero, it gives them back. */
+	slots: z.union([z.number().int(), z.enum(['half', 'size', '-half'])]),
+	/** How often it may be taken; null for no limit but the frame's own. */
+	max: z.number().int().positive().nullable(),
+	/** The SFC's level of technology (p. 31). */
+	dev: z.number().int().min(1).max(3).default(1),
+	area: VehicleArea.optional(),
+	minSize: z.number().int().positive().optional(),
+	maxSize: z.number().int().positive().optional(),
+	/** Only for these forms of locomotion. */
+	locomotion: z.array(Id).optional(),
+	/** Mods it cannot go with, whichever of the two says so. */
+	excludes: z.array(Id).optional(),
+	/** Mods of which the vehicle must have at least one. */
+	needsOne: z.array(Id).optional(),
+	/** It names something: a Professional Bay's skill. */
+	takes: z.literal('text').optional()
+});
+
+export const VehicleWeapon = z.strictObject({
+	...core,
+	kind: z.literal('vehicle-weapon'),
+	/** A weapon whose slots, least Size and load it takes; otherwise it states its own. */
+	slotsOf: Id.optional(),
+	slots: z.number().int().positive().optional(),
+	/** The least Size that can mount it without going Out of Control when it fires (SFC p. 45). */
+	minSize: z.number().int().positive().optional(),
+	/** The campaign's own profiles, which are used in its place. */
+	replacedBy: z.array(Id).optional(),
+	range: z.string().optional(),
+	damage: z.string().optional(),
+	ap: z.number().int().nonnegative().optional(),
+	/** A number of dice, or "Lock" for a guided weapon. */
+	rof: z.union([z.number().int().positive(), z.literal('Lock')]).optional(),
+	minRof: z.number().int().positive().optional(),
+	shots: z.number().int().positive(),
+	heavyWeapon: z.boolean(),
+	guided: z.boolean().default(false),
+	/** Rounds or ways of firing with other figures; what a mode leaves out is the weapon's own. */
+	modes: z
+		.array(
+			z.strictObject({
+				name: z.string().min(1),
+				range: z.string().optional(),
+				damage: z.string(),
+				ap: z.number().int().nonnegative().optional(),
+				rof: z.union([z.number().int().positive(), z.literal('Lock')]).optional(),
+				heavyWeapon: z.boolean().optional(),
+				guided: z.boolean().optional(),
+				notes: z.string().optional()
+			})
+		)
+		.min(1)
+		.optional(),
+	notes: z.string().optional()
+});
+
+/** What may be put in one of a design's load slots before a journey. Each takes one. */
+export const VehicleLoad = z.strictObject({
+	...core,
+	kind: z.literal('vehicle-load'),
+	/** The weapon it brings. */
+	weapon: Id.optional(),
+	/** Mods that do not work while it is aboard. */
+	cancels: z.array(Id).optional()
+});
+
 export const Item = z.discriminatedUnion('kind', [
 	Attribute,
 	Skill,
@@ -364,7 +469,12 @@ export const Item = z.discriminatedUnion('kind', [
 	Augmentation,
 	Gear,
 	Background,
-	Ability
+	Ability,
+	VehicleFrame,
+	Locomotion,
+	VehicleMod,
+	VehicleWeapon,
+	VehicleLoad
 ]);
 export type Item = z.infer<typeof Item>;
 export type ItemInput = z.input<typeof Item>;

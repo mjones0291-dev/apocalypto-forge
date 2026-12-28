@@ -354,6 +354,79 @@ describe('the Apocalypto 2026 v2.0 ruleset', () => {
 		expect(get('arcane-background', id)).toMatchObject({ skill, startingPowers, startingPp });
 	});
 
+	describe('vehicles', () => {
+		const kinds = ['vehicle-frame', 'locomotion', 'vehicle-mod', 'vehicle-weapon', 'vehicle-load'];
+		const files = [ruleset, forAudience(ruleset, 'player')];
+
+		it('has one frame for every Size from 1 to 20 (SFC p. 165)', () => {
+			const frames = ruleset.items.filter((i) => i.kind === 'vehicle-frame');
+			for (let size = 1; size <= 20; size++)
+				expect(
+					frames.filter((f) => f.minSize <= size && size <= f.maxSize),
+					`${size}`
+				).toHaveLength(1);
+		});
+
+		it('has every table entry, and gives players the same ones as the GM', () => {
+			for (const file of files)
+				expect(kinds.map((k) => file.items.filter((i) => i.kind === k).length)).toEqual([
+					4, 8, 41, 30, 8
+				]);
+		});
+
+		// The GM ruled on 28 December 2026 that nobody, the GM included, sees what is not allowed.
+		it('names no technology the GM has not allowed, in either file', () => {
+			for (const file of files) {
+				const high = file.items.filter((i) => i.kind === 'vehicle-mod' && i.dev > 1);
+				expect(high.map((i) => i.id)).toEqual(['artificial-intelligence']);
+				const all = JSON.stringify(file);
+				expect(all).not.toMatch(/reactor|entangled comms|anti-teleportation|nanomachine/i);
+				const text = JSON.stringify(
+					[...file.items, ...file.banned].filter((i) => kinds.includes(i.kind))
+				);
+				expect(text).not.toMatch(/\bshields?\b|laser\b(?!-guided)|\bion\b|particle|gravity|dev i/i);
+				expect(file.banned.filter((b) => kinds.includes(b.kind))).toEqual([]);
+			}
+		});
+
+		it('lists AI and Coral Phoenix weapons for all, with the GM to agree', () => {
+			const gm = ruleset.items.filter((i) => kinds.includes(i.kind) && i.access === 'gm');
+			expect(gm.map((i) => i.id).sort()).toEqual([
+				'artificial-intelligence',
+				'cp-2022-drones',
+				'cp-50-caliber',
+				'cp-70mm-rocket',
+				'cp-70mm-rocket-vertical',
+				'cp-grenade-launcher',
+				'cp-minigun',
+				'load-grenade-launcher',
+				'load-rockets'
+			]);
+		});
+
+		it('halves only the Mods of the five areas', () => {
+			const areas = ruleset.items.flatMap((i) =>
+				i.kind === 'vehicle-mod' && i.area ? [[i.id, i.area]] : []
+			);
+			expect(Object.fromEntries(areas)).toEqual({
+				'stealth-system': 'stealth',
+				handling: 'flight-controls',
+				'increased-speed': 'propulsion',
+				'artificial-intelligence': 'ai',
+				armor: 'armor'
+			});
+		});
+
+		it("uses the campaign's own weapons, and gives no gun Point Defense", () => {
+			expect(get('vehicle-weapon', 'mg-heavy')).toMatchObject({ damage: '2d10', shots: 200 });
+			expect(get('vehicle-weapon', 'minigun')).toMatchObject({ replacedBy: ['cp-minigun'] });
+			expect(get('vehicle-mod', 'comms')?.summary).toMatch(/shortwave/i);
+			expect(get('augmentation', 'comms')?.summary).not.toMatch(/shortwave/i);
+			const guns = ruleset.items.filter((i) => i.kind === 'vehicle-weapon');
+			expect(JSON.stringify(guns)).not.toMatch(/point defense/i);
+		});
+	});
+
 	// Strain values Section 16's veterans add up.
 	it.each([
 		['toughness', 1],

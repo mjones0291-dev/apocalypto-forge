@@ -17,6 +17,7 @@
 			<a href={resolve('/')}>Roster</a>
 			<a href={resolve('/generate')}>Generate</a>
 			<a href={resolve('/world')}>World</a>
+			<a href={resolve('/vehicles')}>Vehicles</a>
 			{#if data.user.role === 'gm'}
 				<a href={resolve('/bestiary')}>Bestiary</a>
 				<a href={resolve('/groups')}>Groups</a>

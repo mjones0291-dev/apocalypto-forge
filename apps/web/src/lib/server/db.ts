@@ -188,7 +188,30 @@ const migrations: (string | ((db: DatabaseSync) => void))[] = [
 		shared INTEGER NOT NULL DEFAULT 0,
 		PRIMARY KEY (entry_id, character_id)
 	);
-	CREATE INDEX entry_characters_character ON entry_characters(character_id);`
+	CREATE INDEX entry_characters_character ON entry_characters(character_id);`,
+	// 15: vehicle designs, stored as characters are. The GM's notes have a column of their own, so
+	// that they are in no document, version or copy that a player is sent.
+	`CREATE TABLE vehicles (
+		id TEXT PRIMARY KEY,
+		owner_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+		name TEXT NOT NULL,
+		ruleset_id TEXT NOT NULL,
+		visibility TEXT NOT NULL DEFAULT 'owner' CHECK (visibility IN ('owner', 'party')),
+		status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'submitted', 'approved')),
+		gm_notes TEXT NOT NULL DEFAULT '',
+		created_at INTEGER NOT NULL,
+		updated_at INTEGER NOT NULL,
+		deleted_at INTEGER
+	);
+	CREATE INDEX vehicles_owner ON vehicles(owner_id);
+	CREATE TABLE vehicle_versions (
+		vehicle_id TEXT NOT NULL REFERENCES vehicles(id) ON DELETE CASCADE,
+		version INTEGER NOT NULL,
+		document TEXT NOT NULL,
+		created_by TEXT NOT NULL REFERENCES users(id),
+		created_at INTEGER NOT NULL,
+		PRIMARY KEY (vehicle_id, version)
+	);`
 ];
 
 /** How many Advances each veteran was issued with as settled, and the level they were built to. */

@@ -14,6 +14,15 @@
 	const confirmed = (question: string) => (e: SubmitEvent) => {
 		if (!confirm(question)) e.preventDefault();
 	};
+	/** "Their character and 2 vehicles pass to you." */
+	function passing(u: { characters: number; vehicles: number }): string {
+		const some = (n: number, word: string) => (n === 1 ? word : `${n} ${word}s`);
+		const what = [
+			...(u.characters ? [some(u.characters, 'character')] : []),
+			...(u.vehicles ? [some(u.vehicles, 'vehicle')] : [])
+		];
+		return `Their ${what.join(' and ')} ${u.characters + u.vehicles === 1 ? 'passes' : 'pass'} to you.`;
+	}
 </script>
 
 <svelte:head><title>Players · Character Forge</title></svelte:head>
@@ -107,18 +116,15 @@
 									<input type="hidden" name="id" value={u.id} />
 									<p class="muted">
 										{u.displayName} is signed out and cannot sign in again.
-										{#if u.characters}
-											{u.characters === 1
-												? 'Their character passes'
-												: `Their ${u.characters} characters pass`} to you.
-										{/if}
+										{#if u.characters || u.vehicles}{passing(u)}{/if}
 										To keep them from coming back, turn off any group link they have.
 									</p>
-									{#if u.characters}
+									{#if u.characters || u.vehicles}
 										<label class="check">
 											<input type="checkbox" name="shelve" />
-											Take {u.characters === 1 ? 'it' : 'them'} off the roster too (you can bring
-											{u.characters === 1 ? 'it' : 'them'} back)
+											Take {u.characters + u.vehicles === 1 ? 'it' : 'them'} off the list too (you can
+											bring
+											{u.characters + u.vehicles === 1 ? 'it' : 'them'} back)
 										</label>
 									{/if}
 									<button type="submit">Remove {u.displayName}</button>

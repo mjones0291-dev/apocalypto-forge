@@ -25,6 +25,8 @@ export const apocalypto2046v2 = Ruleset.parse({
 		humanFreeEdge: true,
 		maxArcaneBackgrounds: 1,
 		commonKnowledgeIsSmarts: true,
+		/** Section 8: crewed aircraft are held to the Vehicle Guide's Toughness, without Heavy Armor. */
+		aircraftLimit: true,
 		/** Section 4: core skills are SWADE's, with one of these in place of Common Knowledge. */
 		coreSkillChoice: 'craft|driving|riding'
 	}

@@ -293,8 +293,9 @@ export function closeInvite(db: Db, inviteId: string, now = Date.now()): void {
 
 export interface Account extends SessionUser {
 	createdAt: number;
-	/** Characters on the roster. */
+	/** Characters on the roster, and vehicles on their list. */
 	characters: number;
+	vehicles: number;
 }
 
 export function listUsers(db: Db): Account[] {
@@ -302,16 +303,27 @@ export function listUsers(db: Db): Account[] {
 		db
 			.prepare(
 				`SELECT u.*, (SELECT COUNT(*) FROM characters c
-					WHERE c.owner_id = u.id AND c.deleted_at IS NULL) AS characters
+					WHERE c.owner_id = u.id AND c.deleted_at IS NULL) AS characters,
+				 (SELECT COUNT(*) FROM vehicles v
+					WHERE v.owner_id = u.id AND v.deleted_at IS NULL) AS vehicles
 				 FROM users u WHERE u.removed_at IS NULL ORDER BY u.created_at`
 			)
-			.all() as unknown as (UserRow & { created_at: number; characters: number })[]
-	).map((r) => ({ ...toSessionUser(r), createdAt: r.created_at, characters: r.characters }));
+			.all() as unknown as (UserRow & {
+			created_at: number;
+			characters: number;
+			vehicles: number;
+		})[]
+	).map((r) => ({
+		...toSessionUser(r),
+		createdAt: r.created_at,
+		characters: r.characters,
+		vehicles: r.vehicles
+	}));
 }
 
 /**
  * Close someone's account for good. They are signed out at once and their username is free again.
- * Their characters pass to the GM who did it, and leave the roster too if asked, from where the
+ * Their characters and vehicles pass to the GM who did it, and leave the lists if asked, where the
  * GM can bring them back. Returns the name of whoever it was.
  */
 export function removeUser(
@@ -328,11 +340,13 @@ export function removeUser(
 		.get(id) as { display_name: string } | undefined;
 	if (!user) throw new AuthError('No such account.');
 	transaction(db, () => {
-		if (shelve)
-			db.prepare(
-				'UPDATE characters SET deleted_at = ? WHERE owner_id = ? AND deleted_at IS NULL'
-			).run(now, id);
-		db.prepare('UPDATE characters SET owner_id = ? WHERE owner_id = ?').run(by.id, id);
+		for (const table of ['characters', 'vehicles']) {
+			if (shelve)
+				db.prepare(
+					`UPDATE ${table} SET deleted_at = ? WHERE owner_id = ? AND deleted_at IS NULL`
+				).run(now, id);
+			db.prepare(`UPDATE ${table} SET owner_id = ? WHERE owner_id = ?`).run(by.id, id);
+		}
 		db.prepare('DELETE FROM sessions WHERE user_id = ?').run(id);
 		db.prepare('DELETE FROM password_resets WHERE user_id = ?').run(id);
 		// No username may contain a colon, so this one can never be asked for.
