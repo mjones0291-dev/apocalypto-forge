@@ -35,6 +35,7 @@ import { listGroups, setMember } from '#lib/server/groups.ts';
 import { conditionOf, docAsIs } from '#lib/server/play.ts';
 import { act, orError } from '#lib/server/respond.ts';
 import { rules } from '#lib/server/ruleset.ts';
+import { entriesOf } from '#lib/server/world.ts';
 import type { Actions, PageServerLoad, RequestEvent } from './$types';
 
 export const load: PageServerLoad = ({ locals, params }) => {
@@ -54,6 +55,7 @@ export const load: PageServerLoad = ({ locals, params }) => {
 		background: c.doc.background ? rules.name('background', c.doc.background) : undefined,
 		concept: c.doc.concept,
 		canEdit: edit,
+		belongs: entriesOf(db, user, c.id),
 		buildable: c.doc.build.mode === 'ledger',
 		// The rest is between the player and the GM; the party sees the sheet. Of an NPC or monster
 		// the GM has shown, players likewise see the sheet and who it is, never the GM's notes.

@@ -99,6 +99,19 @@
 	</section>
 {/if}
 
+{#if data.belongs.length}
+	<section class="card">
+		<h2>Places and organizations</h2>
+		<ul class="belongs">
+			{#each data.belongs as b (b.id)}
+				<li>
+					<a href={resolve('/world/[id]', { id: b.id })}>{b.name}</a>{b.role ? `, ${b.role}` : ''}
+				</li>
+			{/each}
+		</ul>
+	</section>
+{/if}
+
 {#if data.ai}
 	<Flavor
 		from={resolve('/characters/[id]/flavor', { id: c.id })}
@@ -361,6 +374,10 @@
 	}
 	.pre {
 		white-space: pre-wrap;
+	}
+	.belongs {
+		margin: 0;
+		padding-left: 1.25rem;
 	}
 	.decision {
 		border-top: 1px solid var(--rule);

@@ -149,7 +149,46 @@ const migrations: (string | ((db: DatabaseSync) => void))[] = [
 		map TEXT NOT NULL,
 		revision INTEGER NOT NULL DEFAULT 1,
 		updated_at INTEGER NOT NULL
-	);`
+	);`,
+	// 14: places and organizations, how they stand to each other, and who belongs to them. All of it
+	// is the GM's until shared, piece by piece. `key` and `imported` are for what came from a file:
+	// its name there, and what the file said when it was last taken in
+	`CREATE TABLE world_entries (
+		id TEXT PRIMARY KEY,
+		kind TEXT NOT NULL CHECK (kind IN ('place', 'organization')),
+		type TEXT NOT NULL DEFAULT '',
+		parent_id TEXT REFERENCES world_entries(id) ON DELETE SET NULL,
+		name TEXT NOT NULL,
+		description TEXT NOT NULL DEFAULT '',
+		gm_notes TEXT NOT NULL DEFAULT '',
+		facts TEXT NOT NULL DEFAULT '[]',
+		shared INTEGER NOT NULL DEFAULT 0,
+		revision INTEGER NOT NULL DEFAULT 1,
+		key TEXT UNIQUE,
+		imported TEXT,
+		updated_at INTEGER NOT NULL,
+		deleted_at INTEGER
+	);
+	CREATE INDEX world_entries_parent ON world_entries(parent_id);
+	CREATE TABLE entry_links (
+		from_id TEXT NOT NULL REFERENCES world_entries(id) ON DELETE CASCADE,
+		to_id TEXT NOT NULL REFERENCES world_entries(id) ON DELETE CASCADE,
+		kind TEXT NOT NULL,
+		note TEXT NOT NULL DEFAULT '',
+		shared INTEGER NOT NULL DEFAULT 0,
+		PRIMARY KEY (from_id, to_id, kind),
+		CHECK (from_id <> to_id)
+	);
+	CREATE INDEX entry_links_to ON entry_links(to_id);
+	CREATE TABLE entry_characters (
+		entry_id TEXT NOT NULL REFERENCES world_entries(id) ON DELETE CASCADE,
+		character_id TEXT NOT NULL REFERENCES characters(id) ON DELETE CASCADE,
+		role TEXT NOT NULL DEFAULT '',
+		count INTEGER NOT NULL DEFAULT 1 CHECK (count > 0),
+		shared INTEGER NOT NULL DEFAULT 0,
+		PRIMARY KEY (entry_id, character_id)
+	);
+	CREATE INDEX entry_characters_character ON entry_characters(character_id);`
 ];
 
 /** How many Advances each veteran was issued with as settled, and the level they were built to. */
