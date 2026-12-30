@@ -396,6 +396,7 @@ items:
     group: 'defensive'
     slots: 1
     max: 5
+    area: 'toughness'
     source: { book: SFC, page: 168 }
     provenance: SFC
     summary: '+1 Toughness each time.'
@@ -406,6 +407,7 @@ items:
     group: 'power'
     slots: 2
     max: 2
+    area: 'propulsion'
     source: { book: SFC, page: 169 }
     provenance: SFC
     summary: 'Swims at Speed Rating 2, or 3 if taken twice, with -1 Handling afloat.'
@@ -415,6 +417,7 @@ items:
     group: 'power'
     slots: 1
     max: 4
+    area: 'propulsion'
     source: { book: SFC, page: 169 }
     provenance: SFC
     summary: '+1 Speed Rating for one round; each works once an encounter, one at a time.'
@@ -434,6 +437,7 @@ items:
     slots: 1
     max: 1
     locomotion: ['wheeled']
+    area: 'propulsion'
     source: { book: SFC, page: 169 }
     provenance: SFC
     summary: 'Difficult Ground costs 1.5 instead of 2. Wheeled only.'

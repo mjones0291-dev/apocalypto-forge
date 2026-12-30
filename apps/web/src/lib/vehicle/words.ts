@@ -2,10 +2,11 @@ import type { VehicleArea } from '@sw-char/data';
 
 export const AREA_NAMES: Record<VehicleArea, string> = {
 	stealth: 'Stealth',
-	'flight-controls': 'Flight controls',
-	propulsion: 'Propulsion',
+	'flight-controls': 'Flight or driving controls',
+	propulsion: 'Propulsion and drivetrain',
 	ai: 'Artificial intelligence',
-	armor: 'Armor'
+	armor: 'Armor',
+	toughness: 'Toughness'
 };
 export const AREAS = Object.keys(AREA_NAMES) as VehicleArea[];
 export const areaList = (areas: readonly VehicleArea[]) =>

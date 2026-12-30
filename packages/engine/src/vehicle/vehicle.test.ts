@@ -170,6 +170,34 @@ describe('slots', () => {
 		expect(judge({ advanced: ['armor'], mods: mods({ toughness: 5 }) }).slots.used).toBe(5);
 	});
 
+	it('halves Toughness by an area of its own, apart from Armor (Matt, 30 December 2026)', () => {
+		const both = mods({ armor: 5, toughness: 5 });
+		const used = (advanced: VehicleInput['advanced']) => judge({ advanced, mods: both }).slots.used;
+		expect(used([])).toBe(10);
+		expect(used(['armor'])).toBe(7);
+		expect(used(['toughness'])).toBe(7);
+		expect(used(['armor', 'toughness'])).toBe(4);
+		const d = judge({ advanced: ['toughness'], mods: both }).derived;
+		expect(vehicleToughness(d)).toBe(vehicleToughness(judge({ mods: both }).derived));
+	});
+
+	it('halves the controls and the whole drivetrain of a ground vehicle', () => {
+		const ground = (id: string, count: number, advanced: VehicleInput['advanced']) =>
+			judge({ size: 7, advanced, mods: mods({ [id]: count }) }).slots.used;
+		expect(ground('handling', 1, ['flight-controls'])).toBe(2);
+		expect(ground('increased-speed', 1, ['propulsion'])).toBe(2);
+		expect(ground('four-wheel-drive', 1, ['propulsion'])).toBe(0);
+		expect(ground('amphibious', 2, ['propulsion'])).toBe(2);
+		expect(ground('boosters', 4, ['propulsion'])).toBe(2);
+		expect(ground('four-wheel-drive', 1, ['flight-controls', 'armor'])).toBe(1);
+		expect(ground('energy-pod', 1, ['propulsion'])).toBe(4);
+	});
+
+	it('takes a design with every area advanced', () => {
+		const every = ['stealth', 'flight-controls', 'propulsion', 'ai', 'armor', 'toughness'] as const;
+		expect(judge({ advanced: [...every], advancedAsked: [...every] }).ok).toBe(true);
+	});
+
 	it('charges half of Size for a second form of locomotion (SFC p. 164)', () => {
 		const ev = judge({ locomotion: ['wheeled', 'hover'] });
 		expect(ev.slots.used).toBe(3);

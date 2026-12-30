@@ -381,8 +381,18 @@ export const Locomotion = z.strictObject({
 	minMph: z.number().int().positive().optional()
 });
 
-/** Where a maker may be ahead of ordinary technology: Mods of the area take half their slots. */
-export const VehicleArea = z.enum(['stealth', 'flight-controls', 'propulsion', 'ai', 'armor']);
+/**
+ * Where a maker may be ahead of ordinary technology: Mods of the area take half their slots. The
+ * areas are the same for every vehicle, so `flight-controls` is a car's steering too.
+ */
+export const VehicleArea = z.enum([
+	'stealth',
+	'flight-controls',
+	'propulsion',
+	'ai',
+	'armor',
+	'toughness'
+]);
 export type VehicleArea = z.infer<typeof VehicleArea>;
 
 /** A Mod or a negative quality. The engine knows by id what each does to the numbers. */

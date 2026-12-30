@@ -95,9 +95,9 @@ export const VehicleDoc = z.strictObject({
 	/** Who built it: only they have the parts for its advanced areas. */
 	maker: z.string().trim().max(80).optional(),
 	/** Where its maker is ahead of ordinary technology. The GM's to set. */
-	advanced: z.array(VehicleArea).max(5).default([]),
+	advanced: z.array(VehicleArea).max(VehicleArea.options.length).default([]),
 	/** All the areas its designer asks for, until the GM agrees or refuses. */
-	advancedAsked: z.array(VehicleArea).max(5).optional(),
+	advancedAsked: z.array(VehicleArea).max(VehicleArea.options.length).optional(),
 	/** Chosen from the reference's Section 9 table. */
 	mv: z.number().min(0).max(1000).optional(),
 	dimensions: z.string().max(300).optional(),

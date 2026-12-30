@@ -404,7 +404,7 @@ describe('the Apocalypto 2026 v2.0 ruleset', () => {
 			]);
 		});
 
-		it('halves only the Mods of the five areas', () => {
+		it('halves only the Mods of the six areas', () => {
 			const areas = ruleset.items.flatMap((i) =>
 				i.kind === 'vehicle-mod' && i.area ? [[i.id, i.area]] : []
 			);
@@ -412,8 +412,12 @@ describe('the Apocalypto 2026 v2.0 ruleset', () => {
 				'stealth-system': 'stealth',
 				handling: 'flight-controls',
 				'increased-speed': 'propulsion',
+				'four-wheel-drive': 'propulsion',
+				amphibious: 'propulsion',
+				boosters: 'propulsion',
 				'artificial-intelligence': 'ai',
-				armor: 'armor'
+				armor: 'armor',
+				toughness: 'toughness'
 			});
 		});
 

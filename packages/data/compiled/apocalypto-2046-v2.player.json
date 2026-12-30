@@ -15688,6 +15688,7 @@
 			"slots": 2,
 			"max": 2,
 			"dev": 1,
+			"area": "propulsion",
 			"layer": "sfc"
 		},
 		{
@@ -15778,6 +15779,7 @@
 			"slots": 1,
 			"max": 4,
 			"dev": 1,
+			"area": "propulsion",
 			"layer": "sfc"
 		},
 		{
@@ -16005,6 +16007,7 @@
 			"slots": 1,
 			"max": 1,
 			"dev": 1,
+			"area": "propulsion",
 			"locomotion": [
 				"wheeled"
 			],
@@ -16535,6 +16538,7 @@
 			"slots": 1,
 			"max": 5,
 			"dev": 1,
+			"area": "toughness",
 			"layer": "sfc"
 		},
 		{
