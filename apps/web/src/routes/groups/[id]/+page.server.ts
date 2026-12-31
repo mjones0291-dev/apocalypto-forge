@@ -4,7 +4,7 @@ import { getDb, requireUser } from '#lib/server/app.ts';
 import type { SessionUser } from '#lib/server/auth.ts';
 import { listCharacters, type Character } from '#lib/server/characters.ts';
 import type { Db } from '#lib/server/db.ts';
-import { deleteGroup, getGroup, setMember, updateGroup } from '#lib/server/groups.ts';
+import { deleteGroup, getGroup, setMember, shareParty, updateGroup } from '#lib/server/groups.ts';
 import { docAsIs } from '#lib/server/play.ts';
 import { act, orError } from '#lib/server/respond.ts';
 import { rules } from '#lib/server/ruleset.ts';
@@ -28,6 +28,7 @@ export const load: PageServerLoad = ({ locals, params }) => {
 					id: c.id,
 					name: c.doc.name,
 					pc: c.doc.kind === 'pc',
+					shared: c.visibility === 'party',
 					count: m.count,
 					block,
 					text: toText(block)
@@ -59,6 +60,7 @@ export const actions: Actions = {
 	party: action((db, user, id, f) => {
 		for (const c of f.getAll('character')) setMember(db, user, id, String(c), 1);
 	}),
+	share: action((db, user, id, f) => shareParty(db, user, id, field(f, 'share') === 'yes')),
 	remove: action((db, user, id) => {
 		deleteGroup(db, user, id);
 		return resolve('/groups');

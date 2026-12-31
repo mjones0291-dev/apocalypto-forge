@@ -15,6 +15,7 @@ import {
 	removeCharacter,
 	restoreVersion,
 	saveCharacter,
+	setVisibility,
 	submitCharacter,
 	unremoveCharacter
 } from './characters.ts';
@@ -25,6 +26,7 @@ import {
 	getGroup,
 	listGroups,
 	setMember,
+	shareParty,
 	updateGroup
 } from './groups.ts';
 import { REBUILT, REBUILT_HEALER } from './rebuilt-veterans.data.ts';
@@ -109,6 +111,33 @@ describe('groups', () => {
 		expect(getGroup(db, gm, id).members).toHaveLength(1);
 	});
 
+	it('share the party with every player at once, and nobody else', () => {
+		const db = withUsers(openDb(':memory:'));
+		const jim = user('jim', 'player');
+		db.prepare(
+			"INSERT INTO users (id, username, display_name, password_hash, role, created_at) VALUES ('jim', 'jim', 'jim', 'x', 'player', 0)"
+		).run();
+		const id = createGroup(db, gm, 'The party');
+		const wolf = createCharacter(db, gm, veteran('don-wulf')!.doc);
+		const pat = createCharacter(db, will, blankCharacter('Pat'));
+		const out = createCharacter(db, will, blankCharacter('Not in it'));
+		const regular = createCharacter(db, gm, bestiaryEntry('covenant-regular')!.doc);
+		for (const c of [wolf, pat, regular]) setMember(db, gm, id, c, 1);
+		const seen = () =>
+			[wolf, pat, out, regular].map((c) => !status(() => getCharacter(db, jim, c)));
+
+		expect(seen()).toEqual([false, false, false, false]);
+		shareParty(db, gm, id, true);
+		expect(seen()).toEqual([true, true, false, false]);
+		// Its own player can still take it back, and the GM all of them.
+		setVisibility(db, will, pat, 'owner');
+		expect(seen()).toEqual([true, false, false, false]);
+		shareParty(db, gm, id, true);
+		setVisibility(db, gm, regular, 'party');
+		shareParty(db, gm, id, false);
+		expect(seen()).toEqual([false, false, false, true]);
+	});
+
 	it('refuse bad numbers and players', () => {
 		const db = withUsers(openDb(':memory:'));
 		const id = createGroup(db, gm, 'Encounter');
@@ -123,6 +152,7 @@ describe('groups', () => {
 			() => createGroup(db, will, 'Mine'),
 			() => setMember(db, will, id, wolf, 1),
 			() => updateGroup(db, will, id, { name: 'x', notes: '' }),
+			() => shareParty(db, will, id, true),
 			() => deleteGroup(db, will, id)
 		])
 			expect(status(work)).toBe(403);

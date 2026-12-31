@@ -1,8 +1,14 @@
 import { randomUUID } from 'node:crypto';
 import type { CharacterDoc } from '@sw-char/engine';
 import type { SessionUser } from './auth.ts';
-import { CharacterError, createCharacter, getCharacter, gmOnly } from './characters.ts';
-import type { Db } from './db.ts';
+import {
+	CharacterError,
+	createCharacter,
+	getCharacter,
+	gmOnly,
+	setVisibility
+} from './characters.ts';
+import { transaction, type Db } from './db.ts';
 
 /**
  * The GM's groups: the party, a faction, an encounter. One sheet may be in many groups. An NPC or
@@ -108,6 +114,20 @@ export function setMember(
 		`INSERT INTO group_members (group_id, character_id, count) VALUES (?, ?, ?)
 		 ON CONFLICT (group_id, character_id) DO UPDATE SET count = excluded.count`
 	).run(groupId, characterId, count);
+}
+
+/**
+ * Share every player character in a group with all the players, or stop sharing them. Its NPCs and
+ * monsters are left as they are: the GM shows those one at a time.
+ */
+export function shareParty(db: Db, user: SessionUser, groupId: string, share: boolean): void {
+	const { members } = getGroup(db, user, groupId);
+	const to = share ? 'party' : 'owner';
+	transaction(db, () => {
+		for (const { characterId } of members)
+			if (getCharacter(db, user, characterId).doc.kind === 'pc')
+				setVisibility(db, user, characterId, to);
+	});
 }
 
 /** Put a squad on the roster: a sheet for each kind of member, in a group with their numbers. */
