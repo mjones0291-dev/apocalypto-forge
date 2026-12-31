@@ -5,6 +5,7 @@
 	import EdgeFields from './EdgeFields.svelte';
 	import EdgePicker from './EdgePicker.svelte';
 	import OptionList, { type Choice } from './OptionList.svelte';
+	import { raiseField, type SkillRaise } from './specializing.ts';
 
 	let { b, n }: { b: Builder; n: number } = $props();
 
@@ -72,22 +73,11 @@
 		else if (n < b.build.advances.length) replacing = true;
 		else b.dropAdvance(n);
 	}
-	/** A new specialized skill, or a further specialization in the player's words, needs a name. */
-	function specFor(r: (typeof raises)[number]) {
-		const id = typeof r === 'string' ? r : r.id;
-		const item = b.rules.get('skill', id);
-		const isNew = !step.state.skills.has(id);
-		if (!item?.specialized || (typeof r === 'string' && !isNew)) return undefined;
-		return { id, list: isNew ? (item.specializations ?? []) : [], isNew };
-	}
-	function nameSpec(i: number, specialization: string) {
-		const next = raises.map((r, j) =>
-			j === i ? { id: typeof r === 'string' ? r : r.id, specialization } : r
-		);
-		set({ skills: next });
-	}
+	/** Change one raise where it stands, keeping the other. */
+	const change = (i: number, raise: SkillRaise) =>
+		set({ skills: raises.map((r, j) => (j === i ? raise : r)) });
 	function nameLanguage(i: number, text: string) {
-		set({ skills: raises.map((r, j) => (j === i ? { id: 'language', text } : r)) });
+		change(i, { id: 'language', text });
 	}
 
 	// ---- natural picks for a veteran --------------------------------------------------
@@ -212,29 +202,40 @@
 				further specialization, counts as one of the two.
 			</p>
 			{#each raises as r, i (i)}
-				{const spec = $derived(specFor(r))}
+				{const id = $derived(typeof r === 'string' ? r : r.id)}
+				{const field = $derived(raiseField(step, raises, i, b.rules))}
 				<div class="raise">
 					<strong>{describeAdvance({ skills: [r] }, step.state, b.rules)}</strong>
-					{#if spec}
-						{#if spec.list.length}
+					{#if field}
+						{#if field.choices.length}
 							<select
-								aria-label="Specialization"
-								value={typeof r === 'string' ? '' : (r.specialization ?? '')}
-								onchange={(e) => nameSpec(i, e.currentTarget.value)}
+								aria-label={field.isNew
+									? 'Specialization'
+									: `${b.rules.name('skill', id)}: raise it, or add a specialization`}
+								value={field.value}
+								onchange={(e) => {
+									const c = field.choices.find((x) => x.key === e.currentTarget.value);
+									if (c) change(i, c.raise);
+								}}
 							>
-								<option value="" disabled>Specialization…</option>
-								{#each spec.list as s (s)}<option value={s}>{s}</option>{/each}
+								{#if field.isNew}<option value="" disabled>Specialization…</option>{/if}
+								{#each field.choices as c (c.key)}
+									<option value={c.key} disabled={c.disabled} title={c.reasons.join(' ')}>
+										{c.name}
+									</option>
+								{/each}
 							</select>
-						{:else if spec.isNew || !b.rules.get('skill', spec.id)?.specializations?.length}
+						{/if}
+						{#if field.words !== undefined}
 							<input
 								aria-label="Specialization"
 								placeholder="Specialization"
 								maxlength="80"
-								value={typeof r === 'string' ? '' : (r.specialization ?? '')}
-								oninput={(e) => nameSpec(i, e.currentTarget.value)}
+								value={field.words}
+								oninput={(e) => change(i, { id, specialization: e.currentTarget.value })}
 							/>
 						{/if}
-					{:else if (typeof r === 'string' ? r : r.id) === 'language' && !step.state.skills.has('language')}
+					{:else if id === 'language' && !step.state.skills.has('language')}
 						<input
 							aria-label="Language"
 							placeholder="Which language"

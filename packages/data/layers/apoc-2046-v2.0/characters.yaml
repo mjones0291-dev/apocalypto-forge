@@ -186,7 +186,7 @@ ops:
   - op: patch
     id: repair
     reason: Section 4.
-    set: { specialized: true, specializations: [Weapons, Engines, Electrical] }
+    set: { specialized: true, specializations: [Weapons, Engines, Electrical, Electronics] }
   - op: patch
     id: science
     reason: Section 4.

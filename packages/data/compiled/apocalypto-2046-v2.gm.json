@@ -16181,7 +16181,8 @@
 			"specializations": [
 				"Weapons",
 				"Engines",
-				"Electrical"
+				"Electrical",
+				"Electronics"
 			],
 			"layer": "swade"
 		},

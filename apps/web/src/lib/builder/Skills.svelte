@@ -3,6 +3,7 @@
 	import { ATTRIBUTE_NAMES, describeAdvance } from '#lib/format.ts';
 	import type { Builder } from './builder.svelte.ts';
 	import { onTheSheet } from './on-the-sheet.ts';
+	import { listed } from './specializing.ts';
 
 	let { b }: { b: Builder } = $props();
 
@@ -155,7 +156,7 @@
 						{#if s.specializations?.length}
 							<fieldset disabled={b.creationLocked}>
 								<legend>Specializations: the first is free, each other one costs a point</legend>
-								{#each s.specializations as spec (spec)}
+								{#each listed(s.specializations, entry(s.id)?.specializations ?? []) as spec (spec)}
 									{const has = $derived(entry(s.id)?.specializations.includes(spec) ?? false)}
 									{const by = $derived(more.find((m) => m.spec === spec)?.n)}
 									<label class="spec">

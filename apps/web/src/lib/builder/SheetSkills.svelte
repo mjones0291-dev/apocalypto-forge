@@ -3,6 +3,7 @@
 	import { ATTRIBUTE_NAMES } from '#lib/format.ts';
 	import { onTheSheet } from './on-the-sheet.ts';
 	import type { SheetBuilder } from './sheet.svelte.ts';
+	import { listed } from './specializing.ts';
 	import TraitFields from './TraitFields.svelte';
 
 	let { b }: { b: SheetBuilder } = $props();
@@ -88,7 +89,7 @@
 		</div>
 		{#if r.item?.specialized}
 			{#if r.item.specializations?.length}
-				{#each r.item.specializations as spec (spec)}
+				{#each listed(r.item.specializations, r.s.specializations) as spec (spec)}
 					<label class="check">
 						<input
 							type="checkbox"
