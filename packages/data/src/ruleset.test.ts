@@ -218,7 +218,13 @@ describe('the Apocalypto 2026 v2.0 ruleset', () => {
 
 	it('carries the Section 4 and 5 rulings', () => {
 		expect(get('skill', 'common-knowledge')).toBeUndefined();
-		expect(get('skill', 'shooting')).toMatchObject({ specialized: true });
+		expect(get('skill', 'shooting')).toMatchObject({
+			specialized: true,
+			specializations: expect.arrayContaining(['Support Weapons', 'Aircraft Weapons', 'Bow'])
+		});
+		expect(get('skill', 'repair')).toMatchObject({
+			specializations: ['Weapons', 'Engines', 'Electrical', 'Electronics']
+		});
 		expect(get('edge', 'quick-draw')).toMatchObject({ layer: 'apoc-2046-v2.0' });
 		for (const id of [
 			'soul-drain',

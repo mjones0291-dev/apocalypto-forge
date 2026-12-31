@@ -32,6 +32,7 @@ describe('the character sheet', () => {
 			],
 			off: [
 				{ name: 'Support Weapons', value: -2 },
+				{ name: 'Aircraft Weapons', value: -2 },
 				{ name: 'Bow', value: -2 }
 			]
 		});

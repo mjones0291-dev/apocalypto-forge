@@ -45,6 +45,7 @@ describe('rules-data schemas', () => {
 			summary: 'Carbine.'
 		};
 		expect(Item.parse({ ...m4, spec: 'shooting/long-gun/self-loading' }).kind).toBe('weapon');
+		expect(Item.parse({ ...m4, spec: 'shooting/aircraft' }).kind).toBe('weapon');
 		expect(() => Item.parse({ ...m4, spec: 'shooting/long-gun/bolt' })).toThrow();
 	});
 

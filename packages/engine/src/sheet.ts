@@ -167,7 +167,7 @@ export function characterSheet(doc: CharacterDoc, ev: Evaluation, rules: Rules):
 							name: specName(`shooting/${f}/manual`)!.split(', ')[0]!,
 							cells: LOADING.map((l) => cell(`shooting/${f}/${l}`).value)
 						})),
-						off: [cell('shooting/support'), cell('shooting/bow')]
+						off: [cell('shooting/support'), cell('shooting/aircraft'), cell('shooting/bow')]
 					}
 				}
 			: {}),

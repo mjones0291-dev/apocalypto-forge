@@ -68,7 +68,11 @@ export const isAdvanced = (w: { name: string }): boolean =>
 export function specName(spec: string): string | undefined {
 	const [skill, ...rest] = spec.split('/');
 	if (skill !== 'shooting' && skill !== 'fighting') return undefined;
-	const words: Record<string, string> = { support: 'Support Weapons', 'axe-club': 'Axe and Club' };
+	const words: Record<string, string> = {
+		support: 'Support Weapons',
+		aircraft: 'Aircraft Weapons',
+		'axe-club': 'Axe and Club'
+	};
 	const title = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 	return rest
 		.map((p, i) => {
@@ -82,8 +86,8 @@ export function specName(spec: string): string | undefined {
 
 /**
  * Section 4: −2 off a Fighting specialization; a firearm that shares a row or a column of the
- * Shooting grid with one of the character's is at −2 and any other at −4; Support Weapons and Bow
- * are −2. A skill with no specialization written down is not penalized: Section 24 leaves them out.
+ * Shooting grid with one of the character's is at −2 and any other at −4; Support Weapons, Aircraft
+ * Weapons and Bow are −2. A skill with no specialization written down is not penalized: Section 24 leaves them out.
  */
 export function offSpecialization(spec: string, own: readonly string[]): number {
 	const name = specName(spec);

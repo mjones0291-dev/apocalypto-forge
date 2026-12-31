@@ -156,6 +156,11 @@ describe('off specialization (Section 4)', () => {
 		expect(offSpecialization('shooting/support', own)).toBe(-2);
 		expect(offSpecialization('shooting/bow', ['Support Weapons'])).toBe(-2);
 		expect(offSpecialization('shooting/pistol/manual', ['Bow'])).toBe(-4);
+		// Door guns are Support Weapons; what a pilot fires is not (GM ruling, 27 December 2026).
+		expect(offSpecialization('shooting/aircraft', ['Aircraft Weapons'])).toBe(0);
+		expect(offSpecialization('shooting/aircraft', own)).toBe(-2);
+		expect(offSpecialization('shooting/support', ['Aircraft Weapons'])).toBe(-2);
+		expect(offSpecialization('shooting/long-gun/manual', ['Aircraft Weapons'])).toBe(-4);
 	});
 
 	it('is −2 for Fighting, and nothing where no specialization is written down', () => {

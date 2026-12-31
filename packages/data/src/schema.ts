@@ -229,13 +229,13 @@ export const ArcaneBackground = z.strictObject({
 
 /**
  * A weapon's specialization: shooting/<pistol|long-gun>/<muzzle-loading|manual|self-loading>,
- * shooting/support, shooting/bow, fighting/<unarmed|short-blade|long-blade|axe-club|pole-arm>,
+ * shooting/support, shooting/aircraft, shooting/bow, fighting/<unarmed|short-blade|long-blade|axe-club|pole-arm>,
  * athletics (thrown), or none.
  */
 export const WeaponSpec = z
 	.string()
 	.regex(
-		/^(shooting\/(pistol|long-gun)\/(muzzle-loading|manual|self-loading)|shooting\/(support|bow)|fighting\/(unarmed|short-blade|long-blade|axe-club|pole-arm)|athletics|none)$/
+		/^(shooting\/(pistol|long-gun)\/(muzzle-loading|manual|self-loading)|shooting\/(support|aircraft|bow)|fighting\/(unarmed|short-blade|long-blade|axe-club|pole-arm)|athletics|none)$/
 	);
 
 export const Weapon = z.strictObject({
