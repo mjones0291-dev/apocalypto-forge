@@ -22,11 +22,12 @@
 {#if form?.message}<p class="error" role="alert">{form.message}</p>{/if}
 
 {#if data.seen}
-	<Seen seen={data.seen} preview={data.preview} />
+	<Seen seen={data.seen} preview={data.preview} sheet={data.sheet} />
 {:else if data.entry}
 	{#key data.entry.id}
 		<Whole
 			entry={data.entry}
+			sheet={data.sheet}
 			parent={data.parent}
 			within={data.within}
 			links={data.links}

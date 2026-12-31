@@ -47,6 +47,17 @@
 {/if}
 {#if form?.message}<p class="error" role="alert">{form.message}</p>{/if}
 
+{#if data.sheets.length}
+	<p>
+		Community sheets:
+		{#each data.sheets as s, i (s.id)}{i ? ', ' : ''}<a
+				href="{resolve('/world/[id]/community', { id: s.id })}{as}"
+			>
+				{s.name}
+			</a>{/each}
+	</p>
+{/if}
+
 {#if data.any}
 	<form method="GET" class="row" role="search">
 		{#if data.asPlayer}<input type="hidden" name="as" value="player" />{/if}

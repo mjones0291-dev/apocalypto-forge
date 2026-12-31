@@ -328,3 +328,4 @@ export {
 } from './vehicle/profile.ts';
 export { vehicleWorksheet, type VehicleWorksheet } from './vehicle/worksheet.ts';
 export { compareVehicles, type CompareRow, type Comparison } from './vehicle/compare.ts';
+export * from './community/index.ts';

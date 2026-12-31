@@ -2,6 +2,7 @@ import { resolve } from '$app/paths';
 import { getDb, requireUser } from '#lib/server/app.ts';
 import type { SessionUser } from '#lib/server/auth.ts';
 import { listCharacters } from '#lib/server/characters.ts';
+import { listSheets } from '#lib/server/communities.ts';
 import type { Db } from '#lib/server/db.ts';
 import { act, orError } from '#lib/server/respond.ts';
 import {
@@ -28,13 +29,20 @@ export const load: PageServerLoad = ({ locals, params, url }) => {
 	const user = requireUser(locals.user);
 	const db = getDb();
 	if (user.role !== 'gm')
-		return { preview: false, seen: orError(() => seenEntry(db, user, params.id)) };
+		return {
+			preview: false,
+			seen: orError(() => seenEntry(db, user, params.id)),
+			sheet: listSheets(db, user).some((s) => s.id === params.id)
+		};
 	const entry = orError(() => getEntry(db, user, params.id));
 	if (url.searchParams.get('as') === 'player')
 		return {
 			preview: true,
 			...(entry.shared
-				? { seen: seenEntry(db, ANY_PLAYER, params.id) }
+				? {
+						seen: seenEntry(db, ANY_PLAYER, params.id),
+						sheet: listSheets(db, user, true).some((s) => s.id === params.id)
+					}
 				: { unseen: { id: entry.id, name: entry.name } })
 		};
 
@@ -47,6 +55,7 @@ export const load: PageServerLoad = ({ locals, params, url }) => {
 	const people = listPeople(db, user, entry.id);
 	return {
 		preview: false,
+		sheet: listSheets(db, user).some((s) => s.id === entry.id),
 		entry,
 		parent: entry.parentId ? brief(entry.parentId) : undefined,
 		within: all.flatMap((e) => (e.parentId === entry.id ? [brief(e.id)!] : [])),

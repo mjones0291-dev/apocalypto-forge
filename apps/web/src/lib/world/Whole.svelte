@@ -11,6 +11,8 @@
 	}
 	interface Props {
 		entry: Entry;
+		/** It has a community sheet. */
+		sheet: boolean;
 		parent: Brief | undefined;
 		within: Brief[];
 		links: (Link & { other: Brief })[];
@@ -18,7 +20,7 @@
 		others: { id: string; name: string; kind: Entry['kind'] }[];
 		roster: { id: string; name: string; pc: boolean }[];
 	}
-	let { entry, parent, within, links, people, others, roster }: Props = $props();
+	let { entry, sheet, parent, within, links, people, others, roster }: Props = $props();
 
 	const places = $derived(others.filter((o) => o.kind === 'place'));
 	const organizations = $derived(others.filter((o) => o.kind === 'organization'));
@@ -71,6 +73,14 @@
 	They never see your notes.
 	<a href="{resolve('/world/[id]', { id: entry.id })}?as=player">See as a player</a>
 </p>
+
+{#if entry.kind === 'place'}
+	<p>
+		<a href={resolve('/world/[id]/community', { id: entry.id })}>
+			{sheet ? 'Community sheet' : 'Start a community sheet'}
+		</a>
+	</p>
+{/if}
 
 {#if entry.description || entry.facts.length}
 	<section class="card">

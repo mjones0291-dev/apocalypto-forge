@@ -4,7 +4,8 @@
 	import type { SeenEntry } from '#lib/server/world.ts';
 	import { KIND_NAMES } from '#lib/world.ts';
 
-	let { seen, preview }: { seen: SeenEntry; preview: boolean } = $props();
+	/** `sheet`: its community sheet is shared too. */
+	let { seen, preview, sheet }: { seen: SeenEntry; preview: boolean; sheet: boolean } = $props();
 	const as = $derived(preview ? '?as=player' : '');
 </script>
 
@@ -16,6 +17,12 @@
 <p class="muted">
 	{seen.type || KIND_NAMES[seen.kind]}{#if seen.parent}, part of {@render to(seen.parent)}{/if}
 </p>
+
+{#if sheet}
+	<p>
+		<a href="{resolve('/world/[id]/community', { id: seen.id })}{as}">Community sheet</a>
+	</p>
+{/if}
 
 {#if seen.description || seen.facts.length}
 	<section class="card">

@@ -1,6 +1,7 @@
 import { resolve } from '$app/paths';
 import type { EntryKind } from '#lib/world.ts';
 import { getDb, requireUser } from '#lib/server/app.ts';
+import { listSheets } from '#lib/server/communities.ts';
 import { act } from '#lib/server/respond.ts';
 import {
 	createEntry,
@@ -31,7 +32,7 @@ export const load: PageServerLoad = ({ locals, url }) => {
 	const has = (...texts: string[]) =>
 		!q || texts.some((t) => t.toLowerCase().includes(q.toLowerCase()));
 
-	const base = { gm, asPlayer, q };
+	const base = { gm, asPlayer, q, sheets: listSheets(db, user, asPlayer) };
 	if (!gm || asPlayer) {
 		const all = seenWorld(db);
 		return {

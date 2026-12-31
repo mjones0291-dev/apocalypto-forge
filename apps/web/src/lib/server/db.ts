@@ -211,6 +211,26 @@ const migrations: (string | ((db: DatabaseSync) => void))[] = [
 		created_by TEXT NOT NULL REFERENCES users(id),
 		created_at INTEGER NOT NULL,
 		PRIMARY KEY (vehicle_id, version)
+	);`,
+	// 16: community sheets, one to a place, as the list of what has happened to each. `draft` is
+	// a roll the GM has not accepted yet, and like the notes it is never for players.
+	`CREATE TABLE communities (
+		entry_id TEXT PRIMARY KEY REFERENCES world_entries(id) ON DELETE CASCADE,
+		start TEXT NOT NULL,
+		draft TEXT,
+		gm_notes TEXT NOT NULL DEFAULT '',
+		shared INTEGER NOT NULL DEFAULT 0,
+		revision INTEGER NOT NULL DEFAULT 1,
+		created_at INTEGER NOT NULL
+	);
+	CREATE TABLE community_steps (
+		entry_id TEXT NOT NULL REFERENCES communities(entry_id) ON DELETE CASCADE,
+		seq INTEGER NOT NULL,
+		at INTEGER NOT NULL,
+		by TEXT REFERENCES users(id) ON DELETE SET NULL,
+		step TEXT NOT NULL,
+		undone_at INTEGER,
+		PRIMARY KEY (entry_id, seq)
 	);`
 ];
 
