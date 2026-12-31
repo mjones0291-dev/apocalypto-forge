@@ -1,7 +1,7 @@
 import { CharacterDoc, evaluate, stepOptions, type Advance } from '@sw-char/engine';
 import { describe, expect, it } from 'vitest';
 import { rules } from '#lib/server/ruleset.ts';
-import { listed, raiseField, type SkillRaise } from './specializing.ts';
+import { listed, raiseField, startOf, type SkillRaise } from './specializing.ts';
 
 type Held = { id: string; die: number; specializations?: string[] };
 
@@ -149,5 +149,33 @@ describe('what a raise can be changed to', () => {
 
 	it('has nothing for a skill that stays broad', () => {
 		expect(field([], ['healing'])).toBeUndefined();
+	});
+});
+
+describe('where a skill not taken at creation comes in', () => {
+	const start = (id: string, skills: Held[], raises: SkillRaise[]) => {
+		const doc = build(skills, raises);
+		return startOf(id, [{ skills: raises }], stepOptions(doc, rules), rules);
+	};
+
+	for (const s of specialized)
+		it(`${s.name}: its first specialization can be changed`, () => {
+			const first = s.specializations?.[0] ?? 'farming';
+			const next = s.specializations?.at(-1) ?? 'smithing';
+			for (const raise of [s.id, { id: s.id, specialization: first }]) {
+				const at = start(s.id, [], ['notice', raise])!;
+				expect(at.n).toBe(1);
+				expect(names(at.field)).toEqual(s.specializations ?? []);
+				expect(at.becomes({ id: s.id, specialization: next })).toEqual({
+					skills: ['notice', { id: s.id, specialization: next }]
+				});
+			}
+		});
+
+	it('is nowhere for a skill had at creation, not had, or broad', () => {
+		const repair = { id: 'repair', die: 6, specializations: ['Engines'] };
+		expect(start('repair', [repair], ['repair'])).toBeUndefined();
+		expect(start('piloting', [repair], ['repair'])).toBeUndefined();
+		expect(start('healing', [], ['healing'])).toBeUndefined();
 	});
 });

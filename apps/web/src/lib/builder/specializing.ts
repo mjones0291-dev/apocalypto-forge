@@ -107,3 +107,37 @@ export function raiseField(
 		...(open && spec !== undefined ? { words: spec } : {})
 	};
 }
+
+export interface Start {
+	/** The Advance that brings the skill in, and so names its first specialization. */
+	n: number;
+	field: RaiseField;
+	/** That Advance with the skill's raise changed, and anything else it buys kept. */
+	becomes(raise: SkillRaise): Advance;
+}
+
+/**
+ * Where a specialized skill that was not taken at creation comes in. Undefined for one that was,
+ * that no Advance has, or that has no specializations.
+ */
+export function startOf(
+	id: string,
+	advances: readonly Advance[],
+	steps: readonly StepOptions[],
+	rules: Rules
+): Start | undefined {
+	for (const [at, adv] of advances.entries()) {
+		if (!('skills' in adv)) continue;
+		const i = adv.skills.findIndex((r) => (typeof r === 'string' ? r : r.id) === id);
+		if (i < 0) continue;
+		const step = steps[at + 1];
+		const field = step && raiseField(step, adv.skills, i, rules);
+		if (!field?.isNew) return undefined;
+		return {
+			n: at + 1,
+			field,
+			becomes: (raise) => ({ skills: adv.skills.map((r, j) => (j === i ? raise : r)) })
+		};
+	}
+	return undefined;
+}

@@ -3,7 +3,7 @@
 	import { ATTRIBUTE_NAMES, describeAdvance } from '#lib/format.ts';
 	import type { Builder } from './builder.svelte.ts';
 	import { onTheSheet } from './on-the-sheet.ts';
-	import { listed } from './specializing.ts';
+	import { listed, startOf } from './specializing.ts';
 
 	let { b }: { b: Builder } = $props();
 
@@ -121,6 +121,7 @@
 			{const cost = $derived(nextCost(s.id))}
 			{const more = $derived(later(s.id))}
 			{const extra = $derived(onTheSheet(b.ev, s.id, b.rules))}
+			{const start = $derived(die ? undefined : startOf(s.id, b.build.advances, b.steps, b.rules))}
 			<tr class={{ has: die > 0 }}>
 				<td>
 					<strong>{s.name}</strong>
@@ -180,6 +181,44 @@
 								disabled={b.creationLocked}
 								value={entry(s.id)?.specializations.join(', ') ?? ''}
 								onchange={(e) => setSpecs(s.id, e.currentTarget.value)}
+							/>
+						{/if}
+					{/if}
+					{#if start}
+						{const locked = $derived(b.advanceLocked(start.n))}
+						{#if start.field.choices.length}
+							<fieldset disabled={locked}>
+								<legend>
+									Specialization it starts with, in Advance {start.n}; an Advance can add others
+								</legend>
+								{#each start.field.choices as c (c.key)}
+									{const by = $derived(more.find((m) => m.n !== start.n && m.spec === c.name)?.n)}
+									<label class="spec">
+										<input
+											type="radio"
+											name="start-{s.id}"
+											checked={c.key === start.field.value}
+											disabled={by !== undefined && c.key !== start.field.value}
+											onchange={() => b.setAdvance(start.n, start.becomes(c.raise))}
+										/>
+										{c.name}{by ? ` (Advance ${by})` : ''}
+									</label>
+								{/each}
+							</fieldset>
+						{:else}
+							<label for="start-{s.id}">
+								Specialization it starts with, in Advance {start.n}, in your words
+							</label>
+							<input
+								id="start-{s.id}"
+								maxlength="80"
+								disabled={locked}
+								value={start.field.words}
+								oninput={(e) =>
+									b.setAdvance(
+										start.n,
+										start.becomes({ id: s.id, specialization: e.currentTarget.value })
+									)}
 							/>
 						{/if}
 					{/if}
