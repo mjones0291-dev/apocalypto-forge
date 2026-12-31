@@ -15111,6 +15111,7 @@
 			"specialized": true,
 			"specializations": [
 				"Rotary",
+				"Fixed Wing",
 				"Drones"
 			],
 			"layer": "swade"

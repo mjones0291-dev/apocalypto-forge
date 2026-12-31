@@ -222,6 +222,9 @@ describe('the Apocalypto 2026 v2.0 ruleset', () => {
 			specialized: true,
 			specializations: expect.arrayContaining(['Support Weapons', 'Aircraft Weapons', 'Bow'])
 		});
+		expect(get('skill', 'piloting')).toMatchObject({
+			specializations: ['Rotary', 'Fixed Wing', 'Drones']
+		});
 		expect(get('skill', 'repair')).toMatchObject({
 			specializations: ['Weapons', 'Engines', 'Electrical', 'Electronics']
 		});

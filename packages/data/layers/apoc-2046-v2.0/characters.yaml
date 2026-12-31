@@ -182,7 +182,7 @@ ops:
   - op: patch
     id: piloting
     reason: Section 4.
-    set: { specialized: true, specializations: [Rotary, Drones] }
+    set: { specialized: true, specializations: [Rotary, Fixed Wing, Drones] }
   - op: patch
     id: repair
     reason: Section 4.
