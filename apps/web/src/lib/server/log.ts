@@ -241,17 +241,19 @@ function savedLinks(db: Db, id: string): Ref[] {
 }
 
 export function writeLog(db: Db, user: SessionUser, input: LogInput): string {
+	return transaction(db, () => insertLog(db, user, input));
+}
+/** The same, inside a transaction that does more. */
+export function insertLog(db: Db, user: SessionUser, input: LogInput): string {
 	gmOnly(user);
 	const e = parse(input);
 	const id = randomUUID();
-	transaction(db, () => {
-		const now = Date.now();
-		db.prepare(
-			`INSERT INTO log_entries (id, date, time, title, text, gm_notes, shared, created_at, updated_at)
-			 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
-		).run(id, e.date, e.time ?? null, e.title, e.text, e.gmNotes, e.shared ? 1 : 0, now, now);
-		putLinks(db, user, id, e.links);
-	});
+	const now = Date.now();
+	db.prepare(
+		`INSERT INTO log_entries (id, date, time, title, text, gm_notes, shared, created_at, updated_at)
+		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+	).run(id, e.date, e.time ?? null, e.title, e.text, e.gmNotes, e.shared ? 1 : 0, now, now);
+	putLinks(db, user, id, e.links);
 	return id;
 }
 

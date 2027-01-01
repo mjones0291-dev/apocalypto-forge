@@ -16,7 +16,7 @@ import { z } from 'zod';
 import type { SessionUser } from './auth.ts';
 import { CharacterError, gmOnly, isGm } from './characters.ts';
 import { transaction, type Db } from './db.ts';
-import { clearDays, record, type Change } from './history.ts';
+import { clearDays, markOf, record, type Change } from './history.ts';
 
 /**
  * The campaign's calendar: the date and time it is in the game, and the place whose sun and moon
@@ -92,10 +92,19 @@ export function saveCalendar(db: Db, user: SessionUser, input: unknown): void {
 	transaction(db, () => {
 		const was = read(db);
 		const what = was ? 'The settings changed' : `The calendar started at ${atText(next)}`;
-		record(db, user, what, parts(was, next));
+		record(db, user, what, [
+			...parts(was, next),
+			// The passing of time is counted from the day the calendar starts.
+			...(was
+				? []
+				: [{ key: 'settled', from: markOf(db, 'settled') ?? null, to: next.date } as const])
+		]);
 	});
 }
-/** All of it but the log: the clock, the weather and the days' rolls. It can be undone. */
+/**
+ * All of it but the log: the clock, the weather, the days' rolls, the party's stores and how far
+ * time has been counted. It can be undone.
+ */
 export function removeCalendar(db: Db, user: SessionUser): void {
 	gmOnly(user);
 	transaction(db, () => {

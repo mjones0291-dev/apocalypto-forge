@@ -21,6 +21,8 @@
 		['sunset', 'To sunset'],
 		['day', 'A day on']
 	] as const;
+	const passing = $derived(data.passing);
+	const some = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
 	const query = $derived(data.month ? `&month=${data.month.id}` : '');
 	const log = $derived((data.weeks ?? []).flat().filter((d) => d.inside && d.log.length));
 </script>
@@ -124,6 +126,104 @@
 			</p>
 		{/if}
 	</section>
+
+	{#if passing}
+		<section class="card">
+			<h2>The passing of time</h2>
+			{#if passing.waits}
+				<p>
+					A list of what falls due is waiting. Nothing in it has happened yet.
+					<a class="button" href={resolve('/calendar/pass')}>Look it over</a>
+				</p>
+			{:else}
+				<p class="muted small">
+					Say how far the clock goes, and everything that falls due until then comes in one list:
+					weather, rations and fodder, rest and healing, and the weeks and months of each community.
+					Accept it, and one undo takes back the whole of it.
+				</p>
+				{#if passing.counted?.days}
+					<form method="POST" action="?/pass" class="row">
+						<input type="hidden" name="was" value={was} />
+						<p class="counted">
+							{some(passing.counted.days, 'day')}
+							{passing.counted.days === 1 ? 'has' : 'have'} gone by since {dayText(
+								passing.counted.since
+							)} that nothing has been counted for.
+						</p>
+						<button class="secondary" type="submit" name="days" value="0">
+							List what fell due
+						</button>
+					</form>
+				{/if}
+				<form method="POST" action="?/pass" class="row">
+					<input type="hidden" name="was" value={was} />
+					<button type="submit" name="days" value="1">Pass a day</button>
+					<button class="secondary" type="submit" name="days" value="7">Pass a week</button>
+				</form>
+				<form method="POST" action="?/pass" class="row">
+					<input type="hidden" name="was" value={was} />
+					<label for="pass-date">Pass time to</label>
+					<input
+						id="pass-date"
+						type="date"
+						name="date"
+						min={now.date}
+						max="2199-12-31"
+						required
+						value={passing.tomorrow}
+					/>
+					<input type="time" name="time" required value={now.time} aria-label="Time it goes to" />
+					<button class="secondary" type="submit">List what falls due</button>
+					<details class="since">
+						<summary>Count from another day</summary>
+						<label for="since">Count from</label>
+						<input id="since" type="date" name="since" aria-describedby="since-help" />
+						<p id="since-help" class="muted small">
+							Left empty, it goes on from {passing.counted
+								? dayText(passing.counted.since)
+								: 'today'}. Nothing falls due for the days before the one you choose.
+						</p>
+					</details>
+				</form>
+			{/if}
+			<p>
+				{#if passing.party}
+					{@const p = passing.party}
+					Rations: <strong>{some(p.rations, 'person-day')}</strong>{p.people
+						? `, ${some(Math.floor(p.rations / p.people), 'day')} for ${p.people}`
+						: ''}. Fodder: <strong>{some(p.fodder, 'horse-day')}</strong>{p.horses
+						? `, ${some(Math.floor(p.fodder / p.horses), 'day')} for ${p.horses}`
+						: ''}.
+				{:else}The party's rations and fodder are not being counted.{/if}
+			</p>
+			<details>
+				<summary>
+					{passing.party ? "Change the party's stores" : "Count the party's stores"}
+				</summary>
+				<form method="POST" action="?/party">
+					<label for="group">Who rests, heals and eats together</label>
+					<select id="group" name="group" value={passing.party?.group ?? ''}>
+						<option value="">Every player character</option>
+						{#each passing.groups as g (g.id)}<option value={g.id}>{g.name}</option>{/each}
+					</select>
+					<div class="grid">
+						{#each [['people', 'People to feed', passing.party?.people ?? passing.heroes, '1'], ['rations', 'Rations, in person-days', passing.party?.rations ?? 0, 'any'], ['horses', 'Horses to feed', passing.party?.horses ?? 0, '1'], ['fodder', 'Fodder, in horse-days', passing.party?.fodder ?? 0, 'any']] as const as [name, label, value, step] (name)}
+							<div>
+								<label for={name}>{label}</label>
+								<input id={name} {name} type="number" min="0" {step} required {value} />
+							</div>
+						{/each}
+					</div>
+					<button type="submit">Save</button>
+					{#if passing.party}
+						<button class="link" type="submit" formaction="?/noParty" formnovalidate>
+							Stop counting them
+						</button>
+					{/if}
+				</form>
+			</details>
+		</section>
+	{/if}
 
 	<div class="title month">
 		<h2>{data.month.name}</h2>
@@ -246,8 +346,9 @@
 			<summary>Delete the calendar</summary>
 			<form method="POST" action="?/remove" class="card">
 				<p class="first">
-					The clock, all the weather and all the days' Vigor rolls go, and the Fatigue those rolls
-					gave is taken back. The log stays. It can be undone here, until you empty the
+					The clock, all the weather, all the days' Vigor rolls and the party's stores go, and the
+					Fatigue those rolls gave is taken back. The log stays, and so does what time has done to
+					characters and communities. It can be undone here, until you empty the
 					<a href={resolve('/calendar/history')}>list of all that has been done</a>.
 				</p>
 				<button type="submit">Delete the calendar</button>
@@ -326,6 +427,19 @@
 	}
 	.first {
 		margin-top: 0;
+	}
+	.counted {
+		margin: 0;
+		flex: 1 1 16rem;
+	}
+	section form.row {
+		margin: 0 0 0.75rem;
+	}
+	section form.row label {
+		margin: 0;
+	}
+	.since {
+		flex-basis: 100%;
 	}
 	.moves {
 		margin: 1rem 0 0.5rem;

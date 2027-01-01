@@ -6,12 +6,16 @@
 
 	interface Props {
 		draft: NonNullable<CommunityView['draft']>;
-		revision: number;
+		/** It changes with every change, so that what was typed is not typed again. */
+		revision: number | string;
 		/** Something new came of accepting it, so it has to be looked at again. */
-		look: boolean;
-		message: string;
+		look?: boolean;
+		message?: string;
+		/** One of many in the list of what falls due, which is accepted as a whole. */
+		part?: { sheet: string; key: string };
 	}
-	let { draft, revision, look, message }: Props = $props();
+	let { draft, revision, look = false, message = '', part }: Props = $props();
+	const uid = $derived(part ? `${part.sheet}-${part.key}-` : '');
 	const o = $derived(draft.outcome);
 	const event = $derived(o.cards.find((c) => c.key === 'event'));
 
@@ -30,13 +34,13 @@
 	}
 </script>
 
-<section class="card waiting">
-	<h2>{o.title} <span class="tag gm">Not accepted yet</span></h2>
+<section class={['waiting', !part && 'card', part && 'part']}>
+	{#if !part}<h2>{o.title} <span class="tag gm">Not accepted yet</span></h2>{/if}
 	{#if event && EVENTS[event.card]}<p class="muted">{EVENTS[event.card]!.gist}</p>{/if}
 	<form
 		bind:this={form}
 		method="POST"
-		action="?/amend"
+		action={part ? '?/due' : '?/amend'}
 		onchange={chosen}
 		use:enhance={() => {
 			busy = true;
@@ -50,7 +54,10 @@
 			};
 		}}
 	>
-		<input type="hidden" name="revision" value={revision} />
+		{#if part}
+			<input type="hidden" name="sheet" value={part.sheet} />
+			<input type="hidden" name="key" value={part.key} />
+		{:else}<input type="hidden" name="revision" value={revision} />{/if}
 
 		<div class="outcome" role="status">
 			{#each o.lines as l, i (i)}<p>{l}</p>{/each}
@@ -79,12 +86,12 @@
 					<span>{q.label}</span>
 				</label>
 			{:else}
-				<label for="q:{q.key}">{q.label}</label>
+				<label for="{uid}q:{q.key}">{q.label}</label>
 				{#if q.hint}<p class="muted small">{q.hint}</p>{/if}
 				{#if q.kind === 'number'}
 					<input
 						class="num"
-						id="q:{q.key}"
+						id="{uid}q:{q.key}"
 						name="q:{q.key}"
 						type="number"
 						min={q.min}
@@ -95,7 +102,7 @@
 					/>
 				{:else}
 					<input
-						id="q:{q.key}"
+						id="{uid}q:{q.key}"
 						name="q:{q.key}"
 						maxlength="200"
 						value={q.value}
@@ -118,10 +125,10 @@
 		{/if}
 		{#if o.roll}
 			<div class="row">
-				<label for="other">Another modifier</label>
+				<label for="{uid}other">Another modifier</label>
 				<input
 					class="num"
-					id="other"
+					id="{uid}other"
 					name="other"
 					type="number"
 					min="-20"
@@ -172,8 +179,8 @@
 			{/each}
 			{#if o.benny}
 				<div class="row">
-					<label for="benny">Roll again with a Benny from</label>
-					<input class="type" id="benny" name="benny" maxlength="60" autocomplete="off" />
+					<label for="{uid}benny">Roll again with a Benny from</label>
+					<input class="type" id="{uid}benny" name="benny" maxlength="60" autocomplete="off" />
 					<button class="secondary" type="submit" name="spend" value="yes" disabled={busy}>
 						Roll again
 					</button>
@@ -184,18 +191,22 @@
 			{/if}
 		{/key}
 
-		<label for="note">Note for everyone who sees the sheet</label>
-		<textarea id="note" name="note" rows="2" maxlength="2000"></textarea>
-		<label for="gmNote">Note for yourself</label>
-		<textarea id="gmNote" name="gmNote" rows="1" maxlength="2000"></textarea>
+		{#if !part}
+			<label for="note">Note for everyone who sees the sheet</label>
+			<textarea id="note" name="note" rows="2" maxlength="2000"></textarea>
+			<label for="gmNote">Note for yourself</label>
+			<textarea id="gmNote" name="gmNote" rows="1" maxlength="2000"></textarea>
+		{/if}
 
 		<div class="row">
 			<!-- First, so that Enter works it out and never accepts it. -->
 			<button bind:this={work} class="secondary" type="submit" disabled={busy}>Work it out</button>
-			<button type="submit" formaction="?/accept" disabled={busy}>Accept</button>
-			<button class="link" type="submit" formaction="?/drop" formnovalidate disabled={busy}>
-				Drop it
-			</button>
+			{#if !part}
+				<button type="submit" formaction="?/accept" disabled={busy}>Accept</button>
+				<button class="link" type="submit" formaction="?/drop" formnovalidate disabled={busy}>
+					Drop it
+				</button>
+			{/if}
 		</div>
 	</form>
 </section>
@@ -204,6 +215,10 @@
 	section {
 		margin-bottom: 1rem;
 		border-left: 4px solid var(--warn);
+	}
+	.part {
+		border: 0;
+		margin: 0;
 	}
 	h2 {
 		margin-top: 0;

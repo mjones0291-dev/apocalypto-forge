@@ -43,3 +43,4 @@ export {
 	type ShownDice
 } from './month.ts';
 export { byHand, type ByHand } from './hand.ts';
+export { runChain, type Chain, type ChainItem, type ChainSaved } from './chain.ts';

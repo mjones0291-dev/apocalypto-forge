@@ -24,7 +24,17 @@ import {
 import type { Db } from '#lib/server/db.ts';
 import { atHand } from '#lib/server/history.ts';
 import { historyActions } from '#lib/server/history-form.ts';
+import { listCharacters } from '#lib/server/characters.ts';
+import { listGroups } from '#lib/server/groups.ts';
 import { listLog, seenLog } from '#lib/server/log.ts';
+import {
+	beginPassage,
+	getParty,
+	passageWaits,
+	removeParty,
+	saveParty,
+	uncounted
+} from '#lib/server/passage.ts';
 import { act } from '#lib/server/respond.ts';
 import { listWeather, MOST_DAYS, seenWeather, type SeenWeather } from '#lib/server/weather.ts';
 import { weatherActions } from '#lib/server/weather-form.ts';
@@ -77,7 +87,21 @@ export const load: PageServerLoad = ({ locals, url }) => {
 			}))
 		),
 		// The rest of the settings are the GM's.
-		...(gm ? { calendar, through: addDays(date, 6), most: MOST_DAYS } : {})
+		...(gm
+			? {
+					calendar,
+					through: addDays(date, 6),
+					most: MOST_DAYS,
+					passing: {
+						waits: passageWaits(db),
+						counted: uncounted(db, user),
+						tomorrow: addDays(date, 1),
+						party: getParty(db),
+						heroes: listCharacters(db, user).filter((c) => c.doc.kind === 'pc').length,
+						groups: listGroups(db, user).map(({ id, name }) => ({ id, name }))
+					}
+				}
+			: {})
 	};
 };
 /** What fits in the month's table. */
@@ -125,6 +149,33 @@ export const actions: Actions = {
 	move: action((db, user, f) => moveClock(db, user, field(f, 'was'), field(f, 'move'))),
 	open: action((db, user, f) => openCalendar(db, user, field(f, 'on') === 'yes')),
 	remove: action((db, user) => removeCalendar(db, user)),
+	party: action((db, user, f) =>
+		saveParty(db, user, {
+			...(field(f, 'group') ? { group: field(f, 'group') } : {}),
+			people: number(field(f, 'people')),
+			horses: number(field(f, 'horses')),
+			rations: number(field(f, 'rations')),
+			fodder: number(field(f, 'fodder'))
+		})
+	),
+	noParty: action((db, user) => removeParty(db, user)),
+	/** So many days on, or to a date, with everything that falls due until then. */
+	pass: async ({ locals, request }) => {
+		const user = requireUser(locals.user, 'gm');
+		const f = await request.formData();
+		return act(() => {
+			const was = field(f, 'was');
+			const days = field(f, 'days');
+			const since = field(f, 'since');
+			beginPassage(getDb(), user, was, {
+				...(days
+					? { date: addDays(was.slice(0, 10), Number(days)), time: was.slice(11) }
+					: { date: field(f, 'date'), time: field(f, 'time') }),
+				...(since ? { since } : {})
+			});
+			return resolve('/calendar/pass');
+		});
+	},
 	draw: weatherActions(back).draw,
 	...historyActions(back)
 };

@@ -93,11 +93,19 @@ export class Tiring {
 		if (b.now !== b.was) this.shift(b.date, b.character_id, b.now > b.was ? -1 : 1, b);
 	}
 
-	/** A day's roll is accepted, or deleted, for the first time. */
+	/** A day's roll is accepted, or deleted, by this step; what it has turned round already is left. */
 	change(date: string, from: DayRoll | null, to: DayRoll | null): void {
 		const given = (r: DayRoll | null) =>
 			new Set((r?.people ?? []).filter((p) => p.gave).map((p) => p.id));
 		const [had, has] = [given(from), given(to)];
+		const mine = this.db.prepare(
+			'SELECT 1 FROM calendar_fatigue WHERE step_id = ? AND date = ? AND character_id = ?'
+		);
+		for (const id of new Set([...had, ...has]))
+			if (mine.get(this.step, date, id)) {
+				had.delete(id);
+				has.delete(id);
+			}
 		for (const id of has) if (!had.has(id)) this.shift(date, id, 1);
 		for (const id of had) {
 			if (has.has(id)) continue;
@@ -106,7 +114,18 @@ export class Tiring {
 		}
 	}
 	/** The step is undone, or done again: whatever it did last is turned round, the last first. */
-	back(): void {
+	back(undo: boolean): void {
+		// Where it only found someone rested there is nothing to turn round, and if it is done again
+		// it has to look again: the rest may have been undone too.
+		if (undo)
+			this.db
+				.prepare(
+					`DELETE FROM calendar_fatigue WHERE step_id = :step AND NOT EXISTS (
+						SELECT 1 FROM calendar_fatigue x WHERE x.step_id = :step AND x.was <> x.now
+						AND x.date = calendar_fatigue.date AND x.character_id = calendar_fatigue.character_id
+					 )`
+				)
+				.run({ step: this.step });
 		const mine = this.db
 			.prepare(
 				`SELECT * FROM calendar_fatigue WHERE id IN (

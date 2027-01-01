@@ -4,7 +4,7 @@
 	import type { Done } from '#lib/server/history.ts';
 
 	interface Props {
-		hand: { undo?: Done; redo?: Done };
+		hand: { undo?: Done; redo?: Done; stuck?: Done };
 		/** Added to the address, so that the same month is shown again. */
 		query?: string;
 	}
@@ -21,6 +21,11 @@
 			<button class="secondary" type="submit">Undo</button>
 			<span>{hand.undo.what}</span>
 		</form>
+	{/if}
+	{#if hand.stuck}
+		<span class="note">
+			“{hand.stuck.what}” cannot be undone as things are. <strong>{hand.stuck.why}.</strong>
+		</span>
 	{/if}
 	{#if hand.redo}
 		<form method="POST" action="?/redo{query}">

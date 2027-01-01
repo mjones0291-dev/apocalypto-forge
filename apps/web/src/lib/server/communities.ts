@@ -318,6 +318,63 @@ function take(db: Db, user: SessionUser, id: string, state: Community, step: Com
 		'INSERT INTO community_steps (entry_id, seq, at, by, step) VALUES (?, ?, ?, ?, ?)'
 	).run(id, last.seq + 1, Date.now(), user.id, JSON.stringify(step));
 }
+// ---- the passing of time ----------------------------------------------------------------
+
+/** Steps as an advance of the clock adds them, and takes them off again: see `outside.ts`. */
+export interface AddedSteps {
+	steps: { seq: number; step: CommunityStep }[];
+}
+export interface SheetNow {
+	name: string;
+	state: Community;
+	steps: CommunityStep[];
+	revision: number;
+	/** A roll is waiting on it. */
+	waiting: boolean;
+	/** The number of the last step that stands, and the one a new step gets. */
+	last: number;
+	next: number;
+}
+/** Undefined once the sheet has been removed. */
+export function sheetNow(db: Db, id: string): SheetNow | undefined {
+	const row = rowOf(db, id);
+	if (!row) return undefined;
+	const steps = stepsOf(db, id);
+	const { name } = db.prepare('SELECT name FROM world_entries WHERE id = ?').get(id) as {
+		name: string;
+	};
+	const { seq } = db
+		.prepare('SELECT COALESCE(MAX(seq), 0) AS seq FROM community_steps WHERE entry_id = ?')
+		.get(id) as { seq: number };
+	return {
+		name,
+		state: replay(row, steps),
+		steps: steps.map((s) => s.step),
+		revision: row.revision,
+		waiting: row.draft !== null,
+		last: steps.at(-1)?.seq ?? 0,
+		next: seq + 1
+	};
+}
+export function putSteps(db: Db, user: SessionUser, id: string, added: AddedSteps): void {
+	const put = db.prepare(
+		`INSERT INTO community_steps (entry_id, seq, at, by, step) VALUES (?, ?, ?, ?, ?)
+		 ON CONFLICT (entry_id, seq) DO UPDATE SET undone_at = NULL`
+	);
+	for (const { seq, step } of added.steps)
+		put.run(id, seq, Date.now(), user.id, JSON.stringify(step));
+	db.prepare('UPDATE communities SET revision = revision + 1 WHERE entry_id = ?').run(id);
+}
+/** Those already undone on the sheet itself stay undone. */
+export function takeSteps(db: Db, id: string, added: AddedSteps): void {
+	const off = db.prepare(
+		`UPDATE community_steps SET undone_at = ?
+		 WHERE entry_id = ? AND seq = ? AND undone_at IS NULL`
+	);
+	for (const { seq } of added.steps) off.run(Date.now(), id, seq);
+	db.prepare('UPDATE communities SET revision = revision + 1 WHERE entry_id = ?').run(id);
+}
+
 /** A roll was made on the sheet as it stood, so nothing else changes it meanwhile. */
 function noDraft(o: Open): void {
 	if (o.draft)

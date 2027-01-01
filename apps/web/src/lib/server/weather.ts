@@ -112,6 +112,15 @@ class Plan {
 			});
 		}
 	}
+	/** What a card brings. Only a Joker asks how long it lasts. */
+	draw(date: string, card: Card, lasts: () => number): void {
+		const kind = readWeather(card, seasonOf(date));
+		this.put(
+			date,
+			{ ...kind, card, held: kind.condition === 'unnatural' },
+			isJoker(card) ? this.room(date, card, lasts()) : 1
+		);
+	}
 	change(date: string, w: Weather): void {
 		this.next.set(date, w);
 	}
@@ -173,12 +182,7 @@ export function drawWeather(
 			if (ask.through && plan.at(d)) continue;
 			const card = typed ?? luck.card();
 			drawn.push(card);
-			const kind = readWeather(card, seasonOf(d));
-			plan.put(
-				d,
-				{ ...kind, card, held: kind.condition === 'unnatural' },
-				isJoker(card) ? plan.room(d, card, ask.days ?? luck.die(3)) : 1
-			);
+			plan.draw(d, card, () => ask.days ?? luck.die(3));
 		}
 		if (!drawn.length)
 			throw new CharacterError(400, 'Every one of those days has its weather already.');
@@ -191,6 +195,27 @@ export function drawWeather(
 			plan.changes()
 		);
 	});
+}
+
+/** A card for each of these days that has no weather yet, for the passing of time to record. */
+export function drawFor(
+	db: Db,
+	dates: string[],
+	luck = chance
+): { changes: Change[]; lines: string[] } {
+	const plan = new Plan(db);
+	const lines: string[] = [];
+	for (const date of dates) {
+		if (plan.at(date)) continue;
+		const card = luck.card();
+		plan.draw(date, card, () => luck.die(3));
+		const w = plan.at(date)!;
+		lines.push(
+			`${dayText(date)}: ${CONDITION_RULES[w.condition].name}, ${BAND_RULES[w.band].name.toLowerCase()}` +
+				` (${cardText(card)}${w.run ? `, ${w.run.of} days` : ''})`
+		);
+	}
+	return { changes: plan.changes(), lines };
 }
 
 /** The GM says what the weather is. */

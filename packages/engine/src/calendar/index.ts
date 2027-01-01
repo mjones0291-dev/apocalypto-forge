@@ -53,3 +53,17 @@ export {
 	type Weather,
 	type Wet
 } from './weather.ts';
+export {
+	communityDues,
+	daysBetween,
+	healOver,
+	isWinter,
+	mendingOf,
+	typeHealing,
+	winterDays,
+	type Due,
+	type Healing,
+	type HealingRoll,
+	type Mending,
+	type Patient
+} from './passing.ts';

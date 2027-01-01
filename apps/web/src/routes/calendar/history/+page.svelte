@@ -12,9 +12,9 @@
 <p><a href={resolve('/calendar')}>Calendar</a></p>
 <h1>All that has been done</h1>
 <p class="muted">
-	The clock, the weather and the days' Vigor rolls, the newest first. Anything can be undone as long
-	as nothing later has changed the same thing. The log is not in this list: each entry keeps what it
-	said before on its own page.
+	The clock, the passing of time, the weather and the days' Vigor rolls, the newest first. Anything
+	can be undone as long as nothing later has changed the same thing. What you write in the log is
+	not in this list: each entry keeps what it said before on its own page.
 </p>
 {#if form?.message}<p class="error" role="alert">{form.message}</p>{/if}
 
@@ -26,7 +26,9 @@
 					<span class="what">{s.what}</span>
 					{#if s.undone}<span class="tag">Undone</span>{/if}
 					<br /><span class="muted small">
-						{when(s.at)}{s.after ? `. First undo: ${s.after}` : ''}{s.note ? `. ${s.note}` : ''}
+						{when(s.at)}{s.after ? `. First undo: ${s.after}` : ''}{s.why
+							? `. ${s.why}`
+							: ''}{s.note ? `. ${s.note}` : ''}
 					</span>
 				</span>
 				{#if s.can}

@@ -244,6 +244,7 @@ export { cannotAttack, castMods, damageText, planRoll } from './combat/act.ts';
 export { rollText } from './combat/draft.ts';
 export { leastCost, POWERS, turnsOf, type PowerRule } from './combat/powers.ts';
 export {
+	bestOf,
 	plusses,
 	plusText,
 	readDamage,

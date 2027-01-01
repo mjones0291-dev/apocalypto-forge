@@ -297,7 +297,15 @@ const migrations: (string | ((db: DatabaseSync) => void))[] = [
 		saved TEXT NOT NULL,
 		at INTEGER NOT NULL,
 		PRIMARY KEY (log_id, revision)
-	);`
+	);`,
+	// 19: how far the passing of time has been counted, and the party's stores. Counting begins at
+	// the date the calendar has now.
+	`CREATE TABLE calendar_marks (
+		key TEXT PRIMARY KEY,
+		value TEXT NOT NULL
+	);
+	INSERT INTO calendar_marks (key, value)
+		SELECT 'settled', json_quote(json_extract(value, '$.date')) FROM settings WHERE key = 'calendar';`
 ];
 
 /** How many Advances each veteran was issued with as settled, and the level they were built to. */
