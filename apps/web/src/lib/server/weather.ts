@@ -266,6 +266,8 @@ export interface DayWeather extends SeenWeather {
 	seen: boolean;
 	/** From April to October, only while there is some. */
 	ice?: Ice;
+	/** Where the GM's part of the rules has more: this repository is public, so not what it says. */
+	gmNote?: string;
 }
 
 /** Built field by field: nothing of the card, or of what is still to come. */
@@ -280,6 +282,7 @@ function seenOf(w: Weather): SeenWeather {
 		...(moon === undefined ? {} : { moon })
 	};
 }
+const EXCEPTIONS: readonly WeatherCondition[] = ['wind', 'blizzard', 'gale'];
 const reached = (c: Calendar, date: string, w: Weather) => c.shared && date <= c.date && !w.held;
 
 export function seenWeather(
@@ -324,7 +327,10 @@ export function listWeather(
 					...(w.run ? { run: { day: days(w.run.start, date) + 1, of: w.run.of } } : {}),
 					held: w.held,
 					seen: Boolean(calendar && reached(calendar, date, w)),
-					...iceFor(date)
+					...iceFor(date),
+					...(EXCEPTIONS.includes(w.condition)
+						? { gmNote: 'Some drones are exceptions: Rules Reference, Section 22.' }
+						: {})
 				}
 			])
 	);

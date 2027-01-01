@@ -69,6 +69,8 @@ interface ConditionRule {
 	/** What is left of a day's travel. Left out for the unnatural blizzard, which has its own rule. */
 	travel?: 1 | 0.5 | 0.25;
 	radio?: true;
+	/** Which drones it keeps on the ground. */
+	drones?: 'small' | 'all';
 	/** Whether the moon can be seen; left out where the rules do not say. */
 	moon?: boolean;
 	lines: string[];
@@ -77,12 +79,13 @@ export const CONDITION_RULES: Record<WeatherCondition, ConditionRule> = {
 	clear: { name: 'Clear', travel: 1, moon: true, lines: [] },
 	overcast: { name: 'Overcast', travel: 1, moon: false, lines: [] },
 	snow: { name: 'Snow or sleet', wet: 'damp', travel: 0.5, moon: false, lines: [] },
-	wind: { name: 'Driving wind', roll: -1, travel: 1, radio: true, lines: [] },
-	snap: { name: 'Killing cold snap', travel: 1, moon: true, lines: [] },
+	wind: { name: 'Driving wind', roll: -1, travel: 1, radio: true, drones: 'small', lines: [] },
+	snap: { name: 'Killing cold snap', travel: 1, drones: 'small', moon: true, lines: [] },
 	ice: {
 		name: 'Freezing rain',
 		wet: 'damp',
 		travel: 0.5,
+		drones: 'small',
 		moon: false,
 		lines: ['Ice on the roads: Driving at −2.']
 	},
@@ -90,6 +93,7 @@ export const CONDITION_RULES: Record<WeatherCondition, ConditionRule> = {
 		name: 'Blizzard',
 		wet: 'damp',
 		travel: 0.25,
+		drones: 'all',
 		moon: false,
 		lines: ['Vision reaches 10 yards. Beyond that it is Dark (SWADE p. 102).']
 	},
@@ -98,24 +102,34 @@ export const CONDITION_RULES: Record<WeatherCondition, ConditionRule> = {
 		roll: -2,
 		travel: 0.5,
 		radio: true,
-		lines: ['Drones cannot fly.']
+		drones: 'all',
+		lines: []
 	},
 	rain: { name: 'Rain', wet: 'damp', travel: 1, moon: false, lines: [] },
 	shower: { name: 'Thundershowers', wet: 'damp', travel: 1, radio: true, lines: [] },
 	chill: { name: 'Raw cold snap', travel: 1, moon: true, lines: [] },
-	soaking: { name: 'Cold, soaking rain', wet: 'soaked', travel: 0.5, moon: false, lines: [] },
+	soaking: {
+		name: 'Cold, soaking rain',
+		wet: 'soaked',
+		travel: 0.5,
+		drones: 'small',
+		moon: false,
+		lines: []
+	},
 	/** On no table: the GM sets it, since one in summer takes most of a harvest. */
 	frost: { name: 'Killing frost', travel: 1, moon: true, lines: [] },
 	fog: {
 		name: 'Dense fog',
 		travel: 0.5,
+		drones: 'all',
 		moon: false,
-		lines: ['Vision reaches 10 yards. Beyond that it is Dark (SWADE p. 102).', 'Drones cannot fly.']
+		lines: ['Vision reaches 10 yards. Beyond that it is Dark (SWADE p. 102).']
 	},
 	flood: {
 		name: 'Flooding rain',
 		wet: 'soaked',
 		travel: 0.5,
+		drones: 'small',
 		moon: false,
 		lines: ['Fords and low crossings are under water.']
 	},
@@ -124,8 +138,9 @@ export const CONDITION_RULES: Record<WeatherCondition, ConditionRule> = {
 		wet: 'soaked',
 		travel: 0.5,
 		radio: true,
+		drones: 'all',
 		moon: false,
-		lines: ['Drones cannot fly.']
+		lines: []
 	},
 	unnatural: {
 		name: 'Unnatural blizzard',
@@ -290,7 +305,11 @@ export function weatherLines({ band, condition }: Pick<Weather, 'band' | 'condit
 				]
 			: []),
 		...(c.radio ? ['Radio does not reach beyond line of sight.'] : []),
-		...c.lines
+		...c.lines,
+		...(c.drones === 'all' ? ['Drones cannot fly.'] : []),
+		...(c.drones === 'small'
+			? ['Small drones cannot fly (Size −2 or smaller, about 25 lb or less).']
+			: [])
 	];
 }
 

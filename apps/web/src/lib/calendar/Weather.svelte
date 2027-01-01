@@ -18,6 +18,9 @@
 </p>
 <ul>
 	{#each weather.lines as line (line)}<li>{line}</li>{/each}
+	{#if 'gmNote' in weather && weather.gmNote}
+		<li>{weather.gmNote} <span class="tag gm">Only you see it</span></li>
+	{/if}
 	{#if ice}
 		<li>
 			{#if ice.days}

@@ -282,11 +282,25 @@ describe('what players see of the weather', () => {
 			name: 'Killing cold snap',
 			band: 'Bitter',
 			range: 'below −8°F',
-			lines: ["The day's Vigor roll: −4 for the weather."],
+			lines: [
+				"The day's Vigor roll: −4 for the weather.",
+				'Small drones cannot fly (Size −2 or smaller, about 25 lb or less).'
+			],
 			moon: true
 		});
 		openCalendar(db, gm, false);
 		expect(seen()).toEqual([]);
+	});
+	it('grounds small drones in driving wind, and leaves the exceptions to the GM', () => {
+		const db = running();
+		drawWeather(db, gm, DAY, {}, luck(['6C']));
+		const small = 'Small drones cannot fly (Size −2 or smaller, about 25 lb or less).';
+		const seen = seenWeather(db, will, DAY, DAY).get(DAY)!;
+		expect(seen.lines).toContain(small);
+		expect(JSON.stringify(seen)).not.toMatch(/exception|Section 22/);
+		const mine = listWeather(db, gm, DAY, DAY).get(DAY)!;
+		expect(mine.lines).toContain(small);
+		expect(mine.gmNote).toContain('Section 22');
 	});
 	it('has no Joker until the GM shows it, and never says what it is or how long it lasts', () => {
 		const db = running('2046-11-06');

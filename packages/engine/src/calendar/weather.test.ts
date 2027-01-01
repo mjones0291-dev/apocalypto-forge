@@ -6,6 +6,7 @@ import {
 	BAND_RULES,
 	BANDS,
 	CONDITION_RULES,
+	CONDITIONS,
 	iceOn,
 	readWeather,
 	rollVigor,
@@ -150,6 +151,21 @@ describe('the weather draw (Section 12)', () => {
 		expect(weatherLines({ band: 'cold', condition: 'blizzard' })[2]).toBe(
 			"A quarter of a day's travel: 6 miles on foot, 7.5 on horseback."
 		);
+	});
+	it('grounds small drones in driving wind and most storms, and all in the worst', () => {
+		const grounded = (says: string) =>
+			CONDITIONS.filter((c) =>
+				weatherLines({ band: 'cold', condition: c }).some((l) => l.startsWith(says))
+			);
+		expect(grounded('Small drones cannot fly')).toEqual([
+			'wind',
+			'snap',
+			'ice',
+			'soaking',
+			'flood'
+		]);
+		expect(grounded('Drones cannot fly.')).toEqual(['blizzard', 'gale', 'fog', 'thunder']);
+		expect(grounded('Nothing flies.')).toEqual(['unnatural']);
 	});
 });
 
