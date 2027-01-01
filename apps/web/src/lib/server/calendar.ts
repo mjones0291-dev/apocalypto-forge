@@ -2,11 +2,13 @@ import {
 	addDays,
 	astronomicalDay,
 	clockAt,
+	dayText,
 	isDate,
 	isTime,
 	lightAt,
 	momentOf,
 	newMoons,
+	timeText,
 	type AstronomicalDay,
 	type Station
 } from '@sw-char/engine';
@@ -14,13 +16,14 @@ import { z } from 'zod';
 import type { SessionUser } from './auth.ts';
 import { CharacterError, gmOnly, isGm } from './characters.ts';
 import { transaction, type Db } from './db.ts';
+import { clearDays, record, type Change } from './history.ts';
 
 /**
  * The campaign's calendar: the date and time it is in the game, and the place whose sun and moon
  * are worked out. There is none until the GM sets the date. Players get nothing of it until the
  * GM opens it to them.
  */
-const KEY = 'calendar';
+export const KEY = 'calendar';
 
 const Calendar = z.object({
 	date: z.string().refine(isDate, 'Give a date from 1900 to 2199.'),
@@ -55,16 +58,21 @@ export const SUGGESTED: Calendar = {
 	station: { name: 'Radio Hill', lat: 37.7, lon: -91.5, utc: -6, daylight: false }
 };
 
-function read(db: Db): Calendar | undefined {
+export function read(db: Db): Calendar | undefined {
 	const row = db.prepare('SELECT value FROM settings WHERE key = ?').get(KEY) as
 		{ value: string } | undefined;
 	return row && Calendar.parse(JSON.parse(row.value));
 }
-function write(db: Db, calendar: Calendar): void {
-	db.prepare(
-		'INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value'
-	).run(KEY, JSON.stringify(calendar));
-}
+/** The calendar in the parts that are undone one apart from another. */
+const parts = (from: Calendar | undefined, to: Calendar | undefined): Change[] => {
+	const clock = (c: Calendar | undefined) => (c ? { date: c.date, time: c.time } : null);
+	return [
+		{ key: 'clock', from: clock(from), to: clock(to) },
+		{ key: 'open', from: from?.shared ?? null, to: to?.shared ?? null },
+		{ key: 'place', from: from?.station ?? null, to: to?.station ?? null }
+	];
+};
+const atText = (c: { date: string; time: string }) => `${dayText(c.date)}, ${timeText(c.time)}`;
 
 /** Undefined when none has been set, and to a player while it is not open to them. */
 export function getCalendar(db: Db, user: SessionUser): Calendar | undefined {
@@ -72,12 +80,29 @@ export function getCalendar(db: Db, user: SessionUser): Calendar | undefined {
 	return calendar && (isGm(user) || calendar.shared) ? calendar : undefined;
 }
 
+function check(input: unknown): Calendar {
+	const parsed = Calendar.safeParse(input);
+	if (!parsed.success) throw new CharacterError(400, parsed.error.issues[0]!.message);
+	return parsed.data;
+}
 /** The GM's settings for it, all at once. */
 export function saveCalendar(db: Db, user: SessionUser, input: unknown): void {
 	gmOnly(user);
-	const parsed = Calendar.safeParse(input);
-	if (!parsed.success) throw new CharacterError(400, parsed.error.issues[0]!.message);
-	write(db, parsed.data);
+	const next = check(input);
+	transaction(db, () => {
+		const was = read(db);
+		const what = was ? 'The settings changed' : `The calendar started at ${atText(next)}`;
+		record(db, user, what, parts(was, next));
+	});
+}
+/** All of it but the log: the clock, the weather and the days' rolls. It can be undone. */
+export function removeCalendar(db: Db, user: SessionUser): void {
+	gmOnly(user);
+	transaction(db, () => {
+		const was = read(db);
+		if (!was) throw new CharacterError(409, 'There is no calendar.');
+		record(db, user, 'The calendar deleted', [...parts(was, undefined), ...clearDays(db)]);
+	});
 }
 
 /** Change it as the GM saw it: another window may have moved the clock since. */
@@ -93,7 +118,8 @@ function change(
 		if (!c) throw new CharacterError(409, 'Set the date first.');
 		if (`${c.date} ${c.time}` !== was)
 			throw new CharacterError(409, 'The clock has been moved in another window. Look again.');
-		saveCalendar(db, user, { ...c, ...work(c) });
+		const next = check({ ...c, ...work(c) });
+		record(db, user, `The clock moved to ${atText(next)}`, parts(c, next));
 	});
 }
 export const setClock = (
@@ -123,9 +149,12 @@ export function moveClock(db: Db, user: SessionUser, was: string, move: string):
 }
 export function openCalendar(db: Db, user: SessionUser, on: boolean): void {
 	gmOnly(user);
-	const c = read(db);
-	if (!c) throw new CharacterError(409, 'Set the date first.');
-	write(db, { ...c, shared: on });
+	transaction(db, () => {
+		const c = read(db);
+		if (!c) throw new CharacterError(409, 'Set the date first.');
+		const what = on ? 'The calendar opened to players' : 'The calendar closed to players';
+		record(db, user, what, parts(c, { ...c, shared: on }));
+	});
 }
 
 // ---- what a page shows -----------------------------------------------------------------

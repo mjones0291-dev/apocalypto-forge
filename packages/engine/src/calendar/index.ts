@@ -29,3 +29,27 @@ export {
 	type Span,
 	type Station
 } from './astronomy.ts';
+export {
+	BAND_RULES,
+	BANDS,
+	CONDITION_RULES,
+	CONDITIONS,
+	iceOn,
+	RATIONS,
+	READINGS,
+	readingOf,
+	readWeather,
+	rollVigor,
+	vigorMods,
+	weatherLines,
+	WET,
+	type Band,
+	type WeatherCondition,
+	type DayTerms,
+	type Ice,
+	type Rations,
+	type Reading,
+	type VigorResult,
+	type Weather,
+	type Wet
+} from './weather.ts';

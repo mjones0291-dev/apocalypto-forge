@@ -260,7 +260,44 @@ const migrations: (string | ((db: DatabaseSync) => void))[] = [
 	);
 	CREATE INDEX log_links_character ON log_links(character_id);
 	CREATE INDEX log_links_entry ON log_links(entry_id);
-	CREATE INDEX log_links_fight ON log_links(fight_id);`
+	CREATE INDEX log_links_fight ON log_links(fight_id);`,
+	// 18: the weather and the day's Vigor roll, each day a row, and the steps that made the calendar
+	// as it is. A step keeps what it changed from and to, so that it can be undone and done again.
+	// `turn` is the order they were last done in. `calendar_fatigue` is every change to a character's
+	// Fatigue that came of it, which outlives the steps, since a roll can be deleted without them. Log entries keep what they said before.
+	`CREATE TABLE calendar_days (
+		date TEXT PRIMARY KEY,
+		weather TEXT,
+		roll TEXT
+	);
+	CREATE TABLE calendar_steps (
+		id INTEGER PRIMARY KEY AUTOINCREMENT,
+		turn INTEGER NOT NULL,
+		at INTEGER NOT NULL,
+		by TEXT REFERENCES users(id) ON DELETE SET NULL,
+		what TEXT NOT NULL,
+		changes TEXT NOT NULL,
+		note TEXT,
+		undone_at INTEGER
+	);
+	CREATE TABLE calendar_fatigue (
+		id INTEGER PRIMARY KEY AUTOINCREMENT,
+		step_id INTEGER NOT NULL,
+		date TEXT NOT NULL,
+		character_id TEXT NOT NULL REFERENCES characters(id) ON DELETE CASCADE,
+		was INTEGER NOT NULL,
+		now INTEGER NOT NULL,
+		was_out INTEGER NOT NULL,
+		now_out INTEGER NOT NULL
+	);
+	CREATE INDEX calendar_fatigue_character ON calendar_fatigue(character_id);
+	CREATE TABLE log_versions (
+		log_id TEXT NOT NULL REFERENCES log_entries(id) ON DELETE CASCADE,
+		revision INTEGER NOT NULL,
+		saved TEXT NOT NULL,
+		at INTEGER NOT NULL,
+		PRIMARY KEY (log_id, revision)
+	);`
 ];
 
 /** How many Advances each veteran was issued with as settled, and the level they were built to. */

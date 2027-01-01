@@ -5,6 +5,7 @@ import { logActions } from '#lib/server/log-form.ts';
 import {
 	listLog,
 	listRemovedLog,
+	purgeLog,
 	seenLog,
 	unremoveLog,
 	type LogEntry,
@@ -43,6 +44,15 @@ export const load: PageServerLoad = ({ locals, url }) => {
 
 export const actions: Actions = {
 	...logActions(() => resolve('/calendar/log')),
+	/** One that was removed, or all of them, for good. */
+	purge: async ({ locals, request }) => {
+		const user = requireUser(locals.user, 'gm');
+		const id = (await request.formData()).get('id');
+		return act(() => {
+			purgeLog(getDb(), user, id === null ? undefined : String(id));
+			return resolve('/calendar/log');
+		});
+	},
 	restore: async ({ locals, request }) => {
 		const user = requireUser(locals.user, 'gm');
 		const id = String((await request.formData()).get('id') ?? '');

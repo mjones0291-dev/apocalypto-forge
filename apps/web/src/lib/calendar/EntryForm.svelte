@@ -19,8 +19,10 @@
 		/** Its title is a fight's name, which players have never been given. */
 		fromFight?: boolean;
 		message: string;
+		/** The form's action, where the page has more than one. */
+		action?: string;
 	}
-	let { entry, about, subjects, fromFight = false, message }: Props = $props();
+	let { entry, about, subjects, fromFight = false, message, action }: Props = $props();
 
 	// The form is the GM's to change from here on; what the page was opened with only starts it off.
 	// svelte-ignore state_referenced_locally
@@ -39,7 +41,7 @@
 </script>
 
 <!-- Sent in the background, so that a refusal does not lose what was typed. -->
-<form method="POST" use:enhance>
+<form method="POST" {action} use:enhance>
 	{#if entry.revision !== undefined}
 		<input type="hidden" name="revision" value={entry.revision} />
 	{/if}

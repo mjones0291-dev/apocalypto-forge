@@ -57,9 +57,19 @@
 						<input type="hidden" name="id" value={r.id} />
 						<button class="link" type="submit" aria-label="Bring back {r.title}">Bring back</button>
 					</form>
+					<form method="POST" action="?/purge" class="inline">
+						<input type="hidden" name="id" value={r.id} />
+						<button class="link" type="submit" aria-label="Delete {r.title} for good">
+							Delete for good
+						</button>
+					</form>
 				</li>
 			{/each}
 		</ul>
+		<form method="POST" action="?/purge">
+			<button class="secondary" type="submit">Delete all of these for good</button>
+		</form>
+		<p class="muted">There is no way back from deleting for good.</p>
 	</details>
 {/if}
 

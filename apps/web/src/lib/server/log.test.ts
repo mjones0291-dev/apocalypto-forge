@@ -27,6 +27,9 @@ import {
 	listLog,
 	listRemovedLog,
 	logOf,
+	logVersions,
+	purgeLog,
+	putBackLog,
 	removeLog,
 	saveLog,
 	seenLog,
@@ -406,5 +409,68 @@ describe('migration 17', () => {
 		expect(old()).toBe(before);
 		expect(listLog(db, gm)).toEqual([]);
 		expect(listWorld(db, gm)).toHaveLength(1);
+	});
+});
+
+describe('going back on what was written', () => {
+	it('keeps what an entry said before each change, and puts it back', () => {
+		const db = running();
+		const place = createEntry(db, gm, { kind: 'place', name: 'The mill' });
+		const entry: LogInput = {
+			date: '2046-11-05',
+			title: 'First',
+			text: 'one',
+			gmNotes: 'note',
+			shared: true,
+			links: [{ kind: 'entry', id: place }]
+		};
+		const id = writeLog(db, gm, entry);
+		const first = getLogEntry(db, gm, id);
+		saveLog(db, gm, id, 1, { ...entry, title: 'Second', text: 'two', gmNotes: '', links: [] });
+		shareLog(db, gm, id, false);
+		expect(logVersions(db, gm, id)).toMatchObject([{ revision: 1, title: 'First', text: 'one' }]);
+		const now = getLogEntry(db, gm, id).revision;
+		expect(status(() => putBackLog(db, gm, id, now - 1, 1))).toBe(409);
+		putBackLog(db, gm, id, now, 1);
+		// Its words, notes and links are back; it is not shown to players again by that.
+		expect(getLogEntry(db, gm, id)).toMatchObject({
+			title: 'First',
+			text: 'one',
+			gmNotes: 'note',
+			shared: false,
+			links: first.links
+		});
+		expect(logVersions(db, gm, id).map((v) => v.title)).toEqual(['Second', 'First']);
+		expect(status(() => putBackLog(db, gm, id, now + 1, 99))).toBe(404);
+	});
+	it('puts back an entry whose place has been removed, without the place', () => {
+		const db = running();
+		const place = createEntry(db, gm, { kind: 'place', name: 'The mill' });
+		const entry: LogInput = {
+			date: '2046-11-05',
+			title: 'First',
+			links: [{ kind: 'entry', id: place }]
+		};
+		const id = writeLog(db, gm, entry);
+		saveLog(db, gm, id, 1, { ...entry, title: 'Second', links: [] });
+		removeEntry(db, gm, place);
+		putBackLog(db, gm, id, 2, 1);
+		expect(getLogEntry(db, gm, id)).toMatchObject({ title: 'First', links: [] });
+	});
+	it('deletes for good only what was removed first, with all it said before', () => {
+		const db = running();
+		const write = (title: string) => writeLog(db, gm, { date: '2046-11-05', title });
+		const [a, b, c] = [write('a'), write('b'), write('c')];
+		saveLog(db, gm, a, 1, { date: '2046-11-05', title: 'aa' });
+		expect(status(() => purgeLog(db, gm, a))).toBe(404);
+		removeLog(db, gm, a);
+		removeLog(db, gm, b);
+		expect(status(() => purgeLog(db, will, a))).toBe(403);
+		purgeLog(db, gm, a);
+		expect(listRemovedLog(db, gm).map((r) => r.id)).toEqual([b]);
+		expect(db.prepare('SELECT COUNT(*) AS n FROM log_versions').get()).toMatchObject({ n: 0 });
+		purgeLog(db, gm);
+		expect(listRemovedLog(db, gm)).toEqual([]);
+		expect(listLog(db, gm).map((e) => e.id)).toEqual([c]);
 	});
 });

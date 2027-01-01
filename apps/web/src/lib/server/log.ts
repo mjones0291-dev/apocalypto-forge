@@ -255,6 +255,64 @@ export function writeLog(db: Db, user: SessionUser, input: LogInput): string {
 	return id;
 }
 
+/** Remember what it said, so that it can be put back. */
+function keep(db: Db, was: LogEntry, links: Ref[]): void {
+	const { date, time, title, text, gmNotes, shared } = was;
+	const saved: LogInput = { date, ...(time ? { time } : {}), title, text, gmNotes, shared, links };
+	db.prepare('INSERT INTO log_versions (log_id, revision, saved, at) VALUES (?, ?, ?, ?)').run(
+		was.id,
+		was.revision,
+		JSON.stringify(saved),
+		Date.now()
+	);
+}
+/** What an entry said before each change to it, the newest first. */
+export function logVersions(
+	db: Db,
+	user: SessionUser,
+	id: string
+): { revision: number; at: number; date: string; time?: string; title: string; text: string }[] {
+	getLogEntry(db, user, id);
+	const rows = db
+		.prepare('SELECT revision, saved, at FROM log_versions WHERE log_id = ? ORDER BY revision DESC')
+		.all(id) as unknown as { revision: number; saved: string; at: number }[];
+	return rows.map(({ revision, saved, at }) => {
+		const { date, time, title, text } = parse(JSON.parse(saved));
+		return { revision, at, date, ...(time ? { time } : {}), title, text };
+	});
+}
+/**
+ * Make an entry say what it said at `revision`. What it says now is kept too. Whether players have
+ * it stays as it is: putting back old words does not show them.
+ */
+export function putBackLog(
+	db: Db,
+	user: SessionUser,
+	id: string,
+	base: number,
+	revision: number
+): void {
+	const now = getLogEntry(db, user, id);
+	const row = db
+		.prepare('SELECT saved FROM log_versions WHERE log_id = ? AND revision = ?')
+		.get(id, revision) as { saved: string } | undefined;
+	if (!row) throw new CharacterError(404, 'That is no longer kept.');
+	const was = parse(JSON.parse(row.saved));
+	// What has been removed since cannot be named again.
+	const links = was.links.filter((l) => {
+		try {
+			if (l.kind === 'character') getCharacter(db, user, l.id);
+			else if (l.kind === 'entry') getEntry(db, user, l.id);
+			else getFight(db, user, l.id);
+			return true;
+		} catch (err) {
+			if (err instanceof CharacterError) return false;
+			throw err;
+		}
+	});
+	saveLog(db, user, id, base, { ...was, shared: now.shared, links });
+}
+
 /** Save over the entry as it was at `base`. */
 export function saveLog(
 	db: Db,
@@ -274,6 +332,7 @@ export function saveLog(
 		// Links to what has been removed are not on the form. They stay, in case it comes back.
 		const all = savedLinks(db, id);
 		const gone = all.filter((l) => !was.links.some((x) => x.kind === l.kind && x.id === l.id));
+		keep(db, was, all);
 		db.prepare(
 			`UPDATE log_entries SET date = ?, time = ?, title = ?, text = ?, gm_notes = ?, shared = ?,
 			 revision = revision + 1, updated_at = ? WHERE id = ?`
@@ -315,6 +374,15 @@ export function unremoveLog(db: Db, user: SessionUser, id: string): void {
 			'UPDATE log_entries SET deleted_at = NULL, shared = 0 WHERE id = ? AND deleted_at IS NOT NULL'
 		)
 		.run(id);
+	if (!changes) throw missing();
+}
+
+/** Delete a removed entry for good, or every removed entry. There is no way back from this. */
+export function purgeLog(db: Db, user: SessionUser, id?: string): void {
+	gmOnly(user);
+	const { changes } = db
+		.prepare('DELETE FROM log_entries WHERE deleted_at IS NOT NULL AND (:id IS NULL OR id = :id)')
+		.run({ id: id ?? null });
 	if (!changes) throw missing();
 }
 

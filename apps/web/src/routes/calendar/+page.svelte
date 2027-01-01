@@ -1,8 +1,11 @@
 <script lang="ts">
-	import { dateText, dayText, timeText, WEEKDAYS } from '@sw-char/engine';
+	import { dateText, dayText, readingOf, timeText, WEEKDAYS } from '@sw-char/engine';
 	import { resolve } from '$app/paths';
 	import Data from '#lib/calendar/Data.svelte';
 	import Moon from '#lib/calendar/Moon.svelte';
+	import ReadAs from '#lib/calendar/ReadAs.svelte';
+	import Undo from '#lib/calendar/Undo.svelte';
+	import Weather from '#lib/calendar/Weather.svelte';
 	import { lightText } from '#lib/calendar/words.ts';
 	import type { PageProps } from './$types';
 
@@ -17,6 +20,7 @@
 		['sunset', 'To sunset'],
 		['day', 'A day on']
 	] as const;
+	const query = $derived(data.month ? `&month=${data.month.id}` : '');
 	const log = $derived((data.weeks ?? []).flat().filter((d) => d.inside && d.log.length));
 </script>
 
@@ -55,13 +59,14 @@
 	</p>
 {/if}
 {#if form?.message}<p class="error" role="alert">{form.message}</p>{/if}
+{#if data.hand}<Undo hand={data.hand} {query} />{/if}
 
 {#if now && data.weeks}
 	<section class="card">
 		<div class="title">
 			<div>
 				<h2>{dateText(now.date)}, {timeText(now.time)}</h2>
-				<p>{lightText(now.light)}.</p>
+				<p>{lightText(now.light, data.weather)}.</p>
 			</div>
 			{#if data.gm}
 				<form method="POST" action="?/open">
@@ -72,6 +77,9 @@
 				</form>
 			{/if}
 		</div>
+		{#if data.weather}
+			<div class="weather"><Weather weather={data.weather} /></div>
+		{/if}
 		<Data day={now.today} place={now.place} />
 		{#if data.gm}
 			<div class="row moves">
@@ -97,13 +105,20 @@
 				<input type="time" name="time" required value={now.time} aria-label="Time" />
 				<button class="secondary" type="submit">Set the clock</button>
 			</form>
+			{#if !data.weather}
+				<form method="POST" action="?/draw{query}" class="row draw">
+					<input type="hidden" name="date" value={now.date} />
+					{#if !readingOf(now.date)}<ReadAs />{/if}
+					<button type="submit">Draw today's weather</button>
+				</form>
+			{/if}
 			<p class="muted small">
 				{#if data.calendar?.shared}<span class="tag open">Open to players</span>
-					They see the date and time, the astronomical data, and the log entries you have shared, each
-					once the clock reaches it.
+					They see the date and time, the astronomical data, the weather up to today, and the log entries
+					you have shared, each once the clock reaches it.
 				{:else}<span class="tag gm">Only you see it</span>
-					Open it, and players see the date and time, the astronomical data, and the log entries you have
-					shared, each once the clock reaches it.{/if}
+					Open it, and players see the date and time, the astronomical data, the weather up to today,
+					and the log entries you have shared, each once the clock reaches it.{/if}
 				<a href="{resolve('/calendar')}?as=player">See as a player</a>
 			</p>
 		{/if}
@@ -148,6 +163,9 @@
 								{#if d.log.length}<span class="count" aria-hidden="true">{d.log.length}</span>{/if}
 							</div>
 							{#if d.season}<div class="season">{d.season}</div>{/if}
+							{#if d.weather}<div class="season">
+									{d.weather.name}, {d.weather.band.toLowerCase()}
+								</div>{/if}
 							<ul>
 								{#each d.log.slice(0, 3) as e (e.id)}
 									<li>
@@ -189,10 +207,43 @@
 			<a class="button" href={resolve('/calendar/log/new')}>Write a log entry</a>
 		</p>
 		<details>
+			<summary>Draw the weather for many days</summary>
+			<form method="POST" action="?/draw{query}" class="card">
+				<p class="muted small first">
+					One card for each day that has no weather yet, {data.most} days at most. A Joker's blizzard
+					takes the days after it too, but no day you set by hand. It is all one step, so one undo takes
+					it back. Players see no day before the clock reaches it.
+				</p>
+				<div class="grid">
+					<div>
+						<label for="from">From</label>
+						<input id="from" name="date" type="date" required value={now.date} />
+					</div>
+					<div>
+						<label for="through">Through</label>
+						<input id="through" name="through" type="date" required value={data.through} />
+					</div>
+				</div>
+				<ReadAs />
+				<button type="submit">Draw</button>
+			</form>
+		</details>
+		<details>
 			<summary>The place and its clock</summary>
 			<form method="POST" action="?/settings" class="card">
 				{@render place()}
 				<button type="submit">Save</button>
+			</form>
+		</details>
+		<details>
+			<summary>Delete the calendar</summary>
+			<form method="POST" action="?/remove" class="card">
+				<p class="first">
+					The clock, all the weather and all the days' Vigor rolls go, and the Fatigue those rolls
+					gave is taken back. The log stays. It can be undone here, until you empty the
+					<a href={resolve('/calendar/history')}>list of all that has been done</a>.
+				</p>
+				<button type="submit">Delete the calendar</button>
 			</form>
 		</details>
 	{/if}
@@ -259,6 +310,15 @@
 		flex-wrap: wrap;
 		gap: 0.5rem;
 		align-items: center;
+	}
+	.weather {
+		margin: 0 0 1rem;
+	}
+	.draw {
+		margin-top: 0.75rem;
+	}
+	.first {
+		margin-top: 0;
 	}
 	.moves {
 		margin: 1rem 0 0.5rem;

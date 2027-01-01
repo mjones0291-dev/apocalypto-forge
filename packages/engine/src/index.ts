@@ -81,6 +81,7 @@ export { roll20Character, roll20Command, type Roll20Character, type Roll20Row } 
 export {
 	calm as calmState,
 	changeState,
+	painOf,
 	Condition,
 	describeChange,
 	fire,
@@ -242,7 +243,15 @@ export { breaks, finishDoubts, held, owedAt, owedText } from './combat/hands.ts'
 export { cannotAttack, castMods, damageText, planRoll } from './combat/act.ts';
 export { rollText } from './combat/draft.ts';
 export { leastCost, POWERS, turnsOf, type PowerRule } from './combat/powers.ts';
-export { plusses, plusText, readDamage, signed, type Plus, type TypedRoll } from './combat/roll.ts';
+export {
+	plusses,
+	plusText,
+	readDamage,
+	signed,
+	type Plus,
+	type TraitRoll,
+	type TypedRoll
+} from './combat/roll.ts';
 export {
 	blankMap,
 	COVERS,

@@ -120,7 +120,7 @@ export function settledDoc(db: Db, c: Character): CharacterDoc {
 	return c.settledVersion === c.version ? c.doc : versionDoc(db, c.id, c.settledVersion);
 }
 
-function versionDoc(db: Db, id: string, version: number): CharacterDoc {
+export function versionDoc(db: Db, id: string, version: number): CharacterDoc {
 	const row = db
 		.prepare('SELECT document FROM character_versions WHERE character_id = ? AND version = ?')
 		.get(id, version) as { document: string } | undefined;
