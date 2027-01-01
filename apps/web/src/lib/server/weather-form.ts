@@ -34,8 +34,7 @@ export function weatherActions(back: (event: RequestEvent) => string) {
 			drawWeather(db, user, date, {
 				...(field(f, 'through') ? { through: field(f, 'through') } : {}),
 				card: field(f, 'card'),
-				...(days === undefined ? {} : { days }),
-				reading: field(f, 'reading')
+				...(days === undefined ? {} : { days })
 			});
 		}),
 		setWeather: action((db, user, date, f) =>

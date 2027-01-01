@@ -12,8 +12,12 @@
 		/** As the weather and the log of the day have it, to begin with. */
 		wet: string;
 		fought: boolean;
+		/** A cold-weather kit counts that day. */
+		kit: boolean;
+		/** It is too warm for being wet to count. */
+		dries: boolean;
 	}
-	let { date, roll, who, groups, group, wet, fought }: Props = $props();
+	let { date, roll, who, groups, group, wet, fought, kit, dries }: Props = $props();
 </script>
 
 {#if roll}
@@ -103,8 +107,8 @@
 					Wet
 					<select name="wet" value={wet}>
 						<option value="dry">Dry</option>
-						<option value="damp">Damp (−2)</option>
-						<option value="soaked">Soaked (−4)</option>
+						<option value="damp">Damp{dries ? ', no matter in this warmth' : ' (−2)'}</option>
+						<option value="soaked">Soaked{dries ? ', no matter in this warmth' : ' (−4)'}</option>
 					</select>
 				</label>
 				<label>
@@ -130,9 +134,9 @@
 							</span>
 						</label>
 						<div class="row own">
-							<label class="tick">
-								<input type="checkbox" name="kit-{w.id}" value="yes" checked /> Cold-weather kit (+2)
-							</label>
+							{#if kit}<label class="tick">
+									<input type="checkbox" name="kit-{w.id}" value="yes" checked /> Cold-weather kit (+2)
+								</label>{/if}
 							<label>
 								Other
 								<input name="other-{w.id}" type="number" min="-20" max="20" placeholder="0" />

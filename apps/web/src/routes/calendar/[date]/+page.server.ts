@@ -1,4 +1,4 @@
-import { addDays, astronomicalDay, CONDITION_RULES, isDate } from '@sw-char/engine';
+import { addDays, astronomicalDay, BAND_RULES, CONDITION_RULES, isDate } from '@sw-char/engine';
 import { error } from '@sveltejs/kit';
 import { resolve } from '$app/paths';
 import { getDb, requireUser } from '#lib/server/app.ts';
@@ -58,10 +58,13 @@ export const load: PageServerLoad = ({ locals, params, url }) => {
 					hand: atHand(db, user),
 					vigor: weather && {
 						roll: showRoll(db, user, date),
-						who: orError(() => whoRolls(db, user, group || undefined)),
+						who: orError(() => whoRolls(db, user, group || undefined, weather.kind.band)),
 						groups: listGroups(db, user).map(({ id, name }) => ({ id, name })),
 						group,
 						wet: CONDITION_RULES[weather.kind.condition].wet ?? 'dry',
+						/** What counts at this temperature. */
+						kit: BAND_RULES[weather.kind.band].risk === 'cold',
+						dries: BAND_RULES[weather.kind.band].dries ?? false,
 						fought: entries.some((e) => e.links.some((l) => l.kind === 'fight'))
 					}
 				}

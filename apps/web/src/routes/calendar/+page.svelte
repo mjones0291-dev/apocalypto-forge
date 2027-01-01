@@ -1,9 +1,10 @@
 <script lang="ts">
-	import { dateText, dayText, readingOf, timeText, WEEKDAYS } from '@sw-char/engine';
+	import { dateText, dayText, SEASONS, timeText, WEEKDAYS, type Season } from '@sw-char/engine';
 	import { resolve } from '$app/paths';
+	import Cards from '#lib/calendar/Cards.svelte';
 	import Data from '#lib/calendar/Data.svelte';
 	import Moon from '#lib/calendar/Moon.svelte';
-	import ReadAs from '#lib/calendar/ReadAs.svelte';
+
 	import Undo from '#lib/calendar/Undo.svelte';
 	import Weather from '#lib/calendar/Weather.svelte';
 	import { lightText } from '#lib/calendar/words.ts';
@@ -108,7 +109,7 @@
 			{#if !data.weather}
 				<form method="POST" action="?/draw{query}" class="row draw">
 					<input type="hidden" name="date" value={now.date} />
-					{#if !readingOf(now.date)}<ReadAs />{/if}
+
 					<button type="submit">Draw today's weather</button>
 				</form>
 			{/if}
@@ -210,9 +211,9 @@
 			<summary>Draw the weather for many days</summary>
 			<form method="POST" action="?/draw{query}" class="card">
 				<p class="muted small first">
-					One card for each day that has no weather yet, {data.most} days at most. A Joker's blizzard
-					takes the days after it too, but no day you set by hand. It is all one step, so one undo takes
-					it back. Players see no day before the clock reaches it.
+					One card for each day that has no weather yet, {data.most} days at most. A Joker's storm takes
+					the days after it too, but no day you set by hand. It is all one step, so one undo takes it
+					back. Players see no day before the clock reaches it.
 				</p>
 				<div class="grid">
 					<div>
@@ -224,9 +225,15 @@
 						<input id="through" name="through" type="date" required value={data.through} />
 					</div>
 				</div>
-				<ReadAs />
+
 				<button type="submit">Draw</button>
 			</form>
+		</details>
+		<details>
+			<summary>What the cards mean, by season</summary>
+			<div class="card">
+				{#each Object.keys(SEASONS) as season (season)}<Cards season={season as Season} />{/each}
+			</div>
 		</details>
 		<details>
 			<summary>The place and its clock</summary>

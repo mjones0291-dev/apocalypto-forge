@@ -1,5 +1,6 @@
 import { randomInt } from 'node:crypto';
 import {
+	BAND_RULES,
 	dayText,
 	FightError,
 	formatTrait,
@@ -11,6 +12,7 @@ import {
 	RATIONS,
 	vigorMods,
 	WET,
+	type Band,
 	type CharacterDoc,
 	type DayTerms,
 	type Fighter,
@@ -58,28 +60,32 @@ export interface DayRoll {
 const chance = (sides: number) => randomInt(1, sides + 1);
 
 /** What of their own counts on the roll. Being Distracted or the like is over by evening. */
-function standing(db: Db, id: string, doc: CharacterDoc) {
+function standing(db: Db, id: string, doc: CharacterDoc, band: Band) {
 	const { profile, fighter } = broughtBy(doc);
 	const state = stateOf(db, id, profile);
 	const pain = painOf(state, profile);
 	const own: Plus[] = [
 		{ value: pain.wounds, reason: 'Wounds' },
 		{ value: pain.fatigue, reason: 'Fatigue' },
-		...traits(fighter)
+		...traits(fighter, band)
 	].filter((p) => p.value !== 0);
 	const notes = fighter.traits.some((t) => t.id === 'soldier' || t.id === 'soldier-dlww')
 		? ['Soldier: one free reroll']
 		: [];
 	return { profile, state, own, notes, die: fighter.attributes.vigor };
 }
-function traits(f: Fighter): Plus[] {
+function traits(f: Fighter, band: Band): Plus[] {
+	const { risk } = BAND_RULES[band];
 	const has = (id: string) => f.traits.some((t) => t.id === id);
-	const cold = (id: string) => f.traits.some((t) => t.id === id && /cold|ice/i.test(t.text ?? ''));
+	const named = { cold: /cold|ice/i, heat: /heat|fire/i };
+	/** An Edge or Hindrance against what wears people down that day. */
+	const against = (id: string) =>
+		risk !== undefined && f.traits.some((t) => t.id === id && named[risk].test(t.text ?? ''));
 	return [
 		...(has('anemic') ? [{ value: -2, reason: 'Anemic' }] : []),
 		...(has('elderly') ? [{ value: -1, reason: 'Elderly' }] : []),
-		...(cold('environmental-resistance') ? [{ value: 4, reason: 'resists cold' }] : []),
-		...(cold('environmental-weakness') ? [{ value: -4, reason: 'weak to cold' }] : [])
+		...(against('environmental-resistance') ? [{ value: 4, reason: `resists ${risk}` }] : []),
+		...(against('environmental-weakness') ? [{ value: -4, reason: `weak to ${risk}` }] : [])
 	];
 }
 
@@ -87,7 +93,8 @@ function traits(f: Fighter): Plus[] {
 export function whoRolls(
 	db: Db,
 	user: SessionUser,
-	groupId?: string
+	groupId: string | undefined,
+	band: Band
 ): { id: string; name: string; die: string; own: string; notes: string[]; out?: string }[] {
 	gmOnly(user);
 	const members = groupId
@@ -96,7 +103,7 @@ export function whoRolls(
 	return listCharacters(db, user)
 		.filter((c) => (members ? members.has(c.id) : c.doc.kind === 'pc'))
 		.map((c) => {
-			const s = standing(db, c.id, c.doc);
+			const s = standing(db, c.id, c.doc, band);
 			const out = openFightOf(db, c.id)
 				? 'in a fight'
 				: s.state.dead
@@ -160,7 +167,7 @@ export function rollDay(
 			throw new CharacterError(409, 'The day has a roll already. Delete it to roll again.');
 		const people = ask.people.map((p): Roller => {
 			const { doc } = getCharacter(db, user, p.id);
-			const s = standing(db, p.id, doc);
+			const s = standing(db, p.id, doc, weather.band);
 			const other = p.other ?? 0;
 			if (!Number.isInteger(other) || Math.abs(other) > 20)
 				throw new CharacterError(400, 'Another modifier is a whole number from −20 to 20.');
@@ -231,7 +238,8 @@ export function acceptDay(db: Db, user: SessionUser, date: string): void {
 		const from = waiting(db, date);
 		const people = from.people.map((p): Roller => {
 			if (!p.failed) return p;
-			const { state } = standing(db, p.id, getCharacter(db, user, p.id).doc);
+			const { doc } = getCharacter(db, user, p.id);
+			const state = stateOf(db, p.id, broughtBy(doc).profile);
 			if (state.fatigue >= 3) return p;
 			return {
 				...p,

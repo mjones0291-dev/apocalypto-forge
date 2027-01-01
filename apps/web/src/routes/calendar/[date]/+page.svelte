@@ -8,13 +8,15 @@
 		dayText,
 		monthOf,
 		monthText,
-		readingOf
+		SEASONS,
+		seasonOf
 	} from '@sw-char/engine';
 	import { resolve } from '$app/paths';
+	import Cards from '#lib/calendar/Cards.svelte';
 	import Data from '#lib/calendar/Data.svelte';
 	import DayRoll from '#lib/calendar/DayRoll.svelte';
 	import Entries from '#lib/calendar/Entries.svelte';
-	import ReadAs from '#lib/calendar/ReadAs.svelte';
+
 	import Undo from '#lib/calendar/Undo.svelte';
 	import Weather from '#lib/calendar/Weather.svelte';
 	import type { DayWeather } from '#lib/server/weather.ts';
@@ -85,7 +87,7 @@
 		{#if data.gm}
 			<form method="POST" action="?/draw" class="row">
 				<input name="card" placeholder="Card" aria-label="A card drawn at the table, if any" />
-				{#if !readingOf(data.date)}<ReadAs />{/if}
+
 				<button class={data.weather ? 'secondary' : ''} type="submit">
 					{data.weather ? 'Draw again' : 'Draw the weather'}
 				</button>
@@ -108,11 +110,15 @@
 				</div>
 			{/if}
 			<details>
+				<summary>What the cards mean, {SEASONS[seasonOf(data.date)].name}</summary>
+				<Cards season={seasonOf(data.date)} />
+			</details>
+			<details>
 				<summary>Set it by hand</summary>
 				<form method="POST" action="?/setWeather">
 					<div class="grid">
 						<label>
-							How cold
+							How cold or warm
 							<select name="band" value={mine?.kind.band ?? 'cold'}>
 								{#each BANDS as b (b)}
 									<option value={b}>{BAND_RULES[b].name}, {BAND_RULES[b].range}</option>

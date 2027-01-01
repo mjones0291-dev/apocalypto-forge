@@ -20,6 +20,7 @@ import {
 import { acceptDay, deleteDayRoll, rerollDay, rollDay, showRoll, whoRolls } from './day-roll.ts';
 import { migrate, openDb, schemaVersion, type Db } from './db.ts';
 import { actInFight, createFight, getFight } from './fights.ts';
+import { createGroup, setMember } from './groups.ts';
 import { atHand, clearHistory, history, redoStep, rollOn, undoStep } from './history.ts';
 import { changeCondition, conditionOf, savedState } from './play.ts';
 import { veteran } from './veterans.ts';
@@ -111,18 +112,99 @@ describe('migration 18', () => {
 });
 
 describe('drawing the weather', () => {
-	it('reads a card by its month, and another month as the GM says', () => {
+	it('reads the same card by its month, with nothing for the GM to choose', () => {
 		const db = running();
-		drawWeather(db, gm, DAY, {}, luck(['6D']));
-		drawWeather(db, gm, '2046-12-05', {}, luck(['6D']));
-		drawWeather(db, gm, '2046-10-29', { reading: 'drawn' }, luck(['6D']));
-		drawWeather(db, gm, '2046-10-30', { reading: 'milder' }, luck(['6D']));
-		expect(weather(db, '2046-10-01', '2046-12-31')).toEqual({
-			'10-29': 'hard snow',
-			'10-30': 'cold snow',
+		for (const d of ['2046-07-05', '2046-10-29', DAY, '2046-12-05'])
+			drawWeather(db, gm, d, {}, luck(['6D']));
+		expect(weather(db, '2046-01-01', '2046-12-31')).toEqual({
+			'07-05': 'cool rain',
+			'10-29': 'mild rain',
 			'11-05': 'cold snow',
 			'12-05': 'hard snow'
 		});
+	});
+	it('reads each day on its own table where a stretch crosses into another season', () => {
+		const db = running();
+		const six: Card[] = ['6S', '6S', '6S', '6S'];
+		drawWeather(db, gm, '2046-10-30', { through: '2046-11-02' }, luck(six));
+		expect(weather(db, '2046-10-30', '2046-11-02')).toEqual({
+			'10-30': 'mild clear',
+			'10-31': 'mild clear',
+			'11-01': 'cold clear',
+			'11-02': 'cold clear'
+		});
+	});
+	it('has a summer Joker rain for its days, with nothing to keep from players', () => {
+		const db = running('2046-07-06');
+		drawWeather(db, gm, '2046-07-05', {}, luck(['RJ'], [3]));
+		expect(weather(db, '2046-07-04', '2046-07-08')).toEqual({
+			'07-05': 'mild soaking 1/3',
+			'07-06': 'mild soaking 2/3',
+			'07-07': 'mild soaking 3/3'
+		});
+		const seen = seenWeather(db, will, '2046-07-01', '2046-07-31');
+		expect([...seen].map(([d, w]) => `${d} ${w.name}`)).toEqual([
+			'2046-07-05 Cold, soaking rain',
+			'2046-07-06 Cold, soaking rain'
+		]);
+	});
+	it('ends a blizzard of May with the month, and the rain of August with that', () => {
+		const db = running();
+		drawWeather(db, gm, '2046-05-30', { card: 'black joker', days: 3 });
+		drawWeather(db, gm, '2046-08-31', { card: 'red joker', days: 3 });
+		expect(weather(db, '2046-05-01', '2046-09-30')).toEqual({
+			'05-30': 'bitter unnatural 1/2',
+			'05-31': 'bitter unnatural 2/2',
+			'08-31': 'mild soaking'
+		});
+	});
+	it('never freezes in a whole drawn summer', () => {
+		const db = running();
+		drawWeather(db, gm, '2046-05-25', { through: '2046-07-20' });
+		drawWeather(db, gm, '2046-07-21', { through: '2046-08-31' });
+		const bands = [...listWeather(db, gm, '2046-06-01', '2046-08-31').values()].map(
+			(w) => w.kind.band
+		);
+		expect(bands).toHaveLength(92);
+		expect(bands.filter((b) => !['mild', 'cool', 'warm'].includes(b))).toEqual([]);
+	});
+	it('leaves days drawn before the seasons had tables as they were', () => {
+		const db = running();
+		const old = { band: 'cold', condition: 'snow', card: '6D', held: false };
+		db.prepare('INSERT INTO calendar_days (date, weather) VALUES (?, ?)').run(
+			'2046-10-29',
+			JSON.stringify(old)
+		);
+		expect(weather(db, '2046-10-29')).toEqual({ '10-29': 'cold snow' });
+	});
+	it('speaks of river ice from November to March, and otherwise only where there is some', () => {
+		const db = running();
+		drawWeather(db, gm, '2046-07-05', {}, luck(['6S']));
+		drawWeather(db, gm, '2046-10-29', {}, luck(['JS']));
+		drawWeather(db, gm, DAY, {}, luck(['9S']));
+		const ice = (d: string) => listWeather(db, gm, d, d).get(d)!.ice?.days;
+		expect(['2046-07-05', '2046-10-29', DAY].map(ice)).toEqual([undefined, 1, 0]);
+	});
+	it('counts on a hot day what resists heat, and neither the kit nor the cold', () => {
+		const db = running('2046-07-05');
+		const ids = ['Cold', 'Heat'].map((text) =>
+			createCharacter(db, gm, {
+				...blankCharacter('npc'),
+				name: text,
+				abilities: [{ id: 'environmental-resistance', text }]
+			})
+		);
+		const group = createGroup(db, gm, 'Hardy');
+		for (const id of ids) setMember(db, gm, group, id, 1);
+		const own = (band: 'cold' | 'cool' | 'hot') =>
+			whoRolls(db, gm, group, band).map((w) => /resists \w+/.exec(w.own)?.[0] ?? '');
+		expect(own('cold')).toEqual(['resists cold', '']);
+		expect(own('cool')).toEqual(['', '']);
+		expect(own('hot')).toEqual(['', 'resists heat']);
+		setWeather(db, gm, '2046-07-05', { band: 'hot', condition: 'rain' });
+		const people = [{ id: ids[1]!, kit: true }];
+		rollDay(db, gm, '2046-07-05', { wet: 'damp', rations: 'full', fought: false, people });
+		expect(showRoll(db, gm, '2046-07-05')!.people[0]!.mods).toBe('−2 hot, +4 resists heat');
 	});
 	it('takes a card drawn at the table, and refuses what is not one', () => {
 		const db = running();
@@ -392,7 +474,9 @@ describe("the day's Vigor roll", () => {
 			{ characterId: waylon, count: 1, side: 'heroes' },
 			{ characterId: foe, count: 1, side: 'foes' }
 		]);
-		expect(whoRolls(db, gm).find((w) => w.id === waylon)!.out).toBe('in a fight');
+		expect(whoRolls(db, gm, undefined, 'cold').find((w) => w.id === waylon)!.out).toBe(
+			'in a fight'
+		);
 		const trace = () =>
 			['calendar_steps', 'calendar_fatigue', 'character_state'].map((table) =>
 				db.prepare(`SELECT * FROM ${table}`).all()

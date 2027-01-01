@@ -1,7 +1,8 @@
 /**
  * The weather draw and what follows from it (Rules Reference, Section 12): one card at dawn, whose
- * value gives how cold it is and whose suit gives the rest. The caller draws: every function here
- * is given the card, so the same card on the same day always reads the same.
+ * value gives how cold it is and whose suit gives the rest. The month alone says which table the
+ * card is read on. The caller draws: every function here is given the card, so the same card on the
+ * same day always reads the same.
  */
 import { isJoker, rankOf, type Card } from '../combat/cards.ts';
 import {
@@ -16,14 +17,27 @@ import {
 import type { Trait } from '../dice.ts';
 import { addDays } from './dates.ts';
 
-/** The coldest first, so that one milder is the next. */
-export const BANDS = ['bitter', 'hard', 'cold', 'mild'] as const;
+/** The coldest first. */
+export const BANDS = ['bitter', 'hard', 'cold', 'mild', 'cool', 'warm', 'hot'] as const;
 export type Band = (typeof BANDS)[number];
-export const BAND_RULES: Record<Band, { name: string; range: string; modifier: number }> = {
-	bitter: { name: 'Bitter', range: 'below −8°F', modifier: -4 },
-	hard: { name: 'Hard cold', range: '−8 to 12°F', modifier: -2 },
-	cold: { name: 'Cold', range: '13 to 32°F', modifier: 0 },
-	mild: { name: 'Mild', range: '33 to 50°F', modifier: 2 }
+interface BandRule {
+	name: string;
+	range: string;
+	/** To the day's Vigor roll. */
+	modifier: number;
+	/** What wears people down. Above 50°F the cold is no risk, and a cold-weather kit no help. */
+	risk?: 'cold' | 'heat';
+	/** Warm enough that being wet costs nothing. */
+	dries?: true;
+}
+export const BAND_RULES: Record<Band, BandRule> = {
+	bitter: { name: 'Bitter', range: 'below −8°F', modifier: -4, risk: 'cold' },
+	hard: { name: 'Hard cold', range: '−8 to 12°F', modifier: -2, risk: 'cold' },
+	cold: { name: 'Cold', range: '13 to 32°F', modifier: 0, risk: 'cold' },
+	mild: { name: 'Mild', range: '33 to 50°F', modifier: 2, risk: 'cold' },
+	cool: { name: 'Cool', range: '51 to 65°F', modifier: 4 },
+	warm: { name: 'Warm', range: '66 to 89°F', modifier: 4, dries: true },
+	hot: { name: 'Hot', range: '90°F or more', modifier: -2, risk: 'heat', dries: true }
 };
 
 export const CONDITIONS = [
@@ -35,6 +49,14 @@ export const CONDITIONS = [
 	'ice',
 	'blizzard',
 	'gale',
+	'rain',
+	'shower',
+	'chill',
+	'soaking',
+	'frost',
+	'fog',
+	'flood',
+	'thunder',
 	'unnatural'
 ] as const;
 export type WeatherCondition = (typeof CONDITIONS)[number];
@@ -78,6 +100,33 @@ export const CONDITION_RULES: Record<WeatherCondition, ConditionRule> = {
 		radio: true,
 		lines: ['Drones cannot fly.']
 	},
+	rain: { name: 'Rain', wet: 'damp', travel: 1, moon: false, lines: [] },
+	shower: { name: 'Thundershowers', wet: 'damp', travel: 1, radio: true, lines: [] },
+	chill: { name: 'Raw cold snap', travel: 1, moon: true, lines: [] },
+	soaking: { name: 'Cold, soaking rain', wet: 'soaked', travel: 0.5, moon: false, lines: [] },
+	/** On no table: the GM sets it, since one in summer takes most of a harvest. */
+	frost: { name: 'Killing frost', travel: 1, moon: true, lines: [] },
+	fog: {
+		name: 'Dense fog',
+		travel: 0.5,
+		moon: false,
+		lines: ['Vision reaches 10 yards. Beyond that it is Dark (SWADE p. 102).', 'Drones cannot fly.']
+	},
+	flood: {
+		name: 'Flooding rain',
+		wet: 'soaked',
+		travel: 0.5,
+		moon: false,
+		lines: ['Fords and low crossings are under water.']
+	},
+	thunder: {
+		name: 'Severe thunderstorm',
+		wet: 'soaked',
+		travel: 0.5,
+		radio: true,
+		moon: false,
+		lines: ['Drones cannot fly.']
+	},
 	unnatural: {
 		name: 'Unnatural blizzard',
 		wet: 'soaked',
@@ -103,37 +152,114 @@ export interface Weather {
 	held: boolean;
 }
 
-/** As the card says, or one band milder. */
-export const READINGS = ['drawn', 'milder'] as const;
-export type Reading = (typeof READINGS)[number];
-/** How a card is read in that month. Outside the winter the rules do not say. */
-export function readingOf(date: string): Reading | undefined {
+type Suit = 'S' | 'H' | 'D' | 'C';
+type Kind = Pick<Weather, 'band' | 'condition'>;
+interface SeasonTable {
+	name: string;
+	months: readonly number[];
+	/** By the value of the card. */
+	bands: { low: Band; middle: Band; high: Band; ace: Band };
+	/** By the suit, on an ordinary day. */
+	days: Record<Suit, WeatherCondition>;
+	/** By the suit, when a face card makes it a storm. */
+	storms: Record<Suit, Kind>;
+	/** For 1d3 days. */
+	joker: Kind;
+}
+const UNNATURAL = { band: 'bitter', condition: 'unnatural' } as const;
+/**
+ * Winter, and November and March, are Section 12. It says nothing of April to October, so those
+ * three tables are the campaign's own: each a step warmer than the one before it in the year, for
+ * a country where ash still dims the sun. Nothing on the summer table freezes, or no harvest would
+ * ever come in: a summer frost, a hot day or an unnatural blizzard is for the GM to set by hand.
+ */
+export const SEASONS = {
+	winter: {
+		name: 'December to February',
+		months: [12, 1, 2],
+		bands: { low: 'bitter', middle: 'hard', high: 'cold', ace: 'mild' },
+		days: { S: 'clear', H: 'overcast', D: 'snow', C: 'wind' },
+		storms: {
+			S: { band: 'bitter', condition: 'snap' },
+			H: { band: 'hard', condition: 'ice' },
+			D: { band: 'hard', condition: 'blizzard' },
+			C: { band: 'hard', condition: 'gale' }
+		},
+		joker: UNNATURAL
+	},
+	edge: {
+		name: 'November and March',
+		months: [11, 3],
+		bands: { low: 'hard', middle: 'cold', high: 'mild', ace: 'mild' },
+		days: { S: 'clear', H: 'overcast', D: 'snow', C: 'wind' },
+		storms: {
+			S: { band: 'bitter', condition: 'snap' },
+			H: { band: 'cold', condition: 'ice' },
+			D: { band: 'cold', condition: 'blizzard' },
+			C: { band: 'cold', condition: 'gale' }
+		},
+		joker: UNNATURAL
+	},
+	spring: {
+		name: 'April and May',
+		months: [4, 5],
+		bands: { low: 'cold', middle: 'mild', high: 'cool', ace: 'warm' },
+		days: { S: 'clear', H: 'overcast', D: 'rain', C: 'wind' },
+		storms: {
+			S: { band: 'bitter', condition: 'snap' },
+			H: { band: 'mild', condition: 'flood' },
+			D: { band: 'cold', condition: 'blizzard' },
+			C: { band: 'cool', condition: 'thunder' }
+		},
+		joker: UNNATURAL
+	},
+	summer: {
+		name: 'June to August',
+		months: [6, 7, 8],
+		bands: { low: 'mild', middle: 'cool', high: 'warm', ace: 'warm' },
+		days: { S: 'clear', H: 'overcast', D: 'rain', C: 'shower' },
+		storms: {
+			S: { band: 'mild', condition: 'chill' },
+			H: { band: 'cool', condition: 'fog' },
+			D: { band: 'cool', condition: 'flood' },
+			C: { band: 'warm', condition: 'thunder' }
+		},
+		joker: { band: 'mild', condition: 'soaking' }
+	},
+	autumn: {
+		name: 'September and October',
+		months: [9, 10],
+		bands: { low: 'cold', middle: 'mild', high: 'cool', ace: 'warm' },
+		days: { S: 'clear', H: 'overcast', D: 'rain', C: 'wind' },
+		storms: {
+			S: { band: 'bitter', condition: 'snap' },
+			H: { band: 'cold', condition: 'ice' },
+			D: { band: 'cold', condition: 'blizzard' },
+			C: { band: 'cold', condition: 'gale' }
+		},
+		joker: UNNATURAL
+	}
+} as const satisfies Record<string, SeasonTable>;
+export type Season = keyof typeof SEASONS;
+
+export function seasonOf(date: string): Season {
 	const month = Number(date.slice(5, 7));
-	if (month === 12 || month <= 2) return 'drawn';
-	return month === 11 || month === 3 ? 'milder' : undefined;
+	const all = Object.entries(SEASONS) as [Season, SeasonTable][];
+	return all.find(([, t]) => t.months.includes(month))![0];
 }
 
-const milder = (b: Band): Band => BANDS[Math.min(BANDS.indexOf(b) + 1, BANDS.length - 1)]!;
-const ORDINARY: Record<string, WeatherCondition> = {
-	S: 'clear',
-	H: 'overcast',
-	D: 'snow',
-	C: 'wind'
-};
-const STORMS: Record<string, WeatherCondition> = { S: 'snap', H: 'ice', D: 'blizzard', C: 'gale' };
-
-/** What a card means. Mild has nothing milder, so an Ace stays mild. */
-export function readWeather(card: Card, reading: Reading): Pick<Weather, 'band' | 'condition'> {
-	if (isJoker(card)) return { band: 'bitter', condition: 'unnatural' };
+/** What a card means in that season. */
+export function readWeather(card: Card, season: Season): Kind {
+	const table: SeasonTable = SEASONS[season];
+	if (isJoker(card)) return { ...table.joker };
 	const rank = rankOf(card);
-	const suit = card.at(-1)!;
-	const storm = rank >= 11 && rank <= 13;
-	const condition = (storm ? STORMS : ORDINARY)[suit]!;
-	// The Spades storm is bitter in any month.
-	if (condition === 'snap') return { band: 'bitter', condition };
-	const band: Band =
-		rank === 14 ? 'mild' : storm ? 'hard' : rank <= 4 ? 'bitter' : rank <= 7 ? 'hard' : 'cold';
-	return { band: reading === 'milder' ? milder(band) : band, condition };
+	const suit = card.at(-1) as Suit;
+	if (rank >= 11 && rank <= 13) return { ...table.storms[suit] };
+	const { low, middle, high, ace } = table.bands;
+	const band = rank === 14 ? ace : rank <= 4 ? low : rank <= 7 ? middle : high;
+	const condition = table.days[suit];
+	// Rain falls as snow where it freezes.
+	return { band, condition: condition === 'rain' && band === 'cold' ? 'snow' : condition };
 }
 
 /** SWADE p. 144, for eight hours on reasonable ground. */
@@ -143,10 +269,21 @@ const SHARE = { 1: '', 0.5: "Half a day's travel", 0.25: "A quarter of a day's t
 /** What the weather does in play, in words. Nothing here is the GM's alone. */
 export function weatherLines({ band, condition }: Pick<Weather, 'band' | 'condition'>): string[] {
 	const c = CONDITION_RULES[condition];
-	const roll = BAND_RULES[band].modifier + (c.roll ?? 0);
+	const b = BAND_RULES[band];
+	const roll = b.modifier + (c.roll ?? 0);
 	return [
 		`The day's Vigor roll: ${roll === 0 ? 'no modifier' : roll < 0 ? `−${-roll}` : `+${roll}`} for the weather.`,
-		...(c.wet ? [`Anyone outdoors is ${c.wet} (${c.wet === 'damp' ? '−2' : '−4'}).`] : []),
+		...(b.risk === 'cold' ? [] : ['A cold-weather kit adds nothing.']),
+		...(b.risk === 'heat'
+			? ['Fatigue from the heat goes only with cooling down (SWADE p. 128).']
+			: []),
+		...(c.wet
+			? [
+					b.dries
+						? `Anyone outdoors is ${c.wet}, which costs nothing in this warmth.`
+						: `Anyone outdoors is ${c.wet} (${c.wet === 'damp' ? '−2' : '−4'}).`
+				]
+			: []),
 		...(c.travel && c.travel < 1
 			? [
 					`${SHARE[c.travel]}: ${MILES.foot * c.travel} miles on foot, ${MILES.horse * c.travel} on horseback.`
@@ -217,11 +354,12 @@ export function vigorMods(
 	who: Hardiness
 ): Plus[] {
 	const c = CONDITION_RULES[w.condition];
+	const b = BAND_RULES[w.band];
 	return [
-		{ value: BAND_RULES[w.band].modifier, reason: BAND_RULES[w.band].name.toLowerCase() },
+		{ value: b.modifier, reason: b.name.toLowerCase() },
 		{ value: c.roll ?? 0, reason: c.name.toLowerCase() },
-		{ value: who.kit ? 2 : 0, reason: 'cold-weather kit' },
-		{ value: WET[day.wet], reason: day.wet },
+		{ value: who.kit && b.risk === 'cold' ? 2 : 0, reason: 'cold-weather kit' },
+		{ value: b.dries ? 0 : WET[day.wet], reason: day.wet },
 		{ value: RATIONS[day.rations], reason: day.rations === 'none' ? 'no food' : 'short rations' },
 		{ value: day.fought ? -2 : 0, reason: 'a fight' },
 		...who.own

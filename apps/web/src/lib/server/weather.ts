@@ -12,15 +12,13 @@ import {
 	isDate,
 	isJoker,
 	readCard,
-	READINGS,
-	readingOf,
 	readWeather,
+	seasonOf,
 	weatherLines,
 	type Band,
 	type Card,
 	type WeatherCondition,
 	type Ice,
-	type Reading,
 	type Weather
 } from '@sw-char/engine';
 import type { SessionUser } from './auth.ts';
@@ -32,7 +30,7 @@ import { heldByRoll, record, rollOn, weatherDays, weatherOn, type Change } from 
 /**
  * The weather, day by day, drawn or set by the GM. Days may be drawn ahead: players get a day's
  * weather, from `seenWeather` alone, once the clock has come to that day, and never that a
- * blizzard has days to run. A Joker is kept from them until the GM shows it, since that storm
+ * blizzard has days to run. An unnatural blizzard is kept from them until the GM shows it, since it
  * comes without warning; what it does is then theirs to read, though not what it is called.
  */
 export interface Luck {
@@ -89,11 +87,15 @@ class Plan {
 		const w = this.at(date);
 		return Boolean(w && !w.card && !(w.run && this.at(w.run.start)?.card));
 	}
-	/** How much of a storm there is room for, before a day set by hand or one with a roll. */
-	room(date: string, of: number): number {
+	/**
+	 * How much of a Joker's storm there is room for: before a day set by hand, one with a roll, or a
+	 * season where a Joker is another storm. So no blizzard of late May freezes the first of June.
+	 */
+	room(date: string, card: Card, of: number): number {
+		const kind = (d: string) => readWeather(card, seasonOf(d)).condition;
 		for (let i = 1; i < of; i++) {
 			const d = addDays(date, i);
-			if (this.byHand(d) || rollOn(this.db, d)) return i;
+			if (this.byHand(d) || rollOn(this.db, d) || kind(d) !== kind(date)) return i;
 		}
 		return of;
 	}
@@ -142,8 +144,6 @@ export interface DrawAsk {
 	card?: string;
 	/** How long a Joker's blizzard lasts, if it was rolled at the table. */
 	days?: number;
-	/** How to read the cards where the month does not say. */
-	reading?: string;
 }
 
 /** Draw for a day, in place of what it has; or for a stretch of days that have none. */
@@ -164,8 +164,7 @@ export function drawWeather(
 	if (last > addDays(date, MOST_DAYS - 1))
 		throw new CharacterError(400, `Draw for ${MOST_DAYS} days or fewer at once.`);
 	if (ask.days !== undefined && !(Number.isInteger(ask.days) && ask.days >= 1 && ask.days <= 3))
-		throw new CharacterError(400, 'Such a blizzard lasts 1 to 3 days.');
-	const chosen: Reading = READINGS.find((r) => r === ask.reading) ?? 'milder';
+		throw new CharacterError(400, 'A Joker lasts 1 to 3 days.');
 
 	transaction(db, () => {
 		const plan = new Plan(db);
@@ -174,11 +173,11 @@ export function drawWeather(
 			if (ask.through && plan.at(d)) continue;
 			const card = typed ?? luck.card();
 			drawn.push(card);
-			const joker = isJoker(card);
+			const kind = readWeather(card, seasonOf(d));
 			plan.put(
 				d,
-				{ ...readWeather(card, readingOf(d) ?? chosen), card, held: joker },
-				joker ? plan.room(d, ask.days ?? luck.die(3)) : 1
+				{ ...kind, card, held: kind.condition === 'unnatural' },
+				isJoker(card) ? plan.room(d, card, ask.days ?? luck.die(3)) : 1
 			);
 		}
 		if (!drawn.length)
@@ -265,7 +264,8 @@ export interface DayWeather extends SeenWeather {
 	held: boolean;
 	/** Players have it: the calendar is open, the day has come, and it is not kept back. */
 	seen: boolean;
-	ice: Ice;
+	/** From April to October, only while there is some. */
+	ice?: Ice;
 }
 
 /** Built field by field: nothing of the card, or of what is still to come. */
@@ -306,6 +306,11 @@ export function listWeather(
 	const calendar = getCalendar(db, user);
 	// Ice remembers further back than the days asked for.
 	const all = weatherDays(db, addDays(from, -60), to);
+	const iceFor = (date: string): { ice?: Ice } => {
+		const ice = iceOn(date, (d) => all.get(d)?.band);
+		const winter = ['winter', 'edge'].includes(seasonOf(date));
+		return ice && (ice.days || winter) ? { ice } : {};
+	};
 	return new Map(
 		[...all]
 			.filter(([date]) => date >= from)
@@ -319,7 +324,7 @@ export function listWeather(
 					...(w.run ? { run: { day: days(w.run.start, date) + 1, of: w.run.of } } : {}),
 					held: w.held,
 					seen: Boolean(calendar && reached(calendar, date, w)),
-					ice: iceOn(date, (d) => all.get(d)?.band)!
+					...iceFor(date)
 				}
 			])
 	);
