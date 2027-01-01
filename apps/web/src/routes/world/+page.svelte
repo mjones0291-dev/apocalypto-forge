@@ -40,6 +40,7 @@
 	<p class="muted">
 		The campaign's places and organizations. Only you see an entry until you share it.
 		<a href="{resolve('/world')}?as=player">See as a player</a> ·
+		<a href={resolve('/world/share')}>Choose what players see</a> ·
 		<a href={resolve('/gm/world/import')}>Bring in a file</a>
 	</p>
 {:else}

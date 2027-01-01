@@ -16,6 +16,7 @@ import { planImport, runImport, type Standing } from './world-import.ts';
 import {
 	addLink,
 	ANY_PLAYER,
+	branchOf,
 	createEntry,
 	entriesOf,
 	fightFrom,
@@ -30,6 +31,7 @@ import {
 	seenEntry,
 	seenWorld,
 	setPerson,
+	shareEntries,
 	shareEntry,
 	shareLink,
 	sharePerson,
@@ -81,6 +83,8 @@ describe('places and organizations', () => {
 			() => createEntry(db, will, { kind: 'place', name: 'Mine' }),
 			() => saveEntry(db, will, id, 1, { kind: 'place', name: 'Mine' }),
 			() => shareEntry(db, will, id, true),
+			() => shareEntries(db, will, [{ id, on: true }]),
+			() => branchOf(db, will, id),
 			() => removeEntry(db, will, id),
 			() => unremoveEntry(db, will, id),
 			() => addLink(db, will, id, other, 'trade'),
@@ -239,6 +243,52 @@ describe('what players see', () => {
 		shareEntry(db, gm, town, false);
 		expect(entriesOf(db, will, ash)).toEqual([]);
 		expect(status(() => seenEntry(db, will, town))).toBe(404);
+	});
+});
+
+describe('sharing several at once', () => {
+	it('takes all that lies in an entry, and nothing beside it', () => {
+		const db = open();
+		const hill = place(db, 'Hill');
+		const town = place(db, 'Town', { parentId: hill });
+		const inn = place(db, 'Inn', { parentId: town });
+		const gone = place(db, 'Gone', { parentId: town });
+		const far = place(db, 'Far');
+		removeEntry(db, gm, gone);
+		expect(branchOf(db, gm, hill).map((e) => e.id)).toEqual([hill, town, inn]);
+		expect(branchOf(db, gm, inn).map((e) => e.id)).toEqual([inn]);
+		expect(status(() => branchOf(db, gm, gone))).toBe(404);
+		expect(branchOf(db, gm, far)).toHaveLength(1);
+	});
+
+	it('shares and hides those named, and leaves all else about them as it was', () => {
+		const db = open();
+		const hill = place(db, 'Hill', {
+			description: 'A hill.',
+			gmNotes: 'SECRET note',
+			facts: [{ label: 'SECRET figure', value: '1', shared: false }]
+		});
+		const town = place(db, 'Town', { parentId: hill });
+		const vault = place(db, 'SECRET vault', { parentId: hill });
+		const gone = place(db, 'SECRET ruin', { parentId: hill });
+		addLink(db, gm, hill, town, 'trade', 'SECRET link');
+		shareEntry(db, gm, town, true);
+		removeEntry(db, gm, gone);
+		const revision = getEntry(db, gm, hill).revision;
+		shareEntries(db, gm, [
+			{ id: hill, on: true },
+			{ id: town, on: false },
+			{ id: gone, on: true }
+		]);
+		expect(seenWorld(db).map((e) => e.id)).toEqual([hill]);
+		shareEntries(db, gm, [{ id: town, on: true }]);
+		const seen = seenEntry(db, will, hill);
+		expect(seen.within).toEqual([{ id: town, name: 'Town' }]);
+		expect(JSON.stringify([seen, seenWorld(db)])).not.toContain('SECRET');
+		// A page open elsewhere can still be saved, and what was removed comes back unshared.
+		expect(getEntry(db, gm, hill).revision).toBe(revision);
+		unremoveEntry(db, gm, gone);
+		expect([gone, vault].map((id) => getEntry(db, gm, id).shared)).toEqual([false, false]);
 	});
 });
 

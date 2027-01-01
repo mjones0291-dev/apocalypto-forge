@@ -28,6 +28,7 @@
 		<Whole
 			entry={data.entry}
 			sheet={data.sheet}
+			inside={data.inside}
 			parent={data.parent}
 			within={data.within}
 			links={data.links}

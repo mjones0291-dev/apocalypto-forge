@@ -8,6 +8,7 @@ import { act, orError } from '#lib/server/respond.ts';
 import {
 	addLink,
 	ANY_PLAYER,
+	branchOf,
 	fightFrom,
 	getEntry,
 	groupFrom,
@@ -53,10 +54,12 @@ export const load: PageServerLoad = ({ locals, params, url }) => {
 		return e && { id: e.id, name: e.name, shared: e.shared };
 	};
 	const people = listPeople(db, user, entry.id);
+	const inside = branchOf(db, user, entry.id).slice(1);
 	return {
 		preview: false,
 		sheet: listSheets(db, user).some((s) => s.id === entry.id),
 		entry,
+		inside: { all: inside.length, hidden: inside.filter((e) => !e.shared).length },
 		parent: entry.parentId ? brief(entry.parentId) : undefined,
 		within: all.flatMap((e) => (e.parentId === entry.id ? [brief(e.id)!] : [])),
 		links: listLinks(db, user, entry.id).map((l) => ({ ...l, other: brief(l.id)! })),

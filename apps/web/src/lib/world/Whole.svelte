@@ -13,6 +13,8 @@
 		entry: Entry;
 		/** It has a community sheet. */
 		sheet: boolean;
+		/** All that lies in it, however far down, and how many of them only the GM sees. */
+		inside: { all: number; hidden: number };
 		parent: Brief | undefined;
 		within: Brief[];
 		links: (Link & { other: Brief })[];
@@ -20,7 +22,7 @@
 		others: { id: string; name: string; kind: Entry['kind'] }[];
 		roster: { id: string; name: string; pc: boolean }[];
 	}
-	let { entry, sheet, parent, within, links, people, others, roster }: Props = $props();
+	let { entry, sheet, inside, parent, within, links, people, others, roster }: Props = $props();
 
 	const places = $derived(others.filter((o) => o.kind === 'place'));
 	const organizations = $derived(others.filter((o) => o.kind === 'organization'));
@@ -63,6 +65,11 @@
 				{entry.shared ? 'Hide from players' : 'Share with players'}
 			</button>
 		</form>
+		{#if inside.all}
+			<a class="button secondary" href="{resolve('/world/share')}?in={entry.id}">
+				Share with all in it
+			</a>
+		{/if}
 		<a class="button" href={resolve('/world/[id]/edit', { id: entry.id })}>Edit</a>
 	</div>
 </div>
@@ -73,6 +80,13 @@
 	They never see your notes.
 	<a href="{resolve('/world/[id]', { id: entry.id })}?as=player">See as a player</a>
 </p>
+{#if inside.all}
+	<p class="muted small">
+		{inside.hidden
+			? `Players do not see ${inside.hidden} of the ${inside.all} that lie in it.`
+			: `Players see all ${inside.all} that lie in it.`}
+	</p>
+{/if}
 
 {#if entry.kind === 'place'}
 	<p>
@@ -318,6 +332,7 @@
 	.actions,
 	.acts {
 		display: flex;
+		flex-wrap: wrap;
 		gap: 0.5rem 0.75rem;
 		align-items: center;
 	}

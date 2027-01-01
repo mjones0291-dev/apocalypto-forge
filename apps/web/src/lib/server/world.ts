@@ -391,6 +391,31 @@ export function shareEntry(db: Db, user: SessionUser, id: string, on: boolean): 
 	db.prepare('UPDATE world_entries SET shared = ? WHERE id = ?').run(on ? 1 : 0, id);
 }
 
+/** An entry and all that lies in it, however far down. */
+export function branchOf(db: Db, user: SessionUser, id: string): Entry[] {
+	const top = getEntry(db, user, id);
+	const all = entries(db);
+	const branch = [top];
+	for (const e of branch) branch.push(...all.filter((x) => x.parentId === e.id));
+	return branch;
+}
+
+/**
+ * Share or hide several at once, and nothing else about them: figures, links and people keep their
+ * own marks. One that has been removed since is passed over, for it must come back unshared.
+ */
+export function shareEntries(
+	db: Db,
+	user: SessionUser,
+	changes: { id: string; on: boolean }[]
+): void {
+	gmOnly(user);
+	const put = db.prepare('UPDATE world_entries SET shared = ? WHERE id = ? AND deleted_at IS NULL');
+	transaction(db, () => {
+		for (const c of changes) put.run(c.on ? 1 : 0, c.id);
+	});
+}
+
 /** Take an entry away. The GM can bring it back, with its links and characters. */
 export function removeEntry(db: Db, user: SessionUser, id: string): void {
 	getEntry(db, user, id);
