@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Lines from '#lib/calendar/Lines.svelte';
 	import Seen from '#lib/world/Seen.svelte';
 	import Whole from '#lib/world/Whole.svelte';
 	import { resolve } from '$app/paths';
@@ -23,11 +24,13 @@
 
 {#if data.seen}
 	<Seen seen={data.seen} preview={data.preview} sheet={data.sheet} />
+	<Lines lines={data.log} preview={data.preview} />
 {:else if data.entry}
 	{#key data.entry.id}
 		<Whole
 			entry={data.entry}
 			sheet={data.sheet}
+			log={data.log}
 			inside={data.inside}
 			parent={data.parent}
 			within={data.within}

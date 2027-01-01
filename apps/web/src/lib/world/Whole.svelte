@@ -1,6 +1,8 @@
 <script lang="ts">
 	/** An entry as the GM has it, with what players see of each part beside it. */
 	import { resolve } from '$app/paths';
+	import Lines from '#lib/calendar/Lines.svelte';
+	import type { LogLine } from '#lib/server/log.ts';
 	import type { Entry, Link, Person } from '#lib/server/world.ts';
 	import { KIND_NAMES, LINKS } from '#lib/world.ts';
 
@@ -13,6 +15,7 @@
 		entry: Entry;
 		/** It has a community sheet. */
 		sheet: boolean;
+		log: LogLine[];
 		/** All that lies in it, however far down, and how many of them only the GM sees. */
 		inside: { all: number; hidden: number };
 		parent: Brief | undefined;
@@ -22,7 +25,8 @@
 		others: { id: string; name: string; kind: Entry['kind'] }[];
 		roster: { id: string; name: string; pc: boolean }[];
 	}
-	let { entry, sheet, inside, parent, within, links, people, others, roster }: Props = $props();
+	let { entry, sheet, log, inside, parent, within, links, people, others, roster }: Props =
+		$props();
 
 	const places = $derived(others.filter((o) => o.kind === 'place'));
 	const organizations = $derived(others.filter((o) => o.kind === 'organization'));
@@ -297,6 +301,8 @@
 		</details>
 	{/if}
 </section>
+
+<Lines lines={log} about="entry:{entry.id}" />
 
 <form
 	method="POST"

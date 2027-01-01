@@ -231,7 +231,36 @@ const migrations: (string | ((db: DatabaseSync) => void))[] = [
 		step TEXT NOT NULL,
 		undone_at INTEGER,
 		PRIMARY KEY (entry_id, seq)
-	);`
+	);`,
+	// 17: the campaign's log, by the dates of the game. What an entry is about goes in `log_links`,
+	// one thing to a row. The calendar itself is one of the settings.
+	`CREATE TABLE log_entries (
+		id TEXT PRIMARY KEY,
+		date TEXT NOT NULL,
+		time TEXT,
+		title TEXT NOT NULL,
+		text TEXT NOT NULL DEFAULT '',
+		gm_notes TEXT NOT NULL DEFAULT '',
+		shared INTEGER NOT NULL DEFAULT 0,
+		revision INTEGER NOT NULL DEFAULT 1,
+		created_at INTEGER NOT NULL,
+		updated_at INTEGER NOT NULL,
+		deleted_at INTEGER
+	);
+	CREATE INDEX log_entries_date ON log_entries(date);
+	CREATE TABLE log_links (
+		log_id TEXT NOT NULL REFERENCES log_entries(id) ON DELETE CASCADE,
+		character_id TEXT REFERENCES characters(id) ON DELETE CASCADE,
+		entry_id TEXT REFERENCES world_entries(id) ON DELETE CASCADE,
+		fight_id TEXT REFERENCES fights(id) ON DELETE CASCADE,
+		CHECK ((character_id IS NOT NULL) + (entry_id IS NOT NULL) + (fight_id IS NOT NULL) = 1),
+		UNIQUE (log_id, character_id),
+		UNIQUE (log_id, entry_id),
+		UNIQUE (log_id, fight_id)
+	);
+	CREATE INDEX log_links_character ON log_links(character_id);
+	CREATE INDEX log_links_entry ON log_links(entry_id);
+	CREATE INDEX log_links_fight ON log_links(fight_id);`
 ];
 
 /** How many Advances each veteran was issued with as settled, and the level they were built to. */

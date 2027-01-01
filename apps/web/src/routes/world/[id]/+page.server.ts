@@ -4,6 +4,7 @@ import type { SessionUser } from '#lib/server/auth.ts';
 import { listCharacters } from '#lib/server/characters.ts';
 import { listSheets } from '#lib/server/communities.ts';
 import type { Db } from '#lib/server/db.ts';
+import { logOf } from '#lib/server/log.ts';
 import { act, orError } from '#lib/server/respond.ts';
 import {
 	addLink,
@@ -29,11 +30,13 @@ import type { Actions, PageServerLoad, RequestEvent } from './$types';
 export const load: PageServerLoad = ({ locals, params, url }) => {
 	const user = requireUser(locals.user);
 	const db = getDb();
+	const about = { kind: 'entry', id: params.id } as const;
 	if (user.role !== 'gm')
 		return {
 			preview: false,
 			seen: orError(() => seenEntry(db, user, params.id)),
-			sheet: listSheets(db, user).some((s) => s.id === params.id)
+			sheet: listSheets(db, user).some((s) => s.id === params.id),
+			log: logOf(db, user, about)
 		};
 	const entry = orError(() => getEntry(db, user, params.id));
 	if (url.searchParams.get('as') === 'player')
@@ -42,7 +45,8 @@ export const load: PageServerLoad = ({ locals, params, url }) => {
 			...(entry.shared
 				? {
 						seen: seenEntry(db, ANY_PLAYER, params.id),
-						sheet: listSheets(db, user, true).some((s) => s.id === params.id)
+						sheet: listSheets(db, user, true).some((s) => s.id === params.id),
+						log: logOf(db, ANY_PLAYER, about)
 					}
 				: { unseen: { id: entry.id, name: entry.name } })
 		};
@@ -58,6 +62,7 @@ export const load: PageServerLoad = ({ locals, params, url }) => {
 	return {
 		preview: false,
 		sheet: listSheets(db, user).some((s) => s.id === entry.id),
+		log: logOf(db, user, about),
 		entry,
 		inside: { all: inside.length, hidden: inside.filter((e) => !e.shared).length },
 		parent: entry.parentId ? brief(entry.parentId) : undefined,

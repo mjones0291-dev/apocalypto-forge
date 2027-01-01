@@ -274,6 +274,7 @@ export {
 	type SeenMap,
 	type TileSize
 } from './combat/map.ts';
+export { fightRecord, type FightRecord } from './combat/record.ts';
 export { isCold, LIGHTS, lightName, lightNote } from './combat/light.ts';
 export {
 	actsOf,
@@ -329,3 +330,4 @@ export {
 export { vehicleWorksheet, type VehicleWorksheet } from './vehicle/worksheet.ts';
 export { compareVehicles, type CompareRow, type Comparison } from './vehicle/compare.ts';
 export * from './community/index.ts';
+export * from './calendar/index.ts';

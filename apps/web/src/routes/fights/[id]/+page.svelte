@@ -340,6 +340,11 @@
 		<div class="turn">
 			{#if f.ended}
 				<strong>This fight is over.</strong>
+				{#each data.log as l (l.id)}
+					<a href="{resolve('/calendar/[date]', { date: l.date })}#{l.id}">In the log: {l.title}</a>
+				{:else}
+					<a href="{resolve('/calendar/log/new')}?fight={view.id}">Write it in the log</a>
+				{/each}
 			{:else if !f.round}
 				<strong>Ready.</strong> Deal the first round.
 			{:else}

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import Lines from '#lib/calendar/Lines.svelte';
 	import Issues from '#lib/builder/Issues.svelte';
 	import { kindName, STATUS_NAMES } from '#lib/format.ts';
 	import Flavor from '#lib/Flavor.svelte';
@@ -111,6 +112,8 @@
 		</ul>
 	</section>
 {/if}
+
+<Lines lines={data.log} />
 
 {#if data.ai}
 	<Flavor

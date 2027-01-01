@@ -32,6 +32,7 @@ import { implantRequest } from '#lib/implants.ts';
 import type { Db } from '#lib/server/db.ts';
 import { saveWords } from '#lib/server/flavor.ts';
 import { listGroups, setMember } from '#lib/server/groups.ts';
+import { logOf } from '#lib/server/log.ts';
 import { conditionOf, docAsIs } from '#lib/server/play.ts';
 import { act, orError } from '#lib/server/respond.ts';
 import { rules } from '#lib/server/ruleset.ts';
@@ -56,6 +57,7 @@ export const load: PageServerLoad = ({ locals, params }) => {
 		concept: c.doc.concept,
 		canEdit: edit,
 		belongs: entriesOf(db, user, c.id),
+		log: logOf(db, user, { kind: 'character', id: c.id }),
 		buildable: c.doc.build.mode === 'ledger',
 		// The rest is between the player and the GM; the party sees the sheet. Of an NPC or monster
 		// the GM has shown, players likewise see the sheet and who it is, never the GM's notes.

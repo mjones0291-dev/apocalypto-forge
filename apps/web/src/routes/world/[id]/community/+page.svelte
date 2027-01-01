@@ -1,5 +1,14 @@
 <script lang="ts">
-	import { monthAfter, monthIn, OPENING, type DraftKind } from '@sw-char/engine';
+	import {
+		addDays,
+		dayText,
+		monthAfter,
+		monthIn,
+		monthOf,
+		monthText,
+		OPENING,
+		type DraftKind
+	} from '@sw-char/engine';
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
 	import Figures from '#lib/community/Figures.svelte';
@@ -16,6 +25,9 @@
 	const feeding = $derived(whole?.state.works.some((w) => w.feeds) ?? false);
 	const message = $derived(form?.message ?? '');
 
+	const moon = $derived(data.moon);
+	/** By the calendar, where there is one: a month is named for where most of it falls. */
+	const firstMonth = $derived(moon ? monthText(monthOf(addDays(moon.last, 14))) : 'November 2046');
 	/** The month's own rolls, in the order Section 15 gives. */
 	const rolls = $derived([
 		{ kind: 'trade', label: 'Trade roll', done: month?.trade },
@@ -166,12 +178,23 @@
 						name="text"
 						maxlength="60"
 						required
-						value={month ? monthAfter(month.label) : 'November 2046'}
+						value={month ? monthAfter(month.label) : firstMonth}
 						autocomplete="off"
 					/>
 					<button type="submit">Begin the month</button>
 				</form>
 			{/key}
+			{#if moon}
+				<p class="muted small">
+					By the <a href={resolve('/calendar')}>calendar</a> it is {dayText(
+						moon.today
+					)}{moon.last === moon.today
+						? ', a new moon'
+						: `. The last new moon was on ${dayText(moon.last)}`}. The next falls on {dayText(
+						moon.next
+					)}.
+				</p>
+			{/if}
 		</section>
 	{/if}
 

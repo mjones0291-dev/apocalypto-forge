@@ -2,6 +2,7 @@ import { resolve } from '$app/paths';
 import { getDb, requireUser } from '#lib/server/app.ts';
 import { listCharacters } from '#lib/server/characters.ts';
 import { deleteFight, getFight, renameFight } from '#lib/server/fights.ts';
+import { logOf } from '#lib/server/log.ts';
 import { listMaps } from '#lib/server/maps.ts';
 import { act, orError } from '#lib/server/respond.ts';
 import type { Actions, PageServerLoad } from './$types';
@@ -12,6 +13,7 @@ export const load: PageServerLoad = ({ locals, params }) => {
 	return {
 		view: orError(() => getFight(db, user, params.id)),
 		maps: listMaps(db, user),
+		log: logOf(db, user, { kind: 'fight', id: params.id }),
 		characters: listCharacters(db, user).map((c) => ({
 			id: c.id,
 			name: c.doc.name,

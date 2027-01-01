@@ -3,6 +3,7 @@ import { fail } from '@sveltejs/kit';
 import { resolve } from '$app/paths';
 import { getDb, requireUser } from '#lib/server/app.ts';
 import type { SessionUser } from '#lib/server/auth.ts';
+import { monthTurns } from '#lib/server/calendar.ts';
 import { CharacterError } from '#lib/server/characters.ts';
 import {
 	acceptRoll,
@@ -40,7 +41,7 @@ export const load: PageServerLoad = ({ locals, params, url }) => {
 			place,
 			...(whole?.shared && whole.placeShared ? { seen: seenCommunity(db, params.id) } : {})
 		};
-	return { preview: false, place, whole };
+	return { preview: false, place, whole, moon: monthTurns(db, user) };
 };
 
 type Work = (db: Db, user: SessionUser, id: string, form: FormData) => { look: boolean } | void;
